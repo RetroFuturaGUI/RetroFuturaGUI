@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "98804c872a0168e3a098f172b7968b2514b93ca4f7ba066aa3fde8fbd0f1b79b",
+    "headersHash": "9dfc588116bc6273111f39bd9288b49ce5092305e0e4b3b1215c42f572247492",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -1869,6 +1869,28 @@
                             {
                                 "name": "rotationSpeed",
                                 "type": "f32"
+                            }
+                        ]
+                    }
+                ],
+                "Image": [
+                    {
+                        "call": "SetImage",
+                        "params": [
+                            {
+                                "name": "imagePath",
+                                "type": "std::string_view"
+                            }
+                        ]
+                    }
+                ],
+                "ImageFit": [
+                    {
+                        "call": "SetImageFit",
+                        "params": [
+                            {
+                                "name": "fit",
+                                "type": "ImageFit"
                             }
                         ]
                     }

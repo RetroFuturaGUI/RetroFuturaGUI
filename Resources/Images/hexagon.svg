@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="255.99998"
+   height="255.99998"
+   viewBox="0 0 67.733328 67.733329"
+   version="1.1"
+   id="svg49340"
+   inkscape:export-filename="hexagon.svg"
+   inkscape:export-xdpi="96"
+   inkscape:export-ydpi="96"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview49342"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="px"
+     showgrid="false" />
+  <defs
+     id="defs49337" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <path
+       id="hexagon"
+       style="opacity:1;fill:none;fill-opacity:0.569682;stroke:#ffffff;stroke-width:1.6134;stroke-linecap:round;stroke-linejoin:round"
+       transform="matrix(0.97237044,0,0,0.97237044,0.93572244,0.93572225)"
+       d="M 67.888954,33.866665 50.87781,63.330832 H 16.85552 L -0.15562439,33.866665 16.85552,4.4024981 h 34.02229 z"
+       inkscape:label="hexagon" />
+  </g>
+</svg>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="1280"
+   height="720"
+   viewBox="0 0 338.66666 190.5"
+   version="1.1"
+   id="svg51091"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview51093"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="px"
+     showgrid="false" />
+  <defs
+     id="defs51088" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <path
+       id="bgframe"
+       style="fill:none;fill-opacity:0.569682;stroke:#ffffff;stroke-width:1.5875;stroke-linecap:round;stroke-linejoin:round"
+       d="m 35.22007,0 h 268.22652 c 19.51192,0 35.22007,15.708151 35.22007,35.22007 v 120.05986 c 0,19.51192 -15.70815,35.22007 -35.22007,35.22007 H 35.22007 C 15.708151,190.5 0,174.79185 0,155.27993 V 35.22007 C 0,15.708151 15.708151,0 35.22007,0 Z"
+       inkscape:label="bgframe" />
+  </g>
+</svg>
