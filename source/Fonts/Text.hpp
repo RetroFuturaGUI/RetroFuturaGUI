@@ -133,6 +133,15 @@ namespace RetroFuturaGUI
         /// @brief Returns the current horizontal scroll offset
         f32 GetScrollOffset() const;
 
+        /// @brief Moves the text along its flow on its own, in pixels per second. A horizontal text to the left, a vertical one
+        ///        upward, and the other way round for a negative speed. It starts where its alignment places it, and once it has
+        ///        wholly left the parent's box on one side it comes back in on the other. 0 (the default) stops it and puts it
+        ///        back in place. Independent of SetScrollOffset, which shifts the text by hand
+        void SetScrollSpeed(const f32 pixelsPerSecond);
+
+        /// @brief Returns how fast the text moves along its flow on its own, in pixels per second
+        f32 GetScrollSpeed() const;
+
         /// @brief Returns the glyph size. The font size in pixels, unless SetSize scaled the glyphs
         f32 GetGlyphSize() const;
 
@@ -281,6 +290,13 @@ namespace RetroFuturaGUI
 
         void updateMesh();
         void alignPosition();
+
+        /// @brief Moves the scroll on by the time since the last draw, while a scroll speed is set
+        void advanceScroll();
+
+        /// @brief Wraps the scroll distance into the stretch from entering the parent's box to having left it, and moves the
+        ///        aligned position by it along the flow. Called by alignPosition, before the hand-set scroll offset
+        void applyScroll();
         void calculateTextSpan();
 
         /// @brief Brings the layout up to date with what the setters changed. Shapes the lines, places the text and builds
@@ -387,6 +403,10 @@ namespace RetroFuturaGUI
         f32 _textPadding { 0.0f };
         f32 _letterSpacing { 0.0f }; //in pixels.
         f32 _scrollOffset { 0.0f };
+        f32
+            _scrollSpeed { 0.0f }, //pixels per second
+            _scrollDistance { 0.0f }; //how far the scroll moved the text from its aligned place
+        StepClock _scrollClock {}; //the time between draws, which the scroll moves on by
         bool _isSpanStale { false }, //the text, the font, the size, the flow, the wrapping or the letter spacing changed: the lines are shaped again
             _isMeshStale { false }, //the outline or an effect changed: the glyphs' quads are built again
             _isPlacementStale { false }; //the position, the parent, the alignment, the scroll offset or the rotation changed

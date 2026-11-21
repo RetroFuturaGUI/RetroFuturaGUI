@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "b4074c8c26b7b67f722748a2f97ae6b9b6ca6092f1a4d0114b7d20e3fa4a8953",
+    "headersHash": "f8b364d1118683fbf1cb19c411c5b8b527daf0bf4c946d749fa8fe1b52d05947",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -7514,6 +7514,17 @@
                             {
                                 "name": "rotation",
                                 "type": "glm::vec3"
+                            }
+                        ]
+                    }
+                ],
+                "ScrollSpeed": [
+                    {
+                        "call": "SetScrollSpeed",
+                        "params": [
+                            {
+                                "name": "pixelsPerSecond",
+                                "type": "f32"
                             }
                         ]
                     }

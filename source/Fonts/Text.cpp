@@ -54,6 +54,7 @@ void RetroFuturaGUI::Text::Draw()
         _isMeshStale = true;
     }
 
+    advanceScroll();
     layOut();
 
     //The text's layers lie a hair apart, closer than the depth buffer tells apart once the text is tilted, so they draw in
@@ -415,6 +416,25 @@ void RetroFuturaGUI::Text::SetScrollOffset(const f32 offset)
 f32 RetroFuturaGUI::Text::GetScrollOffset() const
 {
     return _scrollOffset;
+}
+
+void RetroFuturaGUI::Text::SetScrollSpeed(const f32 pixelsPerSecond)
+{
+    if(_scrollSpeed == pixelsPerSecond)
+        return;
+
+    _scrollSpeed = pixelsPerSecond;
+    _scrollClock = StepClock {}; //the first step after a change is 0, so a scroll started late doesn't leap
+
+    if(0.0f == _scrollSpeed)
+        _scrollDistance = 0.0f; //back where the alignment places it
+
+    _isPlacementStale = true;
+}
+
+f32 RetroFuturaGUI::Text::GetScrollSpeed() const
+{
+    return _scrollSpeed;
 }
 
 void RetroFuturaGUI::Text::SetFontFamily(std::string_view fontFamily, const f32 size, const FontSizeUnit sizeUnit, PlatformBridge::Fonts::Slant slant, PlatformBridge::Fonts::Weight weight)
@@ -1001,9 +1021,54 @@ void RetroFuturaGUI::Text::alignPosition()
         }
     }
 
+    applyScroll();
     _positionAligned.x -= _scrollOffset;
 
     _translationMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(_positionAligned, _position.z));
+}
+
+void RetroFuturaGUI::Text::advanceScroll()
+{
+    if(0.0f == _scrollSpeed)
+        return;
+
+    _scrollDistance += _scrollSpeed * _scrollClock.TakeSeconds();
+    _isPlacementStale = true;
+}
+
+void RetroFuturaGUI::Text::applyScroll()
+{
+    if(0.0f == _scrollSpeed)
+        return;
+
+    f32 effectReach { _outlineWidth };
+
+    if(_glow.IsShown())
+        effectReach = std::max(effectReach, _glow.GetWidth());
+
+    if(_dropShadow.IsShown())
+        effectReach = std::max(effectReach, _dropShadow.GetBlur() + glm::length(_dropShadow.getShownOffset()));
+
+    const bool isVertical { TextFlow::Horizontal != _textFlow };
+    const glm::vec2 parentHalfSize { _parentSize * 0.5f };
+    const f32
+        ahead { (isVertical
+            ? _position.y + parentHalfSize.y - (_positionAligned.y - _textSpan.y)
+            : _positionAligned.x + _textSpan.x - (_position.x - parentHalfSize.x)) + effectReach },
+        behind { (isVertical
+            ? _positionAligned.y - (_position.y - parentHalfSize.y)
+            : _position.x + parentHalfSize.x - _positionAligned.x) + effectReach },
+        period { ahead + behind };
+
+    if(0.0f >= period)
+        return;
+
+    _scrollDistance = StepClock::Wrap(_scrollDistance + behind, 0.0f, period) - behind;
+
+    if(isVertical)
+        _positionAligned.y += _scrollDistance;
+    else
+        _positionAligned.x -= _scrollDistance;
 }
 
 void RetroFuturaGUI::Text::calculateTextSpan()

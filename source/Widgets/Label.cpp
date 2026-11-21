@@ -41,3 +41,13 @@ const RetroFuturaGUI::WidgetText& RetroFuturaGUI::Label::GetText() const
 {
     return _text;
 }
+
+void RetroFuturaGUI::Label::SetScrollSpeed(const f32 pixelsPerSecond)
+{
+    _text.GetElement().SetScrollSpeed(pixelsPerSecond);
+}
+
+f32 RetroFuturaGUI::Label::GetScrollSpeed() const
+{
+    return _text.GetElement().GetScrollSpeed();
+}

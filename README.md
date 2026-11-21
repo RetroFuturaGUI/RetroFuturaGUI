@@ -67,7 +67,7 @@ RetroFuturaGUI aims to break these barriers!
   - Text: any installed font family, weight and slant, sizes in pixels or points, alignment, padding, outline, vertical flow, color emoji, shaping and right-to-left scripts (see Text Renderer)
   - Transitions carry colors, corner radii, positions, sizes, rotations, opacity, border gaps and the effects' geometry to new values over time (see Animation)
 - Widgets
-  - Label: shows text
+  - Label: shows text; it can scroll it through like a ticker (SetScrollSpeed, pixels per second): a horizontal text to the left, a vertical one upward, the other way for a negative speed, coming back in on the far side once it has left, cut off at the label's edges
   - SeparatorLine: a line dividing content, with an optional caption set into it: its alignment places the gap (Left or Right SetTextEdgePadding from that end, Center in the middle), the gap stays on the line, and a caption longer than the line is cut at its ends, showing its start, middle or end as aligned. A caption flowing in columns (GetText().SetFlow) makes the line vertical: Left keeps the gap SetTextEdgePadding from the top, Right from the bottom, and the columns are centered across the line
   - Button: click, release, hover, mouse enter and leave actions (OnClick, OnRelease, WhileHover, OnMouseEnter, OnMouseLeave) and a text
   - CheckBox: a boolean value toggled by clicking, the Button's actions, optionally mirroring a bool owned elsewhere (EnableInheritedValue)
