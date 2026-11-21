@@ -259,7 +259,7 @@ namespace RetroFuturaGUI
         FlavorEffect& GetInnerGlow();
         const FlavorEffect& GetInnerGlow() const;
 
-        /// @brief Sets a background's image by its file path, a picture or an SVG; an empty path shows none
+        /// @brief Sets the part's image by its file path: a picture or an SVG for a background, a picture for a border or a text. an empty path shows none
         void SetImage(std::string_view path);
         const std::optional<std::string>& GetImage() const;
 

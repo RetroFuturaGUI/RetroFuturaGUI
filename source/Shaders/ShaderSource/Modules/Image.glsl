@@ -32,5 +32,6 @@ vec4 applyImage(vec4 color)
     if(uImagePremultiplied)
         image.rgb /= max(image.a, 1e-4); //straight again, as the rest of the plane is
 
-    return mix(image, color, color.a);
+    //The fill lies over the image, so a half transparent fill over an opaque image stays opaque.
+    return vec4(mix(image.rgb, color.rgb, color.a), color.a + image.a * (1.0 - color.a));
 }

@@ -16,6 +16,7 @@ void RetroFuturaGUI::Frame::Draw()
     shader.UseProgram();
     uploadTransform(shader);
     uploadFill(shader, 0);
+    uploadImage(shader, _scale);
     shader.SetUniformFloat("uBorderWidth", _borderWidth);
     shader.SetUniformInt("uBorderGapCount", static_cast<i32>(_borderGapCount));
 

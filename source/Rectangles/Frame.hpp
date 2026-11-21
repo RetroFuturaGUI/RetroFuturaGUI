@@ -28,7 +28,7 @@ namespace RetroFuturaGUI
         bool operator ==(const BorderGap&) const = default;
     };
 
-    /// @brief A rectangle's outline, such as a widget's border. It takes the fill, the corners, the glass and the raster,
+    /// @brief A rectangle's outline, such as a widget's border. It takes the fill, the corners, the glass, the raster and an image,
     ///        and gaps cut out of the outline.
     class Frame final : public IRectangle
     {
@@ -65,6 +65,10 @@ namespace RetroFuturaGUI
         using IRectangle::SetDotTransparencyTransfer;
         using IRectangle::SetRasterAnimationSpeed;
         using IRectangle::ResetRasterAnimation;
+
+    //Image, from IRectangle
+        using IRectangle::SetBackgroundImageTextureID;
+        using IRectangle::SetBackgroundImageFit;
 
         /// @brief Sets the width of the outline, in pixels.
         void SetBorderWidth(const f32 width);

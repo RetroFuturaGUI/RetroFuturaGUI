@@ -1,5 +1,6 @@
 #include "Border.hpp"
 #include "Background.hpp"
+#include "ResourceManager.hpp"
 #include <utility>
 
 RetroFuturaGUI::Border::Border(Projection* projection, BorderHooks hooks)
@@ -230,12 +231,47 @@ void RetroFuturaGUI::Border::SetWidth(const f32 borderWidth)
 
 bool RetroFuturaGUI::Border::resetPartSetting(const StyleSetting setting)
 {
+    if(StyleSetting::Image == setting)
+    {
+        _image.Reset();
+        setShader();
+        return true;
+    }
+
     if(StyleSetting::Width != setting)
         return false;
 
     _ownWidth.reset();
     resolveWidth();
     return true;
+}
+
+void RetroFuturaGUI::Border::SetImage(std::string_view imagePath)
+{
+    _image.Set(std::string(imagePath));
+    setShader();
+}
+
+void RetroFuturaGUI::Border::SetImageFit(const ImageFit fit)
+{
+    _shader._ImageFit.Set(fit);
+    setShader();
+}
+
+void RetroFuturaGUI::Border::loadImage(std::string_view imagePath)
+{
+    if(!_borderFrame)
+        return;
+
+    _borderImage = imagePath.empty() ? nullptr : ResourceManager::GetTexture(imagePath);
+
+    if(!_borderImage)
+    {
+        _borderFrame->SetBackgroundImageTextureID(0); //0 shows none, rather than a picture set before.
+        return;
+    }
+
+    _borderFrame->SetBackgroundImageTextureID(_borderImage->GetID());
 }
 
 void RetroFuturaGUI::Border::SetBuiltInWidth(const StyleKey&, const f32 borderWidth)
@@ -450,4 +486,8 @@ void RetroFuturaGUI::Border::setShader()
 
     _shader.Apply(*_borderFrame, getFlavors(), nullptr != _flavors, _stylePart);
     followStateRasterAnimationSpeed();
+
+    //The picture goes by its path. Loading it is the border's job, not its frame's
+    if(std::string* path { _image.Resolve(getFlavors(), nullptr != _flavors, _stylePart, std::string {}, [](const FlavorPart& style) -> const std::optional<std::string>& { return style.GetImage(); }) })
+        loadImage(*path);
 }

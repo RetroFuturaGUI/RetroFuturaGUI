@@ -5,10 +5,14 @@ uniform float uOpacity = 1.0; //Shader::OpacityScope's product, uploaded with ev
 #include "Modules/Raster.glsl"
 #include "Modules/BorderGap.glsl"
 #include "Modules/Glass.glsl"
+#include "Modules/Image.glsl"
 
-// Lays a fill color over the window behind the glass
+// Lays a fill color over what shows through it, nearest first: the frame's image, then the window behind the glass.
 vec4 overBackground(vec4 color)
 {
+    if((uDIP & BACKGROUND_IMAGE) != 0)
+        color = applyImage(color);
+
     if((uDIP & GLASS_EFFECT) == 0)
         return color;
 
@@ -44,6 +48,9 @@ void main()
 
 #ifdef FILL_SOLID
     vec4 finalColor = uColor; // no glass on a solid frame: the old border shader dropped it, so this keeps the look until that's decided
+
+    if((uDIP & BACKGROUND_IMAGE) != 0)
+        finalColor = applyImage(finalColor);
 #else
     vec4 finalColor = fillColor();
 #endif

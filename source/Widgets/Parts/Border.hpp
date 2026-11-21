@@ -9,6 +9,7 @@
 #include "GlowRectangle.hpp"
 #include "InnerGlowRectangle.hpp"
 #include "Projection.hpp"
+#include "Texture.hpp"
 #include "IWidgetDecoration.hpp"
 
 namespace RetroFuturaGUI
@@ -154,6 +155,12 @@ namespace RetroFuturaGUI
         /// @brief Sets sections of the border to skip drawing; see Frame::SetBorderGaps.
         void SetGaps(std::span<BorderGap> gaps);
 
+        /// @brief Shows a picture file (UTF-8: png, jpg, ...) on the border, laid over the whole widget so the outline shows its edge
+        void SetImage(std::string_view imagePath);
+
+        /// @brief Sets how the border's picture is laid over the widget: stretched (default), cropped, fitting into it or repeated
+        void SetImageFit(const ImageFit fit);
+
     private:
         /// @brief Draws the inner glow over the element as it draws now, if it is shown.
         void drawInnerGlow();
@@ -170,6 +177,9 @@ namespace RetroFuturaGUI
 
         /// @brief Takes the width through its layers; hands it to the frame and tells the owner when it changed
         void resolveWidth();
+
+        /// @brief Shows the picture at the path, or none for an empty path or one that doesn't load
+        void loadImage(std::string_view imagePath);
 
         /// @brief Draws the drop shadow of the element as it draws now, if the shadow is shown
         void drawShadow();
@@ -201,5 +211,7 @@ namespace RetroFuturaGUI
         std::optional<f32> _ownWidth {};
         f32 _builtInWidth { 0.0f }; //the frame's own until the widget sets one
         std::function<void()> _onWidthChange {};//Border.hpp, private:
+        Texture* _borderImage { nullptr };
+        LayeredSetting<std::string> _image {};
     };
 }
