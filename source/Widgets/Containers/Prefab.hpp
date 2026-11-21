@@ -5,16 +5,18 @@
 #include "IncludeHelper.hpp"
 #include "Lasagna.hpp"
 #include <memory>
+#include <string>
 #include <utility>
 #include <print>
 
 namespace RetroFuturaGUI
 {
-    /// @brief A group of widgets laid out in a Lasagna of its own, which builds, owns and parents them.
+    /// @brief A group of widgets in a root container of its own, which builds, owns and parents them. The root container is
+    ///        a Lasagna unless SetRootContainer gives it another one
     class Prefab final : public IWidget, public IContainer
     {
     public:
-        /// @brief Constructs a prefab and the Lasagna its children sit in.
+        /// @brief Constructs a prefab and a Lasagna as its root container, its fallback until SetRootContainer replaces it.
         /// @param axisDefinition The rows, columns and layers of the prefab's Lasagna. Falls back to a single full-size cell if invalid
         Prefab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, const AxisDefinition& axisDefinition = SingleCellAxis);
         Prefab() = delete;
@@ -24,13 +26,42 @@ namespace RetroFuturaGUI
         auto operator =(const Prefab&) = delete;
         auto operator =(Prefab&&) = delete;
         void Draw() override;
+
+        /// @brief Builds the prefab's root container, any container, in place of the one it has, which is destroyed with its
+        ///        widgets. It takes the prefab's size and position, and the prefab is its parent
+        /// @param containerName The root container's name, which its children's paths go through
+        /// @param args Constructor arguments after the parent window, such as a Lasagna's AxisDefinition
+        /// @return The new root container
+        /// @warning Call while building the prefab, before its widgets are added and before it draws
+        /// @bechaml internal
+        template<RootContainer T, typename... Args>
+        T* SetRootContainer(std::string_view containerName, Args&&... args)
+        {
+            const std::string name { containerName }; //some containers take their name as const std::string&
+            std::unique_ptr<T> container { std::make_unique<T>(name, _rootProjection, this, WidgetTypeID::Prefab, _parentWindow, std::forward<Args>(args)...) };
+            T* root { container.get() };
+            adoptRootContainer(std::move(container));
+            return root;
+        }
+
+        /// @brief Returns the root container.
+        IWidget* GetRootContainer() const;
+
+        /// @brief Returns the root container as T, or nullptr when it is of another kind.
+        template<RootContainer T>
+        T* GetRootContainer() const
+        {
+            return dynamic_cast<T*>(_rootContainer.get());
+        }
+
+    //A Lasagna root's tracks and cells. Without a Lasagna root these change nothing. Reach the root through GetRootContainer
         /// @brief Replaces the rows, columns and layers of the prefab's Lasagna, keeping every child in its cell and span. A child
         ///        reaching past the new last track is removed, destroyed at the start of the next Interact. An invalid definition
         ///        changes nothing
         /// @return The names of the children removed
         std::vector<std::string> SetAxisDefinition(const AxisDefinition& axisDefinition);
 
-        /// @brief Returns the rows, columns and layers of the prefab's Lasagna
+        /// @brief Returns the rows, columns and layers of the prefab's Lasagna, a single cell without one
         const AxisDefinition& GetAxisDefinition() const;
 
         /// @brief Replaces the column tracks, as SetAxisDefinition does with the rows and layers kept
@@ -48,32 +79,38 @@ namespace RetroFuturaGUI
         void ShowChildWidget(std::string_view name, const bool show);
         bool IsChildWidgetShown(std::string_view name) const;
 
-        /// @brief Returns the child with the given name, or nullptr when there is none or it isn't of type T.
+        /// @brief Returns the child of the prefab's Lasagna with the given name, or nullptr when there is none, it isn't of type T
+        ///        or the root container isn't a Lasagna.
         template<WidgetTypes T> T* GetChildWidget(std::string_view name) const
         {
-            if(!_lasagna)
+            Lasagna* lasagna { getLasagna() };
+
+            if(!lasagna)
                 return nullptr;
 
-            return _lasagna->GetWidget<T>(name);
+            return lasagna->GetWidget<T>(name);
         }
 
         /// @brief Builds a widget of type T in the prefab's Lasagna, which owns it and is its parent.
         /// @param args Extra constructor arguments
-        /// @return The attached widget, or nullptr if the prefab has no Lasagna, the name is already taken, or the target cell is out of range or occupied
+        /// @return The attached widget, or nullptr if the root container isn't a Lasagna, the name is already taken, or the target
+        ///         cell is out of range or occupied
         template<WidgetTypes T, typename... Args>
         T* AddWidget(std::string_view name, const CellPlacement& placement, Args&&... args)
         {
-            if(!_lasagna)
+            Lasagna* lasagna { getLasagna() };
+
+            if(!lasagna)
             {
-                std::println("ERROR::PREFAB::NO_LAYOUT::{}", name);
+                std::println("ERROR::PREFAB::ROOT_IS_NO_LASAGNA::{}::{}", _name, name);
                 return nullptr;
             }
 
-            return _lasagna->AddWidget<T>(name, placement, std::forward<Args>(args)...);
+            return lasagna->AddWidget<T>(name, placement, std::forward<Args>(args)...);
         }
 
         /// @brief Removes the child with the given name. It is destroyed at the start of the next Interact, so its own slot may remove it.
-        /// @return false when no child has that name.
+        /// @return false when no child has that name, or the root container isn't a Lasagna
         bool RemoveChildWidget(std::string_view name);
 
     protected:
@@ -87,6 +124,13 @@ namespace RetroFuturaGUI
         /// @brief Passes the frame's update on to every widget, hidden ones included.
         void update() override;
 
-        std::unique_ptr<Lasagna> _lasagna { nullptr };
+        /// @brief Takes the root container in place of the one before, laid out at the prefab's size and position
+        void adoptRootContainer(std::unique_ptr<IWidget> container);
+
+        /// @brief Returns the root container while it is a Lasagna, else nullptr
+        Lasagna* getLasagna() const;
+
+        Projection* _rootProjection { nullptr }; //the projection the root container draws with, as the prefab was given it
+        std::unique_ptr<IWidget> _rootContainer { nullptr };
     };
 }
