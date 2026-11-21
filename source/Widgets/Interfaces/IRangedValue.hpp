@@ -54,6 +54,14 @@ namespace RetroFuturaGUI
         /// @brief Sets which end of the track holds the minimum value
         void SetTrackDirection(const TrackDirection direction);
 
+        /// @brief Sets the room, in pixels, between the border's inner edge and what the widget draws inside it. Its graph, bars,
+        ///        lines and indicator, on every side. 0 (the default) lets them reach the border. A negative value counts as 0.
+        ///        Unlike the padding of the cell the widget sits in, it leaves the background and the border where they are
+        void SetInnerPadding(const f32 padding);
+
+        /// @brief Returns the room between the border's inner edge and what the widget draws inside it, in pixels
+        f32 GetInnerPadding() const;
+
         Background& GetBackground();
         const Background& GetBackground() const;
         Border& GetBorder();
@@ -95,6 +103,11 @@ namespace RetroFuturaGUI
 
         /// @brief The rectangle the values are laid out along.
         const Background* getTrack() const { return &_background; }
+
+        /// @brief Returns the size of the area the contents are laid out in, along the track's own axes (x along its length).
+        ///        The widget less the border's width and the inner padding on every side. Measured from the border, which always
+        ///        spans the whole widget, so a border gap that shrinks the background doesn't shrink it twice
+        glm::vec2 getContentSize() const;
 
         /// @brief The rotation the orientation gives the track. None for Horizontal. A quarter turn counter-clockwise for
         ///        Vertical. The widget's own rotation is in its frame
@@ -237,7 +250,9 @@ namespace RetroFuturaGUI
 
         // Settings
         Orientation _orientation { Orientation::Horizontal };
-        f32 _laidOutBorderWidth { -1.0f }; //the border width the indicator and the graph were last fitted inside
+        f32
+            _laidOutBorderWidth { -1.0f }, //the border width the indicator and the graph were last fitted inside
+            _innerPadding { 0.0f }; //between the border's inner edge and the contents, on every side
         TrackDirection _trackDirection { TrackDirection::Normal };
         glm::i32vec2 _previousIndicatorPosition { glm::i32vec2(0) };
 

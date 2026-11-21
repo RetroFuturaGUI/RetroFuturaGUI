@@ -129,8 +129,9 @@ void RetroFuturaGUI::LineDiagram::alignElementsToTrack()
     if(!track)
         return;
 
-    const f32 inset { ( _border.GetWidth() * 2.0f) + _lineThickness + _hoverThicknessIncrease };
-    _plotSize = (glm::max)(track->GetSize() - glm::vec2(inset), glm::vec2(0.0f)); // parenthesized: glfw3native.h brings in windows.h and its max macro
+    //Inside the border and the inner padding, and half the thickest line further on every side, so no line reaches past them
+    const f32 lineInset { _lineThickness + _hoverThicknessIncrease };
+    _plotSize = (glm::max)(getContentSize() - glm::vec2(lineInset), glm::vec2(0.0f)); // parenthesized: glfw3native.h brings in windows.h and its max macro
 
     for(uSize lineIndex = 0; lineIndex < _lines.size(); ++lineIndex)
         alignLine(lineIndex, *track);

@@ -99,6 +99,24 @@ void RetroFuturaGUI::IRangedValue::SetTrackDirection(const TrackDirection direct
     alignElementsToTrack();
 }
 
+void RetroFuturaGUI::IRangedValue::SetInnerPadding(const f32 padding)
+{
+    _innerPadding = glm::max(padding, 0.0f);
+    setIndicatorSize();
+    alignElementsToTrack();
+}
+
+f32 RetroFuturaGUI::IRangedValue::GetInnerPadding() const
+{
+    return _innerPadding;
+}
+
+glm::vec2 RetroFuturaGUI::IRangedValue::getContentSize() const
+{
+    const f32 inset { (_border.GetWidth() + _innerPadding) * 2.0f };
+    return glm::max(_border.GetSize() - glm::vec2(inset), glm::vec2(0.0f));
+}
+
 glm::vec3 RetroFuturaGUI::IRangedValue::orientedRotation() const
 {
     return _orientation == Orientation::Vertical ? glm::vec3(0.0f, 0.0f, 90.0f) : glm::vec3(0.0f);
@@ -210,8 +228,7 @@ void RetroFuturaGUI::IRangedValue::setIndicatorPosition(const f32 trackFraction)
         return;
 
     const f32
-        borderInset { _border.GetWidth() * 2.0f },
-        trackLength { glm::max(track->GetSize().x - borderInset, 0.0f) },
+        trackLength { getContentSize().x },
         indicatorLength { _indicator.GetDrawnSize().x },
         travelRange { 0.0f < trackLength - indicatorLength ? trackLength - indicatorLength : 0.0f },
         indicatorSliderPosition { indicatorLength * 0.5f + trackFraction * travelRange };
@@ -243,11 +260,11 @@ void RetroFuturaGUI::IRangedValue::setGraphSize(const f32 trackFraction)
     if(!track)
         return;
 
-    //Inside the border, as the indicator: the frame is drawn inward from the track's edges
+    //Inside the border and the inner padding, as the indicator
+    const glm::vec2 contentSize { getContentSize() };
     const f32
-        borderInset { _border.GetWidth() * 2.0f },
-        trackWidth { glm::max(track->GetSize().x - borderInset, 0.0f) },
-        trackHeight { glm::max(track->GetSize().y - borderInset, 0.0f) },
+        trackWidth { contentSize.x },
+        trackHeight { contentSize.y },
         graphWidth { trackWidth * trackFraction },
         thickness { _graph.GetWidth() },
         graphHeight { 0.0f < thickness ? (thickness < trackHeight ? thickness : trackHeight) : trackHeight };
@@ -265,10 +282,10 @@ void RetroFuturaGUI::IRangedValue::setGraphPosition(const f32 trackFraction)
     setGraphSize(trackFraction);
 
     const f32
-        trackWidth { glm::max(track->GetSize().x - _border.GetWidth() * 2.0f, 0.0f) },
+        trackWidth { getContentSize().x },
         graphWidth { _graph.GetSize().x };
 
-    // The graph always grows along the track's local x-axis, anchored to its left edge inside the border.
+    // The graph always grows along the track's local x-axis, anchored to its left edge inside the border and the inner padding.
     const glm::vec2 localOffset(graphWidth * 0.5f - trackWidth * 0.5f, 0.0f);
     const f32 radians = glm::radians(track->GetRotation().z);
     const glm::vec2 rotatedOffset
@@ -312,15 +329,11 @@ void RetroFuturaGUI::IRangedValue::drawGraph()
 
 void RetroFuturaGUI::IRangedValue::setIndicatorSize()
 {
-    // The border shader insets the frame uBorderWidth inward from every edge, inside the track's own bounds,
-    // so the area the indicator can occupy without painting over it is the track shrunk by that much per side.
-    const glm::vec2 trackSize { _background.GetSize() };
+    // The indicator may fill the content area, inside the border and the inner padding, without painting over the frame
     _laidOutBorderWidth = _border.GetWidth();
-    const f32 borderInset { _border.GetWidth() * 2.0f };
-    const glm::vec2 innerSize { glm::max(trackSize.x - borderInset, 0.0f), glm::max(trackSize.y - borderInset, 0.0f) };
 
     //Both axes are the track's own - x along its length, y across its thickness - and the indicator carries the track's rotation.
-    _indicator.Fit(innerSize);
+    _indicator.Fit(getContentSize());
 }
 void RetroFuturaGUI::IRangedValue::followBorderWidth()
 {

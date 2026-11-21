@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "9dfc588116bc6273111f39bd9288b49ce5092305e0e4b3b1215c42f572247492",
+    "headersHash": "b4074c8c26b7b67f722748a2f97ae6b9b6ca6092f1a4d0114b7d20e3fa4a8953",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -6610,6 +6610,17 @@
                         ]
                     }
                 ],
+                "InnerPadding": [
+                    {
+                        "call": "SetInnerPadding",
+                        "params": [
+                            {
+                                "name": "padding",
+                                "type": "f32"
+                            }
+                        ]
+                    }
+                ],
                 "Invalid": [
                     {
                         "call": "SetInvalid",
@@ -7822,6 +7833,17 @@
                             {
                                 "name": "emitSignal",
                                 "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "InnerPadding": [
+                    {
+                        "call": "SetInnerPadding",
+                        "params": [
+                            {
+                                "name": "padding",
+                                "type": "f32"
                             }
                         ]
                     }
@@ -9066,6 +9088,17 @@
                             {
                                 "name": "emitSignal",
                                 "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "InnerPadding": [
+                    {
+                        "call": "SetInnerPadding",
+                        "params": [
+                            {
+                                "name": "padding",
+                                "type": "f32"
                             }
                         ]
                     }
@@ -10397,6 +10430,17 @@
                             {
                                 "name": "emitSignal",
                                 "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "InnerPadding": [
+                    {
+                        "call": "SetInnerPadding",
+                        "params": [
+                            {
+                                "name": "padding",
+                                "type": "f32"
                             }
                         ]
                     }

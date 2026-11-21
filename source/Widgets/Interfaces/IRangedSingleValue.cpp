@@ -154,8 +154,7 @@ void RetroFuturaGUI::IRangedSingleValue::setValueFromMousePosition(const glm::ve
 
     // Must match the span setIndicatorPosition places the indicator across, or the cursor drifts from it mid-drag.
     const f32
-        borderInset { _border.GetWidth() * 2.0f },
-        trackLength { glm::max(track->GetSize().x - borderInset, 0.0f) },
+        trackLength { getContentSize().x },
         indicatorLength { _indicator.GetDrawnSize().x },
         travelRange { 0.0f < trackLength - indicatorLength ? trackLength - indicatorLength : 0.0f },
         trackNearEdge { -trackLength * 0.5f },
