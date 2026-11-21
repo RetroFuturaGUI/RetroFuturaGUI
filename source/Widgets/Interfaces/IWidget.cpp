@@ -769,6 +769,7 @@ void RetroFuturaGUI::IWidget::restyleParts()
     _styleGeneration = StylingManager::GetGeneration();
     resolveTransitions();
     resolveBorderGap();
+    resolveWidgetSettings();
 
     for(IWidgetDecoration* part : _styledSubParts)
         part->restyle();
@@ -867,6 +868,7 @@ void RetroFuturaGUI::IWidget::followFlavors()
     _styleGeneration = StylingManager::GetGeneration();
     resolveTransitions();
     resolveBorderGap();
+    resolveWidgetSettings();
 }
 
 void RetroFuturaGUI::IWidget::resolveTransitions()

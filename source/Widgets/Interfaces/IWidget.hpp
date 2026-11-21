@@ -283,6 +283,10 @@ namespace RetroFuturaGUI
         /// @brief The widget's own per-frame work. A container calls its widgets' Update here, hidden ones included.
         virtual void update() {}
 
+        /// @brief Takes the settings a widget type adds of its own through its flavors again. Its own value, else its first
+        ///        flavor's, else the built-in one. Called whenever its flavors or a flavor changed, like the border gap
+        virtual void resolveWidgetSettings() {}
+
         /// @brief Has the given elements follow this widget's transitions. Only for elements drawn once per frame: one drawn
         ///        again with other colors, like a Table's shared cell checkbox, would restart its transition at every draw.
         void useTransitions(std::initializer_list<FillStyle*> elements);

@@ -943,6 +943,38 @@ namespace RetroFuturaGUI
         void ResetBorderGap();
         const std::optional<glm::vec4>& GetBorderGap() const;
 
+        /// @brief Sets the room between the border and the contents of every Slider, ProgressBar, Histogram and LineDiagram
+        ///        with the flavor, in pixels. See IRangedValue::SetInnerPadding.
+        void SetInnerPadding(const f32 padding);
+
+        /// @brief Leaves the inner padding unset, so it comes from further down.
+        void ResetInnerPadding();
+        const std::optional<f32>& GetInnerPadding() const;
+
+        /// @brief Sets how fast every Label with the flavor scrolls its text, in pixels per second. See Label::SetScrollSpeed.
+        void SetScrollSpeed(const f32 pixelsPerSecond);
+
+        /// @brief Leaves the scroll speed unset, so it comes from further down.
+        void ResetScrollSpeed();
+        const std::optional<f32>& GetScrollSpeed() const;
+
+        /// @brief Sets whether every Label with the flavor repeats its scrolling text behind itself. See Label::EnableScrollRepeat.
+        /// @bechaml setter
+        /// @bechaml name ScrollRepeat
+        void EnableScrollRepeat(const bool enable);
+
+        /// @brief Leaves the scroll repeat unset, so it comes from further down.
+        void ResetScrollRepeat();
+        const std::optional<bool>& GetScrollRepeat() const;
+
+        /// @brief Sets the room between the repeats of every Label's scrolling text with the flavor, in pixels. See
+        ///        Label::SetScrollRepeatGap.
+        void SetScrollRepeatGap(const f32 gap);
+
+        /// @brief Leaves the scroll repeat gap unset, so it comes from further down.
+        void ResetScrollRepeatGap();
+        const std::optional<f32>& GetScrollRepeatGap() const;
+
     private:
         FlavorPart
             _background {},
@@ -950,6 +982,11 @@ namespace RetroFuturaGUI
             _text {};
         TransitionSettings _transitions {};
         std::optional<glm::vec4> _borderGap {};
+        std::optional<f32>
+            _innerPadding {},
+            _scrollSpeed {},
+            _scrollRepeatGap {};
+        std::optional<bool> _scrollRepeat {};
         std::unique_ptr<FlavorBox> _indicator {};
         std::unique_ptr<FlavorPart> _graph {};
         std::unique_ptr<FlavorList> _list {};

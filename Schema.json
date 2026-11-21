@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "f8b364d1118683fbf1cb19c411c5b8b527daf0bf4c946d749fa8fe1b52d05947",
+    "headersHash": "3585de0075f3c68d2b8cd881c361f30bffc39169be5189eebc63b072079e8858",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -4657,6 +4657,17 @@
                             {
                                 "name": "gap",
                                 "type": "glm::vec4"
+                            }
+                        ]
+                    }
+                ],
+                "InnerPadding": [
+                    {
+                        "call": "SetInnerPadding",
+                        "params": [
+                            {
+                                "name": "padding",
+                                "type": "f32"
                             }
                         ]
                     }

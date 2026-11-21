@@ -101,7 +101,25 @@ void RetroFuturaGUI::IRangedValue::SetTrackDirection(const TrackDirection direct
 
 void RetroFuturaGUI::IRangedValue::SetInnerPadding(const f32 padding)
 {
-    _innerPadding = glm::max(padding, 0.0f);
+    _ownInnerPadding = padding;
+    resolveWidgetSettings();
+}
+
+void RetroFuturaGUI::IRangedValue::ResetInnerPadding()
+{
+    _ownInnerPadding.reset();
+    resolveWidgetSettings();
+}
+
+void RetroFuturaGUI::IRangedValue::resolveWidgetSettings()
+{
+    const std::optional<f32> padding { _ownInnerPadding ? _ownInnerPadding : StylingManager::FindFirst<std::optional<f32>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<f32>& { return flavor.GetInnerPadding(); }) };
+    const f32 shownPadding { glm::max(padding.value_or(0.0f), 0.0f) };
+
+    if(shownPadding == _innerPadding)
+        return;
+
+    _innerPadding = shownPadding;
     setIndicatorSize();
     alignElementsToTrack();
 }

@@ -1282,6 +1282,74 @@ const std::optional<glm::vec4>& RetroFuturaGUI::Flavor::GetBorderGap() const
     return _borderGap;
 }
 
+void RetroFuturaGUI::Flavor::SetInnerPadding(const f32 padding)
+{
+    _innerPadding = padding;
+    StylingManager::markChanged();
+}
+
+void RetroFuturaGUI::Flavor::ResetInnerPadding()
+{
+    _innerPadding.reset();
+    StylingManager::markChanged();
+}
+
+const std::optional<f32>& RetroFuturaGUI::Flavor::GetInnerPadding() const
+{
+    return _innerPadding;
+}
+
+void RetroFuturaGUI::Flavor::SetScrollSpeed(const f32 pixelsPerSecond)
+{
+    _scrollSpeed = pixelsPerSecond;
+    StylingManager::markChanged();
+}
+
+void RetroFuturaGUI::Flavor::ResetScrollSpeed()
+{
+    _scrollSpeed.reset();
+    StylingManager::markChanged();
+}
+
+const std::optional<f32>& RetroFuturaGUI::Flavor::GetScrollSpeed() const
+{
+    return _scrollSpeed;
+}
+
+void RetroFuturaGUI::Flavor::EnableScrollRepeat(const bool enable)
+{
+    _scrollRepeat = enable;
+    StylingManager::markChanged();
+}
+
+void RetroFuturaGUI::Flavor::ResetScrollRepeat()
+{
+    _scrollRepeat.reset();
+    StylingManager::markChanged();
+}
+
+const std::optional<bool>& RetroFuturaGUI::Flavor::GetScrollRepeat() const
+{
+    return _scrollRepeat;
+}
+
+void RetroFuturaGUI::Flavor::SetScrollRepeatGap(const f32 gap)
+{
+    _scrollRepeatGap = gap;
+    StylingManager::markChanged();
+}
+
+void RetroFuturaGUI::Flavor::ResetScrollRepeatGap()
+{
+    _scrollRepeatGap.reset();
+    StylingManager::markChanged();
+}
+
+const std::optional<f32>& RetroFuturaGUI::Flavor::GetScrollRepeatGap() const
+{
+    return _scrollRepeatGap;
+}
+
 RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorBox::GetBackground()
 {
     return _background;

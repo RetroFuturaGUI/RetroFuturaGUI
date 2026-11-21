@@ -56,8 +56,12 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the room, in pixels, between the border's inner edge and what the widget draws inside it. Its graph, bars,
         ///        lines and indicator, on every side. 0 (the default) lets them reach the border. A negative value counts as 0.
-        ///        Unlike the padding of the cell the widget sits in, it leaves the background and the border where they are
+        ///        Unlike the padding of the cell the widget sits in, it leaves the background and the border where they are.
+        ///        The padding set wins over the widget's flavors' (Flavor::SetInnerPadding)
         void SetInnerPadding(const f32 padding);
+
+        /// @brief Leaves the inner padding to the widget's flavors. Without one it is 0 again
+        void ResetInnerPadding();
 
         /// @brief Returns the room between the border's inner edge and what the widget draws inside it, in pixels
         f32 GetInnerPadding() const;
@@ -253,6 +257,7 @@ namespace RetroFuturaGUI
         f32
             _laidOutBorderWidth { -1.0f }, //the border width the indicator and the graph were last fitted inside
             _innerPadding { 0.0f }; //between the border's inner edge and the contents, on every side
+        std::optional<f32> _ownInnerPadding {}; //what the widget sets itself, which wins over its flavors.
         TrackDirection _trackDirection { TrackDirection::Normal };
         glm::i32vec2 _previousIndicatorPosition { glm::i32vec2(0) };
 
@@ -264,6 +269,9 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the size
         void applySize(const glm::vec3& size) override final;
+
+        /// @brief Shows the widget's own inner padding, else its flavors', else none, and lays the contents out again when it changed
+        void resolveWidgetSettings() override;
 
     private:
         void setIndicatorSize();
