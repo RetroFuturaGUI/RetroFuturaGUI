@@ -3,6 +3,7 @@
 #include <SheenBidi/SheenBidi.h>
 #include <algorithm>
 #include <array>
+#include <cmath>
 
 RetroFuturaGUI::Text::Text(Projection* projection)
     : _projection(*projection)
@@ -57,6 +58,21 @@ void RetroFuturaGUI::Text::Draw()
     advanceScroll();
     layOut();
 
+    //A repeating scroll draws the text again a period further along its flow, for every repeat reaching into the box
+    const glm::vec2 laidOutPosition { _positionAligned };
+    const glm::ivec2 copies { getScrollCopies() };
+
+    for(i32 copy { copies.x }; copies.y >= copy; ++copy)
+    {
+        placeScrollCopy(laidOutPosition, copy);
+        drawLayers();
+    }
+
+    placeScrollCopy(laidOutPosition, 0); //back where it was laid out, which the caret and the measuring read
+}
+
+void RetroFuturaGUI::Text::drawLayers()
+{
     //The text's layers lie a hair apart, closer than the depth buffer tells apart once the text is tilted, so they draw in
     //order without writing depth. The glyphs and the outline write it afterwards, so what is drawn later still meets them
     GLboolean writesDepth { GL_TRUE };
@@ -263,8 +279,8 @@ void RetroFuturaGUI::Text::uploadPlacement(Shader& shader, const glm::mat4& tran
 
     //Glyphs are cut at the parent's edges by the shader, in the text's own space, so moving or scrolling the text doesn't
     //build its mesh again.
-    const glm::vec2 clipMin { glm::vec2(_position) - _parentSize * 0.5f - _positionAligned };
-    shader.SetUniformVec4("uTextClip", glm::vec4(clipMin, clipMin + _parentSize));
+    const glm::vec4 clipBox { getClipBox() };
+    shader.SetUniformVec4("uTextClip", glm::vec4(glm::vec2(clipBox) - _positionAligned, glm::vec2(clipBox.z, clipBox.w) - _positionAligned));
 
     //The fill, the raster and the fog run across the whole span, whose top is the font's ascender above the first baseline, or for columns the placed position itself
     shader.SetUniformVec2("uScale", glm::max(_textSpan, glm::vec2(1.0f)));
@@ -435,6 +451,36 @@ void RetroFuturaGUI::Text::SetScrollSpeed(const f32 pixelsPerSecond)
 f32 RetroFuturaGUI::Text::GetScrollSpeed() const
 {
     return _scrollSpeed;
+}
+
+void RetroFuturaGUI::Text::EnableScrollRepeat(const bool enable)
+{
+    if(_isScrollRepeatEnabled == enable)
+        return;
+
+    _isScrollRepeatEnabled = enable;
+    _isPlacementStale = true;
+}
+
+bool RetroFuturaGUI::Text::IsScrollRepeatEnabled() const
+{
+    return _isScrollRepeatEnabled;
+}
+
+void RetroFuturaGUI::Text::SetScrollRepeatGap(const f32 gap)
+{
+    const f32 clampedGap { std::max(gap, 0.0f) };
+
+    if(_scrollRepeatGap == clampedGap)
+        return;
+
+    _scrollRepeatGap = clampedGap;
+    _isPlacementStale = true;
+}
+
+f32 RetroFuturaGUI::Text::GetScrollRepeatGap() const
+{
+    return _scrollRepeatGap;
 }
 
 void RetroFuturaGUI::Text::SetFontFamily(std::string_view fontFamily, const f32 size, const FontSizeUnit sizeUnit, PlatformBridge::Fonts::Slant slant, PlatformBridge::Fonts::Weight weight)
@@ -1041,34 +1087,103 @@ void RetroFuturaGUI::Text::applyScroll()
     if(0.0f == _scrollSpeed)
         return;
 
-    f32 effectReach { _outlineWidth };
+    if(_isScrollRepeatEnabled)
+    {
+        _scrollDistance = StepClock::Wrap(_scrollDistance, 0.0f, getScrollPeriod());
+    }
+    else
+    {
+        const ScrollAxis axis { getScrollAxis() };
+        const f32
+            ahead { axis._Start + axis._Length + axis._Reach - axis._NearEdge },
+            behind { axis._FarEdge + axis._Reach - axis._Start },
+            period { ahead + behind };
 
-    if(_glow.IsShown())
-        effectReach = std::max(effectReach, _glow.GetWidth());
+        if(0.0f >= period)
+            return;
 
-    if(_dropShadow.IsShown())
-        effectReach = std::max(effectReach, _dropShadow.GetBlur() + glm::length(_dropShadow.getShownOffset()));
+        _scrollDistance = StepClock::Wrap(_scrollDistance + behind, 0.0f, period) - behind;
+    }
 
-    const bool isVertical { TextFlow::Horizontal != _textFlow };
-    const glm::vec2 parentHalfSize { _parentSize * 0.5f };
-    const f32
-        ahead { (isVertical
-            ? _position.y + parentHalfSize.y - (_positionAligned.y - _textSpan.y)
-            : _positionAligned.x + _textSpan.x - (_position.x - parentHalfSize.x)) + effectReach },
-        behind { (isVertical
-            ? _positionAligned.y - (_position.y - parentHalfSize.y)
-            : _position.x + parentHalfSize.x - _positionAligned.x) + effectReach },
-        period { ahead + behind };
-
-    if(0.0f >= period)
-        return;
-
-    _scrollDistance = StepClock::Wrap(_scrollDistance + behind, 0.0f, period) - behind;
-
-    if(isVertical)
+    if(TextFlow::Horizontal != _textFlow)
         _positionAligned.y += _scrollDistance;
     else
         _positionAligned.x -= _scrollDistance;
+}
+
+RetroFuturaGUI::Text::ScrollAxis RetroFuturaGUI::Text::getScrollAxis() const
+{
+    f32 reach { _outlineWidth };
+
+    if(_glow.IsShown())
+        reach = std::max(reach, _glow.GetWidth());
+
+    if(_dropShadow.IsShown())
+        reach = std::max(reach, _dropShadow.GetBlur() + glm::length(_dropShadow.getShownOffset()));
+
+    const glm::vec4 clipBox { getClipBox() };
+    const bool isVertical { TextFlow::Horizontal != _textFlow };
+
+    return ScrollAxis
+    {
+        ._Start = isVertical ? -_positionAligned.y : _positionAligned.x,
+        ._Length = isVertical ? _textSpan.y : _textSpan.x,
+        ._NearEdge = isVertical ? -clipBox.w : clipBox.x,
+        ._FarEdge = isVertical ? -clipBox.y : clipBox.z,
+        ._Reach = reach
+    };
+}
+
+f32 RetroFuturaGUI::Text::getScrollPeriod() const
+{
+    const f32 length { TextFlow::Horizontal != _textFlow ? _textSpan.y : _textSpan.x };
+    return std::max(length + _scrollRepeatGap, 1.0f); //at least a pixel, so an empty text doesn't repeat endlessly.
+}
+
+glm::ivec2 RetroFuturaGUI::Text::getScrollCopies() const
+{
+    if(0.0f == _scrollSpeed || !_isScrollRepeatEnabled)
+        return glm::ivec2(0);
+
+    //Every repeat whose end, effects included, lies past the near edge and whose start lies before the far edge.
+    const ScrollAxis axis { getScrollAxis() };
+    const f32 period { getScrollPeriod() };
+    const i32
+        first { static_cast<i32>(std::floor((axis._NearEdge - axis._Reach - axis._Length - axis._Start) / period)) + 1 },
+        last { static_cast<i32>(std::ceil((axis._FarEdge + axis._Reach - axis._Start) / period)) - 1 };
+
+    return glm::ivec2(first, std::min(last, first + _maxScrollCopyCount - 1));
+}
+
+void RetroFuturaGUI::Text::placeScrollCopy(const glm::vec2& laidOutPosition, const i32 copy)
+{
+    const f32 along { static_cast<f32>(copy) * getScrollPeriod() };
+    _positionAligned = laidOutPosition + (TextFlow::Horizontal != _textFlow ? glm::vec2(0.0f, -along) : glm::vec2(along, 0.0f));
+    _translationMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(_positionAligned, _position.z));
+}
+
+glm::vec4 RetroFuturaGUI::Text::getClipBox() const
+{
+    const glm::vec2 halfSize { _parentSize * 0.5f };
+    glm::vec4 clipBox { glm::vec2(_position) - halfSize, glm::vec2(_position) + halfSize };
+
+    if(0.0f == _scrollSpeed)
+        return clipBox;
+
+    if(TextFlow::Horizontal != _textFlow)
+    {
+        const f32 inset { std::min(_textPadding, halfSize.y) };
+        clipBox.y += inset;
+        clipBox.w -= inset;
+    }
+    else
+    {
+        const f32 inset { std::min(_textPadding, halfSize.x) };
+        clipBox.x += inset;
+        clipBox.z -= inset;
+    }
+
+    return clipBox;
 }
 
 void RetroFuturaGUI::Text::calculateTextSpan()

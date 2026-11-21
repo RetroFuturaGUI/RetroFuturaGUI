@@ -142,6 +142,20 @@ namespace RetroFuturaGUI
         /// @brief Returns how fast the text moves along its flow on its own, in pixels per second
         f32 GetScrollSpeed() const;
 
+        /// @brief Sets whether a scrolling text repeats. Tt is drawn again behind itself along the flow, SetScrollRepeatGap
+        ///        after its end, so the box never runs empty. Off by default. It leaves the box wholly before it comes back
+        void EnableScrollRepeat(const bool enable);
+
+        /// @brief Returns whether a scrolling text repeats behind itself.
+        bool IsScrollRepeatEnabled() const;
+
+        /// @brief Sets the room, in pixels, between the end of a repeating text and the start of its next repeat. 0 by default.
+        ///        A negative value counts as 0.
+        void SetScrollRepeatGap(const f32 gap);
+
+        /// @brief Returns the room between the end of a repeating text and the start of its next repeat, in pixels
+        f32 GetScrollRepeatGap() const;
+
         /// @brief Returns the glyph size. The font size in pixels, unless SetSize scaled the glyphs
         f32 GetGlyphSize() const;
 
@@ -297,6 +311,35 @@ namespace RetroFuturaGUI
         /// @brief Wraps the scroll distance into the stretch from entering the parent's box to having left it, and moves the
         ///        aligned position by it along the flow. Called by alignPosition, before the hand-set scroll offset
         void applyScroll();
+
+        /// @brief Where the text lies along its flow and the edges it scrolls through, measured from where the flow starts.
+        ///        Rightward from a horizontal text's left edge, downward from a vertical text's top edge
+        struct ScrollAxis
+        {
+            f32
+                _Start { 0.0f },
+                _Length { 0.0f },
+                _NearEdge { 0.0f },
+                _FarEdge { 0.0f },
+                _Reach { 0.0f }; //how far the outline, the glow and the shadow reach past the glyphs
+        };
+
+        /// @brief Returns where the text lies now along its flow, and the clip box's edges it scrolls through
+        ScrollAxis getScrollAxis() const;
+
+        /// @brief Returns the distance from one repeat of a scrolling text to the next. Its length along the flow and the gap
+        f32 getScrollPeriod() const;
+
+        /// @brief Returns the first and the last repeat, counted from the text itself, that reach into the clip box. Just the
+        ///        text itself while it doesn't repeat
+        glm::ivec2 getScrollCopies() const;
+
+        /// @brief Places the text the given number of repeats further along its flow from where it was laid out
+        void placeScrollCopy(const glm::vec2& laidOutPosition, const i32 copy);
+
+        /// @brief Returns the box the text is cut off at, in window coordinates (left, bottom, right, top). The parent's box,
+        ///        while it scrolls brought in by the padding at the edges it runs through, so it stays clear of a border there
+        glm::vec4 getClipBox() const;
         void calculateTextSpan();
 
         /// @brief Brings the layout up to date with what the setters changed. Shapes the lines, places the text and builds
@@ -344,6 +387,10 @@ namespace RetroFuturaGUI
         /// @brief Uses the shader and uploads where the text is and the span its fill runs across
         void uploadPlacement(Shader& shader, const glm::mat4& translation) const;
         static void drawMesh(Shader& shader, GlyphMesh* mesh);
+
+        /// @brief Draws the shadow, the glow, the outline, the glyphs and the inner glow where the text is placed now, then
+        ///        writes their depth
+        void drawLayers();
         void drawGlyphs();
 
         /// @brief Writes the depth of the glyphs and the outline, which draw without writing it
@@ -405,7 +452,10 @@ namespace RetroFuturaGUI
         f32 _scrollOffset { 0.0f };
         f32
             _scrollSpeed { 0.0f }, //pixels per second
-            _scrollDistance { 0.0f }; //how far the scroll moved the text from its aligned place
+            _scrollDistance { 0.0f }, //how far the scroll moved the text from its aligned place
+            _scrollRepeatGap { 0.0f }; //pixels between a repeating text's end and its next repeat
+        bool _isScrollRepeatEnabled { false };
+        static constexpr i32 _maxScrollCopyCount { 256 }; //repeats drawn at most, so a tiny text in a huge box stays cheap
         StepClock _scrollClock {}; //the time between draws, which the scroll moves on by
         bool _isSpanStale { false }, //the text, the font, the size, the flow, the wrapping or the letter spacing changed: the lines are shaped again
             _isMeshStale { false }, //the outline or an effect changed: the glyphs' quads are built again

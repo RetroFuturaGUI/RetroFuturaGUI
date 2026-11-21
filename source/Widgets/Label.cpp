@@ -1,4 +1,5 @@
 #include "Label.hpp"
+#include "StylingManager.hpp"
 
 RetroFuturaGUI::Label::Label(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
@@ -44,10 +45,64 @@ const RetroFuturaGUI::WidgetText& RetroFuturaGUI::Label::GetText() const
 
 void RetroFuturaGUI::Label::SetScrollSpeed(const f32 pixelsPerSecond)
 {
-    _text.GetElement().SetScrollSpeed(pixelsPerSecond);
+    _ownScrollSpeed = pixelsPerSecond;
+    resolveWidgetSettings();
+}
+
+void RetroFuturaGUI::Label::ResetScrollSpeed()
+{
+    _ownScrollSpeed.reset();
+    resolveWidgetSettings();
 }
 
 f32 RetroFuturaGUI::Label::GetScrollSpeed() const
 {
     return _text.GetElement().GetScrollSpeed();
+}
+
+void RetroFuturaGUI::Label::EnableScrollRepeat(const bool enable)
+{
+    _ownScrollRepeat = enable;
+    resolveWidgetSettings();
+}
+
+void RetroFuturaGUI::Label::ResetScrollRepeat()
+{
+    _ownScrollRepeat.reset();
+    resolveWidgetSettings();
+}
+
+bool RetroFuturaGUI::Label::IsScrollRepeatEnabled() const
+{
+    return _text.GetElement().IsScrollRepeatEnabled();
+}
+
+void RetroFuturaGUI::Label::SetScrollRepeatGap(const f32 gap)
+{
+    _ownScrollRepeatGap = gap;
+    resolveWidgetSettings();
+}
+
+void RetroFuturaGUI::Label::ResetScrollRepeatGap()
+{
+    _ownScrollRepeatGap.reset();
+    resolveWidgetSettings();
+}
+
+f32 RetroFuturaGUI::Label::GetScrollRepeatGap() const
+{
+    return _text.GetElement().GetScrollRepeatGap();
+}
+
+void RetroFuturaGUI::Label::resolveWidgetSettings()
+{
+    const std::optional<f32>
+        speed { _ownScrollSpeed ? _ownScrollSpeed : StylingManager::FindFirst<std::optional<f32>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<f32>& { return flavor.GetScrollSpeed(); }) },
+        gap { _ownScrollRepeatGap ? _ownScrollRepeatGap : StylingManager::FindFirst<std::optional<f32>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<f32>& { return flavor.GetScrollRepeatGap(); }) };
+    const std::optional<bool> repeat { _ownScrollRepeat ? _ownScrollRepeat : StylingManager::FindFirst<std::optional<bool>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<bool>& { return flavor.GetScrollRepeat(); }) };
+
+    Text& text { _text.GetElement() };
+    text.SetScrollSpeed(speed.value_or(0.0f));
+    text.EnableScrollRepeat(repeat.value_or(false));
+    text.SetScrollRepeatGap(gap.value_or(0.0f));
 }

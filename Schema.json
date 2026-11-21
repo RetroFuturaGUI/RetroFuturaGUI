@@ -4661,6 +4661,39 @@
                         ]
                     }
                 ],
+                "ScrollRepeat": [
+                    {
+                        "call": "EnableScrollRepeat",
+                        "params": [
+                            {
+                                "name": "enable",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "ScrollRepeatGap": [
+                    {
+                        "call": "SetScrollRepeatGap",
+                        "params": [
+                            {
+                                "name": "gap",
+                                "type": "f32"
+                            }
+                        ]
+                    }
+                ],
+                "ScrollSpeed": [
+                    {
+                        "call": "SetScrollSpeed",
+                        "params": [
+                            {
+                                "name": "pixelsPerSecond",
+                                "type": "f32"
+                            }
+                        ]
+                    }
+                ],
                 "Transition": [
                     {
                         "call": "SetTransition",
@@ -7514,6 +7547,28 @@
                             {
                                 "name": "rotation",
                                 "type": "glm::vec3"
+                            }
+                        ]
+                    }
+                ],
+                "ScrollRepeat": [
+                    {
+                        "call": "EnableScrollRepeat",
+                        "params": [
+                            {
+                                "name": "enable",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "ScrollRepeatGap": [
+                    {
+                        "call": "SetScrollRepeatGap",
+                        "params": [
+                            {
+                                "name": "gap",
+                                "type": "f32"
                             }
                         ]
                     }
