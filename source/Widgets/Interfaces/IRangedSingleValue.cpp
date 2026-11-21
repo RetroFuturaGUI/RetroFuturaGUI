@@ -33,6 +33,16 @@ void RetroFuturaGUI::IRangedSingleValue::Disconnect_OnValueSet(const typename Si
     _onValueSetAsync.Disconnect(slot);
 }
 
+void RetroFuturaGUI::IRangedSingleValue::StepUp(const bool emitSignal)
+{
+    StepValue(true, emitSignal);
+}
+
+void RetroFuturaGUI::IRangedSingleValue::StepDown(const bool emitSignal)
+{
+    StepValue(false, emitSignal);
+}
+
 void RetroFuturaGUI::IRangedSingleValue::StepValue(const bool increase, const bool emitSignal)
 {
     switch(_valueType)

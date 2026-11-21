@@ -194,8 +194,24 @@ if(DEFINED DYNLIB_MODE AND DYNLIB_MODE)
     )
 endif()
 
+# The predefined prefabs, source/Prefabs/<Name>/: the code Roux generated from <Name>.bechaml in generated/ (GeneratePrefabs
+# writes it), and code written by hand in code/. Globbed, so a new prefab needs no change here
+file(GLOB RetroFuturaGuiPrefabSources CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Prefabs/*/generated/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Prefabs/*/code/*.cpp"
+)
+file(GLOB RetroFuturaGuiPrefabFolders CONFIGURE_DEPENDS LIST_DIRECTORIES true
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Prefabs/*/generated"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Prefabs/*/code"
+)
+list(APPEND RetroFuturaGuiSources ${RetroFuturaGuiPrefabSources})
+
 add_library("RetroFuturaGUI" STATIC "${RetroFuturaGuiSources}")
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/PlatformBridge")
+
+if(RetroFuturaGuiPrefabFolders)
+    target_include_directories("RetroFuturaGUI" PUBLIC ${RetroFuturaGuiPrefabFolders})
+endif()
 
 target_include_directories("RetroFuturaGUI" PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/source"

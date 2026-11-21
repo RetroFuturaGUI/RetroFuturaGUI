@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "fb8d00afee394af2f0c1bb2e3f430152cf2ba8b5ec175c6a24aa00b4f1817e68",
+    "headersHash": "a7b164d71f2cf5b9f5a504867c8f5695967c1cd2521a729733b3613760eec713",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -9378,7 +9378,26 @@
                     "slot": "typename Signal<>::Slot"
                 }
             },
-            "slots": {},
+            "slots": {
+                "StepDown": {
+                    "call": "StepDown",
+                    "params": [
+                        {
+                            "name": "emitSignal",
+                            "type": "bool"
+                        }
+                    ]
+                },
+                "StepUp": {
+                    "call": "StepUp",
+                    "params": [
+                        {
+                            "name": "emitSignal",
+                            "type": "bool"
+                        }
+                    ]
+                }
+            },
             "fields": {},
             "constructorArgs": []
         },
@@ -10720,7 +10739,26 @@
                     "slot": "typename Signal<>::Slot"
                 }
             },
-            "slots": {},
+            "slots": {
+                "StepDown": {
+                    "call": "StepDown",
+                    "params": [
+                        {
+                            "name": "emitSignal",
+                            "type": "bool"
+                        }
+                    ]
+                },
+                "StepUp": {
+                    "call": "StepUp",
+                    "params": [
+                        {
+                            "name": "emitSignal",
+                            "type": "bool"
+                        }
+                    ]
+                }
+            },
             "fields": {},
             "constructorArgs": []
         },

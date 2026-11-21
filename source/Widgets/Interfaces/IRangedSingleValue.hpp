@@ -128,8 +128,20 @@ namespace RetroFuturaGUI
         }
 
         
-        /// @brief Moves the value one step toward the max (increase) or the min, clamped to the range.
+        /// @brief Moves the value one step toward the max (increase) or the min, clamped to the range
         void StepValue(const bool increase, const bool emitSignal);
+
+        /// @brief Moves the value one step toward the max, as a button beside it does (a StepperSlider's)
+        /// @note Seems obsolete next to StepValue(true, emitSignal), but the markup needs it. A function called from markup
+        ///       (OnClick=@ActualSlider.StepUp) can't take arguments yet, and Roux passes true for emitSignal there
+        /// @bechaml slot
+        void StepUp(const bool emitSignal);
+
+        /// @brief Moves the value one step toward the min, as a button beside it does (a StepperSlider's)
+        /// @note Seems obsolete next to StepValue(false, emitSignal), but the markup needs it. A function called from markup
+        ///       (OnClick=@ActualSlider.StepDown) can't take arguments yet, and Roux passes true for emitSignal there
+        /// @bechaml slot
+        void StepDown(const bool emitSignal);
 
     protected:
         /// @brief Clamps the value into the new range and emits OnValueChanged if that moved it.
