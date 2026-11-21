@@ -1,0 +1,16 @@
+<!-- A TextBox holding a number, next to a button that steps it down and one that steps it up. Its number is an I32 from 0,
+     stepping by 1 without caps; an instance sets its own on the TextBox:
+     <@ValueBox Type="F32" MinValue=0.0 MaxValue=1.0 StepSize=0.1 Value=0.5/>. Typed text outside the caps marks it invalid. -->
+<Prefab Name="SpinBox">
+    <Lasagna Name="Root" Rows={ 1.0 } Columns={ 0.6, 0.2, 0.2 } Layers=1>
+        <TextBox Name="ValueBox" Row=0 Column=0 Type="I32" StepSize=1 Value=0>
+            <Text FontFamily="Arial" FontSize=20.0 Alignment="Center" Colors:Enabled=#FFFFFF Colors:Hover=#FFFFFF Colors:Clicked=#FFFFFF/>
+        </TextBox>
+        <Button Name="ButtonDown" Row=0 Column=1 OnClick=@ValueBox.StepDown>
+            <Text String="-" FontFamily="Arial" FontSize=20.0 FontWeight="Bold" Alignment="Center" Colors=#FFFFFF/>
+        </Button>
+        <Button Name="ButtonUp" Row=0 Column=2 OnClick=@ValueBox.StepUp>
+            <Text String="+" FontFamily="Arial" FontSize=20.0 FontWeight="Bold" Alignment="Center" Colors=#FFFFFF/>
+        </Button>
+    </Lasagna>
+</Prefab>

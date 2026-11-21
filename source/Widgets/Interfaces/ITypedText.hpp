@@ -9,15 +9,68 @@ namespace RetroFuturaGUI
     class ITypedText
     {
     public:
-        /// @brief Sets the value and renders it in the current numeric base and precision.
+        /// @brief Sets the value and renders it in the current numeric base and precision. A number is kept within SetMinValue and SetMaxValue
         template<TextValueType T>
         void SetValue(const T value, const bool emitSignal)
         {
             ensureValueStore();
             _valueStore->SetValue(value);
+            clampToCaps();
             renderValueText(_valueStore->GetValueText(), emitSignal);
             reportValueFit();
         }
+
+    //Caps and steps of a number, as a SpinBox's text box takes them
+        /// @brief Sets the lowest number the value takes. SetValue and the steps stop there, and typed text below it marks the
+        ///        widget invalid. Without one, only the value's type limits it. A value below it now is raised to it
+        template<NumericValueType T>
+        void SetMinValue(const T value, const bool emitSignal)
+        {
+            _minValue = std::make_unique<TextTypes>();
+            _minValue->SetValue(value);
+            applyCaps(emitSignal);
+        }
+
+        /// @brief Sets the highest number the value takes. SetValue and the steps stop there, and typed text above it marks the
+        ///        widget invalid. Without one, only the value's type limits it. A value above it now is lowered to it
+        template<NumericValueType T>
+        void SetMaxValue(const T value, const bool emitSignal)
+        {
+            _maxValue = std::make_unique<TextTypes>();
+            _maxValue->SetValue(value);
+            applyCaps(emitSignal);
+        }
+
+        /// @brief Leaves the value without a lowest number of its own. Only its type limits it again
+        void ClearMinValue();
+
+        /// @brief Leaves the value without a highest number of its own. Only its type limits it again
+        void ClearMaxValue();
+
+        /// @brief Sets how far StepValue, StepUp and StepDown move the number, 1 until set. Its distance counts, not its sign
+        template<NumericValueType T>
+        void SetStepSize(const T value)
+        {
+            _stepSize = std::make_unique<TextTypes>();
+            _stepSize->SetValue(value);
+        }
+
+        /// @brief Moves the number one step toward the highest (increase) or the lowest, within the caps. The type it moves in is
+        ///        the one the value is meant to hold (Type="I32" in markup, or the last SetValue with a number), so text and
+        ///        bools don't move. Typed text that doesn't read as a number moves from 0
+        void StepValue(const bool increase, const bool emitSignal);
+
+        /// @brief Moves the number one step up, as a SpinBox's button does.
+        /// @note Seems obsolete next to StepValue(true, emitSignal), but the markup needs it: a function called from markup
+        ///       (OnClick=@ValueBox.StepUp) can't take arguments yet, and Roux passes true for emitSignal there
+        /// @bechaml slot
+        void StepUp(const bool emitSignal);
+
+        /// @brief Moves the number one step down, as a SpinBox's button does.
+        /// @note Seems obsolete next to StepValue(false, emitSignal), but the markup needs it: a function called from markup
+        ///       (OnClick=@ValueBox.StepDown) can't take arguments yet, and Roux passes true for emitSignal there
+        /// @bechaml slot
+        void StepDown(const bool emitSignal);
 
         /// @brief Returns the value converted to T, or a value-initialized T while there is no value store.
         template<NumericValueType T>
@@ -61,5 +114,32 @@ namespace RetroFuturaGUI
         void ensureValueStore();
 
         std::unique_ptr<TextTypes> _valueStore {};
+
+    private:
+        /// @brief Brings a number within the caps after they changed, re-rendering it only when that moved it, and tells
+        ///        valueFitChanged how typed text fits them now
+        void applyCaps(const bool emitSignal);
+
+        /// @brief Moves a number outside the caps to the nearer one. Text, bools and typed text that doesn't read as the
+        ///        number it's meant to be stay as they are
+        /// @return Whether it moved
+        bool clampToCaps();
+
+        /// @brief Whether the value, read as the type it's meant to hold, lies within the caps. Text and bools always do
+        bool isWithinCaps() const;
+
+        /// @brief Calls function.template operator()<T>() with the C++ type the value is meant to hold, or returns otherwise
+        ///        for text, bools and a widget without a value
+        template<typename Result, typename Function>
+        Result withNumberType(const Result otherwise, Function&& function) const;
+
+        /// @brief The cap as T, or T's own limit without one
+        template<NumericValueType T>
+        static T capAs(const std::unique_ptr<TextTypes>& cap, const T limit);
+
+        std::unique_ptr<TextTypes>
+            _minValue {},
+            _maxValue {},
+            _stepSize {};
     };
 }

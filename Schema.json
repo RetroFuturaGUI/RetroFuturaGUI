@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "a7b164d71f2cf5b9f5a504867c8f5695967c1cd2521a729733b3613760eec713",
+    "headersHash": "644cfe3438732e21746992e4bd7d56c598df43e641b96e9501235fdda19e0d81",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -11988,6 +11988,42 @@
                         ]
                     }
                 ],
+                "MaxValue": [
+                    {
+                        "call": "SetMaxValue",
+                        "params": [
+                            {
+                                "name": "value",
+                                "type": "T"
+                            },
+                            {
+                                "name": "emitSignal",
+                                "type": "bool"
+                            }
+                        ],
+                        "template": [
+                            "T"
+                        ]
+                    }
+                ],
+                "MinValue": [
+                    {
+                        "call": "SetMinValue",
+                        "params": [
+                            {
+                                "name": "value",
+                                "type": "T"
+                            },
+                            {
+                                "name": "emitSignal",
+                                "type": "bool"
+                            }
+                        ],
+                        "template": [
+                            "T"
+                        ]
+                    }
+                ],
                 "NumericBase": [
                     {
                         "call": "SetNumericBase",
@@ -12044,6 +12080,20 @@
                                 "name": "size",
                                 "type": "glm::vec3"
                             }
+                        ]
+                    }
+                ],
+                "StepSize": [
+                    {
+                        "call": "SetStepSize",
+                        "params": [
+                            {
+                                "name": "value",
+                                "type": "T"
+                            }
+                        ],
+                        "template": [
+                            "T"
                         ]
                     }
                 ],
@@ -12134,7 +12184,26 @@
                     "slot": "typename Signal<>::Slot"
                 }
             },
-            "slots": {},
+            "slots": {
+                "StepDown": {
+                    "call": "StepDown",
+                    "params": [
+                        {
+                            "name": "emitSignal",
+                            "type": "bool"
+                        }
+                    ]
+                },
+                "StepUp": {
+                    "call": "StepUp",
+                    "params": [
+                        {
+                            "name": "emitSignal",
+                            "type": "bool"
+                        }
+                    ]
+                }
+            },
             "fields": {},
             "constructorArgs": []
         },

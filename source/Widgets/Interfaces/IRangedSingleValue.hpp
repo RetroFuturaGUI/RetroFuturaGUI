@@ -182,37 +182,6 @@ namespace RetroFuturaGUI
             return true;
         }
 
-        /// @brief value moved one step toward bound, stopping at bound.
-        /// @note Integer distances are taken in the unsigned type, where they can't overflow however wide the range is.
-        template <NumericValueType T> requires (!std::same_as<T, bool>) static T stepToward(const T value, const T step, const T bound)
-        {
-            const bool isUpward { value < bound };
-
-            if constexpr (std::is_integral_v<T>)
-            {
-                using UnsignedT = std::make_unsigned_t<T>;
-
-                const UnsignedT distance { static_cast<UnsignedT>(isUpward
-                    ? static_cast<UnsignedT>(bound) - static_cast<UnsignedT>(value)
-                    : static_cast<UnsignedT>(value) - static_cast<UnsignedT>(bound)) };
-
-                if(distance <= static_cast<UnsignedT>(step))
-                    return bound;
-
-                // distance > step, so this stays between value and bound
-                return static_cast<T>(isUpward ? value + step : value - step);
-            }
-            else
-            {
-                const T distance { isUpward ? bound - value : value - bound };
-
-                if(distance <= step)
-                    return bound;
-
-                return isUpward ? value + step : value - step;
-            }
-        }
-
         /// @brief The point fraction (0..1) of the way from minValue to maxValue.
         /// @note Computed in f64, where an integer range can't overflow, then saturated into T and clamped to the range against rounding.
         template <NumericValueType T> requires (!std::same_as<T, bool>) static T interpolate(const T minValue, const T maxValue, const f32 fraction)
