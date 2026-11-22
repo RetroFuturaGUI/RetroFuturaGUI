@@ -154,6 +154,11 @@ void RetroFuturaGUI::Environment::Draw()
     if(_clippingOn)
         clip.emplace(glm::vec4(_position.x - _size.x * 0.5f, _position.y - _size.y * 0.5f, _size.x, _size.y), _position.z, _viewProjection); //its own box, tilted with it.
 
+    //Under a perspective the window's layers lie a pixel apart, so a model reaching back would vanish behind the layers behind
+    //this one. Those are drawn already, since containers draw back to front, so the widgets here only test against each other
+    if(_hasOwnPerspective)
+        Shader::ClearDepth();
+
     drawWidgets();
 
     if(_drawDebugBox)
