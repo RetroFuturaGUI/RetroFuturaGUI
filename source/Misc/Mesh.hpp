@@ -18,6 +18,8 @@
 
 namespace RetroFuturaGUI
 {
+    class Shader;
+
     //Move these Vecs to it's own file later, once another graphics API is implemented
     struct Vec3
     {
@@ -118,6 +120,10 @@ namespace RetroFuturaGUI
         /// @brief Draws the mesh using the given projection, translation, rotation and scaling matrices. An SVG's meshes lie
         ///        in one plane, so whoever draws them turns the depth test off around them, as SvgTexture does for its layers
         void Draw(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
+
+        /// @brief Draws an SVG mesh with the shader given, which the caller has in use with its fill uploaded, such as an
+        ///        SvgImage's glow. Placed as Draw places it
+        void DrawWith(Shader& shader, const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
 
         /// @brief Returns the name: an SVG path's id, with _stroke appended for its stroke, or the one the model file gives
         const std::string& GetName() const;

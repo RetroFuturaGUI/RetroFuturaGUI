@@ -1,12 +1,15 @@
 #include "SvgImage.hpp"
 #include "ResourceManager.hpp"
+#include "ShaderManager.hpp"
 #include <glm/common.hpp>
+#include <algorithm>
 #include <print>
 
 RetroFuturaGUI::SvgImage::SvgImage(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, std::string_view SvgImagePath, const SvgDrawMode drawMode)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow), _drawMode(drawMode)
 {
     _widgetTypeID = WidgetTypeID::SvgImage;
+    _glow.SetTransitionSettings(&_transitionSettings);
 
     if(SvgDrawMode::Mesh == _drawMode)
     {
@@ -144,20 +147,74 @@ void RetroFuturaGUI::SvgImage::buildMeshesAtShownSize()
     }
 }
 
+void RetroFuturaGUI::SvgImage::buildGlowAtShownSize()
+{
+    if(!_drawing)
+        return;
+
+    if(!_glow.IsShown() || 0.0f >= _meshScale)
+        return;
+
+    //Wide enough for the width shown on its way to the one set. Built wider than that, it is built again once the width arrived
+    const f32 width { std::max(_glow.GetWidth(), _glow.getShownWidth()) };
+    const bool isWidthArrived { _glow.GetWidth() == _glow.getShownWidth() };
+
+    if(_meshScale == _glowMeshScale && (width == _glowMeshWidth || (width < _glowMeshWidth && !isWidthArrived)))
+        return;
+
+    _glowMeshScale = _meshScale;
+    _glowMeshWidth = width;
+    _glowMesh.reset();
+    std::optional<SvgMeshData> glow { SvgMeshBuilder::BuildGlow(*_drawing, _meshScale, width) };
+
+    if(!glow)
+    {
+        std::println("SvgImage {}: its glow can't be split into triangles", _name);
+        return;
+    }
+
+    if(glow->_Indices.empty())
+        return;
+
+    _glowMesh.emplace(std::move(*glow), _drawing->_Size);
+}
+
 void RetroFuturaGUI::SvgImage::drawMeshes()
 {
     buildMeshesAtShownSize();
+    buildGlowAtShownSize();
 
     const glm::mat4
         position { glm::translate(glm::mat4(1.0f), _position) },
         scaling { glm::scale(glm::mat4(1.0f), glm::vec3(_quadSize, 1.0f)) };
 
     glDisable(GL_DEPTH_TEST);
+    drawGlow(position, scaling);
 
     for(Mesh& mesh : _meshes)
         mesh.Draw(_projection.GetProjectionMatrix(), position, glm::mat4(1.0f), scaling); //turned by the widget's frame.
 
     glEnable(GL_DEPTH_TEST);
+}
+
+void RetroFuturaGUI::SvgImage::drawGlow(const glm::mat4& position, const glm::mat4& scaling)
+{
+    if(!_glowMesh)
+        return;
+
+    const f32 width { _glow.getShownWidth() };
+
+    if(!_glow.IsShown() || 0.0f >= width || 0.0f >= _glowMeshScale)
+        return;
+
+    if(_glow.FillStyle::getShownColors().empty())
+        return;
+
+    Shader& shader { ShaderManager::GetSvgMeshGlowShader(_glow._fillType) };
+    shader.UseProgram();
+    _glow.uploadFill(shader, 0);
+    shader.SetUniformFloat("uGlowWidth", width / _glowMeshScale); //in the drawing's pixels, as the band's distances are.
+    _glowMesh->DrawWith(shader, _projection.GetProjectionMatrix(), position, glm::mat4(1.0f), scaling); //turned by the widget's frame.
 }
 
 void RetroFuturaGUI::SvgImage::SetPathFill(std::string_view name, const SvgPathFill& fill)
@@ -274,4 +331,14 @@ const std::vector<RetroFuturaGUI::SvgPathInfo>& RetroFuturaGUI::SvgImage::GetNam
 
     static const std::vector<SvgPathInfo> empty;
     return _svgTexture ? _svgTexture->GetNamedPaths() : empty;
+}
+
+RetroFuturaGUI::Glow& RetroFuturaGUI::SvgImage::GetGlow()
+{
+    return _glow;
+}
+
+const RetroFuturaGUI::Glow& RetroFuturaGUI::SvgImage::GetGlow() const
+{
+    return _glow;
 }

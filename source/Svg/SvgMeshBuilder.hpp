@@ -44,6 +44,10 @@ namespace RetroFuturaGUI
         ///        smooth and curves show their pieces only when they are far larger. Shown smaller, the bands are too narrow
         static SvgMeshes Build(const SvgDrawing& drawing, const f32 scale);
 
+        /// @brief Builds the band a glow fills around the drawing's shapes, all of them taken together, for showing it at the scale
+        /// @return Nothing when Clipper2 fails. A mesh without triangles when nothing of the drawing has an area
+        static std::optional<SvgMeshData> BuildGlow(const SvgDrawing& drawing, const f32 scale, const f32 width);
+
         static constexpr f32 Tolerance { 0.25f }; //how far, in screen pixels, a curve's straight pieces may stray from it
 
     private:
@@ -85,6 +89,12 @@ namespace RetroFuturaGUI
         /// @brief Appends the cubic curve from start, split into straight pieces that stray from it by at most the tolerance
         static void flattenCubic(std::vector<glm::vec2>& points, const glm::vec2& start, const SvgSegment& segment, const f32 tolerance);
 
+        /// @brief Returns the parts of the area a shape's fill covers, under its fill rule
+        static std::optional<std::vector<Area>> fillAreas(const SvgShape& shape, const std::vector<Polyline>& polylines);
+
+        /// @brief Returns the parts of the area a stroke covers
+        static std::optional<std::vector<Area>> strokeAreas(const SvgStroke& stroke, const std::vector<Polyline>& polylines, const f32 tolerance);
+
         /// @brief Returns the pieces a stroke covers: a quad per segment, a piece per join and cap, each counterclockwise
         static std::vector<Polygon> strokePieces(const std::vector<Polyline>& polylines, const SvgStroke& stroke, const f32 tolerance);
 
@@ -115,6 +125,22 @@ namespace RetroFuturaGUI
         /// @return Nothing when Clipper2 fails on the moved outlines.
         static std::optional<SvgMeshData> meshFromAreas(std::vector<Area> areas, const f32 halfPixel);
 
+        /// @brief Returns the areas the edges of the given ones reach when moved by the distance, outward when it is positive,
+        ///        the corners that grow rounded to within the tolerance
+        /// @return Nothing when Clipper2 fails
+        static std::optional<std::vector<Area>> offsetAreas(const std::vector<Area>& areas, const f32 distance, const f32 tolerance);
+
+        /// @brief Appends the triangles between two of a glow's rings: inside the outer areas and outside the inner ones, which
+        ///        lie within them. Each vertex carries the distance to the edge of the ring it lies on
+        static void addGlowBand(SvgMeshData& mesh, const std::vector<Area>& inner, const f32 innerDistance, const std::vector<Area>& outer, const f32 outerDistance);
+
+        /// @brief Appends an outline with holes split into triangles by earcut, the outline's vertices carrying one distance to
+        ///        the edge and the holes' the other
+        static void addRingTriangles(SvgMeshData& mesh, const Polygon& outline, const f32 outlineDistance, const std::vector<const Polygon*>& holes, const f32 holeDistance);
+
+        /// @brief Returns whether the point lies inside the polygon, by how often a ray from it crosses the edges
+        static bool isInside(const glm::vec2& point, const Polygon& polygon);
+
         /// @brief Leaves out points within the closeness of the one before, and the tips of spikes, where the outline runs out and
         ///        straight back. Clipper2 leaves such spikes where pieces meet along an edge; moved inward to fade the edge, one would
         ///        fold into a sliver
@@ -129,8 +155,10 @@ namespace RetroFuturaGUI
         static constexpr uSize
             _maximumCurveSteps { 256 }, //straight pieces per cubic curve, so a crafted file can't ask for millions
             _maximumArcSteps { 64 }, //points per round join or cap
-            _maximumPointCount { 1 << 22 }; //per shape, before it goes to Clipper2
+            _maximumPointCount { 1 << 22 }, //per shape, before it goes to Clipper2
+            _maximumGlowRingCount { 16 };
         static constexpr f32
+            _glowRingSpacing { 4.0f }, //screen pixels between two of a glow's rings. Straight edges fade exactly at any spacing, round corners the closer they lie
             _maximumMiterStretch { 4.0f }, //how far a corner's point may move to stay half a pixel from both edges, in half pixels
             _maximumCoordinate { 1.0e7f }; //drawing pixels from the origin, so Clipper2's integers keep their precision
         static constexpr int _clipperDecimals { 4 }; //the places Clipper2 keeps after a drawing pixel's point

@@ -1,5 +1,6 @@
 #pragma once
 #include "IWidget.hpp"
+#include "Glow.hpp"
 #include "Mesh.hpp"
 #include "SvgTexture.hpp"
 #include <optional>
@@ -56,6 +57,14 @@ namespace RetroFuturaGUI
         ///        curves' control points
         const std::vector<SvgPathInfo>& GetNamedPaths() const;
 
+        /// @brief Returns the glow around the drawing, hidden until GetGlow().Show(true): full at the edge of its shapes, all of
+        ///        them taken together, and fading out over its width, drawn under them. Drawn as meshes only, a rasterized
+        ///        drawing shows none yet. No flavor reaches it yet
+        Glow& GetGlow();
+
+        /// @brief Returns the glow around the drawing
+        const Glow& GetGlow() const;
+
     protected:
         /// @brief Sets the size of the SvgImage quad.
         void applySize(const glm::vec3& size) override;
@@ -74,8 +83,16 @@ namespace RetroFuturaGUI
         ///        uploading needs the window's context
         void buildMeshesAtShownSize();
 
-        /// @brief Draws the meshes with the depth test off, since they lie in one plane, as SvgTexture's layers do
+        /// @brief Builds the glow's band for the size the meshes were built for and the glow's width, again once either changed.
+        ///        Called while drawing, since uploading needs the window's context
+        void buildGlowAtShownSize();
+
+        /// @brief Draws the meshes with the depth test off, since they lie in one plane, as SvgTexture's layers do. The glow first,
+        ///        so it lies under them
         void drawMeshes();
+
+        /// @brief Draws the glow's band at the glow's width shown now
+        void drawGlow(const glm::mat4& position, const glm::mat4& scaling);
 
         /// @brief Sets or, with nothing, clears the fill of the meshes the path name stands for, built or not
         void setMeshFill(std::string_view name, const std::optional<SvgPathFill>& fill);
@@ -99,5 +116,10 @@ namespace RetroFuturaGUI
         f32 _meshScale { 0.0f }; //the screen pixels per drawing pixel the meshes were built for. 0 before they are
         std::unordered_map<std::string, SvgPathFill> _meshFills {}; //by mesh name, given to the meshes whenever they are built
         std::vector<SvgPathInfo> _namedPaths {}; //Mesh only
+        Glow _glow {};
+        std::optional<Mesh> _glowMesh {}; //Mesh only, built while the glow is shown
+        f32
+            _glowMeshScale { 0.0f }, //the screen pixels per drawing pixel the glow's band was built for. 0 before it is
+            _glowMeshWidth { 0.0f }; //the glow's width in screen pixels it was built for
     };
 }

@@ -94,7 +94,7 @@ RetroFuturaGUI aims to break these barriers!
     - Costs the same however many rows it holds: only what is in view is drawn, through a pool of shared elements
   - Image: shows a picture file (stb_image formats and SVG) or a decoded picture, its aspect ratio kept; pictures can be decoded on another thread
   - Video: plays a video with its sound (Play, Pause, Stop, Seek) and hands out the sound's levels and frequency bands
-  - SvgImage: shows an SVG at any size, its named paths recolorable; it fits the widget at its own proportions, stretches to it (a frame over a whole scene) or covers it (SetImageFit). Rasterized, or drawn from its paths as meshes: sharp at any size and under perspective, a few KB instead of a picture (SvgDrawMode, chosen when it is created)
+  - SvgImage: shows an SVG at any size, its named paths recolorable; it fits the widget at its own proportions, stretches to it (a frame over a whole scene) or covers it (SetImageFit). Rasterized, or drawn from its paths as meshes: sharp at any size and under perspective, a few KB instead of a picture (SvgDrawMode, chosen when it is created); drawn as meshes, a glow around all its shapes together (GetGlow()), fading by the distance to their edges
   - Model: loads 3D models with their textures (Assimp)
   - Tooltip and ContextMenu: every widget can have a tooltip (SetTooltipText), in its own font, the default tooltip font (Tooltip::SetDefaultFontFamily), or else FontManager's default font (FontManager::GetDefaultFontFamily) and a context menu of items and submenus (AddContextMenuItem, AddContextMenuNode); a click on an item closes the menu and reports its index path from the root list down (Connect_OnItemClicked, GetClickedPath), a submenu's row only opens its list. Both open only in the window the cursor is in, at the cursor: for a widget seen through an EnvironmentView, in the view's window
 - Containers
@@ -258,6 +258,7 @@ RetroFuturaGUI aims to break these barriers!
   <li>Drawn as meshes, a group's id recolors nothing, only a shape's own id does; the raster mask covers the whole group</li>
   <li>earcut (ISC) needs its notice in an app's third-party notices, once there is such a list</li>
   <li>Open: whether the other SvgTexture users (Icon, Background's SVG image) draw from paths too, or keep the lunasvg raster for what the meshes can't draw</li>
+  <li>SvgImage's glow: a rasterized SvgImage shows none; no flavor reaches it (it has no StylePart); it surrounds the whole drawing, hidden paths (a fill without colors) included</li>
   </ul>
 <li>Custom icons from images</li>
 <li>Tab: the strip runs along the top only; strips along the other edges</li>

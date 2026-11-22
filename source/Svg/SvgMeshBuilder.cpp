@@ -70,26 +70,13 @@ RetroFuturaGUI::SvgMeshes RetroFuturaGUI::SvgMeshBuilder::Build(const SvgDrawing
 
         if(shape._Fill)
         {
-            //A fill closes every outline; one of fewer than three points has no area
-            std::vector<Polygon> contours {};
-
-            for(const Polyline& polyline : *polylines)
-            {
-                if(3 <= polyline._Points.size())
-                    contours.push_back(polyline._Points);
-            }
-
-            const std::optional<std::vector<Area>> areas { boundaries(contours, SvgFillRule::EvenOdd == shape._FillRule ? Winding::EvenOdd : Winding::NonZero) };
+            const std::optional<std::vector<Area>> areas { fillAreas(shape, *polylines) };
             keep(areas ? meshFromAreas(*areas, halfPixel) : std::nullopt, shape._Name, *shape._Fill);
         }
 
         if(shape._Stroke)
         {
-            //Every piece runs counterclockwise, so nonzero joins them however they overlap
-            const std::optional<std::vector<Area>> areas
-            {
-                std::isfinite(shape._Stroke->_Width) ? boundaries(strokePieces(*polylines, *shape._Stroke, tolerance), Winding::NonZero) : std::nullopt
-            };
+            const std::optional<std::vector<Area>> areas { strokeAreas(*shape._Stroke, *polylines, tolerance) };
             keep(areas ? meshFromAreas(*areas, halfPixel) : std::nullopt, shape._Name.empty() ? std::string {} : shape._Name + "_stroke", shape._Stroke->_Color);
         }
     }
@@ -98,6 +85,108 @@ RetroFuturaGUI::SvgMeshes RetroFuturaGUI::SvgMeshBuilder::Build(const SvgDrawing
         meshes._Warnings.push_back("shapes that can't be split into triangles are left out");
 
     return meshes;
+}
+
+std::optional<RetroFuturaGUI::SvgMeshData> RetroFuturaGUI::SvgMeshBuilder::BuildGlow(const SvgDrawing& drawing, const f32 scale, const f32 width)
+{
+    SvgMeshData mesh {};
+
+    if(!std::isfinite(scale) || 0.0f >= scale || !std::isfinite(width) || 0.0f >= width)
+        return mesh;
+
+    const f32
+        tolerance { Tolerance / scale },
+        halfPixel { 0.5f / scale },
+        reach { width / scale };
+
+    //Every fill and stroke together, each outline counterclockwise and each hole clockwise, so nonzero joins them. A shape Build
+    //leaves out has no glow either
+    std::vector<Polygon> contours {};
+
+    const auto addContours = [&contours](const std::optional<std::vector<Area>>& areas)
+    {
+        if(!areas)
+            return;
+
+        for(const Area& area : *areas)
+        {
+            Polygon& outline { contours.emplace_back(area._Outline) };
+
+            if(0.0f > doubleArea(outline))
+                std::ranges::reverse(outline);
+
+            for(const Polygon& areaHole : area._Holes)
+            {
+                Polygon& hole { contours.emplace_back(areaHole) };
+
+                if(0.0f < doubleArea(hole))
+                    std::ranges::reverse(hole);
+            }
+        }
+    };
+
+    for(const SvgShape& shape : drawing._Shapes)
+    {
+        const std::optional<std::vector<Polyline>> polylines { flatten(shape, tolerance) };
+
+        if(!polylines)
+            continue;
+
+        if(shape._Fill)
+            addContours(fillAreas(shape, *polylines));
+
+        if(shape._Stroke)
+            addContours(strokeAreas(*shape._Stroke, *polylines, tolerance));
+    }
+
+    const std::optional<std::vector<Area>> silhouette { boundaries(contours, Winding::NonZero) };
+
+    if(!silhouette)
+        return std::nullopt;
+
+    //Rings from half a pixel inside the edge to the reach outside it, the band between two neighbours split into triangles. Each
+    //ring lies at one distance from the edge, so the distance runs exactly across the straight parts of a band
+    const uSize ringCount { std::clamp(static_cast<uSize>(std::ceil((width + 0.5f) / _glowRingSpacing)), uSize { 1 }, _maximumGlowRingCount) };
+    std::optional<std::vector<Area>> inner { offsetAreas(*silhouette, -halfPixel, tolerance) };
+    f32 innerDistance { halfPixel };
+
+    for(uSize ring { 1 }; ringCount >= ring; ++ring)
+    {
+        const f32 distance { halfPixel - (halfPixel + reach) * static_cast<f32>(ring) / static_cast<f32>(ringCount) }; //to the edge, negative outside.
+        std::optional<std::vector<Area>> outer { offsetAreas(*silhouette, -distance, tolerance) };
+
+        if(!inner || !outer)
+            return std::nullopt;
+
+        addGlowBand(mesh, *inner, innerDistance, *outer, distance);
+        inner = std::move(outer);
+        innerDistance = distance;
+    }
+
+    return mesh;
+}
+
+std::optional<std::vector<RetroFuturaGUI::SvgMeshBuilder::Area>> RetroFuturaGUI::SvgMeshBuilder::fillAreas(const SvgShape& shape, const std::vector<Polyline>& polylines)
+{
+    //A fill closes every outline; one of fewer than three points has no area
+    std::vector<Polygon> contours {};
+
+    for(const Polyline& polyline : polylines)
+    {
+        if(3 <= polyline._Points.size())
+            contours.push_back(polyline._Points);
+    }
+
+    return boundaries(contours, SvgFillRule::EvenOdd == shape._FillRule ? Winding::EvenOdd : Winding::NonZero);
+}
+
+std::optional<std::vector<RetroFuturaGUI::SvgMeshBuilder::Area>> RetroFuturaGUI::SvgMeshBuilder::strokeAreas(const SvgStroke& stroke, const std::vector<Polyline>& polylines, const f32 tolerance)
+{
+    if(!std::isfinite(stroke._Width))
+        return std::nullopt;
+
+    //Every piece runs counterclockwise, so nonzero joins them however they overlap
+    return boundaries(strokePieces(polylines, stroke, tolerance), Winding::NonZero);
 }
 
 std::optional<std::vector<RetroFuturaGUI::SvgMeshBuilder::Polyline>> RetroFuturaGUI::SvgMeshBuilder::flatten(const SvgShape& shape, const f32 tolerance)
@@ -538,6 +627,170 @@ std::optional<RetroFuturaGUI::SvgMeshData> RetroFuturaGUI::SvgMeshBuilder::meshF
     }
 
     return mesh;
+}
+
+std::optional<std::vector<RetroFuturaGUI::SvgMeshBuilder::Area>> RetroFuturaGUI::SvgMeshBuilder::offsetAreas(const std::vector<Area>& areas, const f32 distance, const f32 tolerance)
+{
+    //Clipper2 moves the outlines away from what they enclose and the holes into it, known by their turn: each outline
+    //counterclockwise, each hole clockwise
+    Clipper2Lib::PathsD paths {};
+
+    const auto addPath = [&paths](const Polygon& ring, const bool isHole)
+    {
+        Clipper2Lib::PathD& path { paths.emplace_back() };
+        path.reserve(ring.size());
+
+        for(const glm::vec2& point : ring)
+            path.emplace_back(static_cast<f64>(point.x), static_cast<f64>(point.y));
+
+        if(isHole == (0.0f < doubleArea(ring)))
+            std::ranges::reverse(path);
+    };
+
+    for(const Area& area : areas)
+    {
+        addPath(area._Outline, false);
+
+        for(const Polygon& hole : area._Holes)
+            addPath(hole, true);
+    }
+
+    Clipper2Lib::PathsD moved {};
+
+    try
+    {
+        moved = Clipper2Lib::InflatePaths(paths, static_cast<f64>(distance), Clipper2Lib::JoinType::Round, Clipper2Lib::EndType::Polygon, 2.0, _clipperDecimals, static_cast<f64>(tolerance));
+    }
+    catch(const std::exception&)
+    {
+        return std::nullopt;
+    }
+
+    //Joined once more for the outlines' holes, which the moved paths list side by side
+    std::vector<Polygon> contours {};
+    contours.reserve(moved.size());
+
+    for(const Clipper2Lib::PathD& path : moved)
+    {
+        Polygon& contour { contours.emplace_back() };
+        contour.reserve(path.size());
+
+        for(const Clipper2Lib::PointD& point : path)
+            contour.emplace_back(static_cast<f32>(point.x), static_cast<f32>(point.y));
+    }
+
+    return boundaries(contours, Winding::NonZero);
+}
+
+void RetroFuturaGUI::SvgMeshBuilder::addGlowBand(SvgMeshData& mesh, const std::vector<Area>& inner, const f32 innerDistance, const std::vector<Area>& outer, const f32 outerDistance)
+{
+    //The rings never cross, so one point tells where a ring lies: in the innermost of the rings around it, as an island inside
+    //a hole lies inside the hole's outline too
+    const auto innermost = [](const glm::vec2& point, const std::vector<const Polygon*>& candidates) -> const Polygon*
+    {
+        const Polygon* found { nullptr };
+        f32 foundArea { 0.0f };
+
+        for(const Polygon* candidate : candidates)
+        {
+            const f32 area { std::abs(doubleArea(*candidate)) };
+
+            if((!found || area < foundArea) && isInside(point, *candidate))
+            {
+                found = candidate;
+                foundArea = area;
+            }
+        }
+
+        return found;
+    };
+
+    std::vector<const Polygon*>
+        outerOutlines {},
+        innerHoles {};
+
+    for(const Area& area : outer)
+        outerOutlines.push_back(&area._Outline);
+
+    for(const Area& area : inner)
+    {
+        for(const Polygon& hole : area._Holes)
+            innerHoles.push_back(&hole);
+    }
+
+    //Inside each outer outline, around the inner outlines within it
+    for(const Polygon* outerOutline : outerOutlines)
+    {
+        std::vector<const Polygon*> holes {};
+
+        for(const Area& area : inner)
+        {
+            if(!area._Outline.empty() && outerOutline == innermost(area._Outline.front(), outerOutlines))
+                holes.push_back(&area._Outline);
+        }
+
+        addRingTriangles(mesh, *outerOutline, outerDistance, holes, innerDistance);
+    }
+
+    //Inside each inner hole, around the outer holes within it
+    for(const Polygon* innerHole : innerHoles)
+    {
+        std::vector<const Polygon*> holes {};
+
+        for(const Area& area : outer)
+        {
+            for(const Polygon& hole : area._Holes)
+            {
+                if(!hole.empty() && innerHole == innermost(hole.front(), innerHoles))
+                    holes.push_back(&hole);
+            }
+        }
+
+        addRingTriangles(mesh, *innerHole, innerDistance, holes, outerDistance);
+    }
+}
+
+void RetroFuturaGUI::SvgMeshBuilder::addRingTriangles(SvgMeshData& mesh, const Polygon& outline, const f32 outlineDistance, const std::vector<const Polygon*>& holes, const f32 holeDistance)
+{
+    if(3 > outline.size())
+        return;
+
+    const u32 firstVertex { static_cast<u32>(mesh._Vertices.size()) };
+    std::vector<Polygon> rings { outline };
+
+    for(const glm::vec2& point : outline)
+        mesh._Vertices.push_back(SvgMeshVertex { ._Position = point, ._EdgeDistance = outlineDistance });
+
+    for(const Polygon* hole : holes)
+    {
+        if(3 > hole->size())
+            continue;
+
+        rings.push_back(*hole);
+
+        for(const glm::vec2& point : *hole)
+            mesh._Vertices.push_back(SvgMeshVertex { ._Position = point, ._EdgeDistance = holeDistance });
+    }
+
+    for(const u32 index : mapbox::earcut<u32>(rings))
+        mesh._Indices.push_back(firstVertex + index);
+}
+
+bool RetroFuturaGUI::SvgMeshBuilder::isInside(const glm::vec2& point, const Polygon& polygon)
+{
+    bool inside { false };
+
+    for(uSize current { 0 }, previous { polygon.size() - 1 }; polygon.size() > current; previous = current++)
+    {
+        const glm::vec2
+            start { polygon[previous] },
+            end { polygon[current] };
+
+        if((start.y > point.y) != (end.y > point.y) && point.x < start.x + (point.y - start.y) / (end.y - start.y) * (end.x - start.x))
+            inside = !inside;
+    }
+
+    return inside;
 }
 
 void RetroFuturaGUI::SvgMeshBuilder::removeRepeats(Polygon& loop, const f32 closeness)

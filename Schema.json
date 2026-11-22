@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "d587b592dbcd65de0389d2c9f6e332e20896dc73d3b2b08082e8e6675f459c1f",
+    "headersHash": "25c29634182a315c2fa71e028877bca2626d36039f8345ff93013e0f9bba61b0",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -10832,7 +10832,12 @@
             "bases": [
                 "IWidget"
             ],
-            "parts": {},
+            "parts": {
+                "Glow": {
+                    "getter": "GetGlow",
+                    "type": "Glow"
+                }
+            },
             "setters": {
                 "BorderGap": [
                     {

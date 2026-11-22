@@ -28,9 +28,10 @@ namespace RetroFuturaGUI
         void resolveNumbers() override;
         bool resetNumber(const EffectSetting setting) override;
 
-        friend class Text; //draws it.
-        friend class GlowRectangle; //draws it.
+        friend class Text; //draws it
+        friend class GlowRectangle; //draws it
         friend class LineDiagram;
+        friend class SvgImage; //draws it
 
         /// @brief The width shown now
         f32 getShownWidth() const;

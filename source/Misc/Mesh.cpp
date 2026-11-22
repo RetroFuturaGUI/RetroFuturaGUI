@@ -129,11 +129,6 @@ namespace RetroFuturaGUI
         const FillType fillType { _fill ? _fill->_FillType : FillType::Solid };
         Shader& shader { ShaderManager::GetSvgMeshShader(fillType) };
         shader.UseProgram();
-        shader.SetUniformMat4("uProjection", projection);
-        shader.SetUniformMat4("uPosition", position);
-        shader.SetUniformMat4("uRotation", rotation);
-        shader.SetUniformMat4("uScaling", scaling);
-        shader.SetUniformVec2("uDrawingSize", _drawingSize);
 
         if(!_fill)
             shader.SetUniformVec4("uColor", _color);
@@ -151,6 +146,19 @@ namespace RetroFuturaGUI
             shader.SetUniformFloat("uGradientOffset", _fill->_GradientOffset);
         }
 
+        DrawWith(shader, projection, position, rotation, scaling);
+    }
+
+    void Mesh::DrawWith(Shader& shader, const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling)
+    {
+        if(!_vertexArray)
+            return;
+
+        shader.SetUniformMat4("uProjection", projection);
+        shader.SetUniformMat4("uPosition", position);
+        shader.SetUniformMat4("uRotation", rotation);
+        shader.SetUniformMat4("uScaling", scaling);
+        shader.SetUniformVec2("uDrawingSize", _drawingSize);
         _vertexArray->Bind();
         glDrawElements(GL_TRIANGLES, static_cast<i32>(_indexCount), GL_UNSIGNED_INT, nullptr);
         VertexArray::Unbind();
