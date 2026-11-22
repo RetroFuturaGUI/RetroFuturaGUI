@@ -3,18 +3,26 @@
 
 namespace RetroFuturaGUI
 {
-    Mesh::Mesh(std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<MeshTexture> textures)
-        : _vertices(std::move(vertices)), _indices(std::move(indices)), _textures(std::move(textures))
+    Mesh::Mesh(std::string_view name, std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<MeshTexture> textures)
+        : _name(name), _vertexLayout(MeshVertexLayout::Model), _textures(std::move(textures))
     {
-        setupMesh();
+        setupMesh(vertices.data(), vertices.size() * sizeof(Vertex), indices);
+    }
+
+    Mesh::Mesh(SvgMeshData data, const glm::vec2& drawingSize)
+        : _name(std::move(data._Name)), _vertexLayout(MeshVertexLayout::Svg), _drawingSize(drawingSize), _color(data._Color)
+    {
+        setupMesh(data._Vertices.data(), data._Vertices.size() * sizeof(SvgMeshVertex), data._Indices);
     }
 
     Mesh::Mesh(Mesh&& other) noexcept
-        : _vbo(other._vbo), _ebo(other._ebo), _vertexArray(std::move(other._vertexArray)),
-          _vertices(std::move(other._vertices)), _indices(std::move(other._indices)), _textures(std::move(other._textures))
+        : _name(std::move(other._name)), _vertexLayout(other._vertexLayout), _vbo(other._vbo), _ebo(other._ebo),
+          _vertexArray(std::move(other._vertexArray)), _indexCount(other._indexCount), _textures(std::move(other._textures)),
+          _drawingSize(other._drawingSize), _color(other._color), _fill(std::move(other._fill)), _stepClock(other._stepClock)
     {
         other._vbo = 0;
         other._ebo = 0;
+        other._indexCount = 0;
     }
 
     Mesh& Mesh::operator=(Mesh&& other) noexcept
@@ -25,15 +33,21 @@ namespace RetroFuturaGUI
         glDeleteBuffers(1, &_vbo);
         glDeleteBuffers(1, &_ebo);
 
+        _name = std::move(other._name);
+        _vertexLayout = other._vertexLayout;
         _vbo = other._vbo;
         _ebo = other._ebo;
         _vertexArray = std::move(other._vertexArray);
-        _vertices = std::move(other._vertices);
-        _indices = std::move(other._indices);
+        _indexCount = other._indexCount;
         _textures = std::move(other._textures);
+        _drawingSize = other._drawingSize;
+        _color = other._color;
+        _fill = std::move(other._fill);
+        _stepClock = other._stepClock;
 
         other._vbo = 0;
         other._ebo = 0;
+        other._indexCount = 0;
 
         return *this;
     }
@@ -49,6 +63,34 @@ namespace RetroFuturaGUI
         if(!_vertexArray)
             return;
 
+        if(MeshVertexLayout::Svg == _vertexLayout)
+            drawSvg(projection, position, rotation, scaling);
+        else
+            drawModel(projection, position, rotation, scaling);
+    }
+
+    const std::string& Mesh::GetName() const
+    {
+        return _name;
+    }
+
+    MeshVertexLayout Mesh::GetVertexLayout() const
+    {
+        return _vertexLayout;
+    }
+
+    void Mesh::SetFill(const SvgPathFill& fill)
+    {
+        _fill = fill;
+    }
+
+    void Mesh::ClearFill()
+    {
+        _fill.reset();
+    }
+
+    void Mesh::drawModel(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling)
+    {
         Shader& shader = ShaderManager::GetTextureFillShader();
         shader.UseProgram();
         shader.SetUniformInt("uTexture", 0);
@@ -75,27 +117,74 @@ namespace RetroFuturaGUI
         }
 
         _vertexArray->Bind();
-        glDrawElements(GL_TRIANGLES, static_cast<i32>(_indices.size()), GL_UNSIGNED_INT, nullptr);
+        glDrawElements(GL_TRIANGLES, static_cast<i32>(_indexCount), GL_UNSIGNED_INT, nullptr);
         VertexArray::Unbind();
     }
 
-    void Mesh::setupMesh()
+    void Mesh::drawSvg(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling)
     {
+        if(_fill && _fill->_Colors.empty())
+            return;
+
+        const FillType fillType { _fill ? _fill->_FillType : FillType::Solid };
+        Shader& shader { ShaderManager::GetSvgMeshShader(fillType) };
+        shader.UseProgram();
+        shader.SetUniformMat4("uProjection", projection);
+        shader.SetUniformMat4("uPosition", position);
+        shader.SetUniformMat4("uRotation", rotation);
+        shader.SetUniformMat4("uScaling", scaling);
+        shader.SetUniformVec2("uDrawingSize", _drawingSize);
+
+        if(!_fill)
+            shader.SetUniformVec4("uColor", _color);
+        else if(FillType::Solid == fillType)
+            shader.SetUniformVec4("uColor", _fill->_Colors[0]);
+        else
+        {
+            const f32 seconds { _stepClock.TakeSeconds() };
+            _fill->_GradientOffset = StepClock::Wrap(_fill->_GradientOffset, _fill->_GradientAnimationSpeed * seconds, 1.0f);
+            _fill->_GradientDegree = StepClock::Wrap(_fill->_GradientDegree, _fill->_GradientRotationSpeed * seconds, 360.0f);
+
+            shader.SetUniformVec4("uColors", &_fill->_Colors[0][0], static_cast<u32>(_fill->_Colors.size()));
+            shader.SetUniformInt("uNumColors", static_cast<i32>(_fill->_Colors.size()));
+            shader.SetUniformFloat("uDegree", _fill->_GradientDegree);
+            shader.SetUniformFloat("uGradientOffset", _fill->_GradientOffset);
+        }
+
+        _vertexArray->Bind();
+        glDrawElements(GL_TRIANGLES, static_cast<i32>(_indexCount), GL_UNSIGNED_INT, nullptr);
+        VertexArray::Unbind();
+    }
+
+    void Mesh::setupMesh(const void* vertices, const uSize vertexBytes, const std::vector<u32>& indices)
+    {
+        _indexCount = indices.size(); //the vertices and indices live on the GPU only.
+
         glGenBuffers(1, &_vbo);
         glGenBuffers(1, &_ebo);
 
         glBindBuffer(GL_ARRAY_BUFFER, _vbo);
-        glBufferData(GL_ARRAY_BUFFER, static_cast<i64>(_vertices.size() * sizeof(Vertex)), _vertices.data(), GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, static_cast<i64>(vertexBytes), vertices, GL_STATIC_DRAW);
 
         //Filled through GL_ARRAY_BUFFER, since the GL_ELEMENT_ARRAY_BUFFER binding belongs to whichever VAO is bound
         glBindBuffer(GL_ARRAY_BUFFER, _ebo);
-        glBufferData(GL_ARRAY_BUFFER, static_cast<i64>(_indices.size() * sizeof(u32)), _indices.data(), GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, static_cast<i64>(indices.size() * sizeof(u32)), indices.data(), GL_STATIC_DRAW);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-        _vertexArray = std::make_unique<VertexArray>([vbo = _vbo, ebo = _ebo]()
+        _vertexArray = std::make_unique<VertexArray>([vbo = _vbo, ebo = _ebo, vertexLayout = _vertexLayout]()
             {
                 glBindBuffer(GL_ARRAY_BUFFER, vbo);
                 glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+
+                if(MeshVertexLayout::Svg == vertexLayout)
+                {
+                    glEnableVertexAttribArray(0);
+                    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(SvgMeshVertex), reinterpret_cast<void*>(offsetof(SvgMeshVertex, _Position)));
+
+                    glEnableVertexAttribArray(1);
+                    glVertexAttribPointer(1, 1, GL_FLOAT, GL_FALSE, sizeof(SvgMeshVertex), reinterpret_cast<void*>(offsetof(SvgMeshVertex, _EdgeDistance)));
+                    return;
+                }
 
                 glEnableVertexAttribArray(0);
                 glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), reinterpret_cast<void*>(offsetof(Vertex, _Position)));

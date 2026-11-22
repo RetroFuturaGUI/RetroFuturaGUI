@@ -64,6 +64,10 @@ namespace RetroFuturaGUI
         /// @return Reference to the SVG mask conic shift Shader object
         static Shader& GetSvgMaskConicShiftShader();
 
+        /// @brief Get the shader of an SVG Mesh with the given fill, which smooths the mesh's edges by their distance.
+        /// @return Reference to the SVG mesh Shader object for that fill
+        static Shader& GetSvgMeshShader(FillType fillType);
+
         /// @brief Get the YUV to RGB shader, which converts decoded video pictures into an RGBA texture
         /// @return Reference to the YUV to RGB Shader object
         static Shader& GetYuvToRgbShader();
@@ -95,6 +99,7 @@ namespace RetroFuturaGUI
         static inline std::array<std::unique_ptr<Shader>, _fillTypeCount> _innerGlowShaders;
         static inline std::array<std::unique_ptr<Shader>, _colorFieldShapeCount> _colorFieldShaders;
         static inline std::array<std::unique_ptr<Shader>, _fillTypeCount> _textShaders;
+        static inline std::array<std::unique_ptr<Shader>, _fillTypeCount> _svgMeshShaders;
         static inline std::unique_ptr<Shader> _lineFill;
         static inline std::unique_ptr<Shader> _textureFill;
         static inline std::unique_ptr<Shader> _svgMaskSolidFill;

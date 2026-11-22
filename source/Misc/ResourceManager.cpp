@@ -234,6 +234,7 @@ void RetroFuturaGUI::ResourceManager::prepareNode(const aiNode* node, const aiSc
 RetroFuturaGUI::ResourceManager::PreparedMesh RetroFuturaGUI::ResourceManager::prepareMesh(const aiMesh* unprocessedMesh, const aiScene* scene, std::string_view directory, PreparedModel& model)
 {
     PreparedMesh mesh {};
+    mesh._Name = unprocessedMesh->mName.C_Str();
     mesh._Vertices.reserve(unprocessedMesh->mNumVertices);
 
     for(u32 i = 0; i < unprocessedMesh->mNumVertices; ++i)
@@ -314,7 +315,7 @@ std::unique_ptr<RetroFuturaGUI::ResourceManager::LoadedModel> RetroFuturaGUI::Re
             textures.push_back(MeshTexture { ._Texture = texture, ._Type = "texture_diffuse", ._Path = std::move(texturePath) });
         }
 
-        model->_Meshes.emplace_back(std::move(mesh._Vertices), std::move(mesh._Indices), std::move(textures));
+        model->_Meshes.emplace_back(mesh._Name, std::move(mesh._Vertices), std::move(mesh._Indices), std::move(textures));
     }
 
     return model;

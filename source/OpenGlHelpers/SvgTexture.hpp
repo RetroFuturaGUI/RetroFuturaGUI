@@ -3,6 +3,7 @@
 #include "Projection.hpp"
 #include "ContextObjects.hpp"
 #include "config.hpp"
+#include "SvgPathFill.hpp"
 #include "Transition.hpp"
 #include <string>
 #include <string_view>
@@ -12,17 +13,6 @@
 
 namespace RetroFuturaGUI
 {
-    /// @brief Runtime color-effect override for a single named SVG path.
-    struct SvgPathFill
-    {
-        FillType _FillType { FillType::Solid };
-        std::vector<glm::vec4> _Colors;
-        f32 _GradientDegree { 0.0f };
-        f32 _GradientOffset { 0.0f };
-        f32 _GradientAnimationSpeed { 0.0f };
-        f32 _GradientRotationSpeed { 0.0f };
-    };
-
     /// @brief Identity and placement of a named path/shape discovered inside an SVG document.
     struct SvgPathInfo
     {

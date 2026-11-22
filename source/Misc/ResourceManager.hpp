@@ -70,6 +70,7 @@ namespace RetroFuturaGUI
         /// @brief One mesh read from a model file, not uploaded yet.
         struct PreparedMesh
         {
+            std::string _Name {}; //as the model file names it
             std::vector<Vertex> _Vertices {};
             std::vector<u32> _Indices {};
             std::vector<std::string> _TexturePaths {}; //its diffuse textures

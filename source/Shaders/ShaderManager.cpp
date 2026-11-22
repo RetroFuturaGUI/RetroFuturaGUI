@@ -72,6 +72,11 @@ RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetSvgMaskConicShiftShade
     return *_svgMaskConicShift;
 }
 
+RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetSvgMeshShader(FillType fillType)
+{
+    return *_svgMeshShaders[static_cast<uSize>(fillType)];
+}
+
 RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetYuvToRgbShader()
 {
     return *_yuvToRgb;
@@ -104,6 +109,8 @@ void RetroFuturaGUI::ShaderManager::compileShaders()
     const std::string colorFieldPath { workingDir + "ColorField.fs" };
     const std::string textVertexPath { workingDir + "Text.vs" };
     const std::string textPath { workingDir + "Text.fs" };
+    const std::string svgMeshVertexPath { workingDir + "SvgMesh.vs" };
+    const std::string svgMeshPath { workingDir + "SvgMesh.fs" };
 
     for(uSize fill { 0 }; fill < _fillTypeCount; ++fill)
     {
@@ -114,6 +121,7 @@ void RetroFuturaGUI::ShaderManager::compileShaders()
         _glowShaders[fill] = std::make_unique<Shader>(quadPath.c_str(), shadowPath.c_str(), nullptr, std::vector<std::string> { fillDefines[fill], "GLOW" });
         _innerGlowShaders[fill] = std::make_unique<Shader>(quadPath.c_str(), shadowPath.c_str(), nullptr, std::vector<std::string> { fillDefines[fill], "INNER_GLOW" });
         _textShaders[fill] = std::make_unique<Shader>(textVertexPath.c_str(), textPath.c_str(), nullptr, std::vector<std::string> { fillDefines[fill] });
+        _svgMeshShaders[fill] = std::make_unique<Shader>(svgMeshVertexPath.c_str(), svgMeshPath.c_str(), nullptr, std::vector<std::string> { fillDefines[fill] });
     }
 
     for(uSize shape { 0 }; shape < _colorFieldShapeCount; ++shape)
