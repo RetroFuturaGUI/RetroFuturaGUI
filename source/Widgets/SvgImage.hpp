@@ -1,14 +1,26 @@
 #pragma once
 #include "IWidget.hpp"
+#include "Mesh.hpp"
 #include "SvgTexture.hpp"
+#include <optional>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
 namespace RetroFuturaGUI
 {
+    /// @brief How an SvgImage draws its SVG. Fixed when it is created, so only that one is ever built
+    enum class SvgDrawMode : u32
+    {
+        Raster, // rasterized by lunasvg into a picture at the size shown, again whenever that changes. Draws all lunasvg does.
+        Mesh // drawn from its paths as triangles: sharp at any size and under perspective, a few KB instead of a picture. Leaves out with a warning what the meshes can't draw yet. Gradients by url(#), filters, masks, clip paths, patterns, embedded images, text and dashes
+    };
+
     class SvgImage final : public IWidget
     {
     public:
-        /// @brief Constructs an SvgImage widget that loads and displays the texture at SvgImagePath.
-        SvgImage(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, std::string_view SvgImagePath);
+        /// @brief Constructs an SvgImage widget that shows the SVG at SvgImagePath, drawn as drawMode says.
+        SvgImage(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, std::string_view SvgImagePath, const SvgDrawMode drawMode = SvgDrawMode::Raster);
         SvgImage() = delete;
         SvgImage(const SvgImage&) = delete;
         SvgImage(SvgImage&&) = delete;
@@ -29,13 +41,19 @@ namespace RetroFuturaGUI
 
         ImageFit GetImageFit() const;
 
-        /// @brief Sets or replaces a color-effect override (solid/gradient) for a named SVG path.
+        SvgDrawMode GetDrawMode() const;
+
+        /// @brief Sets or replaces a color-effect override (solid/gradient) for a named SVG path. Drawn as meshes, a path's id
+        ///        colors its fill and its stroke, as the rasterized mask does, and the id with _stroke appended its stroke alone.
+        ///        A group's id colors nothing there
         void SetPathFill(std::string_view name, const SvgPathFill& fill);
 
-        /// @brief Clears a named path's color override, reverting it to its authored SVG color.
+        /// @brief Clears a named path's color override, reverting it to its authored SVG color. Drawn as meshes, the id with
+        ///        _stroke appended clears only the stroke
         void ClearPathFill(std::string_view name);
 
-        /// @brief Returns every named (id-bearing) path/shape discovered in the SVG.
+        /// @brief Returns every named (id-bearing) path/shape discovered in the SVG. Drawn as meshes, the bounds take in the
+        ///        curves' control points
         const std::vector<SvgPathInfo>& GetNamedPaths() const;
 
     protected:
@@ -50,10 +68,36 @@ namespace RetroFuturaGUI
         ///        enlarged. Called while drawing, since uploading the picture needs the window's context.
         void rasterizeAtShownSize();
 
+        /// @brief Builds the meshes for the size shown, the first time and again once that is more than _meshRebuildFactor
+        ///        larger or smaller than the size they were built for: larger, curves would show their straight pieces.
+        ///        smaller, the bands that smooth the edges would be narrower than a pixel. Called while drawing, since
+        ///        uploading needs the window's context
+        void buildMeshesAtShownSize();
+
+        /// @brief Draws the meshes with the depth test off, since they lie in one plane, as SvgTexture's layers do
+        void drawMeshes();
+
+        /// @brief Sets or, with nothing, clears the fill of the meshes the path name stands for, built or not
+        void setMeshFill(std::string_view name, const std::optional<SvgPathFill>& fill);
+
+        /// @brief The names of the meshes a path name stands for: a shape's fill and stroke by its id, its stroke alone by
+        ///        the id with _stroke appended
+        std::vector<std::string> meshNamesOf(std::string_view name) const;
+
+        /// @brief Lists the drawing's named shapes with their bounds, for GetNamedPaths
+        void collectNamedPaths();
+
         static constexpr i32 _maxRasterSide { 8192 }; //pixels per side, so a huge widget doesn't ask for a huge picture.
+        static constexpr f32 _meshRebuildFactor { 2.0f };
         glm::vec2 _quadSize { 1.0f };
-        f32 _svgTextureAspectRatio { 0.0f };
+        f32 _drawingAspectRatio { 0.0f };
         ImageFit _imageFit { ImageFit::Fit };
-        std::unique_ptr<SvgTexture> _svgTexture;
+        SvgDrawMode _drawMode { SvgDrawMode::Raster };
+        std::unique_ptr<SvgTexture> _svgTexture; //Raster only.
+        std::optional<SvgDrawing> _drawing {}; //Mesh only, kept to build the meshes again at another size
+        std::vector<Mesh> _meshes {};
+        f32 _meshScale { 0.0f }; //the screen pixels per drawing pixel the meshes were built for. 0 before they are
+        std::unordered_map<std::string, SvgPathFill> _meshFills {}; //by mesh name, given to the meshes whenever they are built
+        std::vector<SvgPathInfo> _namedPaths {}; //Mesh only
     };
 }

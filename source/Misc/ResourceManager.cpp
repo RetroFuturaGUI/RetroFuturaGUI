@@ -1,6 +1,7 @@
 #include "ResourceManager.hpp"
 #include "PlatformBridge.hpp"
 #include "SceneLoader.hpp"
+#include "SvgReader.hpp"
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
@@ -35,6 +36,27 @@ std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::Cre
         return nullptr;
 
     return std::make_unique<SvgTexture>(*source, path, true, projection, initialResolution);
+}
+
+std::optional<RetroFuturaGUI::SvgDrawing> RetroFuturaGUI::ResourceManager::ReadSvgDrawing(std::string_view path)
+{
+    const std::string* source { findSvgSource(path) };
+
+    if(!source)
+        return std::nullopt;
+
+    std::optional<SvgDrawing> drawing { SvgReader::Read(*source) };
+
+    if(!drawing)
+    {
+        std::println("Error reading SVG: {}", path);
+        return std::nullopt;
+    }
+
+    for(const std::string& warning : drawing->_Warnings)
+        std::println("SVG {}: {}", path, warning);
+
+    return drawing;
 }
 
 std::vector<RetroFuturaGUI::Mesh>* RetroFuturaGUI::ResourceManager::GetModel(std::string_view path)

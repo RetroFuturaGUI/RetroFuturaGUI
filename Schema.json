@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "c1ee5f41ace19ba16b2c7e2748badee2547b148c38905177e8ea135e8cb10e39",
+    "headersHash": "d587b592dbcd65de0389d2c9f6e332e20896dc73d3b2b08082e8e6675f459c1f",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -574,6 +574,14 @@
                 "Square"
             ]
         },
+        "MeshVertexLayout": {
+            "cpp": "RetroFuturaGUI::MeshVertexLayout",
+            "header": "Misc/Mesh.hpp",
+            "values": [
+                "Model",
+                "Svg"
+            ]
+        },
         "NoiseSmoothing": {
             "cpp": "RetroFuturaGUI::NoiseSmoothing",
             "header": "Shaders/Noise.hpp",
@@ -1037,6 +1045,57 @@
                 "MaskSpan",
                 "Skew",
                 "LetterSpacing"
+            ]
+        },
+        "SvgDrawMode": {
+            "cpp": "RetroFuturaGUI::SvgDrawMode",
+            "header": "Widgets/SvgImage.hpp",
+            "values": [
+                "Raster",
+                "Mesh"
+            ]
+        },
+        "SvgFillRule": {
+            "cpp": "RetroFuturaGUI::SvgFillRule",
+            "header": "Svg/SvgDrawing.hpp",
+            "values": [
+                "NonZero",
+                "EvenOdd"
+            ]
+        },
+        "SvgLineCap": {
+            "cpp": "RetroFuturaGUI::SvgLineCap",
+            "header": "Svg/SvgDrawing.hpp",
+            "values": [
+                "Butt",
+                "Round",
+                "Square"
+            ]
+        },
+        "SvgLineJoin": {
+            "cpp": "RetroFuturaGUI::SvgLineJoin",
+            "header": "Svg/SvgDrawing.hpp",
+            "values": [
+                "Miter",
+                "Round",
+                "Bevel"
+            ]
+        },
+        "SvgMeshBuilder::Winding": {
+            "cpp": "RetroFuturaGUI::SvgMeshBuilder::Winding",
+            "header": "Svg/SvgMeshBuilder.hpp",
+            "values": [
+                "NonZero",
+                "EvenOdd",
+                "Positive"
+            ]
+        },
+        "SvgSegmentType": {
+            "cpp": "RetroFuturaGUI::SvgSegmentType",
+            "header": "Svg/SvgDrawing.hpp",
+            "values": [
+                "Line",
+                "Cubic"
             ]
         },
         "Table::EditEnd": {
@@ -10925,6 +10984,11 @@
                 {
                     "name": "SvgImagePath",
                     "type": "std::string_view"
+                },
+                {
+                    "name": "drawMode",
+                    "type": "SvgDrawMode",
+                    "hasDefault": true
                 }
             ]
         },

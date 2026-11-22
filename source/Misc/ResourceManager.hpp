@@ -30,6 +30,10 @@ namespace RetroFuturaGUI
         /// @brief A new SvgTexture made from the SVG file at path (UTF-8). Its colors and size can be changed without touching anyone else's. After Free(path) no new copies can be acquired.
         static std::unique_ptr<SvgTexture> CreateSvgTexture(std::string_view path, Projection* projection = nullptr, const glm::i32vec2 initialResolution = glm::i32vec2(0));
 
+        /// @brief The shapes of the SVG file at path (UTF-8), read anew from the text CreateSvgTexture keeps, for drawing the SVG
+        ///        from its paths. What can't be drawn so is printed. Nothing when the file can't be read or holds no SVG
+        static std::optional<SvgDrawing> ReadSvgDrawing(std::string_view path);
+
         /// @brief The meshes of the 3D model file at path (UTF-8), imported once with their material textures and kept like a
         ///        texture, so every Model widget showing the file borrows the same ones. nullptr when the file didn't import
         static std::vector<Mesh>* GetModel(std::string_view path);
