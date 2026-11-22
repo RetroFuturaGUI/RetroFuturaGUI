@@ -32,6 +32,14 @@ namespace RetroFuturaGUI
         void SetInheritValueReference(bool* ref);
         bool GetValue() const;
 
+        /// @brief Connects a slot to be called when the box was checked or unchecked, by a click or by SetValue, after the
+        ///        value changed (OnClick fires before it does)
+        /// @param async If true, the slot is invoked asynchronously
+        void Connect_OnValueChanged(const typename Signal<>::Slot& slot, const bool async);
+
+        /// @brief Disconnects a previously connected OnValueChanged slot
+        void Disconnect_OnValueChanged(const typename Signal<>::Slot& slot);
+
         /// @brief Sets multiple inherit state fill colors (e.g. gradient stops) for the given color state.
         void SetInheritColors(std::span<const glm::vec4> colors, const ColorState state);
 

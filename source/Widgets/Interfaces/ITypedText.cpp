@@ -183,3 +183,10 @@ void RetroFuturaGUI::ITypedText::ensureValueStore()
     if(!_valueStore)
         _valueStore = std::make_unique<TextTypes>();
 }
+bool RetroFuturaGUI::ITypedText::FitsExpectedType() const
+{
+    if(!_valueStore)
+        return true;
+
+    return _valueStore->FitsExpectedType();
+}

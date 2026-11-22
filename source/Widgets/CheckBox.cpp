@@ -90,7 +90,21 @@ void RetroFuturaGUI::CheckBox::SetValue(const bool value, const bool emitSignal)
         return;
 
     _onValueChanged.Emit();
-    _onValueChangedAsync.Emit();
+    _onValueChangedAsync.EmitAsync();
+}
+
+void RetroFuturaGUI::CheckBox::Connect_OnValueChanged(const typename Signal<>::Slot& slot, const bool async)
+{
+    if(async)
+        _onValueChangedAsync.Connect(slot);
+    else
+        _onValueChanged.Connect(slot);
+}
+
+void RetroFuturaGUI::CheckBox::Disconnect_OnValueChanged(const typename Signal<>::Slot& slot)
+{
+    _onValueChanged.Disconnect(slot);
+    _onValueChangedAsync.Disconnect(slot);
 }
 
 void RetroFuturaGUI::CheckBox::SetInheritValueReference(bool* ref)

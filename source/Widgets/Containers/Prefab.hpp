@@ -1,6 +1,7 @@
 #pragma once
 #include "IWidget.hpp"
 #include "IContainer.hpp"
+#include "IPrefabCode.hpp"
 #include <string_view>
 #include "IncludeHelper.hpp"
 #include "Lasagna.hpp"
@@ -52,6 +53,18 @@ namespace RetroFuturaGUI
         T* GetRootContainer() const
         {
             return dynamic_cast<T*>(_rootContainer.get());
+        }
+
+        /// @brief Takes the prefab's own code, which its widgets' signals call, in place of any before. It is destroyed before
+        ///        the widgets, as the prefab goes
+        /// @bechaml internal
+        void AdoptCode(std::unique_ptr<IPrefabCode> code);
+
+        /// @brief Returns the prefab's own code as T, or nullptr when it has none or of another kind.
+        template<std::derived_from<IPrefabCode> T>
+        T* GetCode() const
+        {
+            return dynamic_cast<T*>(_code.get());
         }
 
     //A Lasagna root's tracks and cells. Without a Lasagna root these change nothing. Reach the root through GetRootContainer
@@ -132,5 +145,6 @@ namespace RetroFuturaGUI
 
         Projection* _rootProjection { nullptr }; //the projection the root container draws with, as the prefab was given it
         std::unique_ptr<IWidget> _rootContainer { nullptr };
+        std::unique_ptr<IPrefabCode> _code { nullptr }; //after the root container, so it goes before the widgets it reaches
     };
 }

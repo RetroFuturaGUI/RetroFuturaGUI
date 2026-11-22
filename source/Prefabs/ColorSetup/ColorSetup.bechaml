@@ -1,0 +1,86 @@
+<!-- Picks a color every way at once: a ColorPicker, a ColorPreview, hue, saturation, value and alpha sliders, a hex text box
+     and a text box per component, shown as RGB(A) 0 to 255, HSV(A) in degrees and percent, or RGBF(A) 0 to 1, as the mode
+     box says. The Alpha box adds or takes away the alpha slider and the fourth component. Its code, ColorSetupCode, keeps
+     them all showing the same color.
+     Laid out like Dear ImGui's color picker: the picker with its bars beside it and the preview on the right, the components
+     and the hex box below them, the mode and the Alpha box beside those. -->
+<Prefab Name="ColorSetup" OnBuild=Slots.Initialize>
+    <Slot>void Initialize()</Slot>
+    <Slot>void FromPicker()</Slot>
+    <Slot>void FromSliders()</Slot>
+    <Slot>void FromHex()</Slot>
+    <Slot>void FromComponents()</Slot>
+    <Slot>void AlphaChanged()</Slot>
+    <Slot>void ModeChanged()</Slot>
+
+    <Lasagna Name="Root" Rows={ 0.72, 0.14, 0.14 } Columns={ 0.52, 0.22, 0.26 } Layers=1>
+        <ColorPicker Name="Picker" Row=0 Column=0 Padding=4.0 OnColorChanged=Slots.FromPicker/>
+
+        <!-- The bars beside the picker, each under its letter. -->
+        <Lasagna Name="Sliders" Row=0 Column=1 Rows={ 0.12, 0.88 } Columns={ 0.25, 0.25, 0.25, 0.25 } Layers=1>
+            <Label Name="HueLabel" Row=0 Column=0>
+                <Text String="H" FontFamily="Arial" FontSize=14.0 Alignment="Center" Colors=#FFFFFF/>
+            </Label>
+            <Slider Name="HueSlider" Row=1 Column=0 Padding=3.0 Orientation="Vertical" Type="F32" MinValue=0.0 MaxValue=360.0 Value=0.0 OnValueChanged=Slots.FromSliders/>
+            <Label Name="SaturationLabel" Row=0 Column=1>
+                <Text String="S" FontFamily="Arial" FontSize=14.0 Alignment="Center" Colors=#FFFFFF/>
+            </Label>
+            <Slider Name="SaturationSlider" Row=1 Column=1 Padding=3.0 Orientation="Vertical" Type="F32" MinValue=0.0 MaxValue=1.0 Value=0.0 OnValueChanged=Slots.FromSliders/>
+            <Label Name="ValueLabel" Row=0 Column=2>
+                <Text String="V" FontFamily="Arial" FontSize=14.0 Alignment="Center" Colors=#FFFFFF/>
+            </Label>
+            <Slider Name="ValueSlider" Row=1 Column=2 Padding=3.0 Orientation="Vertical" Type="F32" MinValue=0.0 MaxValue=1.0 Value=1.0 OnValueChanged=Slots.FromSliders/>
+            <Label Name="AlphaLabel" Row=0 Column=3>
+                <Text String="A" FontFamily="Arial" FontSize=14.0 Alignment="Center" Colors=#FFFFFF/>
+            </Label>
+            <Slider Name="AlphaSlider" Row=1 Column=3 Padding=3.0 Orientation="Vertical" Type="F32" MinValue=0.0 MaxValue=1.0 Value=1.0 OnValueChanged=Slots.FromSliders/>
+        </Lasagna>
+
+        <ColorPreview Name="Preview" Row=0 Column=2 Padding=4.0/>
+
+        <!-- One box per component: R, G, B and A, or H, S, V and A; the labels follow the mode. -->
+        <Lasagna Name="Components" Row=1 Column=0 ColSpan=2 Rows={ 1.0 } Columns={ 0.06, 0.19, 0.06, 0.19, 0.06, 0.19, 0.06, 0.19 } Layers=1>
+            <Label Name="FirstLabel" Row=0 Column=0>
+                <Text String="R" FontFamily="Arial" FontSize=14.0 Alignment="Center" Colors=#FFFFFF/>
+            </Label>
+            <TextBox Name="FirstBox" Row=0 Column=1 Padding=2.0 OnEnterPressed=Slots.FromComponents>
+                <Text FontFamily="Arial" FontSize=14.0 Alignment="Center" Colors:Enabled=#FFFFFF Colors:Hover=#FFFFFF Colors:Clicked=#FFFFFF/>
+            </TextBox>
+            <Label Name="SecondLabel" Row=0 Column=2>
+                <Text String="G" FontFamily="Arial" FontSize=14.0 Alignment="Center" Colors=#FFFFFF/>
+            </Label>
+            <TextBox Name="SecondBox" Row=0 Column=3 Padding=2.0 OnEnterPressed=Slots.FromComponents>
+                <Text FontFamily="Arial" FontSize=14.0 Alignment="Center" Colors:Enabled=#FFFFFF Colors:Hover=#FFFFFF Colors:Clicked=#FFFFFF/>
+            </TextBox>
+            <Label Name="ThirdLabel" Row=0 Column=4>
+                <Text String="B" FontFamily="Arial" FontSize=14.0 Alignment="Center" Colors=#FFFFFF/>
+            </Label>
+            <TextBox Name="ThirdBox" Row=0 Column=5 Padding=2.0 OnEnterPressed=Slots.FromComponents>
+                <Text FontFamily="Arial" FontSize=14.0 Alignment="Center" Colors:Enabled=#FFFFFF Colors:Hover=#FFFFFF Colors:Clicked=#FFFFFF/>
+            </TextBox>
+            <Label Name="FourthLabel" Row=0 Column=6>
+                <Text String="A" FontFamily="Arial" FontSize=14.0 Alignment="Center" Colors=#FFFFFF/>
+            </Label>
+            <TextBox Name="FourthBox" Row=0 Column=7 Padding=2.0 OnEnterPressed=Slots.FromComponents>
+                <Text FontFamily="Arial" FontSize=14.0 Alignment="Center" Colors:Enabled=#FFFFFF Colors:Hover=#FFFFFF Colors:Clicked=#FFFFFF/>
+            </TextBox>
+        </Lasagna>
+
+        <!-- The mode beside the components it shows. -->
+        <ComboBox Name="Mode" Row=1 Column=2 Padding=3.0 OnIndexChanged=Slots.ModeChanged>
+            <ItemText FontFamily={ "Arial", 14.0, "Pixels", "Roman", "Normal" } Alignment="Center" Colors:Enabled=#FFFFFF Colors:Hover=#FFFFFF Colors:Clicked=#FFFFFF/>
+        </ComboBox>
+
+        <TextBox Name="HexBox" Row=2 Column=0 ColSpan=2 Padding=3.0 OnEnterPressed=Slots.FromHex>
+            <Text FontFamily="Arial" FontSize=14.0 Alignment="Left" Padding=6.0 Colors:Enabled=#FFFFFF Colors:Hover=#FFFFFF Colors:Clicked=#FFFFFF/>
+        </TextBox>
+
+        <!-- Alpha on or off, beside the hex box that shows it. -->
+        <Lasagna Name="AlphaRow" Row=2 Column=2 Rows={ 1.0 } Columns={ 0.3, 0.7 } Layers=1>
+            <CheckBox Name="AlphaFlag" Row=0 Column=0 Padding=4.0 Value=True OnValueChanged=Slots.AlphaChanged/>
+            <Label Name="AlphaFlagLabel" Row=0 Column=1>
+                <Text String="Alpha" FontFamily="Arial" FontSize=14.0 Alignment="Left" Colors=#FFFFFF/>
+            </Label>
+        </Lasagna>
+    </Lasagna>
+</Prefab>

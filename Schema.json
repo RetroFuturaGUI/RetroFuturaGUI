@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "644cfe3438732e21746992e4bd7d56c598df43e641b96e9501235fdda19e0d81",
+    "headersHash": "7a2cc27e7597f402eb7a99bb77237c1431e392b76d548056d240c30bc158b143",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -2815,6 +2815,10 @@
                 },
                 "OnRelease": {
                     "connect": "Connect_OnRelease",
+                    "slot": "typename Signal<>::Slot"
+                },
+                "OnValueChanged": {
+                    "connect": "Connect_OnValueChanged",
                     "slot": "typename Signal<>::Slot"
                 }
             },

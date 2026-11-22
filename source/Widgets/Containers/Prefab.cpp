@@ -174,3 +174,7 @@ bool RetroFuturaGUI::Prefab::RemoveChildWidget(std::string_view name)
 
     return lasagna->RemoveWidget(name);
 }
+void RetroFuturaGUI::Prefab::AdoptCode(std::unique_ptr<IPrefabCode> code)
+{
+    _code = std::move(code);
+}

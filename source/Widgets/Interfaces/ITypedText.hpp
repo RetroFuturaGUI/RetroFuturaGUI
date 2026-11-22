@@ -85,6 +85,10 @@ namespace RetroFuturaGUI
         /// @brief Returns whether a value has been set or the text edited.
         bool HasValueStore() const { return _valueStore != nullptr; }
 
+        /// @brief Returns whether the text reads as the type the value is meant to hold ("12a" doesn't as an I32), so
+        ///        GetValue gives what was typed. True without a value. Caps don't count here
+        bool FitsExpectedType() const;
+
         /// @brief Sets the numeric base used to render the value and re-renders the text.
         void SetNumericBase(const u32 base, const bool emitSignal);
 
