@@ -1,7 +1,7 @@
 # Fuzz targets for the readers of untrusted files with MSVC's AddressSanitizer and libFuzzer. Added by RetroFuturaGUI's
 # CMakeLists when RETROFUTURAGUI_FUZZING is on, which also instruments the library itself; see README.md here.
 
-set(RetroFuturaGuiFuzzTargets FuzzAudioMetadata FuzzHeaders FuzzMediaPreview FuzzPreviewProtocol)
+set(RetroFuturaGuiFuzzTargets FuzzAudioMetadata FuzzHeaders FuzzMediaPreview FuzzPreviewProtocol FuzzSvgReader)
 
 foreach(target IN LISTS RetroFuturaGuiFuzzTargets)
     add_executable(${target} "${CMAKE_CURRENT_SOURCE_DIR}/${target}.cpp")

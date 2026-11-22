@@ -88,7 +88,9 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/StateFillStyle.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/Shader.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/ShaderManager.cpp"
-    
+
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Svg/SvgReader.cpp"
+
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/ITexture.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/Texture.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/VideoTexture.cpp"
@@ -235,6 +237,7 @@ target_include_directories("RetroFuturaGUI" PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Svg"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture"
 )
 

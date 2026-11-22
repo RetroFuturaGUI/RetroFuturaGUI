@@ -9,6 +9,7 @@ changing a parser.
 | FuzzHeaders | `ReadHcaHeader` and `ReadMatroskaHeader` on bytes |
 | FuzzMediaPreview | everything the decoder helper does to a file: images (stb_image, lunasvg), songs and their cover art, videos and their frames |
 | FuzzPreviewProtocol | the decoder helper's replies as the program reads them, and its requests |
+| FuzzSvgReader | `SvgReader::Read` on text: its own XML reader, path data, transforms, styles and colors. Fast, since nothing touches a file; SVG files go into its corpus as they are |
 
 ## Building
 

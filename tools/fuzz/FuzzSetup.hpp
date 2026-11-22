@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <cstdlib>
 
 #if defined(_MSC_VER)
@@ -9,7 +10,7 @@
 #endif
 
 //Included by every fuzz target only once. A Debug build's standard library checks ranges itself (a subspan past the end, an index
-//out of range) and fails too fast for libFuzzer to keep the input. Such a failure says what it was and aborts, which libFuzzer catches and saves as a crash file.
+//out of range) and fails too fast for libFuzzer to keep the input. Such a failure says what it was and aborts, which libFuzzer catches and saves as a crash file
 extern "C" int LLVMFuzzerInitialize(int*, char***)
 {
 #if defined(_MSC_VER)
