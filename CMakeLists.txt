@@ -89,6 +89,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/Shader.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/ShaderManager.cpp"
 
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Svg/SvgMeshBuilder.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Svg/SvgReader.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/ITexture.cpp"
@@ -334,6 +335,15 @@ else()
     message(FATAL_ERROR "lunasvg is not found. Please install lunasvg via VCPKG.")
 endif()
 
+# check for Clipper2 and earcut, which turn SVG shapes into triangles
+find_package(Clipper2 CONFIG REQUIRED)
+find_package(earcut_hpp CONFIG REQUIRED)
+if(TARGET Clipper2::Clipper2 AND TARGET earcut_hpp::earcut_hpp)
+    message(STATUS "Clipper2 and earcut are installed and found")
+else()
+    message(FATAL_ERROR "Clipper2 or earcut is not found. Please install clipper2 and earcut-hpp via VCPKG.")
+endif()
+
 # check for ffmpeg
 find_package(FFMPEG REQUIRED)
 if(FFMPEG_FOUND)
@@ -368,6 +378,9 @@ target_link_libraries("RetroFuturaGUI" PUBLIC
     ${FFMPEG_LIBRARIES}
     PlatformBridge
 )
+
+# Only SvgMeshBuilder.cpp includes their headers.
+target_link_libraries("RetroFuturaGUI" PRIVATE Clipper2::Clipper2 earcut_hpp::earcut_hpp)
 
 string(TOLOWER "${TARGETPLATFORM}" TARGETPLATFORM_LOWER)
 
@@ -413,6 +426,9 @@ if(RETROFUTURAGUI_FUZZING)
     # The runtime checks and incremental linking don't go together with AddressSanitizer
     string(REPLACE "/RTC1" "" CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
     target_compile_options("RetroFuturaGUI" PRIVATE /fsanitize=address /fsanitize-coverage=inline-8bit-counters /fsanitize-coverage=edge /fsanitize-coverage=trace-cmp)
+    # Clipper2 hands std::vectors across its interface, built without AddressSanitizer, so the linker refuses vectors and strings
+    # annotated for it on this side.
+    target_compile_definitions("RetroFuturaGUI" PUBLIC _DISABLE_VECTOR_ANNOTATION _DISABLE_STRING_ANNOTATION)
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/tools/fuzz")
 else()
     # The decoder helper: the file explorer's previews and thumbnails are decoded in a process of their own (IsolatedDecoder),
