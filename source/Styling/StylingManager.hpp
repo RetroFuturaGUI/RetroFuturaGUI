@@ -90,6 +90,10 @@ namespace RetroFuturaGUI
         ///        GetScope(StyleScope::Error).GetIcon().GetBackground()... GetEntry(WidgetTypeID::Button, StyleAccessor::Icon)
         Flavor& GetIcon() const;
 
+        /// @brief The entry every widget in the scope takes, whatever its type, after its type's entry: <AnyWidget><Text
+        ///        FontFamily="Noto Sans"/> styles the text of every widget that has one. GetEntry(WidgetTypeID::None)
+        Flavor& GetAnyWidget() const;
+
     private:
         friend class StylingManager;
         FlavorScope(const StyleScope scope, const u32 aestheticHash);

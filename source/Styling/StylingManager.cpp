@@ -42,6 +42,11 @@ RetroFuturaGUI::FlavorScope RetroFuturaGUI::StylingManager::GetScope(const Style
     return FlavorScope(scope, 0);
 }
 
+RetroFuturaGUI::Flavor& RetroFuturaGUI::FlavorScope::GetAnyWidget() const
+{
+    return GetEntry(WidgetTypeID::None);
+}
+
 RetroFuturaGUI::FlavorScope RetroFuturaGUI::StylingManager::GetAesthetic(std::string_view name, const StyleScope scope)
 {
     return FlavorScope(scope, GetAestheticHash(name));
@@ -75,6 +80,7 @@ void RetroFuturaGUI::StylingManager::composeFlavorHashes(const StyleScope scope,
         }
 
         hashes.push_back(GetFlavorHash(getScopeEntryName(added, aesthetic, widgetType, StyleAccessor::None)));
+        hashes.push_back(GetFlavorHash(getScopeEntryName(added, aesthetic, WidgetTypeID::None, StyleAccessor::None))); //its <AnyWidget>, after the type's entries
     };
 
     //Inside a popup: its type's scope before the shared one, the Aesthetic's entries before the library's each time

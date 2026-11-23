@@ -393,6 +393,8 @@ namespace RetroFuturaGUI
         const std::optional<CrtEffect>& GetCrtEffect() const;
 
         /// @brief Sets a text's font size, kept in pixels
+        /// @bechaml group FontSize FontUnit
+        /// @bechaml default sizeUnit=Pixels
         void SetFontSize(const f32 size, const FontSizeUnit sizeUnit);
 
         /// @brief Returns the font size set, in pixels
@@ -675,6 +677,8 @@ namespace RetroFuturaGUI
 
         /// @brief Set the texts' font family, size (kept in pixels), slant and weight, alignment and padding, each on its own
         void SetFontFamily(std::string_view fontFamily);
+        /// @bechaml group FontSize FontUnit
+        /// @bechaml default sizeUnit=Pixels
         void SetFontSize(const f32 fontSize, const FontSizeUnit sizeUnit);
         void SetFontSlant(const PlatformBridge::Fonts::Slant slant);
         void SetFontWeight(const PlatformBridge::Fonts::Weight fontWeight);
@@ -733,6 +737,8 @@ namespace RetroFuturaGUI
 
         /// @brief Set the texts' font family, size (kept in pixels), slant and weight, alignment and padding, each on its own
         void SetFontFamily(std::string_view fontFamily);
+        /// @bechaml group FontSize FontUnit
+        /// @bechaml default sizeUnit=Pixels
         void SetFontSize(const f32 fontSize, const FontSizeUnit sizeUnit);
         void SetFontSlant(const PlatformBridge::Fonts::Slant slant);
         void SetFontWeight(const PlatformBridge::Fonts::Weight fontWeight);
