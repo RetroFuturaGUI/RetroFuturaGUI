@@ -6,7 +6,13 @@
 RetroFuturaGUI is a signal-slot-based GUI framework written in C++. It merges retro-inspired and modern aesthetics with backward/forward compatibility - hence its name.
 The framework is designed for cross-platform use, and its logic can be compiled into a dynamic library, making it accessible from other languages while ensuring compatibility with past, current, and future standards.
 
-https://github.com/user-attachments/assets/9d4e9ba8-d4bf-451e-a5da-26ed630720c5
+https://github.com/user-attachments/assets/9d4e9ba8-d4bf-451e-a5da-26ed630720c5 
+
+https://github.com/user-attachments/assets/0a458df8-0ce0-441d-a0c7-6457e8449a6b
+
+
+
+
 
 
 
