@@ -135,6 +135,14 @@ void RetroFuturaGUI::Environment::SetPerspective(const f32 viewingDistance)
     _viewProjection.SetPerspective(viewingDistance, glm::vec2(_position));
 }
 
+f32 RetroFuturaGUI::Environment::GetPerspective() const
+{
+    if(!_hasOwnPerspective)
+        return 0.0f;
+
+    return _viewProjection.GetViewingDistance();
+}
+
 void RetroFuturaGUI::Environment::FollowWindowProjection()
 {
     _hasOwnPerspective = false;
