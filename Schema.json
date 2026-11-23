@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "b8906b19f046a07ef5e4a49a3e8d6faf66d7b616f9131d9dd6f4149f77cb776f",
+    "headersHash": "f65c7a2ff807dbd258bdd5e1b7e608647c971b798410fad4a8b5c476f909c97e",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -3495,6 +3495,21 @@
                             {
                                 "name": "text",
                                 "type": "std::string_view"
+                            }
+                        ]
+                    }
+                ],
+                "Items": [
+                    {
+                        "call": "SetItems",
+                        "params": [
+                            {
+                                "name": "items",
+                                "type": "std::span<const std::string_view>"
+                            },
+                            {
+                                "name": "emitSignal",
+                                "type": "bool"
                             }
                         ]
                     }

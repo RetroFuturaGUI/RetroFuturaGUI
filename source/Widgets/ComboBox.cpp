@@ -123,6 +123,28 @@ void RetroFuturaGUI::ComboBox::AddItem(std::string_view name)
     updateDropDownGeometry();
 }
 
+void RetroFuturaGUI::ComboBox::SetItems(std::span<const std::string_view> items, const bool emitSignal)
+{
+    _itemTexts.clear();
+    _itemEnabledFlags.clear();
+    _itemCount = 0;
+    _currentIndex = 0;
+    _hasPickedItem = false;
+    _dropDownItemHovered = false;
+
+    for(const std::string_view item : items)
+        AddItem(item);
+
+    clampListScroll();
+    updateDropDownGeometry();
+
+    if(!emitSignal)
+        return;
+
+    _onIndexChangedAsync.EmitAsync();
+    _onIndexChanged.Emit();
+}
+
 void RetroFuturaGUI::ComboBox::SetCaption(std::string_view caption)
 {
     _hasCaption = !caption.empty();

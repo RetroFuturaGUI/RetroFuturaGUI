@@ -1,6 +1,7 @@
 #pragma once
 #include "IncludeHelper.hpp"
 #include <memory>
+#include <span>
 #include <string>
 #include <string_view>
 #include <list>
@@ -24,6 +25,9 @@ namespace RetroFuturaGUI
 
         void Draw() override;
         void AddItem(std::string_view name);
+
+        /// @brief Replaces every item with the given ones, each enabled, and selects the first. emitSignal fires OnIndexChanged
+        void SetItems(std::span<const std::string_view> items, const bool emitSignal);
 
         /// @brief Changes an item's text in place, keeping its index, state and the selection
         void SetItemText(const uSize index, std::string_view text);
