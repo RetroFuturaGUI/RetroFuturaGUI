@@ -4,6 +4,7 @@
 #include <functional>
 #include <memory>
 #include <span>
+#include <vector>
 #include "Plane.hpp"
 #include "ShadowRectangle.hpp"
 #include "GlowRectangle.hpp"
@@ -235,6 +236,10 @@ namespace RetroFuturaGUI
         /// @brief Whether the linked border draws the glow, over itself
         bool isGlowDrawnByBorder() const;
 
+        /// @brief Cuts the fill and its inner glow where the linked border lying over them has gaps, so what lies behind the
+        ///        widget shows through a gap. A border with a gap between it and the fill lies around it, not over it, and cuts nothing
+        void cutBorderGaps();
+
         /// @brief Draws the fill this far inside the size and position set, per side: top, right, bottom, left. IWidget sets it for its border gap
         void setInset(const glm::vec4& inset);
 
@@ -256,6 +261,7 @@ namespace RetroFuturaGUI
         std::unique_ptr<InnerGlowRectangle> _innerGlowRectangle { nullptr };
         static constexpr f32 _innerGlowDepthOffset { 0.0005f }; //just in front of the background, which it lies over
         Border* _linkedBorder { nullptr }; //the widget's border, linked by IWidget::useBorderGap
+        std::vector<glm::vec4> _borderGapCutouts {}; //the linked border's gaps that cut the fill, packed as the border's, kept between draws
         bool _isGlowOverBorder { false };
         static constexpr f32
             _glowDepthOffset { 0.0015f }, //behind the fill, in front of the drop shadow

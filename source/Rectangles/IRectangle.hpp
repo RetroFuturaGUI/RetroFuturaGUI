@@ -5,6 +5,8 @@
 #include "Shader.hpp"
 #include "Projection.hpp"
 #include <memory>
+#include <span>
+#include <vector>
 
 namespace RetroFuturaGUI
 {
@@ -87,9 +89,18 @@ namespace RetroFuturaGUI
         void SetSkew(const f32 degrees);
         f32 GetSkew() const;
 
+        /// @brief Leaves out the stretches of the edges a border lying over the rectangle has gaps in, as deep as the border is
+        ///        wide, so what lies behind shows through the gaps as it does through the border. Takes the gaps as a Frame packs
+        ///        them (Frame::GetPackedBorderGaps), the first 8 of them; none, or a depth of 0, cut nothing. Public on Plane and
+        ///        InnerGlowRectangle.
+        void SetEdgeCutouts(std::span<const glm::vec4> packedGaps, const f32 depth);
+
         /// @brief Uploads the projection, the three matrices, the skew, the size in pixels, and the corner radii shown now when
         ///        the corners are rounded.
         void uploadTransform(Shader& shader);
+
+        /// @brief Uploads the edge cutouts, none when there are none, so a shader shared with other rectangles cuts only this one.
+        void uploadEdgeCutouts(Shader& shader) const;
 
         /// @brief Draws the shared quad with the shader in use.
         static void drawQuad();
@@ -111,6 +122,11 @@ namespace RetroFuturaGUI
         CutCorners _cutCorners { CutCorners::None };
         f32 _skew { 0.0f };
         glm::vec4 _cornerRadii { 0.0f };
+
+    //Edge cutouts
+        static constexpr uSize _maxEdgeCutoutCount { 8 }; //as MAX_EDGE_CUTOUTS in EdgeCutout.glsl.
+        std::vector<glm::vec4> _edgeCutouts {};
+        f32 _edgeCutoutDepth { 0.0f };
 
     private:
     //Corner radii transition

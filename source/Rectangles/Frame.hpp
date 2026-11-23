@@ -24,6 +24,8 @@ namespace RetroFuturaGUI
                                             1: a single gap
                                             >1: amount of gaps in a repeating pattern (dashed/dotted lines)
                                             <0: the same repeating pattern, but tiled for the whole edge*/
+        bool _CutsBackground { false };   // true: the widget's background under the border is left out there too, so what lies behind
+                                          // the widget shows through, as around a caption. false: only the border's line is skipped
 
         bool operator ==(const BorderGap&) const = default;
     };
@@ -78,6 +80,10 @@ namespace RetroFuturaGUI
 
         /// @brief Sets sections of the outline to skip drawing. One element expresses the pattern for one edge at a time.
         void SetBorderGaps(std::span<BorderGap> gaps);
+
+        /// @brief Returns the gaps as the shaders read them, one vec4 each: (edge + anchorFarCorner * 4, offset, length, repeat).
+        ///        A background under the frame cuts the same stretches out of itself with them (IRectangle::SetEdgeCutouts).
+        std::span<const glm::vec4> GetPackedBorderGaps() const;
 
     private:
         static constexpr uSize _maxBorderGapCount { 255 };

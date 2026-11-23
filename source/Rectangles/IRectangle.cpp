@@ -1,4 +1,5 @@
 #include "IRectangle.hpp"
+#include <algorithm>
 #include <cmath>
 
 RetroFuturaGUI::IRectangle::IRectangle(Projection* projection)
@@ -171,6 +172,23 @@ void RetroFuturaGUI::IRectangle::setRoundedCornersFeature(const bool rounded)
 bool RetroFuturaGUI::IRectangle::isRounded(const glm::vec4& radii)
 {
     return 0.0f < radii.x || 0.0f < radii.y || 0.0f < radii.z || 0.0f < radii.w;
+}
+
+void RetroFuturaGUI::IRectangle::SetEdgeCutouts(std::span<const glm::vec4> packedGaps, const f32 depth)
+{
+    _edgeCutouts.assign(packedGaps.begin(), packedGaps.begin() + static_cast<std::ptrdiff_t>(std::min(packedGaps.size(), _maxEdgeCutoutCount)));
+    _edgeCutoutDepth = std::max(depth, 0.0f);
+}
+
+void RetroFuturaGUI::IRectangle::uploadEdgeCutouts(Shader& shader) const
+{
+    shader.SetUniformInt("uEdgeCutoutCount", static_cast<i32>(_edgeCutouts.size()));
+    shader.SetUniformFloat("uEdgeCutoutDepth", _edgeCutoutDepth);
+
+    if(_edgeCutouts.empty())
+        return;
+
+    shader.SetUniformVec4("uEdgeCutouts", &_edgeCutouts[0][0], static_cast<u32>(_edgeCutouts.size()));
 }
 
 void RetroFuturaGUI::IRectangle::drawQuad()

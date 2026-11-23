@@ -5,6 +5,7 @@
 #include "RadioButton.hpp"
 #include "config.hpp"
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <glm/ext/vector_int2_sized.hpp>
 #include <print>
@@ -16,13 +17,17 @@ RetroFuturaGUI::RadioButtonGroup::RadioButtonGroup(std::string_view name, Projec
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::RadioButtonGroup;
-    useFlavors(nullptr, &_border, &_text);
+    _background.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.0f) }, ColorState::Enabled); //a group showed no background before it had one.
+    useBorderGap(&_background, &_border);
+    useFlavors(&_background, &_border, &_text);
     _text.SetTransitionSettings(&_transitionSettings);
+    _background.SetTransitionSettings(&_transitionSettings);
     _border.SetTransitionSettings(&_transitionSettings);
 }
 
 void RetroFuturaGUI::RadioButtonGroup::Draw()
 {
+    _background.Draw();
     _border.Draw();
     _text.Draw();
 
@@ -200,6 +205,8 @@ void RetroFuturaGUI::RadioButtonGroup::updateLabelLayout()
 {
     if(_text.GetString().empty()) //if no label, draw solid border
     {
+        _background.SetSize(glm::vec2(_size.x, _size.y));
+        _background.SetPosition(_position);
         _border.SetSize(glm::vec2(_size.x, _size.y));
         _border.SetPosition(_position + glm::vec3(0.0f, 0.0f, 0.01f));
         _text.SetSize(glm::vec2(_size.x, _size.y));
@@ -216,6 +223,8 @@ void RetroFuturaGUI::RadioButtonGroup::updateLabelLayout()
     //edge stays where it is
     glm::vec2 newSize { _size.x, _size.y - glyphHeight * 0.5f };
     glm::vec3 newPos { _position.x, _position.y - glyphHeight * 0.25f, _position.z + 0.01f };
+    _background.SetSize(newSize);
+    _background.SetPosition(glm::vec3(newPos.x, newPos.y, _position.z));
     _border.SetSize(newSize);
     _border.SetPosition(newPos);
     _text.SetSize(newSize);
@@ -226,7 +235,8 @@ void RetroFuturaGUI::RadioButtonGroup::updateLabelLayout()
         ._Offset = _textLeftPadding,
         ._Length = textWidth + textPadding * 2.0f,
         ._AnchorFarCorner = false,
-        ._Repeat = 1
+        ._Repeat = 1,
+        ._CutsBackground = true //the caption sits in the gap over whatever lies behind the group.
     };
 
     _border.SetGaps(std::span<BorderGap>(&textGap, 1));
@@ -329,6 +339,16 @@ void RetroFuturaGUI::RadioButtonGroup::SetLabelLeftPadding(const f32 pixels)
 {
     _textLeftPadding = pixels;
     updateLabelLayout();
+}
+
+RetroFuturaGUI::Background& RetroFuturaGUI::RadioButtonGroup::GetBackground()
+{
+    return _background;
+}
+
+const RetroFuturaGUI::Background& RetroFuturaGUI::RadioButtonGroup::GetBackground() const
+{
+    return _background;
 }
 
 RetroFuturaGUI::Border& RetroFuturaGUI::RadioButtonGroup::GetBorder()

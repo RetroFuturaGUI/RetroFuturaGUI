@@ -24,6 +24,7 @@ void RetroFuturaGUI::Background::Draw()
         return;
 
     followStyles();
+    cutBorderGaps();
     drawShadow();
     drawBorderGlow(false); //under the fill, showing in the gap
 
@@ -34,6 +35,28 @@ void RetroFuturaGUI::Background::Draw()
     drawSvg();
     drawInnerGlow();
     drawBorderGlow(true);
+}
+
+void RetroFuturaGUI::Background::cutBorderGaps()
+{
+    if(!_backgroundPlane)
+        return;
+
+    if(!_innerGlowRectangle)
+        return;
+
+    const Frame* frame { (_linkedBorder && !_linkedBorder->_hasBackgroundGap) ? _linkedBorder->_borderFrame.get() : nullptr };
+    const std::span<const glm::vec4> gaps { frame ? frame->GetPackedBorderGaps() : std::span<const glm::vec4> {} };
+    _borderGapCutouts.clear();
+
+    //Only the gaps marked to cut the background (BorderGap::_CutsBackground, bit 3 of the packed edge): a dashed border keeps it whole.
+    for(const glm::vec4& gap : gaps)
+        if(0 != (static_cast<i32>(gap.x + 0.5f) & 8))
+            _borderGapCutouts.push_back(gap);
+
+    const f32 depth { frame ? frame->GetBorderWidth() : 0.0f };
+    _backgroundPlane->SetEdgeCutouts(_borderGapCutouts, depth);
+    _innerGlowRectangle->SetEdgeCutouts(_borderGapCutouts, depth);
 }
 
 void RetroFuturaGUI::Background::setCornerShape()

@@ -5,6 +5,7 @@ uniform float uOpacity = 1.0; //Shader::OpacityScope's product, uploaded with ev
 // shape, fading away from its edge over uGlowWidth. INNER_GLOW draws the light inside the shape instead, fading in from its
 // edges, moved by uInnerOffset, over uGlowWidth
 #include "Modules/RoundedCorners.glsl"
+#include "Modules/EdgeCutout.glsl"
 
 // A shadow lies under nothing of its own, so the fill shows as it is.
 vec4 overBackground(vec4 color)
@@ -82,6 +83,10 @@ void main()
     }
 
     float coverage = insideCoverage * (depth <= 0.0 ? 1.0 : 1.0 - smoothstep(0.0, uGlowWidth, depth));
+
+    // None where the border over the shape has a gap, as the shape itself has none there.
+    if (isInEdgeCutout(p, uShapeHalfSize))
+        coverage = 0.0;
 #else
     float coverage = shadowCoverage(cornerShapeSDF(p, uShapeHalfSize, cornerRadius));
 

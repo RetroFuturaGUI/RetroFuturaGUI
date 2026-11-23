@@ -21,6 +21,8 @@ namespace RetroFuturaGUI
         ///        front of the caster
         void SetCaster(const ShadowCaster& caster);
 
+        using IRectangle::SetEdgeCutouts;
+
     private:
         InnerGlow* _innerGlow { nullptr };
         glm::vec2

@@ -32,6 +32,7 @@ namespace RetroFuturaGUI
 
     //Fill, corners, glass and raster, from IRectangle
         using IRectangle::SetColors;
+        using IRectangle::SetEdgeCutouts;
         using IRectangle::SetFillType;
         using IRectangle::SetCornerRadii;
         using IRectangle::SetCutCorners;

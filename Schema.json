@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "1175966cc3190bd4f226f7483657a86372d874fc1ecfc0858973d797f5c115f7",
+    "headersHash": "846581ce4b1ae603e04fdf25f14c8d6d628a941f11d8ec22419e168868316219",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -9889,6 +9889,10 @@
                 "IContainer"
             ],
             "parts": {
+                "Background": {
+                    "getter": "GetBackground",
+                    "type": "Background"
+                },
                 "Border": {
                     "getter": "GetBorder",
                     "type": "Border"

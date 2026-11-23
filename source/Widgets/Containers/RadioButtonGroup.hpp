@@ -2,6 +2,7 @@
 #include "IContainer.hpp"
 #include "WidgetText.hpp"
 #include "Lasagna.hpp"
+#include "Background.hpp"
 #include "RadioButton.hpp"
 #include "Label.hpp"
 #include "config.hpp"
@@ -74,6 +75,11 @@ namespace RetroFuturaGUI
         /// @param pixels Distance in pixels.
         void SetLabelLeftPadding(const f32 pixels);
 
+        /// @brief Returns the button group's background, drawn inside its border and laid out with it, so a caption lowers
+        ///        both. Transparent until styled.
+        Background& GetBackground();
+        const Background& GetBackground() const;
+
         /// @brief Returns the button group's border
         Border& GetBorder();
 
@@ -115,6 +121,7 @@ namespace RetroFuturaGUI
         void updateLabelLayout();
         void updateGridLayout();
 
+        Background _background { &_projection };
         Border _border { &_projection };
         WidgetText _text { &_projection, [this](const WidgetTextChange) { updateLabelLayout(); } };
         f32 

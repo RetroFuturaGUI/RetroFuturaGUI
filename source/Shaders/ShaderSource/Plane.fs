@@ -5,6 +5,7 @@ uniform float uOpacity = 1.0; //Shader::OpacityScope's product, uploaded with ev
 #include "Modules/Raster.glsl"
 #include "Modules/Fog.glsl"
 #include "Modules/BackgroundGap.glsl"
+#include "Modules/EdgeCutout.glsl"
 #include "Modules/Glass.glsl"
 #include "Modules/Image.glsl"
 #include "Modules/Mask.glsl"
@@ -66,6 +67,9 @@ void main()
 #endif
 
     if(isInBackgroundGap(vLocalPos * uScale))
+        discard;
+
+    if(isInEdgeCutout(vLocalPos * uScale, vec2(0.5) * uScale))
         discard;
 
     Color = finalColor;

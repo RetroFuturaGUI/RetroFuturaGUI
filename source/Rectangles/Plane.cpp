@@ -35,6 +35,7 @@ void RetroFuturaGUI::Plane::uploadPlane(Shader& shader)
     uploadTransform(shader);
     uploadFill(shader, getFogFeatures());
     shader.SetUniformVec4("uBackgroundGap", _backgroundGapData);
+    uploadEdgeCutouts(shader);
 
     if(0 != getFogFeatures())
         uploadFog(shader);
