@@ -18,6 +18,8 @@ namespace RetroFuturaGUI
 
             /// @brief Shows the 3D model file at path, replacing any shown before. ResourceManager imports each file once, and
             ///        every Model showing it borrows the same meshes, each with its own place, size and turn
+            /// @bechaml setter
+            /// @bechaml name ModelPath
             void LoadModel(std::string_view path);
 
             /// @brief Draws all meshes of the loaded model.

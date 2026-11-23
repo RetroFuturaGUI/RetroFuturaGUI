@@ -131,6 +131,8 @@ namespace RetroFuturaGUI
         ///        need it to keep overhanging content off neighbouring widgets
         /// @note  The clip turns with a rotated Environment and under perspective it cuts what reaches past the rectangle on the
         ///        screen in front or behind of it  as well
+        /// @bechaml setter
+        /// @bechaml name Clipping
         void EnableClipping(const bool enable);
 
         /// @brief Shows the Environment in a perspective of its own. Whatever its window shows, the eye viewingDistance pixels in
