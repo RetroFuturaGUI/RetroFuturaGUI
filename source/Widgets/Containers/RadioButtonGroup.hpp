@@ -31,10 +31,12 @@ namespace RetroFuturaGUI
         /// @param a pointer of the RadioButton to stay checked
         void DeselectOthers(RadioButton* activeRadioButton);
 
-        /// @brief Builds a RadioButton and its Label, named by its name by default. It is placed in the given cell.
+        /// @brief Builds a RadioButton with its Label (RadioButton::GetLabel), the label showing the button's name until its text
+        ///        is set. It is placed in the given cell
         /// @param index Row and column of the cell. SetAxisDefinitions has to have made the cell first.
         /// @return The button, or nullptr, building nothing, when the cell is outside the grid or taken, or the name is taken.
         /// @warning Call from the GUI thread only: a widget creates OpenGL objects, and those must stay on the context's thread.
+        /// @bechaml add
         RadioButton* AddRadioButton(std::string_view name, const glm::i64vec2& index);
 
         /// @brief Sets the label based on a cell's name.
@@ -54,9 +56,12 @@ namespace RetroFuturaGUI
         WidgetText& GetText();
         const WidgetText& GetText() const;
 
-        /// @brief Sets the Grid according to the axis definitions. Radio buttons in cells the new grid still has keep them; the
-        ///        others are removed with their labels.
-        void SetAxisDefinitions(std::span<f32> rowDefinitions, std::span<f32> columnDefinitions);
+        /// @brief Sets the Grid according to the axis definitions, each track a share of the group's size. Radio buttons in cells
+        ///        the new grid still has keep them. The others are removed with their labels
+        /// @bechaml name Rows
+        /// @bechaml group Rows Columns
+        /// @bechaml default columnDefinitions=1
+        void SetAxisDefinitions(std::span<const f32> rowDefinitions, std::span<const f32> columnDefinitions);
 
         /// @brief Sets how each cell's radio button + label pair is aligned within the cell's width.
         void SetGridContentAlignment(const TextAlignment alignment);
@@ -93,9 +98,12 @@ namespace RetroFuturaGUI
         {
             glm::vec2 _Position {};
             glm::vec2 _Size {};
-            std::unique_ptr<RadioButton> _RadioButton { nullptr };
-            std::unique_ptr<Label> _Label { nullptr };
+            std::unique_ptr<RadioButton> _RadioButton { nullptr }; //with its label.
+            glm::vec3 _LaidOutWidths { -1.0f }; //the button's width, the gap and the label's width the cell was laid out with.
         };
+
+        /// @brief The widths a cell's content is laid out by. The button's, the label's padding between the two, and the label's text. Zero for an empty cell
+        static glm::vec3 getContentWidths(const GridCell& cell);
 
         /// @brief The cell holding the RadioButton with the given name, or nullptr.
         GridCell* findCell(std::string_view name);

@@ -623,8 +623,12 @@ void RetroFuturaGUI::WidgetText::layoutAlignment()
     if(!alignment)
         return;
 
+    //Reported only when it changed. An owner that lays itself out on the report may set the same alignment again
+    const bool isChanged { *alignment != _text.GetTextAlignment() };
     _text.SetTextAlignment(*alignment);
-    notifyChange(WidgetTextChange::Alignment);
+
+    if(isChanged)
+        notifyChange(WidgetTextChange::Alignment);
 
     if(!_follower)
         return;

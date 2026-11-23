@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "f65c7a2ff807dbd258bdd5e1b7e608647c971b798410fad4a8b5c476f909c97e",
+    "headersHash": "1175966cc3190bd4f226f7483657a86372d874fc1ecfc0858973d797f5c115f7",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -9633,6 +9633,10 @@
                 "Border": {
                     "getter": "GetBorder",
                     "type": "Border"
+                },
+                "Label": {
+                    "getter": "GetLabel",
+                    "type": "Label"
                 }
             },
             "setters": {
@@ -9895,21 +9899,6 @@
                 }
             },
             "setters": {
-                "AxisDefinitions": [
-                    {
-                        "call": "SetAxisDefinitions",
-                        "params": [
-                            {
-                                "name": "rowDefinitions",
-                                "type": "std::span<f32>"
-                            },
-                            {
-                                "name": "columnDefinitions",
-                                "type": "std::span<f32>"
-                            }
-                        ]
-                    }
-                ],
                 "BorderGap": [
                     {
                         "call": "SetBorderGap",
@@ -10032,6 +10021,28 @@
                         ]
                     }
                 ],
+                "Rows": [
+                    {
+                        "call": "SetAxisDefinitions",
+                        "params": [
+                            {
+                                "name": "rowDefinitions",
+                                "type": "std::span<const f32>"
+                            },
+                            {
+                                "name": "columnDefinitions",
+                                "type": "std::span<const f32>"
+                            }
+                        ],
+                        "group": [
+                            "Rows",
+                            "Columns"
+                        ],
+                        "defaults": {
+                            "columnDefinitions": "1"
+                        }
+                    }
+                ],
                 "Size": [
                     {
                         "call": "SetSize",
@@ -10082,7 +10093,12 @@
             },
             "slots": {},
             "fields": {},
-            "constructorArgs": []
+            "constructorArgs": [],
+            "container": {
+                "add": "AddRadioButton",
+                "placement": "glm::i64vec2",
+                "widget": "RadioButton"
+            }
         },
         "Scene": {
             "cpp": "RetroFuturaGUI::Scene",

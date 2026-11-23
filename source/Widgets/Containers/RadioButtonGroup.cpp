@@ -33,11 +33,7 @@ void RetroFuturaGUI::RadioButtonGroup::Draw()
                 continue;
 
             column._RadioButton->DrawAtOpacity();
-
-            if(!column._Label)
-                continue;
-
-            column._Label->DrawAtOpacity();
+            column._RadioButton->GetLabel().DrawAtOpacity();
         }
 }
 
@@ -52,11 +48,7 @@ void RetroFuturaGUI::RadioButtonGroup::interact()
                 continue;
 
             column._RadioButton->Interact();
-
-            if(!column._Label)
-                continue;
-
-            column._Label->Interact();
+            column._RadioButton->GetLabel().Interact();
         }
 }
 
@@ -69,12 +61,17 @@ void RetroFuturaGUI::RadioButtonGroup::update()
                 continue;
 
             column._RadioButton->Update();
-
-            if(!column._Label)
-                continue;
-
-            column._Label->Update();
+            column._RadioButton->GetLabel().Update();
         }
+
+    //A button's size or its label's text may have changed since the last layout, set in any order
+    for(const auto& row : _grid)
+        for(const GridCell& cell : row)
+            if(getContentWidths(cell) != cell._LaidOutWidths)
+            {
+                updateGridLayout();
+                return;
+            }
 }
 
 void RetroFuturaGUI::RadioButtonGroup::applySize(const glm::vec3& size)
@@ -126,9 +123,8 @@ RetroFuturaGUI::RadioButton* RetroFuturaGUI::RadioButtonGroup::AddRadioButton(st
         return nullptr;
     }
 
-    const std::string radioButtonName { name }; //the label's name is built from it.
+    const std::string radioButtonName { name };
     cell._RadioButton = std::make_unique<RadioButton>(radioButtonName, &_projection, this, _widgetTypeID, _parentWindow, this);
-    cell._Label = std::make_unique<Label>(radioButtonName + "Label", &_projection, this, _widgetTypeID, _parentWindow);
     updateGridLayout();
     return cell._RadioButton.get();
 }
@@ -143,7 +139,7 @@ void RetroFuturaGUI::RadioButtonGroup::SetLabel(std::string_view name, std::stri
         return;
     }
 
-    cell->_Label->GetText().SetString(label, emitSignal);
+    cell->_RadioButton->GetLabel().GetText().SetString(label, emitSignal);
     updateGridLayout();
 }
 
@@ -175,7 +171,7 @@ RetroFuturaGUI::Label* RetroFuturaGUI::RadioButtonGroup::GetRadioButtonLabel(std
     if(!cell)
         return nullptr;
 
-    return cell->_Label.get();
+    return &cell->_RadioButton->GetLabel();
 }
 
 RetroFuturaGUI::RadioButtonGroup::GridCell* RetroFuturaGUI::RadioButtonGroup::findCell(std::string_view name)
@@ -195,12 +191,9 @@ const RetroFuturaGUI::RadioButtonGroup::GridCell* RetroFuturaGUI::RadioButtonGro
 
 void RetroFuturaGUI::RadioButtonGroup::releaseCell(GridCell& cell)
 {
-    //Kept alive until the next Interact, since one of the button's own slots may be running right now
+    //Kept alive until the next Interact, since one of the button's own slots may be running right now. Its label goes with it.
     if(cell._RadioButton)
         _removedWidgets.push_back(std::move(cell._RadioButton));
-
-    if(cell._Label)
-        _removedWidgets.push_back(std::move(cell._Label));
 }
 
 void RetroFuturaGUI::RadioButtonGroup::updateLabelLayout()
@@ -219,8 +212,10 @@ void RetroFuturaGUI::RadioButtonGroup::updateLabelLayout()
         textPadding { _text.GetPadding() },
         textWidth { _text.GetWidth() };
 
+    //The top edge comes down by half the caption's height, so the caption centered on it stays inside the group. The bottom
+    //edge stays where it is
     glm::vec2 newSize { _size.x, _size.y - glyphHeight * 0.5f };
-    glm::vec3 newPos { _position.x, _position.y + glyphHeight * 0.5f, _position.z + 0.01f };
+    glm::vec3 newPos { _position.x, _position.y - glyphHeight * 0.25f, _position.z + 0.01f };
     _border.SetSize(newSize);
     _border.SetPosition(newPos);
     _text.SetSize(newSize);
@@ -242,7 +237,7 @@ void RetroFuturaGUI::RadioButtonGroup::updateLabelLayout()
         newPos.z + 0.01f)
     );
 }
-void RetroFuturaGUI::RadioButtonGroup::SetAxisDefinitions(std::span<f32> rowDefinitions, std::span<f32> columnDefinitions)
+void RetroFuturaGUI::RadioButtonGroup::SetAxisDefinitions(std::span<const f32> rowDefinitions, std::span<const f32> columnDefinitions)
 {
     _rowDefinitions.assign(rowDefinitions.begin(), rowDefinitions.end());
     _columnDefinitions.assign(columnDefinitions.begin(), columnDefinitions.end());
@@ -286,10 +281,11 @@ void RetroFuturaGUI::RadioButtonGroup::updateGridLayout()
             cell._Position = glm::vec2(cursorX + columnWidth * 0.5f, cursorY - rowHeight * 0.5f);
 
             // RadioButton + label sit side by side separated by the label's text padding)
+            cell._LaidOutWidths = getContentWidths(cell);
             const f32 
-                radioWidth { cell._RadioButton ? cell._RadioButton->GetSize().x : 0.0f },
-                gap { (cell._RadioButton && cell._Label) ? cell._Label->GetText().GetPadding() : 0.0f },
-                textWidth { cell._Label ? cell._Label->GetText().GetWidth() : 0.0f },
+                radioWidth { cell._LaidOutWidths.x },
+                gap { cell._LaidOutWidths.y },
+                textWidth { cell._LaidOutWidths.z },
                 combinedWidth { radioWidth + gap + textWidth };
             f32 combinedLeft { cell._Position.x - combinedWidth * 0.5f }; // Center (default)
 
@@ -301,10 +297,10 @@ void RetroFuturaGUI::RadioButtonGroup::updateGridLayout()
             if(cell._RadioButton)
                 cell._RadioButton->SetPosition(glm::vec3(combinedLeft + radioWidth * 0.5f, cell._Position.y, _position.z + 0.02f));
 
-            if(cell._Label)
+            if(cell._RadioButton)
             {
-                cell._Label->GetText().SetAlignment(TextAlignment::Center);
-                cell._Label->SetPosition(glm::vec3(combinedLeft + radioWidth + gap + textWidth * 0.5f, cell._Position.y, _position.z + 0.03f));
+                cell._RadioButton->GetLabel().GetText().SetAlignment(TextAlignment::Center);
+                cell._RadioButton->GetLabel().SetPosition(glm::vec3(combinedLeft + radioWidth + gap + textWidth * 0.5f, cell._Position.y, _position.z + 0.03f));
             }
 
             cursorX += columnWidth;
@@ -312,6 +308,15 @@ void RetroFuturaGUI::RadioButtonGroup::updateGridLayout()
 
         cursorY -= rowHeight;
     }
+}
+
+glm::vec3 RetroFuturaGUI::RadioButtonGroup::getContentWidths(const GridCell& cell)
+{
+    if(!cell._RadioButton)
+        return glm::vec3(0.0f);
+
+    const Label& label { cell._RadioButton->GetLabel() };
+    return glm::vec3(cell._RadioButton->GetSize().x, label.GetText().GetPadding(), label.GetText().GetWidth());
 }
 
 void RetroFuturaGUI::RadioButtonGroup::SetGridContentPadding(const f32 pixels)

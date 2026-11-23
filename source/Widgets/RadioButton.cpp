@@ -3,6 +3,7 @@
 #include "IncludeHelper.hpp"
 #include "PlatformBridge.hpp"
 #include <memory>
+#include <string>
 
 #if defined(TARGET_PLATFORM_LINUX)
     #define GLFW_EXPOSE_NATIVE_X11
@@ -12,7 +13,8 @@
 #include <GLFW/glfw3native.h>
 
 RetroFuturaGUI::RadioButton::RadioButton(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, RadioButtonGroup* parentGroup)
-    : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
+    : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow),
+      _label(std::string(name) + "Label", projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::RadioButton;
     _indicator = std::make_unique<Plane>(projection);
@@ -273,6 +275,16 @@ RetroFuturaGUI::Background& RetroFuturaGUI::RadioButton::GetBackground()
 const RetroFuturaGUI::Background& RetroFuturaGUI::RadioButton::GetBackground() const
 {
     return _background;
+}
+
+RetroFuturaGUI::Label& RetroFuturaGUI::RadioButton::GetLabel()
+{
+    return _label;
+}
+
+const RetroFuturaGUI::Label& RetroFuturaGUI::RadioButton::GetLabel() const
+{
+    return _label;
 }
 
 RetroFuturaGUI::Border& RetroFuturaGUI::RadioButton::GetBorder()

@@ -5,6 +5,7 @@
 #include "Plane.hpp"
 #include "Background.hpp"
 #include "Border.hpp"
+#include "Label.hpp"
 #include <memory>
 
 namespace RetroFuturaGUI
@@ -70,6 +71,11 @@ namespace RetroFuturaGUI
         /// @brief Returns the radio button's border
         const Border& GetBorder() const;
 
+        /// @brief Returns the label beside the button. Its text, size and look. Its group lays the two out side by side, and
+        ///        again whenever the label's text or the button's size changes
+        Label& GetLabel();
+        const Label& GetLabel() const;
+
     protected:
         /// @brief Sets the size of the button.
         void applySize(const glm::vec3& size) override;
@@ -86,6 +92,7 @@ namespace RetroFuturaGUI
         std::unique_ptr<Plane> _indicator { nullptr };
         Background _background { &_projection, { ._OnCornerRadiiChange = [this]() { updateIndicatorShape(); } } }; //the indicator's corners follow the background's
         Border _border { &_projection, { ._OnWidthChange = [this]() { updateIndicatorShape(); }, ._OnCornerRadiiChange = {} } }; //and sit inside the border
+        Label _label; //named after the button, with "Label" appended
         RadioButtonGroup* _parentGroup { nullptr };
         bool _isChecked { false };
         f32 _indicatorPadding { 2.0f };
