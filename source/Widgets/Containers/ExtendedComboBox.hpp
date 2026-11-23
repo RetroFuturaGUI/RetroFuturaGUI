@@ -119,7 +119,7 @@ namespace RetroFuturaGUI
         void selectItem(const uSize index) override;
 
         void drawDropDown() override;
-        void setColors(const ColorState state) override;
+        void applyColors(const ColorState state) override;
         void updateItemGeometry();
         void updatePreviewTextGeometry();
 

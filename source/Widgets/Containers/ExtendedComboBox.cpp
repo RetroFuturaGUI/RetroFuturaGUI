@@ -400,9 +400,9 @@ void RetroFuturaGUI::ExtendedComboBox::selectItem(const uSize index)
     _onIndexChanged.Emit();
 }
 
-void RetroFuturaGUI::ExtendedComboBox::setColors(const ColorState state)
+void RetroFuturaGUI::ExtendedComboBox::applyColors(const ColorState state)
 {
-    IDropDown::setColors(state);
+    IDropDown::applyColors(state);
     _background.SetColorState(state);
     _border.SetColorState(state);
     _preview.SetColorState(state);

@@ -1,5 +1,6 @@
 #include "Mesh.hpp"
 #include "ShaderManager.hpp"
+#include <limits>
 
 namespace RetroFuturaGUI
 {
@@ -7,6 +8,19 @@ namespace RetroFuturaGUI
         : _name(name), _vertexLayout(MeshVertexLayout::Model), _textures(std::move(textures))
     {
         setupMesh(vertices.data(), vertices.size() * sizeof(Vertex), indices);
+
+        if(vertices.empty())
+            return;
+
+        _boundsMin = glm::vec3(std::numeric_limits<f32>::max());
+        _boundsMax = glm::vec3(std::numeric_limits<f32>::lowest());
+
+        for(const Vertex& vertex : vertices)
+        {
+            const glm::vec3 position { vertex._Position._X, vertex._Position._Y, vertex._Position._Z };
+            _boundsMin = glm::min(_boundsMin, position);
+            _boundsMax = glm::max(_boundsMax, position);
+        }
     }
 
     Mesh::Mesh(SvgMeshData data, const glm::vec2& drawingSize)
@@ -18,7 +32,7 @@ namespace RetroFuturaGUI
     Mesh::Mesh(Mesh&& other) noexcept
         : _name(std::move(other._name)), _vertexLayout(other._vertexLayout), _vbo(other._vbo), _ebo(other._ebo),
           _vertexArray(std::move(other._vertexArray)), _indexCount(other._indexCount), _textures(std::move(other._textures)),
-          _drawingSize(other._drawingSize), _color(other._color), _fill(std::move(other._fill)), _stepClock(other._stepClock)
+          _drawingSize(other._drawingSize), _boundsMin(other._boundsMin), _boundsMax(other._boundsMax), _color(other._color), _fill(std::move(other._fill)), _stepClock(other._stepClock)
     {
         other._vbo = 0;
         other._ebo = 0;
@@ -41,6 +55,8 @@ namespace RetroFuturaGUI
         _indexCount = other._indexCount;
         _textures = std::move(other._textures);
         _drawingSize = other._drawingSize;
+        _boundsMin = other._boundsMin;
+        _boundsMax = other._boundsMax;
         _color = other._color;
         _fill = std::move(other._fill);
         _stepClock = other._stepClock;
@@ -77,6 +93,16 @@ namespace RetroFuturaGUI
     MeshVertexLayout Mesh::GetVertexLayout() const
     {
         return _vertexLayout;
+    }
+
+    const glm::vec3& Mesh::GetBoundsMin() const
+    {
+        return _boundsMin;
+    }
+
+    const glm::vec3& Mesh::GetBoundsMax() const
+    {
+        return _boundsMax;
     }
 
     void Mesh::SetFill(const SvgPathFill& fill)

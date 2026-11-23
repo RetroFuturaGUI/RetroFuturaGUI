@@ -241,7 +241,7 @@ namespace RetroFuturaGUI
         glm::vec3 getSpanAlignmentFactors() const;
         glm::vec3 contentToWindow(const glm::vec3& point) const;
         glm::vec3 getInnerSize() const;
-        void setColors(const ColorState state) override;
+        void applyColors(const ColorState state) override;
 
         /// @brief Moves the content by as much as the pointer moved since the last frame, on every enabled axis but Z.
         void dragScroll(const glm::vec2& mousePosition);

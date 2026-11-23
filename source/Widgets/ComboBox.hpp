@@ -73,7 +73,7 @@ namespace RetroFuturaGUI
         void selectItem(const uSize index) override;
 
         void drawDropDown() override;
-        void setColors(const ColorState state) override;
+        void applyColors(const ColorState state) override;
         void updateItemGeometry();
 
         /// @brief Lays the item texts and the caption out in what the item text style shows: its font, alignment and padding

@@ -26,7 +26,7 @@ void  RetroFuturaGUI::Slider::Draw()
     drawGraph();
 }
 
-void RetroFuturaGUI::Slider::setColors(const ColorState state)
+void RetroFuturaGUI::Slider::applyColors(const ColorState state)
 {
     _background.SetColorState(state);
     _border.SetColorState(state);

@@ -23,6 +23,7 @@ set(RetroFuturaGuiSources)
 
 list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation/Transition.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation/Motion.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FontManager.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FreeTypeGlyphSource.cpp"

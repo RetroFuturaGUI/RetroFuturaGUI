@@ -1,11 +1,12 @@
 #pragma once
 #include "IWidget.hpp"
+#include "IClickable.hpp"
 #include "Mesh.hpp"
 #include <vector>
 
 namespace RetroFuturaGUI
 {
-    class Model final : public IWidget
+    class Model final : public IWidget, public IClickable
     {
         public:
             /// @brief Constructs an empty Model widget under the given parent widget/window. Call LoadModel to populate it.
@@ -32,7 +33,17 @@ namespace RetroFuturaGUI
             /// @brief Sets the world position of the model.
             void applyPosition(const glm::vec3& position) override;
 
+            /// @brief Hovers and clicks the model as a Button is, where the view through the pointer passes through the box
+            ///        around one of its meshes, so it takes the pointer whichever way it's turned
+            void interact() override;
+
         private:
+            /// @brief Whether the view through the point of the window passes through the box around one of the model's meshes
+            bool isOnModel(const glm::vec2& windowPoint) const;
+
+            /// @brief Whether the line from start along the direction, from 0 to 1 times it, passes through the box
+            static bool isLineThroughBox(const glm::vec3& start, const glm::vec3& direction, const glm::vec3& boxMin, const glm::vec3& boxMax);
+
             std::vector<Mesh>* _meshes { nullptr };
             glm::mat4
                 _translationMatrix { 1.0f },

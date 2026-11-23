@@ -89,7 +89,7 @@ namespace RetroFuturaGUI
         void applyPosition(const glm::vec3& position) override;
 
     private:
-        void setColors(const ColorState state) override;
+        void applyColors(const ColorState state) override;
         void setInheritFillColors();
         void interact() override;
         void updateInheritFillShape();

@@ -104,7 +104,7 @@ namespace RetroFuturaGUI
         ITextBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, const TextLines lines);
 
         void interact() override;
-        void setColors(const ColorState state) final override;
+        void applyColors(const ColorState state) final override;
 
         /// @brief Ends the edit once disabled, so the keys don't reach the box any more. The text stays as typed
         void enabledChanged() override;

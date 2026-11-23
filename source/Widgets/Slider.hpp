@@ -26,7 +26,7 @@ namespace RetroFuturaGUI
     private:
         void interact() override;
         bool isInsideIndicator(const glm::vec2& mousePos);
-        void setColors(const ColorState state) override;
+        void applyColors(const ColorState state) override;
 
     // Settings
         bool _isDraggingIndicator { false };

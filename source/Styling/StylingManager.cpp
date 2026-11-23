@@ -203,6 +203,25 @@ void RetroFuturaGUI::StylingManager::ResolveTransitions(const TransitionSettings
     }
 }
 
+std::vector<RetroFuturaGUI::Motion> RetroFuturaGUI::StylingManager::CollectMotions(std::span<const u32> flavorHashes)
+{
+    std::vector<Motion> motions {};
+    const u32 defaultHash { GetFlavorHash("default") };
+
+    for(uSize index { 0 }; flavorHashes.size() >= index; ++index)
+    {
+        const Flavor* flavor { findFlavor(flavorHashes.size() > index ? flavorHashes[index] : defaultHash) }; //.default last.
+
+        if(!flavor)
+            continue; //not made, or removed
+
+        for(const Motion& motion : flavor->GetMotions())
+            motions.push_back(motion); //Motions keeps the first of the same kind, axis and state
+    }
+
+    return motions;
+}
+
 void RetroFuturaGUI::StylingManager::markChanged()
 {
     ++_generation;

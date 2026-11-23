@@ -121,7 +121,7 @@ void RetroFuturaGUI::Button::interact()
     }
 }
 
-void RetroFuturaGUI::Button::setColors(const ColorState state)
+void RetroFuturaGUI::Button::applyColors(const ColorState state)
 {
     _background.SetColorState(state);
     _border.SetColorState(state);

@@ -357,9 +357,9 @@ void RetroFuturaGUI::ComboBox::selectItem(const uSize index)
     _onIndexChanged.Emit();
 }
 
-void RetroFuturaGUI::ComboBox::setColors(const ColorState state)
+void RetroFuturaGUI::ComboBox::applyColors(const ColorState state)
 {
-    IDropDown::setColors(state);
+    IDropDown::applyColors(state);
     _background.SetColorState(state);
     _border.SetColorState(state);
 }

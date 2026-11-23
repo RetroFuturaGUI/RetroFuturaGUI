@@ -25,7 +25,7 @@ void  RetroFuturaGUI::ProgressBar::Draw()
     drawIndicator();
 }
 
-void RetroFuturaGUI::ProgressBar::setColors(const ColorState state)
+void RetroFuturaGUI::ProgressBar::applyColors(const ColorState state)
 {
     _background.SetColorState(state);
     _border.SetColorState(state);

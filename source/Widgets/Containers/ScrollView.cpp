@@ -720,7 +720,7 @@ glm::vec3 RetroFuturaGUI::ScrollView::getSpanAlignmentFactors() const
     return factors;
 }
 
-void RetroFuturaGUI::ScrollView::setColors(const ColorState state)
+void RetroFuturaGUI::ScrollView::applyColors(const ColorState state)
 {
     _background.SetColorState(state);
     _border.SetColorState(state);

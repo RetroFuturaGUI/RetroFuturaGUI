@@ -192,7 +192,7 @@ void RetroFuturaGUI::CheckBox::SetInheritGradientRotationSpeed(const f32 rotatio
     _inheritFill->SetGradientRotationSpeed(rotationSpeed);
 }
 
-void RetroFuturaGUI::CheckBox::setColors(const ColorState state)
+void RetroFuturaGUI::CheckBox::applyColors(const ColorState state)
 {
     _checkmark.SetColorState(state);
     _inheritFillColorState = state;

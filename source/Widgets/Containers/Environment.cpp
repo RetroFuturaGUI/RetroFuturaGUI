@@ -277,6 +277,15 @@ void RetroFuturaGUI::Environment::interactWidgets()
 
 void RetroFuturaGUI::Environment::update()
 {
+    for(const EnvironmentEntry& entry : _entries)
+    {
+        if(!entry._Widget)
+            continue;
+
+        if(!entry._Widget->GetMotions().IsEmpty() || !entry._Widget->GetFollow()._Widget.empty())
+            placeWidget(entry);
+    }
+
     //By index, since a widget's slot may attach another one, which can move the entries
     for(uSize index = 0; index < _entries.size(); ++index)
     {
@@ -360,9 +369,40 @@ void RetroFuturaGUI::Environment::placeWidget(const EnvironmentEntry& entry) con
 
     // Placed untilted with its own rotation only. The Environment's frame turns every widget around the box's center. Size
     // goes first, because some widgets lay out their parts from their size when they are moved!!
-    entry._Widget->SetSize(entry._Placement._Size * _scale);
-    entry._Widget->SetRotation(entry._Placement._Rotation);
-    entry._Widget->SetPosition(_position + entry._Placement._Position * _scale);
+    const EnvironmentPlacement shown { getShownPlacement(entry) };
+    entry._Widget->SetSize(shown._Size * _scale);
+    entry._Widget->SetRotation(shown._Rotation);
+    entry._Widget->SetPosition(_position + shown._Position * _scale);
+}
+
+RetroFuturaGUI::EnvironmentPlacement RetroFuturaGUI::Environment::getShownPlacement(const EnvironmentEntry& entry, const uSize depth) const
+{
+    EnvironmentPlacement shown { entry._Placement };
+
+    if(!entry._Widget)
+        return shown;
+
+    //On the followed widget as it shows now, turned like it, the offset in its own frame.
+    const WidgetFollow& follow { entry._Widget->GetFollow() };
+    const EnvironmentEntry* followed { follow._Widget.empty() || 8 <= depth ? nullptr : findEntry(follow._Widget) };
+
+    if(followed && followed != &entry)
+    {
+        const EnvironmentPlacement leader { getShownPlacement(*followed, depth + 1) };
+        shown._Position = leader._Position + glm::quat(glm::radians(leader._Rotation)) * follow._Offset;
+        shown._Rotation = leader._Rotation;
+    }
+
+    const Motions& motions { entry._Widget->GetMotions() };
+
+    if(motions.IsEmpty())
+        return shown;
+
+    //Inside an Environment a Move's places are its units, absolute like the placement.
+    shown._Size = motions.Apply(MotionKind::Scale, shown._Size, false);
+    shown._Rotation = motions.ApplyRotation(shown._Rotation);
+    shown._Position = motions.Apply(MotionKind::Move, shown._Position, false);
+    return shown;
 }
 
 void RetroFuturaGUI::Environment::followProjection()

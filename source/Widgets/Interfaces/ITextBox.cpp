@@ -184,7 +184,7 @@ void RetroFuturaGUI::ITextBox::TakeKeyboardFocus()
     _editor.SelectFromStart(_text.GetElement().GetGlyphCount());
 }
 
-void RetroFuturaGUI::ITextBox::setColors(const ColorState state)
+void RetroFuturaGUI::ITextBox::applyColors(const ColorState state)
 {
     _background.SetColorState(state);
     _border.SetColorState(state);

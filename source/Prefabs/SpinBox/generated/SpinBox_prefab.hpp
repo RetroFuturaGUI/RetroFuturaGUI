@@ -13,10 +13,10 @@
 
 namespace RetroFuturaGUI::Prefabs
 {
-    /// @brief The SpinBox prefab. Build adds it to a container and returns a reference to each of its widgets
+    /// @brief The SpinBox prefab. Build adds it to a container and returns a reference to each of its widgets.
     struct SpinBox
     {
-    //Widgets, empty once the prefab is gone
+    //Widgets, empty once the prefab is gone.
         RetroFuturaGUI::WidgetReference<RetroFuturaGUI::Prefab> _Prefab { nullptr };
         RetroFuturaGUI::WidgetReference<RetroFuturaGUI::Lasagna> _Root { nullptr };
         RetroFuturaGUI::WidgetReference<RetroFuturaGUI::TextBox> _ValueBox { nullptr };
@@ -24,7 +24,7 @@ namespace RetroFuturaGUI::Prefabs
         RetroFuturaGUI::WidgetReference<RetroFuturaGUI::Button> _ButtonUp { nullptr };
 
         /// @brief Adds the prefab to the container under the name, builds its widgets with the prefab file's values and
-        ///        connects their signals. A placing scene sets its own values on the widgets afterwards
+        ///        connects their signals. A placing scene sets its own values on the widgets afterwards.
         template<typename Container, typename Placement>
         static SpinBox Build(Container& container, std::string_view name, const Placement& placement)
         {
@@ -37,12 +37,12 @@ namespace RetroFuturaGUI::Prefabs
     private:
         static void build(SpinBox& built);
 
-    //Setup of each widget, so a widget that can't be built skips only its own
+    //Setup of each widget, so a widget that can't be built skips only its own.
         static void setupValueBox(SpinBox& built, RetroFuturaGUI::Lasagna& root);
         static void setupButtonDown(SpinBox& built, RetroFuturaGUI::Lasagna& root);
         static void setupButtonUp(SpinBox& built, RetroFuturaGUI::Lasagna& root);
 
-    //Signals of each widget, connected once every widget is there
+    //Signals of each widget, connected once every widget is there.
         static void connectButtonDown(SpinBox& built);
         static void connectButtonUp(SpinBox& built);
     };

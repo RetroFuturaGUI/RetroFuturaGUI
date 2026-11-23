@@ -47,7 +47,7 @@ namespace RetroFuturaGUI
 
     private:
         void interact() override;
-        void setColors(const ColorState state) override;
+        void applyColors(const ColorState state) override;
 
         Background _background { &_projection };
         Border _border { &_projection };

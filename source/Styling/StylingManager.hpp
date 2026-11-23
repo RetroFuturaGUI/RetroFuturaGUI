@@ -161,6 +161,9 @@ namespace RetroFuturaGUI
         ///        property none of them sets follows the global default
         static void ResolveTransitions(const TransitionSettings& own, std::span<const u32> flavorHashes, TransitionSettings& shown);
 
+        /// @brief The motions of the flavors, then .default, in their order; of motions of the same kind, axis and state the first one's
+        static std::vector<Motion> CollectMotions(std::span<const u32> flavorHashes);
+
         /// @brief The first of the flavors, then .default, whose part style gives a value through pick (an optional or a
         ///        pointer that is empty when the style leaves it unset), or an empty value when none does
         template<typename Value, typename Pick> static Value FindFirst(std::span<const u32> flavorHashes, const StylePart part, Pick pick)

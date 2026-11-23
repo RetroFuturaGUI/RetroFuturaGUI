@@ -69,7 +69,7 @@ namespace RetroFuturaGUI
         void applyPosition(const glm::vec3& position) override;
 
     private:
-        void setColors(const ColorState state) override;
+        void applyColors(const ColorState state) override;
 
         /// @brief Hands the text the label's own scroll settings, else its flavors', else none
         void resolveWidgetSettings() override;

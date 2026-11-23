@@ -220,16 +220,7 @@ glm::mat4 RetroFuturaGUI::IWidget::getTilt() const
 
 std::optional<glm::vec2> RetroFuturaGUI::IWidget::toLayoutPoint(const glm::vec2& windowPoint, const glm::mat4& frame) const
 {
-    // The view through the window point from the near to the far end of the view-span. Taken back into the untilted layout
-    const glm::vec2 resolution { glm::max(_projection.GetResolution(), glm::vec2(1.0f)) };
-    const glm::vec2 clip { windowPoint / resolution * 2.0f - 1.0f };
-    const glm::mat4 toLayout { glm::inverse(_projection.GetProjectionMatrix() * frame) };
-    const glm::vec4
-        nearPoint { toLayout * glm::vec4(clip, -1.0f, 1.0f) },
-        farPoint { toLayout * glm::vec4(clip, 1.0f, 1.0f) };
-    const glm::vec3
-        rayStart { glm::vec3(nearPoint) / nearPoint.w },
-        rayEnd { glm::vec3(farPoint) / farPoint.w };
+    const auto [rayStart, rayEnd] { toLayoutRay(windowPoint, frame) };
 
     if(std::abs(rayEnd.z - rayStart.z) < 1e-6f)
         return std::nullopt; //the layout's plane is edge-on to the view
@@ -242,6 +233,23 @@ std::optional<glm::vec2> RetroFuturaGUI::IWidget::toLayoutPoint(const glm::vec2&
 std::optional<glm::vec2> RetroFuturaGUI::IWidget::toOwnLayoutPoint(const glm::vec2& windowPoint) const
 {
     return toLayoutPoint(windowPoint, _frame);
+}
+
+std::pair<glm::vec3, glm::vec3> RetroFuturaGUI::IWidget::toOwnLayoutRay(const glm::vec2& windowPoint) const
+{
+    return toLayoutRay(windowPoint, _frame);
+}
+
+std::pair<glm::vec3, glm::vec3> RetroFuturaGUI::IWidget::toLayoutRay(const glm::vec2& windowPoint, const glm::mat4& frame) const
+{
+    // The view through the window point from the near to the far end of the view-span. Taken back into the untilted layout
+    const glm::vec2 resolution { glm::max(_projection.GetResolution(), glm::vec2(1.0f)) };
+    const glm::vec2 clip { windowPoint / resolution * 2.0f - 1.0f };
+    const glm::mat4 toLayout { glm::inverse(_projection.GetProjectionMatrix() * frame) };
+    const glm::vec4
+        nearPoint { toLayout * glm::vec4(clip, -1.0f, 1.0f) },
+        farPoint { toLayout * glm::vec4(clip, 1.0f, 1.0f) };
+    return { glm::vec3(nearPoint) / nearPoint.w, glm::vec3(farPoint) / farPoint.w };
 }
 
 void RetroFuturaGUI::IWidget::SetOpacity(const f32 opacity)
@@ -272,6 +280,153 @@ f32 RetroFuturaGUI::IWidget::GetOpacity() const
 glm::vec3 RetroFuturaGUI::IWidget::GetRotation() const
 {
     return _rotation;
+}
+
+void RetroFuturaGUI::IWidget::RotateX(const MotionRun& run)
+{
+    _motions.Add(MotionKind::Rotate, MotionAxis::X, run);
+}
+
+void RetroFuturaGUI::IWidget::RotateX(const MotionRun& run, const ColorState state)
+{
+    _motions.Add(MotionKind::Rotate, MotionAxis::X, run, state);
+}
+
+void RetroFuturaGUI::IWidget::RotateY(const MotionRun& run)
+{
+    _motions.Add(MotionKind::Rotate, MotionAxis::Y, run);
+}
+
+void RetroFuturaGUI::IWidget::RotateY(const MotionRun& run, const ColorState state)
+{
+    _motions.Add(MotionKind::Rotate, MotionAxis::Y, run, state);
+}
+
+void RetroFuturaGUI::IWidget::RotateZ(const MotionRun& run)
+{
+    _motions.Add(MotionKind::Rotate, MotionAxis::Z, run);
+}
+
+void RetroFuturaGUI::IWidget::RotateZ(const MotionRun& run, const ColorState state)
+{
+    _motions.Add(MotionKind::Rotate, MotionAxis::Z, run, state);
+}
+
+void RetroFuturaGUI::IWidget::ScaleX(const MotionRun& run)
+{
+    _motions.Add(MotionKind::Scale, MotionAxis::X, run);
+}
+
+void RetroFuturaGUI::IWidget::ScaleX(const MotionRun& run, const ColorState state)
+{
+    _motions.Add(MotionKind::Scale, MotionAxis::X, run, state);
+}
+
+void RetroFuturaGUI::IWidget::ScaleY(const MotionRun& run)
+{
+    _motions.Add(MotionKind::Scale, MotionAxis::Y, run);
+}
+
+void RetroFuturaGUI::IWidget::ScaleY(const MotionRun& run, const ColorState state)
+{
+    _motions.Add(MotionKind::Scale, MotionAxis::Y, run, state);
+}
+
+void RetroFuturaGUI::IWidget::ScaleZ(const MotionRun& run)
+{
+    _motions.Add(MotionKind::Scale, MotionAxis::Z, run);
+}
+
+void RetroFuturaGUI::IWidget::ScaleZ(const MotionRun& run, const ColorState state)
+{
+    _motions.Add(MotionKind::Scale, MotionAxis::Z, run, state);
+}
+
+void RetroFuturaGUI::IWidget::MoveX(const MotionRun& run)
+{
+    _motions.Add(MotionKind::Move, MotionAxis::X, run);
+}
+
+void RetroFuturaGUI::IWidget::MoveX(const MotionRun& run, const ColorState state)
+{
+    _motions.Add(MotionKind::Move, MotionAxis::X, run, state);
+}
+
+void RetroFuturaGUI::IWidget::MoveY(const MotionRun& run)
+{
+    _motions.Add(MotionKind::Move, MotionAxis::Y, run);
+}
+
+void RetroFuturaGUI::IWidget::MoveY(const MotionRun& run, const ColorState state)
+{
+    _motions.Add(MotionKind::Move, MotionAxis::Y, run, state);
+}
+
+void RetroFuturaGUI::IWidget::MoveZ(const MotionRun& run)
+{
+    _motions.Add(MotionKind::Move, MotionAxis::Z, run);
+}
+
+void RetroFuturaGUI::IWidget::MoveZ(const MotionRun& run, const ColorState state)
+{
+    _motions.Add(MotionKind::Move, MotionAxis::Z, run, state);
+}
+
+void RetroFuturaGUI::IWidget::ClearMotions()
+{
+    _motions.Clear();
+
+    //Back to the placement as it was given; an Environment places its widgets anew each frame.
+    const Transitions::InstantScope instant { true };
+    applySize(_sizeTransition.GetTarget());
+    applyRotation(_rotationTransition.GetTarget());
+    applyPosition(_positionTransition.GetTarget());
+}
+
+void RetroFuturaGUI::IWidget::StopMotions()
+{
+    _motions.Pause();
+}
+
+void RetroFuturaGUI::IWidget::StartMotions()
+{
+    _motions.Resume();
+}
+
+const RetroFuturaGUI::Motions& RetroFuturaGUI::IWidget::GetMotions() const
+{
+    return _motions;
+}
+
+void RetroFuturaGUI::IWidget::Follow(const WidgetFollow& follow)
+{
+    _follow = follow;
+}
+
+const RetroFuturaGUI::WidgetFollow& RetroFuturaGUI::IWidget::GetFollow() const
+{
+    return _follow;
+}
+
+void RetroFuturaGUI::IWidget::applyMotions()
+{
+    if(_motions.IsEmpty())
+        return;
+
+    if(WidgetTypeID::Environment == _parentWidgetTypeID)
+        return;
+
+    //On top of what the widget was given, the transitions' targets, which motions never change. A Move counts from there.
+    const Transitions::InstantScope instant { true };
+
+    if(_motions.Has(MotionKind::Scale))
+        applySize(_motions.Apply(MotionKind::Scale, _sizeTransition.GetTarget(), false));
+
+    if(_motions.Has(MotionKind::Rotate))
+        applyRotation(_motions.ApplyRotation(_rotationTransition.GetTarget()));
+
+    if(_motions.Has(MotionKind::Move))
+        applyPosition(_motions.Apply(MotionKind::Move, _positionTransition.GetTarget(), true));
 }
 
 const std::string& RetroFuturaGUI::IWidget::GetName() const
@@ -347,6 +502,13 @@ void RetroFuturaGUI::IWidget::applyEnabled(const bool enabled, const bool emitSi
 
     if(changed)
         enabledChanged();
+}
+
+void RetroFuturaGUI::IWidget::setColors(const ColorState state)
+{
+    _colorState = state;
+    _motions.FollowState(state);
+    applyColors(state);
 }
 
 const RetroFuturaGUI::Scene* RetroFuturaGUI::IWidget::findScene() const
@@ -552,6 +714,7 @@ void RetroFuturaGUI::IWidget::Update()
     followFlavors(); //before the first frame counts, so flavors taken at the start show at once.
     _hasUpdated = true;
     updateGeometry();
+    applyMotions();
     updateBorderGap();
     update();
 }
@@ -776,6 +939,7 @@ void RetroFuturaGUI::IWidget::restyleParts()
     resolveTransitions();
     resolveBorderGap();
     resolveFlavorSize();
+    resolveFlavorMotions();
     resolveWidgetSettings();
 
     for(IWidgetDecoration* part : _styledSubParts)
@@ -876,6 +1040,7 @@ void RetroFuturaGUI::IWidget::followFlavors()
     resolveTransitions();
     resolveBorderGap();
     resolveFlavorSize();
+    resolveFlavorMotions();
     resolveWidgetSettings();
 }
 
@@ -895,6 +1060,11 @@ void RetroFuturaGUI::IWidget::resolveFlavorSize()
         return;
 
     resize(*size);
+}
+
+void RetroFuturaGUI::IWidget::resolveFlavorMotions()
+{
+    _motions.SetFlavorMotions(StylingManager::CollectMotions(_flavorHashes));
 }
 
 void RetroFuturaGUI::IWidget::resolveBorderGap()

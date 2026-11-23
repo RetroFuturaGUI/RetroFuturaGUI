@@ -197,6 +197,10 @@ namespace RetroFuturaGUI
         /// @brief Recomputes the scale and orientation from the Environment's size, rotation, extent and fit, then places every widget anew.
         void applyTransform();
         void placeWidget(const EnvironmentEntry& entry) const;
+
+        /// @brief The placement a widget shows now. Its own, on the widget it follows if any, with its motions on top.
+        ///        depth stops a ring of widgets following each other
+        EnvironmentPlacement getShownPlacement(const EnvironmentEntry& entry, const uSize depth = 0) const;
         void drawDebugBox();
 
         /// @brief Brings the projection the widgets inside draw through up-to-date. the window's or the Environment's own

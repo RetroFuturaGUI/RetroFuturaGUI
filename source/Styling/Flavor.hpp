@@ -9,6 +9,7 @@
 #include "TextLayout.hpp"
 #include "Transition.hpp"
 #include "Flash.hpp"
+#include "Motion.hpp"
 #include <array>
 #include <memory>
 #include <optional>
@@ -966,6 +967,50 @@ namespace RetroFuturaGUI
         void ResetSize();
         const std::optional<glm::vec3>& GetSize() const;
 
+        /// @brief Turns, scales or moves every widget with the flavor as IWidget::RotateX and the others do, all the time or
+        ///        while the widget is in the state. A widget's own motion of the same kind, axis and state wins, and so does
+        ///        the first flavor's
+        /// @bechaml setter
+        void RotateX(const MotionRun& run);
+        /// @bechaml setter
+        void RotateX(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void RotateY(const MotionRun& run);
+        /// @bechaml setter
+        void RotateY(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void RotateZ(const MotionRun& run);
+        /// @bechaml setter
+        void RotateZ(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void ScaleX(const MotionRun& run);
+        /// @bechaml setter
+        void ScaleX(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void ScaleY(const MotionRun& run);
+        /// @bechaml setter
+        void ScaleY(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void ScaleZ(const MotionRun& run);
+        /// @bechaml setter
+        void ScaleZ(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void MoveX(const MotionRun& run);
+        /// @bechaml setter
+        void MoveX(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void MoveY(const MotionRun& run);
+        /// @bechaml setter
+        void MoveY(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void MoveZ(const MotionRun& run);
+        /// @bechaml setter
+        void MoveZ(const MotionRun& run, const ColorState state);
+
+        /// @brief Removes the flavor's motions.
+        void ClearMotions();
+        const std::vector<Motion>& GetMotions() const;
+
         /// @brief Sets the room between the border and the contents of every Slider, ProgressBar, Histogram and LineDiagram
         ///        with the flavor, in pixels. See IRangedValue::SetInnerPadding.
         void SetInnerPadding(const f32 padding);
@@ -999,6 +1044,9 @@ namespace RetroFuturaGUI
         const std::optional<f32>& GetScrollRepeatGap() const;
 
     private:
+        /// @brief Adds the motion in place of one of the same kind, axis and state.
+        void addMotion(const Motion& motion);
+
         FlavorPart
             _background {},
             _border {},
@@ -1006,6 +1054,7 @@ namespace RetroFuturaGUI
         TransitionSettings _transitions {};
         std::optional<glm::vec4> _borderGap {};
         std::optional<glm::vec3> _size {};
+        std::vector<Motion> _motions {};
         std::optional<f32>
             _innerPadding {},
             _scrollSpeed {},

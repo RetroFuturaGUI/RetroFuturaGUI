@@ -154,7 +154,7 @@ void RetroFuturaGUI::RadioButton::SetIndicatorGradientRotationSpeed(const f32 ro
     _indicator->SetGradientRotationSpeed(rotationSpeed);
 }
 
-void RetroFuturaGUI::RadioButton::setColors(const ColorState state)
+void RetroFuturaGUI::RadioButton::applyColors(const ColorState state)
 {
     _indicatorColorState = state;
     _background.SetColorState(state);

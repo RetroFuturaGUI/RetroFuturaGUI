@@ -2,6 +2,7 @@
 #include "IncludeHelper.hpp"
 #include <memory>
 #include <optional>
+#include <utility>
 #include "Projection.hpp"
 #include <span>
 #include <string>
@@ -11,6 +12,7 @@
 #include "IPointerFilter.hpp"
 #include "CursorIcon.hpp"
 #include "Transition.hpp"
+#include "Motion.hpp"
 #include "StylingManager.hpp"
 #include <initializer_list>
 
@@ -99,6 +101,74 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the current rotation of the widget, midway while a transition runs
         glm::vec3 GetRotation() const;
+
+        /// @brief Turn the widget around one of its own axes between two angles, in degrees, run after run. RotateZ({ ._From = 0.0f,
+        ///        ._To = 360.0f, ._Speed = 20.0f }) spins it for ever. The angles count from the rotation the widget was given,
+        ///        and each rotation turns around the axes as the ones before it left them, as in a 3D modeling program. A motion
+        ///        wins over the widget's own transition of the same value while it runs. With a state the motion runs while the
+        ///        widget is in it (a Hover one while it's clicked too), starting over each time it enters it, and finishes its
+        ///        run once it left it
+        /// @bechaml setter
+        void RotateX(const MotionRun& run);
+        /// @bechaml setter
+        void RotateX(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void RotateY(const MotionRun& run);
+        /// @bechaml setter
+        void RotateY(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void RotateZ(const MotionRun& run);
+        /// @bechaml setter
+        void RotateZ(const MotionRun& run, const ColorState state);
+
+        /// @brief Scale the widget along one axis between two factors of its size, run after run, or while it's in the state
+        /// @bechaml setter
+        void ScaleX(const MotionRun& run);
+        /// @bechaml setter
+        void ScaleX(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void ScaleY(const MotionRun& run);
+        /// @bechaml setter
+        void ScaleY(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void ScaleZ(const MotionRun& run);
+        /// @bechaml setter
+        void ScaleZ(const MotionRun& run, const ColorState state);
+
+        /// @brief Move the widget along one axis between two places, run after run, or while it's in the state. Inside an
+        ///        Environment the places are its units, as the widget's placement. Elsewhere they count from where the widget's
+        ///        container placed it, in pixels
+        /// @bechaml setter
+        void MoveX(const MotionRun& run);
+        /// @bechaml setter
+        void MoveX(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void MoveY(const MotionRun& run);
+        /// @bechaml setter
+        void MoveY(const MotionRun& run, const ColorState state);
+        /// @bechaml setter
+        void MoveZ(const MotionRun& run);
+        /// @bechaml setter
+        void MoveZ(const MotionRun& run, const ColorState state);
+
+        /// @brief Removes every motion, so the widget shows its placement as it is again
+        void ClearMotions();
+
+        /// @brief Holds the widget's motions where they are, and resumes them from there
+        /// @bechaml slot
+        void StopMotions();
+        /// @bechaml slot
+        void StartMotions();
+
+        /// @brief Returns the widget's motions, which its container applies to its placement each frame
+        const Motions& GetMotions() const;
+
+        /// @brief Keeps the widget on another widget of its Environment, turned like it and set off by the offset in that
+        ///        widget's own frame, motions included. The widget's own motions apply on top. Outside an Environment it does
+        ///        nothing yet. An empty name stops following
+        /// @bechaml setter
+        void Follow(const WidgetFollow& follow);
+        const WidgetFollow& GetFollow() const;
 
         /// @brief Returns the widget's name
         const std::string& GetName() const final override;
@@ -268,8 +338,11 @@ namespace RetroFuturaGUI
         /// @brief change the cursor icon, such as the hand over a button. Call it every frame the mouse is over a widget to visualize an action can be performed. In a frame where no widget calls it, the cursor is the arrow.
         void requestCursorIcon(const PlatformBridge::CursorIcon icon) const;
 
+        /// @brief Puts the widget in the given state. Its motions of the state start, and applyColors shows its colors
+        void setColors(const ColorState state);
+
         /// @brief Switches the widget to the colors of the given state. Does nothing in a widget without colors per state.
-        virtual void setColors([[maybe_unused]] const ColorState state) {}
+        virtual void applyColors([[maybe_unused]] const ColorState state) {}
 
         /// @brief The state a widget shows with no pointer on it or pressing it. Enabled, or Disabled while it is
         ColorState getRestingColorState() const;
@@ -330,7 +403,15 @@ namespace RetroFuturaGUI
         ///        view through the point meets the layout's plane at the widget's depth
         std::optional<glm::vec2> toLayoutPoint(const glm::vec2& windowPoint, const glm::mat4& frame) const;
 
+        /// @brief The view through a point of the window (bottom-up pixels) in the widget's own untilted layout, as drawn
+        ///        through its frame. Where it starts at the near end of the view-span and where it ends at the far one
+        std::pair<glm::vec3, glm::vec3> toOwnLayoutRay(const glm::vec2& windowPoint) const;
+
     private:
+        /// @brief The view through a point of the window in an untilted layout drawn through the given frame, from its near
+        ///        to its far end
+        std::pair<glm::vec3, glm::vec3> toLayoutRay(const glm::vec2& windowPoint, const glm::mat4& frame) const;
+
         void updateTooltip();
         void updateContextMenu();
 
@@ -368,12 +449,18 @@ namespace RetroFuturaGUI
         /// @brief Takes its flavors' size while nothing has set its size yet. Not the widget itself, nor a container laying it out
         void resolveFlavorSize();
 
+        /// @brief Runs the motions its flavors and .default give it beside its own, which win over theirs
+        void resolveFlavorMotions();
+
         /// @brief Moves to the size as SetSize does, without counting as setting it, so a flavor's size gives way to a later one
         void resize(const glm::vec3& size);
 
         /// @brief Applies the shown size, position, rotation and opacity while their transitions run, the targets once they arrive.
         void updateGeometry();
 
+        /// @brief Shows the motions on the size, rotation and position the widget was given, the transitions' targets. An
+        ///        Environment places its widgets with their motions itself
+        void applyMotions();
         /// @brief Applies the shown background inset while its transition runs, and moves it again when the border's width changed
         void updateBorderGap();
 
@@ -429,6 +516,10 @@ namespace RetroFuturaGUI
         bool
             _isFlavorComposed { false },
             _isSizeSet { false };
+
+    //Motions
+        Motions _motions {};
+        WidgetFollow _follow {};
 
     //Border gap: _borderGap is what shows, the background is drawn inside _backgroundInset (the border's width and the gap)
         Background* _gapBackground { nullptr };

@@ -330,7 +330,7 @@ glm::vec3 RetroFuturaGUI::IDropDown::itemRowCenter(const uSize row) const
     return glm::vec3(panelCenter.x + offset.x, panelCenter.y + offset.y, panelCenter.z + _zStep * 2.0f);
 }
 
-void RetroFuturaGUI::IDropDown::setColors(const ColorState state)
+void RetroFuturaGUI::IDropDown::applyColors(const ColorState state)
 {
     _arrow.SetColorState(state);
     _list.SetColorState(state);

@@ -130,6 +130,10 @@ namespace RetroFuturaGUI
 
         MeshVertexLayout GetVertexLayout() const;
 
+        /// @brief Return the corners of the box around a model's mesh, in the model file's units; 0 for an SVG's mesh
+        const glm::vec3& GetBoundsMin() const;
+        const glm::vec3& GetBoundsMax() const;
+
         /// @brief Paints an SVG mesh with the fill instead of the color its SVG gives. A fill without colors hides the mesh,
         ///        as it hides the path of an SvgTexture. A model's mesh keeps its textures: its meshes are shared by every
         ///        Model showing the file, so its fills wait for materials
@@ -155,6 +159,9 @@ namespace RetroFuturaGUI
         uSize _indexCount { 0 };
         std::vector<MeshTexture> _textures;
         glm::vec2 _drawingSize { 1.0f }; //an SVG mesh's drawing, in the pixels its vertices are given in
+        glm::vec3
+            _boundsMin { 0.0f },
+            _boundsMax { 0.0f };
         glm::vec4 _color { 0.0f }; //as an SVG mesh's SVG paints it
         std::optional<SvgPathFill> _fill {};
         StepClock _stepClock {}; //the time between draws, which a gradient fill moves on by

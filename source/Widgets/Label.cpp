@@ -14,7 +14,7 @@ void RetroFuturaGUI::Label::Draw()
     _text.Draw();
 }
 
-void RetroFuturaGUI::Label::setColors(const ColorState state)
+void RetroFuturaGUI::Label::applyColors(const ColorState state)
 {
     _text.SetColorState(ColorState::Selected == state ? ColorState::Enabled : state); //a label can't be selected.
 }

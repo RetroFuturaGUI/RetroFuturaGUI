@@ -1310,6 +1310,114 @@ const std::optional<glm::vec3>& RetroFuturaGUI::Flavor::GetSize() const
     return _size;
 }
 
+void RetroFuturaGUI::Flavor::RotateX(const MotionRun& run)
+{
+    addMotion(Motion { ._Kind = MotionKind::Rotate, ._Axis = MotionAxis::X, ._Run = run, ._State = std::nullopt });
+}
+
+void RetroFuturaGUI::Flavor::RotateX(const MotionRun& run, const ColorState state)
+{
+    addMotion(Motion { ._Kind = MotionKind::Rotate, ._Axis = MotionAxis::X, ._Run = run, ._State = state });
+}
+
+void RetroFuturaGUI::Flavor::RotateY(const MotionRun& run)
+{
+    addMotion(Motion { ._Kind = MotionKind::Rotate, ._Axis = MotionAxis::Y, ._Run = run, ._State = std::nullopt });
+}
+
+void RetroFuturaGUI::Flavor::RotateY(const MotionRun& run, const ColorState state)
+{
+    addMotion(Motion { ._Kind = MotionKind::Rotate, ._Axis = MotionAxis::Y, ._Run = run, ._State = state });
+}
+
+void RetroFuturaGUI::Flavor::RotateZ(const MotionRun& run)
+{
+    addMotion(Motion { ._Kind = MotionKind::Rotate, ._Axis = MotionAxis::Z, ._Run = run, ._State = std::nullopt });
+}
+
+void RetroFuturaGUI::Flavor::RotateZ(const MotionRun& run, const ColorState state)
+{
+    addMotion(Motion { ._Kind = MotionKind::Rotate, ._Axis = MotionAxis::Z, ._Run = run, ._State = state });
+}
+
+void RetroFuturaGUI::Flavor::ScaleX(const MotionRun& run)
+{
+    addMotion(Motion { ._Kind = MotionKind::Scale, ._Axis = MotionAxis::X, ._Run = run, ._State = std::nullopt });
+}
+
+void RetroFuturaGUI::Flavor::ScaleX(const MotionRun& run, const ColorState state)
+{
+    addMotion(Motion { ._Kind = MotionKind::Scale, ._Axis = MotionAxis::X, ._Run = run, ._State = state });
+}
+
+void RetroFuturaGUI::Flavor::ScaleY(const MotionRun& run)
+{
+    addMotion(Motion { ._Kind = MotionKind::Scale, ._Axis = MotionAxis::Y, ._Run = run, ._State = std::nullopt });
+}
+
+void RetroFuturaGUI::Flavor::ScaleY(const MotionRun& run, const ColorState state)
+{
+    addMotion(Motion { ._Kind = MotionKind::Scale, ._Axis = MotionAxis::Y, ._Run = run, ._State = state });
+}
+
+void RetroFuturaGUI::Flavor::ScaleZ(const MotionRun& run)
+{
+    addMotion(Motion { ._Kind = MotionKind::Scale, ._Axis = MotionAxis::Z, ._Run = run, ._State = std::nullopt });
+}
+
+void RetroFuturaGUI::Flavor::ScaleZ(const MotionRun& run, const ColorState state)
+{
+    addMotion(Motion { ._Kind = MotionKind::Scale, ._Axis = MotionAxis::Z, ._Run = run, ._State = state });
+}
+
+void RetroFuturaGUI::Flavor::MoveX(const MotionRun& run)
+{
+    addMotion(Motion { ._Kind = MotionKind::Move, ._Axis = MotionAxis::X, ._Run = run, ._State = std::nullopt });
+}
+
+void RetroFuturaGUI::Flavor::MoveX(const MotionRun& run, const ColorState state)
+{
+    addMotion(Motion { ._Kind = MotionKind::Move, ._Axis = MotionAxis::X, ._Run = run, ._State = state });
+}
+
+void RetroFuturaGUI::Flavor::MoveY(const MotionRun& run)
+{
+    addMotion(Motion { ._Kind = MotionKind::Move, ._Axis = MotionAxis::Y, ._Run = run, ._State = std::nullopt });
+}
+
+void RetroFuturaGUI::Flavor::MoveY(const MotionRun& run, const ColorState state)
+{
+    addMotion(Motion { ._Kind = MotionKind::Move, ._Axis = MotionAxis::Y, ._Run = run, ._State = state });
+}
+
+void RetroFuturaGUI::Flavor::MoveZ(const MotionRun& run)
+{
+    addMotion(Motion { ._Kind = MotionKind::Move, ._Axis = MotionAxis::Z, ._Run = run, ._State = std::nullopt });
+}
+
+void RetroFuturaGUI::Flavor::MoveZ(const MotionRun& run, const ColorState state)
+{
+    addMotion(Motion { ._Kind = MotionKind::Move, ._Axis = MotionAxis::Z, ._Run = run, ._State = state });
+}
+
+void RetroFuturaGUI::Flavor::ClearMotions()
+{
+    _motions.clear();
+    StylingManager::markChanged();
+}
+
+const std::vector<RetroFuturaGUI::Motion>& RetroFuturaGUI::Flavor::GetMotions() const
+{
+    return _motions;
+}
+
+void RetroFuturaGUI::Flavor::addMotion(const Motion& motion)
+{
+    std::erase_if(_motions, [&motion](const Motion& existing) { return existing._Kind == motion._Kind && existing._Axis == motion._Axis && existing._State == motion._State; });
+    _motions.push_back(motion);
+    StylingManager::markChanged();
+}
+
 void RetroFuturaGUI::Flavor::SetInnerPadding(const f32 padding)
 {
     _innerPadding = padding;

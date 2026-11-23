@@ -114,7 +114,7 @@ namespace RetroFuturaGUI
         /// @brief Finds the row of the open list an item shows in, when it is among the visible ones
         bool getItemRow(const uSize itemIndex, uSize& outRow) const;
 
-        void setColors(const ColorState state) override;
+        void applyColors(const ColorState state) override;
 
         /// @brief The center of a row of the open list, counted from its top
         glm::vec3 itemRowCenter(const uSize row) const;
