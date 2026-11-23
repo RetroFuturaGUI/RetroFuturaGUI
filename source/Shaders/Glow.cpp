@@ -18,9 +18,44 @@ f32 RetroFuturaGUI::Glow::GetWidth() const
     return _width.GetTarget();
 }
 
+RetroFuturaGUI::Flash& RetroFuturaGUI::Glow::GetFlash()
+{
+    return _flash;
+}
+
+const RetroFuturaGUI::Flash& RetroFuturaGUI::Glow::GetFlash() const
+{
+    return _flash;
+}
+
 f32 RetroFuturaGUI::Glow::getShownWidth() const
 {
     return _width.Get();
+}
+
+f32 RetroFuturaGUI::Glow::getDrawnWidth() const
+{
+    return std::max(_width.Get() + _flash.getWidth(), 0.0f);
+}
+
+bool RetroFuturaGUI::Glow::isDrawn() const
+{
+    return IsShown() || _flash.isRunning();
+}
+
+bool RetroFuturaGUI::Glow::mayBeDrawn() const
+{
+    return IsShown() || _flash.hasSteps();
+}
+
+void RetroFuturaGUI::Glow::colorStateChanged(const ColorState state)
+{
+    _flash.followState(state);
+}
+
+std::span<const glm::vec4> RetroFuturaGUI::Glow::getDrawnColors()
+{
+    return _flash.applyTo(FillStyle::getShownColors(), IsShown());
 }
 
 f32 RetroFuturaGUI::Glow::getGlyphProgress() const

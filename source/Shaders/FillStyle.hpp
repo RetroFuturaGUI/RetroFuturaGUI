@@ -169,6 +169,10 @@ namespace RetroFuturaGUI
         /// @brief Returns the colors to draw now: the colors given, or on the way to them while a transition runs.
         std::span<const glm::vec4> getShownColors();
 
+        /// @brief Returns the colors uploadFill draws. The shown ones, which an effect may change on their way, as a glow's
+        ///        flash does with their alpha.
+        virtual std::span<const glm::vec4> getDrawnColors();
+
         /// @brief Uploads the background image when it is on, on unit 1, and the mask when it is on, on unit 3. size is what
         ///        they are laid over, in pixels, which the padding and the fit are measured against.
         void uploadImage(Shader& shader, const glm::vec2& size) const;

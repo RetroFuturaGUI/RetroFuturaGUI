@@ -241,8 +241,8 @@ void RetroFuturaGUI::LineDiagram::drawLine(const uSize lineIndex, const f32 thic
     _lines[lineIndex]->SetPoints(_points[lineIndex]);
 
     //The line's own color, or the glow's first one
-    const std::span<const glm::vec4> glowColors { _isGlowLineColorEnabled ? getLineColors(lineIndex) : _lineGlow.FillStyle::getShownColors() }; //what the fill shows now, its transition included
-    const bool hasGlow { _lineGlow.IsShown() && !glowColors.empty() };
+    const std::span<const glm::vec4> glowColors { _isGlowLineColorEnabled ? getLineColors(lineIndex) : _lineGlow.getDrawnColors() }; //what the fill shows now, its transition and flash included
+    const bool hasGlow { _lineGlow.isDrawn() && !glowColors.empty() };
     _lines[lineIndex]->SetGlow(hasGlow ? _lineGlow.getShownWidth() : 0.0f, hasGlow ? glowColors.front() : glm::vec4(0.0f));
     _lines[lineIndex]->Draw();
 }

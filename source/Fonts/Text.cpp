@@ -174,6 +174,9 @@ void RetroFuturaGUI::Text::drawGlow()
     if(!_hasGlowMesh || _glowMesh._Draws.empty())
         return;
 
+    if(!_glow.isDrawn()) //its glyphs are built ahead for a flash still to come
+        return;
+
     _glow.SetTransitionSettings(_transitionSettings);
     Shader& shader { ShaderManager::GetTextShader(_glow._fillType) };
     uploadPlacement(shader, glm::translate(_translationMatrix, glm::vec3(0.0f, 0.0f, -_glowDepthOffset)));
@@ -185,6 +188,9 @@ void RetroFuturaGUI::Text::drawGlow()
 void RetroFuturaGUI::Text::drawInnerGlow()
 {
     if(!_hasInnerGlowMesh || _innerGlowMesh._Draws.empty())
+        return;
+
+    if(!_innerGlow.isDrawn()) //its glyphs are built ahead for a flash still to come
         return;
 
     _innerGlow.SetTransitionSettings(_transitionSettings);
@@ -201,10 +207,10 @@ void RetroFuturaGUI::Text::beginEffectFades()
     if(_hasShadowMesh && _dropShadow.IsShown() && _dropShadow.GetBlur() != _shadowMeshBlur)
         beginFade(&_shadowFade, _dropShadow.getGlyphProgress(), _shadowMeshBlur, glm::vec2(0.0f));
 
-    if(_hasGlowMesh && _glow.IsShown() && _glow.GetWidth() != _glowMeshWidth)
+    if(_hasGlowMesh && _glow.mayBeDrawn() && _glow.GetWidth() != _glowMeshWidth)
         beginFade(&_glowFade, _glow.getGlyphProgress(), _glowMeshWidth, glm::vec2(0.0f));
 
-    if(_hasInnerGlowMesh && _innerGlow.IsShown() && (_innerGlow.GetWidth() != _innerGlowMeshWidth || _innerGlow.GetOffset() != _innerGlowMeshOffset))
+    if(_hasInnerGlowMesh && _innerGlow.mayBeDrawn() && (_innerGlow.GetWidth() != _innerGlowMeshWidth || _innerGlow.GetOffset() != _innerGlowMeshOffset))
         beginFade(&_innerGlowFade, _innerGlow.getGlyphProgress(), _innerGlowMeshWidth, _innerGlowMeshOffset);
 }
 
@@ -262,8 +268,8 @@ void RetroFuturaGUI::Text::drawFading(Shader& shader, GlyphMesh* mesh, EffectFad
 bool RetroFuturaGUI::Text::areEffectMeshesStale() const
 {
     return _dropShadow.IsShown() != _hasShadowMesh || (_hasShadowMesh && _dropShadow.GetBlur() != _shadowMeshBlur)
-        || _glow.IsShown() != _hasGlowMesh || (_hasGlowMesh && _glow.GetWidth() != _glowMeshWidth)
-        || _innerGlow.IsShown() != _hasInnerGlowMesh
+        || _glow.mayBeDrawn() != _hasGlowMesh || (_hasGlowMesh && _glow.GetWidth() != _glowMeshWidth)
+        || _innerGlow.mayBeDrawn() != _hasInnerGlowMesh
         || (_hasInnerGlowMesh && (_innerGlow.GetWidth() != _innerGlowMeshWidth || _innerGlow.GetOffset() != _innerGlowMeshOffset));
 }
 
@@ -619,12 +625,12 @@ void RetroFuturaGUI::Text::updateMesh()
     _shadowMesh._IsChanged = true;
     _glowMesh._Vertices.clear();
     _glowMesh._Draws.clear();
-    _hasGlowMesh = _glow.IsShown();
+    _hasGlowMesh = _glow.mayBeDrawn();
     _glowMeshWidth = _glow.GetWidth();
     _glowMesh._IsChanged = true;
     _innerGlowMesh._Vertices.clear();
     _innerGlowMesh._Draws.clear();
-    _hasInnerGlowMesh = _innerGlow.IsShown();
+    _hasInnerGlowMesh = _innerGlow.mayBeDrawn();
     _innerGlowMeshWidth = _innerGlow.GetWidth();
     _innerGlowMeshOffset = _innerGlow.GetOffset();
     _innerGlowMesh._IsChanged = true;
@@ -1115,7 +1121,7 @@ RetroFuturaGUI::Text::ScrollAxis RetroFuturaGUI::Text::getScrollAxis() const
 {
     f32 reach { _outlineWidth };
 
-    if(_glow.IsShown())
+    if(_glow.mayBeDrawn())
         reach = std::max(reach, _glow.GetWidth());
 
     if(_dropShadow.IsShown())

@@ -1,11 +1,14 @@
 #pragma once
 #include "IncludeHelper.hpp"
 #include "StateFillStyle.hpp"
+#include "Flash.hpp"
 
 namespace RetroFuturaGUI
 {
     class Text;
     class InnerGlowRectangle;
+    class Border;
+    class Background;
 
     /// @brief Light inside a background, a border's outline or a text's glyphs: full at their edges and fading inward over
     ///        its width, drawn over them. Set off by a distance at an angle, the edges it is measured from move with it, so
@@ -39,17 +42,34 @@ namespace RetroFuturaGUI
         /// @brief Returns how far the edges are moved, in pixels with y up, from the degree and the distance
         glm::vec2 GetOffset() const;
 
+        /// @brief Returns the inner glow's flash, which runs its opacity and reach through steps while the widget is in color state
+        Flash& GetFlash();
+        const Flash& GetFlash() const;
+
     private:
         const FlavorEffect& pickFlavor(const FlavorPart& part) const override;
         void resolveNumbers() override;
         bool resetNumber(const EffectSetting setting) override;
+        void colorStateChanged(const ColorState state) override;
+        std::span<const glm::vec4> getDrawnColors() override;
 
         friend class Text; //draws it.
         friend class InnerGlowRectangle; //draws it.
+        friend class Border; //draw it.
+        friend class Background;
 
         /// @brief The values shown now, on their way to the ones set
         f32 getShownWidth() const;
         glm::vec2 getShownOffset() const;
+
+        /// @brief The width drawn now: the one shown, grown by the flash
+        f32 getDrawnWidth() const;
+
+        /// @brief Whether the inner glow draws now: while it's shown, or while its flash runs
+        bool isDrawn() const;
+
+        /// @brief Whether the inner glow may draw once its state comes: shown, or with a flash. A text builds its glyphs for it ahead
+        bool mayBeDrawn() const;
 
         /// @brief How far the width and the offset have come toward the ones set, the slowest of them. A text crossfades
         ///        its inner glow glyphs by it
@@ -62,6 +82,7 @@ namespace RetroFuturaGUI
         LayeredSetting<f32>
             _widthLayer {},
             _degreeLayer {},
-            _distanceLayer {}; //the numbers through the style layers; the transition values above show them.
+            _distanceLayer {}; //the numbers through the style layers. The transition values above show them
+        Flash _flash {};
     };
 }

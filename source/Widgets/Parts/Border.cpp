@@ -383,7 +383,7 @@ void RetroFuturaGUI::Border::drawGlow()
     if(!_glowRectangle)
         return;
 
-    if(!_glow.IsShown())
+    if(!_glow.isDrawn())
         return;
 
     const glm::vec3 position { glm::vec2(_borderFrame->GetPosition()), _borderFrame->GetPosition().z - _glowDepthOffset };
@@ -407,7 +407,7 @@ void RetroFuturaGUI::Border::drawInwardGlow(const f32 depth)
     if(!_glowRectangle)
         return;
 
-    if(!_glow.IsShown())
+    if(!_glow.isDrawn())
         return;
 
     if(!_hasBackgroundGap)
@@ -458,7 +458,7 @@ void RetroFuturaGUI::Border::drawInnerGlow()
     if(!_innerGlowRectangle)
         return;
 
-    if(!_innerGlow.IsShown())
+    if(!_innerGlow.isDrawn())
         return;
 
     _innerGlowRectangle->SetCaster(ShadowCaster

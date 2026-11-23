@@ -77,6 +77,9 @@ namespace RetroFuturaGUI
         /// @param isNonNegative Whether the number can't go below 0 (a blur, a scale, a width)
         void resolveNumber(LayeredSetting<f32>& layer, TransitionValue<f32>& value, const f32 builtIn, const std::optional<f32>& (FlavorEffect::*get)() const, const bool isNonNegative);
 
+        /// @brief Called once the effect shows another color state, for an effect that follows it further, as a glow's flash
+        virtual void colorStateChanged(const ColorState state);
+
     private:
         friend class Background; //hand their flavors to their effects.
         friend class Border;

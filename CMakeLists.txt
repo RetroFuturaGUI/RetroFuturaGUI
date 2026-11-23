@@ -83,6 +83,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FillStyle.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FogStyle.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/DropShadow.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/Flash.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/Glow.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/InnerGlow.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/StateFillStyle.cpp"

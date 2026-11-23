@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "25c29634182a315c2fa71e028877bca2626d36039f8345ff93013e0f9bba61b0",
+    "headersHash": "d4493cefbe6e83f35a7a8df0a71b852e2e31a800e085d13e74d14365cd8ce4e4",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -2095,8 +2095,7 @@
                         "params": [
                             {
                                 "name": "state",
-                                "type": "ColorState",
-                                "isState": true
+                                "type": "ColorState"
                             }
                         ]
                     }
@@ -2408,8 +2407,7 @@
                         "params": [
                             {
                                 "name": "state",
-                                "type": "ColorState",
-                                "isState": true
+                                "type": "ColorState"
                             }
                         ]
                     }
@@ -3116,8 +3114,7 @@
                         "params": [
                             {
                                 "name": "state",
-                                "type": "ColorState",
-                                "isState": true
+                                "type": "ColorState"
                             }
                         ]
                     }
@@ -3681,8 +3678,7 @@
                         "params": [
                             {
                                 "name": "state",
-                                "type": "ColorState",
-                                "isState": true
+                                "type": "ColorState"
                             }
                         ]
                     }
@@ -3730,8 +3726,7 @@
                         "params": [
                             {
                                 "name": "state",
-                                "type": "ColorState",
-                                "isState": true
+                                "type": "ColorState"
                             }
                         ]
                     }
@@ -4612,6 +4607,122 @@
             "popupScopes": [
                 "File"
             ]
+        },
+        "Flash": {
+            "cpp": "RetroFuturaGUI::Flash",
+            "header": "Shaders/Flash.hpp",
+            "role": "part",
+            "bases": [],
+            "parts": {},
+            "setters": {
+                "Easing": [
+                    {
+                        "call": "SetEasing",
+                        "params": [
+                            {
+                                "name": "easing",
+                                "type": "Easing"
+                            }
+                        ]
+                    }
+                ],
+                "EndTime": [
+                    {
+                        "call": "SetEndTime",
+                        "params": [
+                            {
+                                "name": "time",
+                                "type": "std::chrono::milliseconds"
+                            }
+                        ]
+                    }
+                ],
+                "Loop": [
+                    {
+                        "call": "SetLoop",
+                        "params": [
+                            {
+                                "name": "firstStep",
+                                "type": "uSize"
+                            },
+                            {
+                                "name": "lastStep",
+                                "type": "uSize"
+                            }
+                        ]
+                    }
+                ],
+                "LoopTime": [
+                    {
+                        "call": "SetLoopTime",
+                        "params": [
+                            {
+                                "name": "time",
+                                "type": "std::chrono::milliseconds"
+                            }
+                        ]
+                    }
+                ],
+                "On": [
+                    {
+                        "call": "SetOn",
+                        "params": [
+                            {
+                                "name": "state",
+                                "type": "ColorState"
+                            }
+                        ]
+                    }
+                ],
+                "Opacities": [
+                    {
+                        "call": "SetOpacities",
+                        "params": [
+                            {
+                                "name": "opacities",
+                                "type": "std::span<const f32>"
+                            }
+                        ]
+                    }
+                ],
+                "Repeat": [
+                    {
+                        "call": "SetRepeat",
+                        "params": [
+                            {
+                                "name": "repeatCount",
+                                "type": "uSize"
+                            }
+                        ]
+                    }
+                ],
+                "StartTime": [
+                    {
+                        "call": "SetStartTime",
+                        "params": [
+                            {
+                                "name": "time",
+                                "type": "std::chrono::milliseconds"
+                            }
+                        ]
+                    }
+                ],
+                "Widths": [
+                    {
+                        "call": "SetWidths",
+                        "params": [
+                            {
+                                "name": "widths",
+                                "type": "std::span<const f32>"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "signals": {},
+            "slots": {},
+            "fields": {},
+            "constructorArgs": []
         },
         "Flavor": {
             "cpp": "RetroFuturaGUI::Flavor",
@@ -5932,7 +6043,12 @@
             "bases": [
                 "StateFillStyle"
             ],
-            "parts": {},
+            "parts": {
+                "Flash": {
+                    "getter": "GetFlash",
+                    "type": "Flash"
+                }
+            },
             "setters": {
                 "ColorState": [
                     {
@@ -5940,8 +6056,7 @@
                         "params": [
                             {
                                 "name": "state",
-                                "type": "ColorState",
-                                "isState": true
+                                "type": "ColorState"
                             }
                         ]
                     }
@@ -6942,8 +7057,7 @@
                         "params": [
                             {
                                 "name": "state",
-                                "type": "ColorState",
-                                "isState": true
+                                "type": "ColorState"
                             }
                         ]
                     }
@@ -7248,8 +7362,7 @@
                         "params": [
                             {
                                 "name": "state",
-                                "type": "ColorState",
-                                "isState": true
+                                "type": "ColorState"
                             }
                         ]
                     }
@@ -7315,7 +7428,12 @@
             "bases": [
                 "StateFillStyle"
             ],
-            "parts": {},
+            "parts": {
+                "Flash": {
+                    "getter": "GetFlash",
+                    "type": "Flash"
+                }
+            },
             "setters": {
                 "ColorState": [
                     {
@@ -7323,8 +7441,7 @@
                         "params": [
                             {
                                 "name": "state",
-                                "type": "ColorState",
-                                "isState": true
+                                "type": "ColorState"
                             }
                         ]
                     }
@@ -8867,8 +8984,7 @@
                         "params": [
                             {
                                 "name": "state",
-                                "type": "ColorState",
-                                "isState": true
+                                "type": "ColorState"
                             }
                         ]
                     }

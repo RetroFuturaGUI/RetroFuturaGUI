@@ -152,7 +152,7 @@ void RetroFuturaGUI::SvgImage::buildGlowAtShownSize()
     if(!_drawing)
         return;
 
-    if(!_glow.IsShown() || 0.0f >= _meshScale)
+    if(!_glow.mayBeDrawn() || 0.0f >= _meshScale)
         return;
 
     //Wide enough for the width shown on its way to the one set. Built wider than that, it is built again once the width arrived
@@ -204,7 +204,7 @@ void RetroFuturaGUI::SvgImage::drawGlow(const glm::mat4& position, const glm::ma
 
     const f32 width { _glow.getShownWidth() };
 
-    if(!_glow.IsShown() || 0.0f >= width || 0.0f >= _glowMeshScale)
+    if(!_glow.isDrawn() || 0.0f >= width || 0.0f >= _glowMeshScale)
         return;
 
     if(_glow.FillStyle::getShownColors().empty())

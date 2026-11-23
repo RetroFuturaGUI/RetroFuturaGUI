@@ -450,7 +450,7 @@ void RetroFuturaGUI::Background::drawGlow(const f32 depth)
     if(!_glowRectangle)
         return;
 
-    if(!_glow.IsShown())
+    if(!_glow.isDrawn())
         return;
 
     const glm::vec3 position { glm::vec2(_backgroundPlane->GetPosition()), depth };
@@ -503,7 +503,7 @@ void RetroFuturaGUI::Background::drawInnerGlow()
     if(!_innerGlowRectangle)
         return;
 
-    if(!_innerGlow.IsShown())
+    if(!_innerGlow.isDrawn())
         return;
 
     _innerGlowRectangle->SetCaster(ShadowCaster

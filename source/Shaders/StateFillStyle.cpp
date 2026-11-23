@@ -105,6 +105,11 @@ void RetroFuturaGUI::StateFillStyle::SetColorState(const ColorState state)
 
     _colorState = state;
     applyColors();
+    colorStateChanged(state);
+}
+
+void RetroFuturaGUI::StateFillStyle::colorStateChanged(const ColorState)
+{
 }
 
 void RetroFuturaGUI::StateFillStyle::setEffectValue(TransitionValue<f32>& value, const f32 target)

@@ -12,7 +12,7 @@ void RetroFuturaGUI::InnerGlowRectangle::SetCaster(const ShadowCaster& caster)
         return;
 
     //As big as the caster: the glow never leaves its shape
-    _width = _innerGlow->getShownWidth();
+    _width = _innerGlow->getDrawnWidth();
     _offset = _innerGlow->getShownOffset();
     _shapeSize = caster._Size;
     _ringWidth = caster._RingWidth;
@@ -28,7 +28,7 @@ void RetroFuturaGUI::InnerGlowRectangle::Draw()
     if(!_innerGlow)
         return;
 
-    if(!_innerGlow->IsShown())
+    if(!_innerGlow->isDrawn())
         return;
 
     if(0.0f >= _width)

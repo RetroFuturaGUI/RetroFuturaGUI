@@ -50,6 +50,11 @@ std::span<const glm::vec4> RetroFuturaGUI::FillStyle::getShownColors()
     return _shownColors;
 }
 
+std::span<const glm::vec4> RetroFuturaGUI::FillStyle::getDrawnColors()
+{
+    return getShownColors();
+}
+
 void RetroFuturaGUI::FillStyle::startColorTransition(std::span<const glm::vec4> target, const std::chrono::steady_clock::time_point now)
 {
     const Transition transition { Transitions::Resolve(*_transitionSettings, TransitionProperty::Colors) };
@@ -209,7 +214,7 @@ void RetroFuturaGUI::FillStyle::uploadFill(Shader& shader, const u32 extraFeatur
 {
     shader.SetUniformInt("uDIP", _shaderFeatureDIP | extraFeatures);
     const f32 seconds { _stepClock.TakeSeconds() };
-    const std::span<const glm::vec4> colors { getShownColors() };
+    const std::span<const glm::vec4> colors { getDrawnColors() };
 
     if(_fillType == FillType::Solid)
     {
