@@ -41,7 +41,7 @@ std::span<const glm::vec4> RetroFuturaGUI::Frame::GetPackedBorderGaps() const
     return std::span<const glm::vec4>(_borderGapData).first(_borderGapCount);
 }
 
-void RetroFuturaGUI::Frame::SetBorderGaps(std::span<BorderGap> gaps)
+void RetroFuturaGUI::Frame::SetBorderGaps(std::span<const BorderGap> gaps)
 {
     _borderGapCount = std::min<uSize>(gaps.size(), _maxBorderGapCount);
     _borderGapData.resize(_borderGapCount);

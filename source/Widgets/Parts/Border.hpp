@@ -153,7 +153,7 @@ namespace RetroFuturaGUI
         void SetBuiltInWidth(const StyleKey& key, const f32 borderWidth);
 
         /// @brief Sets sections of the border to skip drawing; see Frame::SetBorderGaps.
-        void SetGaps(std::span<BorderGap> gaps);
+        void SetGaps(std::span<const BorderGap> gaps);
 
         /// @brief Shows a picture file (UTF-8: png, jpg, ...) on the border, laid over the whole widget so the outline shows its edge
         void SetImage(std::string_view imagePath);

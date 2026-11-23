@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "846581ce4b1ae603e04fdf25f14c8d6d628a941f11d8ec22419e168868316219",
+    "headersHash": "6a62ad11652abdd5b62597f38864fca64e9744ba5f992fabe0fd0e0c2899fd62",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -145,7 +145,8 @@
                 "BottomRight",
                 "BottomLeft",
                 "All"
-            ]
+            ],
+            "isMask": true
         },
         "DockEdge": {
             "cpp": "RetroFuturaGUI::DockEdge",
@@ -936,7 +937,8 @@
                 "On",
                 "Icon",
                 "Title"
-            ]
+            ],
+            "isMask": true
         },
         "StylePart": {
             "cpp": "RetroFuturaGUI::StylePart",
@@ -1238,7 +1240,8 @@
                 "Opacity",
                 "BorderGap",
                 "Effects"
-            ]
+            ],
+            "isMask": true
         },
         "ValueRowKind": {
             "cpp": "RetroFuturaGUI::ValueRowKind",
@@ -1260,7 +1263,8 @@
                 "Horizontal",
                 "Vertical",
                 "Pinch"
-            ]
+            ],
+            "isMask": true
         },
         "WidgetAction": {
             "cpp": "RetroFuturaGUI::WidgetAction",
@@ -1784,6 +1788,39 @@
             "fields": {},
             "constructorArgs": []
         },
+        "BackgroundGap": {
+            "cpp": "RetroFuturaGUI::BackgroundGap",
+            "header": "Rectangles/Plane.hpp",
+            "role": "struct",
+            "bases": [],
+            "parts": {},
+            "setters": {},
+            "signals": {},
+            "slots": {},
+            "fields": {
+                "Offset": {
+                    "member": "_Offset",
+                    "type": "f32",
+                    "default": "0.0"
+                },
+                "Length": {
+                    "member": "_Length",
+                    "type": "f32",
+                    "default": "0.0"
+                },
+                "Degree": {
+                    "member": "_Degree",
+                    "type": "f32",
+                    "default": "0.0"
+                },
+                "Repeat": {
+                    "member": "_Repeat",
+                    "type": "i32",
+                    "default": "1"
+                }
+            },
+            "constructorArgs": []
+        },
         "Border": {
             "cpp": "RetroFuturaGUI::Border",
             "header": "Widgets/Parts/Border.hpp",
@@ -1872,7 +1909,7 @@
                         "params": [
                             {
                                 "name": "gaps",
-                                "type": "std::span<BorderGap>"
+                                "type": "std::span<const BorderGap>"
                             }
                         ]
                     }
@@ -2071,6 +2108,49 @@
             "signals": {},
             "slots": {},
             "fields": {},
+            "constructorArgs": []
+        },
+        "BorderGap": {
+            "cpp": "RetroFuturaGUI::BorderGap",
+            "header": "Rectangles/Frame.hpp",
+            "role": "struct",
+            "bases": [],
+            "parts": {},
+            "setters": {},
+            "signals": {},
+            "slots": {},
+            "fields": {
+                "Edge": {
+                    "member": "_Edge",
+                    "type": "BorderEdge",
+                    "default": "\"Top\""
+                },
+                "Offset": {
+                    "member": "_Offset",
+                    "type": "f32",
+                    "default": "0.0"
+                },
+                "Length": {
+                    "member": "_Length",
+                    "type": "f32",
+                    "default": "0.0"
+                },
+                "AnchorFarCorner": {
+                    "member": "_AnchorFarCorner",
+                    "type": "bool",
+                    "default": "False"
+                },
+                "Repeat": {
+                    "member": "_Repeat",
+                    "type": "i32",
+                    "default": "1"
+                },
+                "CutsBackground": {
+                    "member": "_CutsBackground",
+                    "type": "bool",
+                    "default": "False"
+                }
+            },
             "constructorArgs": []
         },
         "Box": {
@@ -3665,6 +3745,67 @@
             },
             "slots": {},
             "fields": {},
+            "constructorArgs": []
+        },
+        "CrtEffect": {
+            "cpp": "RetroFuturaGUI::CrtEffect",
+            "header": "Shaders/FillStyle.hpp",
+            "role": "struct",
+            "bases": [],
+            "parts": {},
+            "setters": {},
+            "signals": {},
+            "slots": {},
+            "fields": {
+                "ChannelDisplacement": {
+                    "member": "_ChannelDisplacement",
+                    "type": "f32",
+                    "default": "0.0"
+                },
+                "ScanlineWidth": {
+                    "member": "_ScanlineWidth",
+                    "type": "f32",
+                    "default": "0.0"
+                },
+                "ScanlineAlpha": {
+                    "member": "_ScanlineAlpha",
+                    "type": "f32",
+                    "default": "0.5"
+                }
+            },
+            "constructorArgs": []
+        },
+        "DecodedImage": {
+            "cpp": "RetroFuturaGUI::DecodedImage",
+            "header": "Texture/Texture.hpp",
+            "role": "struct",
+            "bases": [],
+            "parts": {},
+            "setters": {},
+            "signals": {},
+            "slots": {},
+            "fields": {
+                "Pixels": {
+                    "member": "_Pixels",
+                    "type": "std::vector<u8>",
+                    "default": "{ }"
+                },
+                "Resolution": {
+                    "member": "_Resolution",
+                    "type": "glm::i32vec2",
+                    "default": "0"
+                },
+                "SourceResolution": {
+                    "member": "_SourceResolution",
+                    "type": "glm::i32vec2",
+                    "default": "0"
+                },
+                "IsFlipped": {
+                    "member": "_IsFlipped",
+                    "type": "bool",
+                    "default": "False"
+                }
+            },
             "constructorArgs": []
         },
         "DropDownList": {
@@ -6060,6 +6201,77 @@
             "signals": {},
             "slots": {},
             "fields": {},
+            "constructorArgs": []
+        },
+        "FogNoise": {
+            "cpp": "RetroFuturaGUI::FogNoise",
+            "header": "Shaders/Noise.hpp",
+            "role": "struct",
+            "bases": [],
+            "parts": {},
+            "setters": {},
+            "signals": {},
+            "slots": {},
+            "fields": {
+                "CellSize": {
+                    "member": "_CellSize",
+                    "type": "f32",
+                    "default": "170.0"
+                },
+                "DetailCellSize": {
+                    "member": "_DetailCellSize",
+                    "type": "f32",
+                    "default": "55.0"
+                },
+                "Smoothing": {
+                    "member": "_Smoothing",
+                    "type": "NoiseSmoothing",
+                    "default": "\"Quintic\""
+                },
+                "Seed": {
+                    "member": "_Seed",
+                    "type": "u32",
+                    "default": "0"
+                }
+            },
+            "constructorArgs": []
+        },
+        "GlassNoise": {
+            "cpp": "RetroFuturaGUI::GlassNoise",
+            "header": "Shaders/Noise.hpp",
+            "role": "struct",
+            "bases": [],
+            "parts": {},
+            "setters": {},
+            "signals": {},
+            "slots": {},
+            "fields": {
+                "CellSize": {
+                    "member": "_CellSize",
+                    "type": "f32",
+                    "default": "128.0"
+                },
+                "Distortion": {
+                    "member": "_Distortion",
+                    "type": "f32",
+                    "default": "12.0"
+                },
+                "BackdropCellSize": {
+                    "member": "_BackdropCellSize",
+                    "type": "f32",
+                    "default": "256.0"
+                },
+                "Smoothing": {
+                    "member": "_Smoothing",
+                    "type": "NoiseSmoothing",
+                    "default": "\"Linear\""
+                },
+                "Seed": {
+                    "member": "_Seed",
+                    "type": "u32",
+                    "default": "0"
+                }
+            },
             "constructorArgs": []
         },
         "Glow": {
@@ -11170,6 +11382,48 @@
                 }
             ]
         },
+        "SvgPathFill": {
+            "cpp": "RetroFuturaGUI::SvgPathFill",
+            "header": "OpenGlHelpers/SvgPathFill.hpp",
+            "role": "struct",
+            "bases": [],
+            "parts": {},
+            "setters": {},
+            "signals": {},
+            "slots": {},
+            "fields": {
+                "FillType": {
+                    "member": "_FillType",
+                    "type": "FillType",
+                    "default": "\"Solid\""
+                },
+                "Colors": {
+                    "member": "_Colors",
+                    "type": "std::vector<glm::vec4>"
+                },
+                "GradientDegree": {
+                    "member": "_GradientDegree",
+                    "type": "f32",
+                    "default": "0.0"
+                },
+                "GradientOffset": {
+                    "member": "_GradientOffset",
+                    "type": "f32",
+                    "default": "0.0"
+                },
+                "GradientAnimationSpeed": {
+                    "member": "_GradientAnimationSpeed",
+                    "type": "f32",
+                    "default": "0.0"
+                },
+                "GradientRotationSpeed": {
+                    "member": "_GradientRotationSpeed",
+                    "type": "f32",
+                    "default": "0.0"
+                }
+            },
+            "constructorArgs": []
+        },
         "Tab": {
             "cpp": "RetroFuturaGUI::Tab",
             "header": "Widgets/Containers/Tab.hpp",
@@ -12451,6 +12705,56 @@
                 }
             },
             "fields": {},
+            "constructorArgs": []
+        },
+        "TrackIndex": {
+            "cpp": "RetroFuturaGUI::TrackIndex",
+            "header": "Misc/TrackIndex.hpp",
+            "role": "struct",
+            "bases": [],
+            "parts": {},
+            "setters": {},
+            "signals": {},
+            "slots": {},
+            "fields": {
+                "Row": {
+                    "member": "_Row",
+                    "type": "uSize",
+                    "default": "0"
+                },
+                "Column": {
+                    "member": "_Column",
+                    "type": "uSize",
+                    "default": "0"
+                },
+                "Layer": {
+                    "member": "_Layer",
+                    "type": "uSize",
+                    "default": "0"
+                }
+            },
+            "constructorArgs": []
+        },
+        "Transition": {
+            "cpp": "RetroFuturaGUI::Transition",
+            "header": "Animation/Transition.hpp",
+            "role": "struct",
+            "bases": [],
+            "parts": {},
+            "setters": {},
+            "signals": {},
+            "slots": {},
+            "fields": {
+                "Duration": {
+                    "member": "_Duration",
+                    "type": "std::chrono::milliseconds"
+                },
+                "Easing": {
+                    "member": "_Easing",
+                    "type": "Easing",
+                    "default": "\"EaseInOut\""
+                }
+            },
             "constructorArgs": []
         },
         "ValuePopup": {

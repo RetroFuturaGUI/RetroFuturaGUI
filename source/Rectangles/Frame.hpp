@@ -79,7 +79,7 @@ namespace RetroFuturaGUI
         f32 GetBorderWidth() const;
 
         /// @brief Sets sections of the outline to skip drawing. One element expresses the pattern for one edge at a time.
-        void SetBorderGaps(std::span<BorderGap> gaps);
+        void SetBorderGaps(std::span<const BorderGap> gaps);
 
         /// @brief Returns the gaps as the shaders read them, one vec4 each: (edge + anchorFarCorner * 4, offset, length, repeat).
         ///        A background under the frame cuts the same stretches out of itself with them (IRectangle::SetEdgeCutouts).

@@ -308,7 +308,7 @@ void RetroFuturaGUI::Border::resolveWidth()
     _onWidthChange();
 }
 
-void RetroFuturaGUI::Border::SetGaps(std::span<BorderGap> gaps)
+void RetroFuturaGUI::Border::SetGaps(std::span<const BorderGap> gaps)
 {
     _shader._BorderGaps.Set(std::vector(gaps.begin(), gaps.end()));
     setShader();
