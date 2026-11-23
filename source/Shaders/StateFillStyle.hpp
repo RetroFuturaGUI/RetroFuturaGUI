@@ -80,6 +80,20 @@ namespace RetroFuturaGUI
         /// @brief Called once the effect shows another color state, for an effect that follows it further, as a glow's flash
         virtual void colorStateChanged(const ColorState state);
 
+        /// @brief Returns the first of the part's flavors' effects the test accepts, in cascade order; nullptr when none does, or
+        ///        for an effect no flavor styles (a sub-part's)
+        template<typename Accept> const FlavorEffect* findFlavorEffect(Accept accept) const
+        {
+            if(!_flavors)
+                return nullptr;
+
+            return StylingManager::FindFirst<const FlavorEffect*>(getFlavors(), _stylePart, [this, &accept](const FlavorPart& part) -> const FlavorEffect*
+            {
+                const FlavorEffect& effect { pickFlavor(part) };
+                return accept(effect) ? &effect : nullptr;
+            });
+        }
+
     private:
         friend class Background; //hand their flavors to their effects.
         friend class Border;

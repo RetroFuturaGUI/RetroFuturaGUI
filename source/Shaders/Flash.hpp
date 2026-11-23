@@ -107,6 +107,13 @@ namespace RetroFuturaGUI
                 _End {};
         };
 
+        /// @brief Takes the settings from a flavor's flash while none of this one's setters was called. nullptr keeps its own.
+        ///        Called by the glow whenever its flavors change
+        void followStyle(const Flash* styled);
+
+        /// @brief The flash whose settings show. This one once one of its setters was called, else the flavor's it follows
+        const Flash& shown() const;
+
         /// @brief Starts the flash when the glow enters its state, and lets it finish when the glow leaves it. Called by the
         ///        glow on every change of its state
         void followState(const ColorState state);
@@ -142,6 +149,8 @@ namespace RetroFuturaGUI
         /// @brief The look on the way from one to the other, by eased progress from 0 to 1
         static Look blend(const Look& from, const Look& to, const f32 progress);
 
+        const Flash* _styled { nullptr }; //a flavor's flash, whose settings show until one is set here.
+        bool _hasOwnSettings { false };
         ColorState _on { ColorState::Clicked };
         std::vector<f32>
             _opacities {},

@@ -4,6 +4,7 @@
 
 void RetroFuturaGUI::Flash::SetOn(const ColorState state)
 {
+    _hasOwnSettings = true;
     _on = state;
 }
 
@@ -14,6 +15,7 @@ RetroFuturaGUI::ColorState RetroFuturaGUI::Flash::GetOn() const
 
 void RetroFuturaGUI::Flash::SetOpacities(std::span<const f32> opacities)
 {
+    _hasOwnSettings = true;
     _opacities.assign(opacities.begin(), opacities.end());
 
     for(f32& opacity : _opacities)
@@ -27,6 +29,7 @@ const std::vector<f32>& RetroFuturaGUI::Flash::GetOpacities() const
 
 void RetroFuturaGUI::Flash::SetWidths(std::span<const f32> widths)
 {
+    _hasOwnSettings = true;
     _widths.assign(widths.begin(), widths.end());
 }
 
@@ -37,6 +40,7 @@ const std::vector<f32>& RetroFuturaGUI::Flash::GetWidths() const
 
 void RetroFuturaGUI::Flash::SetEasing(const Easing easing)
 {
+    _hasOwnSettings = true;
     _easing = easing;
 }
 
@@ -47,11 +51,13 @@ RetroFuturaGUI::Easing RetroFuturaGUI::Flash::GetEasing() const
 
 void RetroFuturaGUI::Flash::SetLoop(const uSize firstStep, const uSize lastStep)
 {
+    _hasOwnSettings = true;
     _loop = FlashLoop { ._FirstStep = firstStep, ._LastStep = lastStep };
 }
 
 void RetroFuturaGUI::Flash::ClearLoop()
 {
+    _hasOwnSettings = true;
     _loop.reset();
 }
 
@@ -62,6 +68,7 @@ const std::optional<RetroFuturaGUI::FlashLoop>& RetroFuturaGUI::Flash::GetLoop()
 
 void RetroFuturaGUI::Flash::SetRepeat(const uSize repeatCount)
 {
+    _hasOwnSettings = true;
     _repeatCount = repeatCount;
 }
 
@@ -72,16 +79,19 @@ uSize RetroFuturaGUI::Flash::GetRepeat() const
 
 void RetroFuturaGUI::Flash::SetStartTime(const std::chrono::milliseconds time)
 {
+    _hasOwnSettings = true;
     _startTime = std::max(time, std::chrono::milliseconds(0));
 }
 
 void RetroFuturaGUI::Flash::SetLoopTime(const std::chrono::milliseconds time)
 {
+    _hasOwnSettings = true;
     _loopTime = std::max(time, std::chrono::milliseconds(0));
 }
 
 void RetroFuturaGUI::Flash::SetEndTime(const std::chrono::milliseconds time)
 {
+    _hasOwnSettings = true;
     _endTime = std::max(time, std::chrono::milliseconds(0));
 }
 
@@ -100,9 +110,23 @@ std::chrono::milliseconds RetroFuturaGUI::Flash::GetEndTime() const
     return _endTime;
 }
 
+void RetroFuturaGUI::Flash::followStyle(const Flash* styled)
+{
+    _styled = styled;
+}
+
+const RetroFuturaGUI::Flash& RetroFuturaGUI::Flash::shown() const
+{
+    if(_hasOwnSettings || !_styled)
+        return *this;
+
+    return *_styled;
+}
+
 void RetroFuturaGUI::Flash::followState(const ColorState state)
 {
-    const bool isInState { _on == state };
+    const Flash& settings { shown() }; //a flavor's flash until one of this one's setters was called
+    const bool isInState { settings._on == state };
 
     if(isInState == _isInState)
         return;
@@ -130,7 +154,8 @@ bool RetroFuturaGUI::Flash::isRunning() const
 
 bool RetroFuturaGUI::Flash::hasSteps() const
 {
-    return !_opacities.empty();
+    const Flash& settings { shown() }; //a flavor's flash until one of this one's setters was called
+    return !settings._opacities.empty();
 }
 
 f32 RetroFuturaGUI::Flash::getWidth() const
@@ -155,10 +180,11 @@ std::span<const glm::vec4> RetroFuturaGUI::Flash::applyTo(std::span<const glm::v
 
 std::optional<RetroFuturaGUI::Flash::Look> RetroFuturaGUI::Flash::getLook(const std::chrono::steady_clock::time_point now) const
 {
+    const Flash& settings { shown() }; //a flavor's flash until one of this one's setters was called.
     if(!_isStarted)
         return std::nullopt;
 
-    if(_opacities.empty())
+    if(settings._opacities.empty())
         return std::nullopt;
 
     const Sections sections { getSections() };
@@ -175,7 +201,7 @@ std::optional<RetroFuturaGUI::Flash::Look> RetroFuturaGUI::Flash::getLook(const 
         const uSize step { std::min(static_cast<uSize>(seconds / start._StepSeconds), start._StepCount - 1) };
         const f32 progress { (seconds - static_cast<f32>(step) * start._StepSeconds) / start._StepSeconds };
         const Look from { 0 == step ? _from : getStepLook(start._FirstStep + step - 1) };
-        return blend(from, getStepLook(start._FirstStep + step), Transitions::Ease(progress, _easing));
+        return blend(from, getStepLook(start._FirstStep + step), Transitions::Ease(progress, settings._easing));
     }
 
     seconds -= startSeconds;
@@ -195,7 +221,7 @@ std::optional<RetroFuturaGUI::Flash::Look> RetroFuturaGUI::Flash::getLook(const 
         const f32 progress { (inRun - static_cast<f32>(step) * loop._StepSeconds) / loop._StepSeconds };
         const uSize lastStep { loop._FirstStep + loop._StepCount - 1 };
         const Look from { 0 < step ? getStepLook(loop._FirstStep + step - 1) : (0.0f < run ? getStepLook(lastStep) : reached) };
-        return blend(from, getStepLook(loop._FirstStep + step), Transitions::Ease(progress, _easing));
+        return blend(from, getStepLook(loop._FirstStep + step), Transitions::Ease(progress, settings._easing));
     }
 
     if(runCount && 0 < *runCount)
@@ -215,28 +241,29 @@ std::optional<RetroFuturaGUI::Flash::Look> RetroFuturaGUI::Flash::getLook(const 
     const f32 progress { (seconds - static_cast<f32>(step) * end._StepSeconds) / end._StepSeconds };
     const Look from { 0 == step ? reached : getStepLook(end._FirstStep + step - 1) };
     const Look to { end._StepCount - 1 == step ? Look {} : getStepLook(end._FirstStep + step) };
-    return blend(from, to, Transitions::Ease(progress, _easing));
+    return blend(from, to, Transitions::Ease(progress, settings._easing));
 }
 
 RetroFuturaGUI::Flash::Sections RetroFuturaGUI::Flash::getSections() const
 {
-    const uSize stepCount { _opacities.size() };
+    const Flash& settings { shown() }; //a flavor's flash until one of this one's setters was called
+    const uSize stepCount { settings._opacities.size() };
 
-    if(!_loop || _loop->_FirstStep > _loop->_LastStep || stepCount <= _loop->_LastStep)
+    if(!settings._loop || settings._loop->_FirstStep > settings._loop->_LastStep || stepCount <= settings._loop->_LastStep)
     {
         return Sections
         {
-            ._Start = getSection(0, stepCount - 1, _startTime),
-            ._Loop = getSection(0, 0, _loopTime),
-            ._End = getSection(stepCount - 1, 1, _endTime)
+            ._Start = getSection(0, stepCount - 1, settings._startTime),
+            ._Loop = getSection(0, 0, settings._loopTime),
+            ._End = getSection(stepCount - 1, 1, settings._endTime)
         };
     }
 
     return Sections
     {
-        ._Start = getSection(0, _loop->_FirstStep, _startTime),
-        ._Loop = getSection(_loop->_FirstStep, _loop->_LastStep - _loop->_FirstStep + 1, _loopTime),
-        ._End = getSection(_loop->_LastStep + 1, stepCount - _loop->_LastStep - 1, _endTime)
+        ._Start = getSection(0, settings._loop->_FirstStep, settings._startTime),
+        ._Loop = getSection(settings._loop->_FirstStep, settings._loop->_LastStep - settings._loop->_FirstStep + 1, settings._loopTime),
+        ._End = getSection(settings._loop->_LastStep + 1, stepCount - settings._loop->_LastStep - 1, settings._endTime)
     };
 }
 
@@ -248,6 +275,7 @@ RetroFuturaGUI::Flash::Section RetroFuturaGUI::Flash::getSection(const uSize fir
 
 std::optional<uSize> RetroFuturaGUI::Flash::getLoopRunCount(const Sections& sections) const
 {
+    const Flash& settings { shown() }; //a flavor's flash until one of this one's setters was called
     const Section& loop { sections._Loop };
     const f32 runSeconds { loop._StepSeconds * static_cast<f32>(loop._StepCount) };
 
@@ -256,10 +284,10 @@ std::optional<uSize> RetroFuturaGUI::Flash::getLoopRunCount(const Sections& sect
 
     if(_isInState)
     {
-        if(0 == _repeatCount)
+        if(0 == settings._repeatCount)
             return std::nullopt;
 
-        return _repeatCount;
+        return settings._repeatCount;
     }
 
     //The state ended: the iteration it ended in plays to its end, or one whole iteration if the loop hadn't started.
@@ -269,19 +297,20 @@ std::optional<uSize> RetroFuturaGUI::Flash::getLoopRunCount(const Sections& sect
         inLoop { std::chrono::duration<f32>(_stateEnd - _start).count() - startSeconds };
     const uSize startedRunCount { 0.0f > inLoop ? 1 : static_cast<uSize>(inLoop / runSeconds) + 1 };
 
-    if(0 == _repeatCount)
+    if(0 == settings._repeatCount)
         return startedRunCount;
 
-    return std::min(_repeatCount, startedRunCount);
+    return std::min(settings._repeatCount, startedRunCount);
 }
 
 RetroFuturaGUI::Flash::Look RetroFuturaGUI::Flash::getStepLook(const uSize step) const
 {
+    const Flash& settings { shown() }; //a flavor's flash until one of this one's setters was called
     return Look
     {
-        ._Opacity = _opacities[step],
+        ._Opacity = settings._opacities[step],
         ._Weight = 1.0f,
-        ._Width = _widths.size() > step ? _widths[step] : 0.0f
+        ._Width = settings._widths.size() > step ? settings._widths[step] : 0.0f
     };
 }
 

@@ -837,6 +837,17 @@ const std::optional<f32>& RetroFuturaGUI::FlavorEffect::GetGradientRotationSpeed
     return _gradientRotationSpeed;
 }
 
+RetroFuturaGUI::Flash& RetroFuturaGUI::FlavorEffect::GetFlash()
+{
+    StylingManager::markChanged();
+    return _flash;
+}
+
+const RetroFuturaGUI::Flash& RetroFuturaGUI::FlavorEffect::GetFlash() const
+{
+    return _flash;
+}
+
 RetroFuturaGUI::FlavorEffect& RetroFuturaGUI::FlavorPart::GetDropShadow()
 {
     return _dropShadow;
@@ -1280,6 +1291,23 @@ void RetroFuturaGUI::Flavor::ResetBorderGap()
 const std::optional<glm::vec4>& RetroFuturaGUI::Flavor::GetBorderGap() const
 {
     return _borderGap;
+}
+
+void RetroFuturaGUI::Flavor::SetSize(const glm::vec3& size)
+{
+    _size = size;
+    StylingManager::markChanged();
+}
+
+void RetroFuturaGUI::Flavor::ResetSize()
+{
+    _size.reset();
+    StylingManager::markChanged();
+}
+
+const std::optional<glm::vec3>& RetroFuturaGUI::Flavor::GetSize() const
+{
+    return _size;
 }
 
 void RetroFuturaGUI::Flavor::SetInnerPadding(const f32 padding)

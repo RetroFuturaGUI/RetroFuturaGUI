@@ -107,6 +107,10 @@ void RetroFuturaGUI::InnerGlow::resolveNumbers()
     resolveNumber(_widthLayer, _width, 6.0f, &FlavorEffect::GetWidth, true);
     resolveNumber(_degreeLayer, _degree, 315.0f, &FlavorEffect::GetDegree, false);
     resolveNumber(_distanceLayer, _distance, 0.0f, &FlavorEffect::GetDistance, false);
+
+    //The first flavor with a flash lends it its settings, unless the inner glow sets its own
+    const FlavorEffect* styled { findFlavorEffect([](const FlavorEffect& effect) { return effect.GetFlash().hasSteps(); }) };
+    _flash.followStyle(styled ? &styled->GetFlash() : nullptr);
 }
 
 bool RetroFuturaGUI::InnerGlow::resetNumber(const EffectSetting setting)

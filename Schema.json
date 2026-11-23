@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "6a62ad11652abdd5b62597f38864fca64e9744ba5f992fabe0fd0e0c2899fd62",
+    "headersHash": "9b11a7e9e9ea068153cbc1985b9d7edefd00cc3cfa8c6a5a15598345610be65e",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -5046,6 +5046,17 @@
                         ]
                     }
                 ],
+                "Size": [
+                    {
+                        "call": "SetSize",
+                        "params": [
+                            {
+                                "name": "size",
+                                "type": "glm::vec3"
+                            }
+                        ]
+                    }
+                ],
                 "Transition": [
                     {
                         "call": "SetTransition",
@@ -5287,7 +5298,12 @@
             "header": "Styling/Flavor.hpp",
             "role": "part",
             "bases": [],
-            "parts": {},
+            "parts": {
+                "Flash": {
+                    "getter": "GetFlash",
+                    "type": "Flash"
+                }
+            },
             "setters": {
                 "Blur": [
                     {
@@ -5400,6 +5416,17 @@
                             {
                                 "name": "value",
                                 "type": "f32"
+                            }
+                        ]
+                    }
+                ],
+                "Shown": [
+                    {
+                        "call": "Show",
+                        "params": [
+                            {
+                                "name": "show",
+                                "type": "bool"
                             }
                         ]
                     }

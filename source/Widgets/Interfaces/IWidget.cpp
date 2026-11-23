@@ -68,6 +68,12 @@ void RetroFuturaGUI::IWidget::Disconnect_OnDisable(const typename Signal<>::Slot
 
 void RetroFuturaGUI::IWidget::SetSize(const glm::vec3& size)
 {
+    _isSizeSet = true;
+    resize(size);
+}
+
+void RetroFuturaGUI::IWidget::resize(const glm::vec3& size)
+{
     const Transition transition { Transitions::Resolve(_transitionSettings, TransitionProperty::Size) };
 
     //Before the first frame, without a transition, inside an InstantScope (a container laying the widget out) or with nothing to move, it applies at once, as a plain setter would
@@ -769,6 +775,7 @@ void RetroFuturaGUI::IWidget::restyleParts()
     _styleGeneration = StylingManager::GetGeneration();
     resolveTransitions();
     resolveBorderGap();
+    resolveFlavorSize();
     resolveWidgetSettings();
 
     for(IWidgetDecoration* part : _styledSubParts)
@@ -868,12 +875,26 @@ void RetroFuturaGUI::IWidget::followFlavors()
     _styleGeneration = StylingManager::GetGeneration();
     resolveTransitions();
     resolveBorderGap();
+    resolveFlavorSize();
     resolveWidgetSettings();
 }
 
 void RetroFuturaGUI::IWidget::resolveTransitions()
 {
     StylingManager::ResolveTransitions(_ownTransitions, _flavorHashes, _transitionSettings);
+}
+
+void RetroFuturaGUI::IWidget::resolveFlavorSize()
+{
+    if(_isSizeSet)
+        return;
+
+    const std::optional<glm::vec3> size { StylingManager::FindFirst<std::optional<glm::vec3>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<glm::vec3>& { return flavor.GetSize(); }) };
+
+    if(!size)
+        return;
+
+    resize(*size);
 }
 
 void RetroFuturaGUI::IWidget::resolveBorderGap()

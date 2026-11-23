@@ -71,6 +71,10 @@ const RetroFuturaGUI::FlavorEffect& RetroFuturaGUI::Glow::pickFlavor(const Flavo
 void RetroFuturaGUI::Glow::resolveNumbers()
 {
     resolveNumber(_widthLayer, _width, 8.0f, &FlavorEffect::GetWidth, true);
+
+    //The first flavor with a flash lends it its settings, unless the glow sets its own
+    const FlavorEffect* styled { findFlavorEffect([](const FlavorEffect& effect) { return effect.GetFlash().hasSteps(); }) };
+    _flash.followStyle(styled ? &styled->GetFlash() : nullptr);
 }
 
 bool RetroFuturaGUI::Glow::resetNumber(const EffectSetting setting)

@@ -8,6 +8,7 @@
 #include "FontManager.hpp"
 #include "TextLayout.hpp"
 #include "Transition.hpp"
+#include "Flash.hpp"
 #include <array>
 #include <memory>
 #include <optional>
@@ -145,6 +146,8 @@ namespace RetroFuturaGUI
         auto operator =(FlavorEffect&&) = delete;
 
         /// @brief Sets whether the effect shows
+        /// @bechaml setter
+        /// @bechaml name Shown
         void Show(const bool show);
         const std::optional<bool>& GetShown() const;
 
@@ -195,7 +198,13 @@ namespace RetroFuturaGUI
         void SetGradientRotationSpeed(const f32 value);
         const std::optional<f32>& GetGradientRotationSpeed() const;
 
+        /// @brief Returns the flash a glow or an inner glow with the flavor follows while it sets none of its own. Taking it to
+        ///        change counts as a change, so the widgets with the flavor take it up
+        Flash& GetFlash();
+        const Flash& GetFlash() const;
+
     private:
+        Flash _flash {};
         std::array<std::vector<glm::vec4>, ColorStateCount> _colors {}; //per ColorState, in its order
         std::optional<bool> _shown {};
         std::optional<f32> _degree {};
@@ -943,6 +952,14 @@ namespace RetroFuturaGUI
         void ResetBorderGap();
         const std::optional<glm::vec4>& GetBorderGap() const;
 
+        /// @brief Sets the size of every widget with the flavor whose size nothing has set yet. Neither its own size nor a
+        ///        container laying it out, as a Lasagna does a FILL widget
+        void SetSize(const glm::vec3& size);
+
+        /// @brief Leaves the size unset, so it comes from further down
+        void ResetSize();
+        const std::optional<glm::vec3>& GetSize() const;
+
         /// @brief Sets the room between the border and the contents of every Slider, ProgressBar, Histogram and LineDiagram
         ///        with the flavor, in pixels. See IRangedValue::SetInnerPadding.
         void SetInnerPadding(const f32 padding);
@@ -982,28 +999,32 @@ namespace RetroFuturaGUI
             _text {};
         TransitionSettings _transitions {};
         std::optional<glm::vec4> _borderGap {};
+        std::optional<glm::vec3> _size {};
         std::optional<f32>
             _innerPadding {},
             _scrollSpeed {},
             _scrollRepeatGap {};
         std::optional<bool> _scrollRepeat {};
-        std::unique_ptr<FlavorBox> _indicator {};
-        std::unique_ptr<FlavorPart> _graph {};
         std::unique_ptr<FlavorList> _list {};
-        std::unique_ptr<FlavorBox> _itemStyle {};
-        std::unique_ptr<FlavorPart> _separatorLine {};
-        std::unique_ptr<FlavorBox> _fieldStyle {};
-        std::unique_ptr<FlavorIconButton> _closeButton {};
-        std::unique_ptr<FlavorIconButton> _scrollButton {};
-        std::unique_ptr<FlavorBox> _selectionBand {};
+        std::unique_ptr<FlavorBox>
+            _indicator {},
+            _itemStyle {},
+            _fieldStyle {},
+             _selectionBand {};
+        std::unique_ptr<FlavorIconButton>
+            _closeButton {},
+            _scrollButton {};
         std::unique_ptr<FlavorHoverText> _hoverText {};
-        std::unique_ptr<FlavorPart> _placeholder {};
-        std::unique_ptr<FlavorPart> _preview {};
-        std::unique_ptr<FlavorPart> _checkmark {};
-        std::unique_ptr<FlavorPart> _arrow {};
-        std::unique_ptr<FlavorPart> _caret {};
-        std::unique_ptr<FlavorPart> _selectedArea {};
-        std::unique_ptr<FlavorPart> _itemText {};
+        std::unique_ptr<FlavorPart>
+            _placeholder {},
+            _separatorLine {},
+            _graph {},
+            _preview {},
+            _checkmark {},
+            _arrow {},
+            _caret {},
+            _selectedArea {},
+            _itemText {};
         std::vector<std::unique_ptr<FlavorTrackStyle>> _trackStyles {}; //by variant; nullptr for one it doesn't set.
         std::unique_ptr<FlavorCellStyle> _cellStyle {};
         std::unique_ptr<FlavorHeaderStyle> _headerStyle {};

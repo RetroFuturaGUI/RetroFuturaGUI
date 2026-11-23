@@ -365,6 +365,12 @@ namespace RetroFuturaGUI
         /// @brief Shows the widget's own border gap, else its flavors' or .default's, else none; moves there when it changed
         void resolveBorderGap();
 
+        /// @brief Takes its flavors' size while nothing has set its size yet. Not the widget itself, nor a container laying it out
+        void resolveFlavorSize();
+
+        /// @brief Moves to the size as SetSize does, without counting as setting it, so a flavor's size gives way to a later one
+        void resize(const glm::vec3& size);
+
         /// @brief Applies the shown size, position, rotation and opacity while their transitions run, the targets once they arrive.
         void updateGeometry();
 
@@ -420,7 +426,9 @@ namespace RetroFuturaGUI
         u32 _composedAesthetic { 0 };
         WidgetTypeID _composedType { WidgetTypeID::None };
         StyleAccessor _composedAccessors { StyleAccessor::None };
-        bool _isFlavorComposed { false };
+        bool
+            _isFlavorComposed { false },
+            _isSizeSet { false };
 
     //Border gap: _borderGap is what shows, the background is drawn inside _backgroundInset (the border's width and the gap)
         Background* _gapBackground { nullptr };
