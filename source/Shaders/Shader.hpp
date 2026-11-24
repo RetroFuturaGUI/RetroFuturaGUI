@@ -103,6 +103,24 @@ namespace RetroFuturaGUI
             f32 _outerBoxDepth { 0.0f };
         };
 
+        /// @brief While one lives, the innermost ClipScope around it cuts what another projection's eye sees of its rectangle.
+        ///        For what draws through a projection of its own, such as an Environment with its own perspective. Cut as the
+        ///        outer projection's eye sees it, what lies in front of the rectangle would lose parts the view still shows
+        class ClipViewScope
+        {
+        public:
+            ClipViewScope(const Projection& projection);
+            ClipViewScope(const ClipViewScope&) = delete;
+            ClipViewScope(ClipViewScope&&) = delete;
+            auto operator =(const ClipViewScope&) = delete;
+            auto operator =(ClipViewScope&&) = delete;
+            ~ClipViewScope();
+
+        private:
+            std::array<glm::vec4, 8> _outerPlanes {};
+            glm::mat4 _outerBoxView { 1.0f };
+        };
+
         /// @brief While one lives, the ClipScopes around it cut nothing. For what draws in a space of its own such as a tabbed
         ///        window's content drawn by its host
         class UnclippedScope

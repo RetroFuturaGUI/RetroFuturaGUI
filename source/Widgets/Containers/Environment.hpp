@@ -137,8 +137,9 @@ namespace RetroFuturaGUI
 
         /// @brief Shows the Environment in a perspective of its own. Whatever its window shows, the eye viewingDistance pixels in
         ///        front of the Environment's center. So what ever lies further back in the room shrinks toward it
-        ///        With it, the Environment clears the depth buffer before drawing its widgets, so models reaching behind its
-        ///        plane aren't hidden by the layers behind it. Widgets drawn before it in the same layer lose their depth too
+        ///        With it, the Environment clears the depth buffer before and after drawing its widgets, so models reaching behind
+        ///        its plane aren't hidden by the layers behind it, and models reaching in front of it don't hide the layers in
+        ///        front. Widgets drawn before it in the same layer lose their depth too
         void SetPerspective(const f32 viewingDistance);
 
         /// @brief Returns how far the eye sits in front of the Environment's center, in pixels. The viewing distance SetPerspective

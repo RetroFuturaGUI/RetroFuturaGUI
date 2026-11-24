@@ -82,6 +82,16 @@ RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetSvgMeshGlowShader(Fill
     return *_svgMeshGlowShaders[static_cast<uSize>(fillType)];
 }
 
+RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetWireframeShader(FillType fillType)
+{
+    return *_wireframeShaders[static_cast<uSize>(fillType)];
+}
+
+RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetWireframeGlowShader(FillType fillType)
+{
+    return *_wireframeGlowShaders[static_cast<uSize>(fillType)];
+}
+
 RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetYuvToRgbShader()
 {
     return *_yuvToRgb;
@@ -116,6 +126,9 @@ void RetroFuturaGUI::ShaderManager::compileShaders()
     const std::string textPath { workingDir + "Text.fs" };
     const std::string svgMeshVertexPath { workingDir + "SvgMesh.vs" };
     const std::string svgMeshPath { workingDir + "SvgMesh.fs" };
+    const std::string wireframeVertexPath { workingDir + "Wireframe.vs" };
+    const std::string wireframeGeometryPath { workingDir + "Wireframe.gs" };
+    const std::string wireframePath { workingDir + "Wireframe.fs" };
 
     for(uSize fill { 0 }; fill < _fillTypeCount; ++fill)
     {
@@ -128,6 +141,8 @@ void RetroFuturaGUI::ShaderManager::compileShaders()
         _textShaders[fill] = std::make_unique<Shader>(textVertexPath.c_str(), textPath.c_str(), nullptr, std::vector<std::string> { fillDefines[fill] });
         _svgMeshShaders[fill] = std::make_unique<Shader>(svgMeshVertexPath.c_str(), svgMeshPath.c_str(), nullptr, std::vector<std::string> { fillDefines[fill] });
         _svgMeshGlowShaders[fill] = std::make_unique<Shader>(svgMeshVertexPath.c_str(), svgMeshPath.c_str(), nullptr, std::vector<std::string> { fillDefines[fill], "GLOW" });
+        _wireframeShaders[fill] = std::make_unique<Shader>(wireframeVertexPath.c_str(), wireframePath.c_str(), wireframeGeometryPath.c_str(), std::vector<std::string> { fillDefines[fill] });
+        _wireframeGlowShaders[fill] = std::make_unique<Shader>(wireframeVertexPath.c_str(), wireframePath.c_str(), wireframeGeometryPath.c_str(), std::vector<std::string> { fillDefines[fill], "GLOW" });
     }
 
     for(uSize shape { 0 }; shape < _colorFieldShapeCount; ++shape)

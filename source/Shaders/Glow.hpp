@@ -41,6 +41,7 @@ namespace RetroFuturaGUI
         friend class GlowRectangle; //draws it
         friend class LineDiagram;
         friend class SvgImage; //draws it
+        friend class Model; //draws its wireframe's
         friend class Border; //draw it.
         friend class Background;
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A setting sun, cut into five parts of one color each, thicker toward the top. The cuts are equally wide. -->
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+    <path id="SunYellow" fill="#FEB612" d="M113.989,43 A256,256 0 0 1 398.011,43 Z"/>
+    <path id="SunOrange" fill="#F26E24" d="M104.013,50 A256,256 0 0 0 62.837,88 L449.163,88 A256,256 0 0 0 407.987,50 Z"/>
+    <path id="SunRed" fill="#F01A3A" d="M56.965,95 A256,256 0 0 0 34.297,128 L477.703,128 A256,256 0 0 0 455.035,95 Z"/>
+    <path id="SunMagenta" fill="#EC0090" d="M30.401,135 A256,256 0 0 0 17.49,163 L494.51,163 A256,256 0 0 0 481.599,135 Z"/>
+    <path id="SunViolet" fill="#483085" d="M14.878,170 A256,256 0 1 0 497.122,170 Z"/>
+</svg>

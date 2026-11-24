@@ -157,7 +157,11 @@ void RetroFuturaGUI::Environment::ShowDebugBox(const bool show)
 void RetroFuturaGUI::Environment::Draw()
 {
     followProjection();
+    std::optional<Shader::ClipViewScope> clipView;
     std::optional<Shader::ClipScope> clip;
+
+    if(_hasOwnPerspective)
+        clipView.emplace(_viewProjection); //what cuts around the Environment, such as its window, cuts as its own eye sees it
 
     if(_clippingOn)
         clip.emplace(glm::vec4(_position.x - _size.x * 0.5f, _position.y - _size.y * 0.5f, _size.x, _size.y), _position.z, _viewProjection); //its own box, tilted with it.
@@ -171,6 +175,10 @@ void RetroFuturaGUI::Environment::Draw()
 
     if(_drawDebugBox)
         drawDebugBox();
+
+    //What draws next lies in front of the Environment, so the widgets here that reach toward the eye mustn't hide it
+    if(_hasOwnPerspective)
+        Shader::ClearDepth();
 }
 
 void RetroFuturaGUI::Environment::drawWidgets()

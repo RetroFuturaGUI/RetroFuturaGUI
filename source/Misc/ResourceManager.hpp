@@ -78,6 +78,8 @@ namespace RetroFuturaGUI
             std::vector<Vertex> _Vertices {};
             std::vector<u32> _Indices {};
             std::vector<std::string> _TexturePaths {}; //its diffuse textures
+            bool _HasSplitPolygons { false }; //as Mesh takes it
+            glm::vec4 _Color { 1.0f }; //its material's, for a mesh without a texture
         };
 
         /// @brief A model read from its file without GL, so any thread can read it: its meshes and, when asked for, its

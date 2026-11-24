@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "4f96683c96fa463b9ced2b0e3247b7a812319c56c9d367291b83693457f304b9",
+    "headersHash": "d4b739e92bb0712baa8cab7b070c20fb424c5fe605f6dc041862fd0eeae71cf1",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -12619,7 +12619,12 @@
                 "IWidget",
                 "IClickable"
             ],
-            "parts": {},
+            "parts": {
+                "Wireframe": {
+                    "getter": "GetWireframe",
+                    "type": "Wireframe"
+                }
+            },
             "setters": {
                 "BorderGap": [
                     {
@@ -21297,6 +21302,141 @@
                     "params": []
                 }
             },
+            "fields": {},
+            "constructorArgs": []
+        },
+        "Wireframe": {
+            "cpp": "RetroFuturaGUI::Wireframe",
+            "header": "Widgets/Parts/Wireframe.hpp",
+            "role": "part",
+            "bases": [
+                "StateFillStyle"
+            ],
+            "parts": {
+                "Glow": {
+                    "getter": "GetGlow",
+                    "type": "Glow"
+                }
+            },
+            "setters": {
+                "ColorState": [
+                    {
+                        "call": "SetColorState",
+                        "params": [
+                            {
+                                "name": "state",
+                                "type": "ColorState"
+                            }
+                        ]
+                    }
+                ],
+                "Colors": [
+                    {
+                        "call": "SetColors",
+                        "params": [
+                            {
+                                "name": "colors",
+                                "type": "std::span<const glm::vec4>"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "FillType": [
+                    {
+                        "call": "SetFillType",
+                        "params": [
+                            {
+                                "name": "fillType",
+                                "type": "FillType"
+                            }
+                        ]
+                    }
+                ],
+                "GradientAnimationSpeed": [
+                    {
+                        "call": "SetGradientAnimationSpeed",
+                        "params": [
+                            {
+                                "name": "animationSpeed",
+                                "type": "f32"
+                            }
+                        ]
+                    }
+                ],
+                "GradientDegree": [
+                    {
+                        "call": "SetGradientDegree",
+                        "params": [
+                            {
+                                "name": "degree",
+                                "type": "f32"
+                            }
+                        ]
+                    }
+                ],
+                "GradientOffset": [
+                    {
+                        "call": "SetGradientOffset",
+                        "params": [
+                            {
+                                "name": "gradientOffset",
+                                "type": "f32"
+                            }
+                        ]
+                    }
+                ],
+                "GradientRotationSpeed": [
+                    {
+                        "call": "SetGradientRotationSpeed",
+                        "params": [
+                            {
+                                "name": "rotationSpeed",
+                                "type": "f32"
+                            }
+                        ]
+                    }
+                ],
+                "Shown": [
+                    {
+                        "call": "Show",
+                        "params": [
+                            {
+                                "name": "show",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "TransitionSettings": [
+                    {
+                        "call": "SetTransitionSettings",
+                        "params": [
+                            {
+                                "name": "settings",
+                                "type": "TransitionSettings *"
+                            }
+                        ]
+                    }
+                ],
+                "Width": [
+                    {
+                        "call": "SetWidth",
+                        "params": [
+                            {
+                                "name": "width",
+                                "type": "f32"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "signals": {},
+            "slots": {},
             "fields": {},
             "constructorArgs": []
         }

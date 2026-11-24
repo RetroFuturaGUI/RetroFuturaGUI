@@ -5,9 +5,11 @@ out vec4 FragColor;
 in vec2 TexCoord;
 
 uniform sampler2D uTexture;
+uniform int uIsPlain = 0; // a model's mesh without a texture is painted in its material's color instead.
+uniform vec4 uPlainColor = vec4(1.0);
 
 void main()
 {
-	FragColor = texture(uTexture, TexCoord);
+	FragColor = 0 != uIsPlain ? uPlainColor : texture(uTexture, TexCoord);
 	FragColor.a *= uOpacity; //faded with the widget and whatever fades around it
 }

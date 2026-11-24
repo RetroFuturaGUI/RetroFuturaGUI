@@ -14,6 +14,7 @@
 #include "Transition.hpp"
 #include <memory>
 #include <optional>
+#include <span>
 #include <string_view>
 
 namespace RetroFuturaGUI
@@ -105,7 +106,10 @@ namespace RetroFuturaGUI
     public:
         /// @brief Constructs a model's Mesh from vertex, index and texture data, uploading it to the GPU. The name is the one
         ///        the model file gives the mesh.
-        Mesh(std::string_view name, std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<MeshTexture> textures);
+        /// @param hasSplitPolygons Whether Assimp split the file's polygons into triangles that follow each other and start at
+        ///        the same corner, so a wireframe leaves the edges between them out.
+        /// @param color What the mesh is painted in when it has no texture
+        Mesh(std::string_view name, std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<MeshTexture> textures, const bool hasSplitPolygons, const glm::vec4& color);
 
         /// @brief Constructs the Mesh of one fill or stroke of an SVG drawing, uploading it to the GPU. Like an SvgTexture's
         ///        quad it spans 1 by 1, the drawing's size filling it, and it is painted in the color the SVG gives until a
@@ -124,6 +128,10 @@ namespace RetroFuturaGUI
         /// @brief Draws an SVG mesh with the shader given, which the caller has in use with its fill uploaded, such as an
         ///        SvgImage's glow. Placed as Draw places it
         void DrawWith(Shader& shader, const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
+
+        /// @brief Draws the lines along the polygons of a model's mesh with the shader given, which the caller has in use with
+        ///        its fill uploaded. Placed as Draw places it
+        void DrawWireframeWith(Shader& shader, const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
 
         /// @brief Returns the name: an SVG path's id, with _stroke appended for its stroke, or the one the model file gives
         const std::string& GetName() const;
@@ -146,6 +154,17 @@ namespace RetroFuturaGUI
         /// @brief Uploads the vertices and indices, the vertices read as the mesh's vertex layout says
         void setupMesh(const void* vertices, const uSize vertexBytes, const std::vector<u32>& indices);
 
+        /// @brief The VAO that reads the vertices as the vertex layout says, in the order of the index buffer
+        std::unique_ptr<VertexArray> makeVertexArray(const u32 indexBuffer) const;
+
+        /// @brief Uploads the triangles with what lies beyond each of their edges, as Wireframe.gs takes them, from the indices
+        ///        on the GPU. Done once the wireframe is first drawn, so a model without one doesn't keep them
+        void setupWireframe();
+
+        /// @brief The corner of the polygon's other half beyond an edge of a triangle, which runs from its given corner to the
+        ///        next, or the edge's own start where the edge is the polygon's
+        uSize findCornerBeyond(std::span<const u32> indices, const uSize triangle, const uSize corner) const;
+
         void drawModel(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
 
         void drawSvg(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
@@ -154,15 +173,18 @@ namespace RetroFuturaGUI
         MeshVertexLayout _vertexLayout { MeshVertexLayout::Model };
         u32
             _vbo { 0 },
-            _ebo { 0 };
+            _ebo { 0 },
+            _wireframeEbo { 0 };
         std::unique_ptr<VertexArray> _vertexArray { nullptr }; //one VAO per context that draws the mesh, over the same buffers
+        std::unique_ptr<VertexArray> _wireframeVertexArray { nullptr }; //nullptr until the wireframe is first drawn.
         uSize _indexCount { 0 };
+        bool _hasSplitPolygons { false };
         std::vector<MeshTexture> _textures;
         glm::vec2 _drawingSize { 1.0f }; //an SVG mesh's drawing, in the pixels its vertices are given in
         glm::vec3
             _boundsMin { 0.0f },
             _boundsMax { 0.0f };
-        glm::vec4 _color { 0.0f }; //as an SVG mesh's SVG paints it
+        glm::vec4 _color { 0.0f }; //as an SVG mesh's SVG paints it, or a model's material where it has no texture.
         std::optional<SvgPathFill> _fill {};
         StepClock _stepClock {}; //the time between draws, which a gradient fill moves on by
     };

@@ -17,17 +17,26 @@ vec4 applyImage(vec4 color)
         return color;
 
     vec2 boxUV = (vLocalPos + 0.5 - uImagePadding) / span;
+    vec2 imageUV = (boxUV - 0.5) / uImageCoverage + 0.5;
+
+    // How the position changes from pixel to pixel, taken before any pixel leaves: at the edges of the image its neighbours do,
+    // and the mip level picked there without this is a wrong one, which shows as a line.
+    vec2 across = dFdx(imageUV);
+    vec2 down = dFdy(imageUV);
+    vec2 margin = max(0.5 / vec2(textureSize(uBackgroundImage, 0)), abs(across) + abs(down));
 
     if(any(lessThan(boxUV, vec2(0.0))) || any(greaterThan(boxUV, vec2(1.0))))
         return color;
-
-    vec2 imageUV = (boxUV - 0.5) / uImageCoverage + 0.5;
 
     //A repeated image wraps past its edges, as its texture does.
     if(!uImageRepeat && (any(lessThan(imageUV, vec2(0.0))) || any(greaterThan(imageUV, vec2(1.0)))))
         return color;
 
-    vec4 image = texture(uBackgroundImage, imageUV);
+    // The texture wraps, so an image shown once stays clear of its edges, or the opposite edge would bleed in there.
+    if(!uImageRepeat)
+        imageUV = clamp(imageUV, min(margin, vec2(0.5)), max(vec2(1.0) - margin, vec2(0.5)));
+
+    vec4 image = textureGrad(uBackgroundImage, imageUV, across, down);
 
     if(uImagePremultiplied)
         image.rgb /= max(image.a, 1e-4); //straight again, as the rest of the plane is

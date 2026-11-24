@@ -297,11 +297,20 @@ RetroFuturaGUI::ResourceManager::PreparedMesh RetroFuturaGUI::ResourceManager::p
     {
         const aiFace& face { unprocessedMesh->mFaces[i] };
 
+        if(3 != face.mNumIndices)
+            continue; //a loose point or line, which would shift the triangles after it
+
         for(u32 j = 0; j < face.mNumIndices; ++j)
             mesh._Indices.push_back(face.mIndices[j]);
     }
 
+    mesh._HasSplitPolygons = 0 != (unprocessedMesh->mPrimitiveTypes & aiPrimitiveType_NGONEncodingFlag);
+
     const aiMaterial* material { scene->mMaterials[unprocessedMesh->mMaterialIndex] };
+    aiColor3D color { 1.0f, 1.0f, 1.0f };
+
+    if(aiReturn_SUCCESS == material->Get(AI_MATKEY_COLOR_DIFFUSE, color))
+        mesh._Color = glm::vec4(color.r, color.g, color.b, 1.0f);
 
     for(u32 i = 0; i < material->GetTextureCount(aiTextureType_DIFFUSE); ++i)
     {
@@ -337,7 +346,7 @@ std::unique_ptr<RetroFuturaGUI::ResourceManager::LoadedModel> RetroFuturaGUI::Re
             textures.push_back(MeshTexture { ._Texture = texture, ._Type = "texture_diffuse", ._Path = std::move(texturePath) });
         }
 
-        model->_Meshes.emplace_back(mesh._Name, std::move(mesh._Vertices), std::move(mesh._Indices), std::move(textures));
+        model->_Meshes.emplace_back(mesh._Name, std::move(mesh._Vertices), std::move(mesh._Indices), std::move(textures), mesh._HasSplitPolygons, mesh._Color);
     }
 
     return model;

@@ -127,6 +127,23 @@ RetroFuturaGUI::Shader::ClipScope::~ClipScope()
     enableClipPlanes(_clipPlaneCount, innerPlaneCount);
 }
 
+RetroFuturaGUI::Shader::ClipViewScope::ClipViewScope(const Projection& projection)
+    : _outerPlanes(_clipPlanes), _outerBoxView(_clipBoxView)
+{
+    if(4 > _clipPlaneCount)
+        return;
+
+    const std::array<glm::vec4, 4> planes { clipPlanesOf(_clipBox, _clipBoxDepth, _clipBoxFrame, projection) };
+    std::copy(planes.begin(), planes.end(), _clipPlanes.begin() + (_clipPlaneCount - 4));
+    _clipBoxView = projection.GetProjectionMatrix();
+}
+
+RetroFuturaGUI::Shader::ClipViewScope::~ClipViewScope()
+{
+    _clipPlanes = _outerPlanes;
+    _clipBoxView = _outerBoxView;
+}
+
 RetroFuturaGUI::Shader::UnclippedScope::UnclippedScope()
     : _outerPlaneCount(_clipPlaneCount)
 {

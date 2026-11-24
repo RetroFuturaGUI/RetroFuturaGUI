@@ -2,6 +2,8 @@
 #include "IWidget.hpp"
 #include "IClickable.hpp"
 #include "Mesh.hpp"
+#include "Shader.hpp"
+#include "Wireframe.hpp"
 #include <vector>
 
 namespace RetroFuturaGUI
@@ -23,7 +25,12 @@ namespace RetroFuturaGUI
             /// @bechaml name ModelPath
             void LoadModel(std::string_view path);
 
-            /// @brief Draws all meshes of the loaded model.
+            /// @brief Returns the lines along the edges of the model's polygons, hidden until GetWireframe().Show(true), with
+            ///        the glow around them: GetWireframe().GetGlow(). They are this Model's own, whichever others show its file
+            Wireframe& GetWireframe();
+            const Wireframe& GetWireframe() const;
+
+            /// @brief Draws all meshes of the loaded model, then the wireframe over them when it is shown
             void Draw() override;
 
         protected:
@@ -37,17 +44,30 @@ namespace RetroFuturaGUI
             ///        around one of its meshes, so it takes the pointer whichever way it's turned
             void interact() override;
 
+            /// @brief Shows the wireframe's and its glow's colors of the state
+            void applyColors(const ColorState state) override;
+
         private:
+            /// @brief Draws the wireframe's glow and lines on the meshes drawn before, which hide what lies behind them
+            void drawWireframe();
+
+            /// @brief Draws the lines with a wireframe shader, in use with its fill uploaded
+            void drawWireframeWith(Shader& shader);
+
+            /// @brief The screen pixels one pixel of the layout takes under the projection, times its distance to the eye, in a
+            ///        viewport of the given height
+            f32 getPixelScale(const f32 viewportHeight) const;
+
             /// @brief Whether the view through the point of the window passes through the box around one of the model's meshes
             bool isOnModel(const glm::vec2& windowPoint) const;
 
             /// @brief Whether the line from start along the direction, from 0 to 1 times it, passes through the box
             static bool isLineThroughBox(const glm::vec3& start, const glm::vec3& direction, const glm::vec3& boxMin, const glm::vec3& boxMax);
 
+            Wireframe _wireframe {};
             std::vector<Mesh>* _meshes { nullptr };
             glm::mat4
                 _translationMatrix { 1.0f },
                 _scalingMatrix { 1.0f };
     };
-
 }

@@ -72,6 +72,14 @@ namespace RetroFuturaGUI
         /// @return Reference to the SVG mesh glow Shader object for that fill
         static Shader& GetSvgMeshGlowShader(FillType fillType);
 
+        /// @brief Get the shader of a Model's wireframe with the given fill, which draws the lines along its polygons' edges.
+        /// @return Reference to the wireframe Shader object for that fill
+        static Shader& GetWireframeShader(FillType fillType);
+
+        /// @brief Get the shader of the glow of a Model's wireframe with the given fill, which is the wireframe's with GLOW.
+        /// @return Reference to the wireframe glow Shader object for that fill
+        static Shader& GetWireframeGlowShader(FillType fillType);
+
         /// @brief Get the YUV to RGB shader, which converts decoded video pictures into an RGBA texture
         /// @return Reference to the YUV to RGB Shader object
         static Shader& GetYuvToRgbShader();
@@ -105,6 +113,8 @@ namespace RetroFuturaGUI
         static inline std::array<std::unique_ptr<Shader>, _fillTypeCount> _textShaders;
         static inline std::array<std::unique_ptr<Shader>, _fillTypeCount> _svgMeshShaders;
         static inline std::array<std::unique_ptr<Shader>, _fillTypeCount> _svgMeshGlowShaders;
+        static inline std::array<std::unique_ptr<Shader>, _fillTypeCount> _wireframeShaders;
+        static inline std::array<std::unique_ptr<Shader>, _fillTypeCount> _wireframeGlowShaders;
         static inline std::unique_ptr<Shader> _lineFill;
         static inline std::unique_ptr<Shader> _textureFill;
         static inline std::unique_ptr<Shader> _svgMaskSolidFill;
