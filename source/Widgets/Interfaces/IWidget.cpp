@@ -393,6 +393,17 @@ void RetroFuturaGUI::IWidget::StartMotions()
     _motions.Resume();
 }
 
+void RetroFuturaGUI::IWidget::SetMotionsStopped(const bool stopped)
+{
+    if(stopped)
+    {
+        _motions.Pause();
+        return;
+    }
+
+    _motions.Resume();
+}
+
 const RetroFuturaGUI::Motions& RetroFuturaGUI::IWidget::GetMotions() const
 {
     return _motions;

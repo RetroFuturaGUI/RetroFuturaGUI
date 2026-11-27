@@ -84,6 +84,21 @@ void RetroFuturaGUI::Icon::ResetSetting(const StyleSetting setting)
     applyFill();
 }
 
+void RetroFuturaGUI::Icon::SetSvg(std::unique_ptr<SvgTexture> svg)
+{
+    _svg = std::move(svg);
+
+    if(!_isFilled)
+        return; //it keeps its own colors until the widget shows a state, as the one before did
+
+    applyFill();
+}
+
+bool RetroFuturaGUI::Icon::HasSvg() const
+{
+    return nullptr != _svg;
+}
+
 void RetroFuturaGUI::Icon::Draw()
 {
     if(!_svg)

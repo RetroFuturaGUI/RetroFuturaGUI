@@ -64,7 +64,8 @@ namespace RetroFuturaGUI
         CellCheckBoxBorder,
         CellCheckBoxCheckmark,
         ScrollButtonBackground,
-        ScrollButtonIcon
+        ScrollButtonIcon,
+        Icon //a widget's own icon: a Button's (SetIconPath)
     };
 
     /// @brief One setting a part or a flavor can leave unset (ResetSetting, FlavorPart::Reset), so it comes from further
@@ -890,6 +891,12 @@ namespace RetroFuturaGUI
         /// @brief Returns what the flavor sets for its check boxes' checkmark: colors per state and fill, nullptr when it sets none
         const FlavorPart* FindCheckmark() const;
 
+        /// @brief Returns what the flavor sets for its buttons' icons (Button::SetIconPath): colors per state and fill, made the first time
+        FlavorPart& GetIcon();
+
+        /// @brief Returns what the flavor sets for its buttons' icons: colors per state and fill, nullptr when it sets none
+        const FlavorPart* FindIcon() const;
+
         /// @brief Returns what the flavor sets for its drop-downs' arrow: colors per state and fill, made the first time
         FlavorPart& GetArrow();
 
@@ -1087,6 +1094,7 @@ namespace RetroFuturaGUI
             _graph {},
             _preview {},
             _checkmark {},
+            _icon {},
             _arrow {},
             _caret {},
             _selectedArea {},

@@ -160,6 +160,9 @@ namespace RetroFuturaGUI
         /// @bechaml slot
         void StartMotions();
 
+        /// @brief Holds the widget's motions from the start, as if StopMotions ran once they were set, until StartMotions. False resumes them
+        void SetMotionsStopped(const bool stopped);
+
         /// @brief Returns the widget's motions, which its container applies to its placement each frame
         const Motions& GetMotions() const;
 

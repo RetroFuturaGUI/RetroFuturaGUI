@@ -151,7 +151,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/WidgetText.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Outline.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Wireframe.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/ModelPart.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/ModelMesh.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Caret.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/SelectedArea.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Indicator.cpp"

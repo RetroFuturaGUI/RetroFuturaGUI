@@ -63,7 +63,8 @@ namespace RetroFuturaGUI
 
         /// @brief Sets or replaces a color-effect override for a named path. Lazily
         /// materializes that path's alpha mask on first call. The base layer is rasterized again only when the path had no
-        /// override yet, since a new color only changes what the mask is drawn with.
+        /// override yet, since a new color only changes what the mask is drawn with. The empty name is the whole drawing,
+        /// every shape of it in the fill, as an icon is colored
         void SetPathFill(std::string_view name, const SvgPathFill& fill);
 
         /// @brief Clears a path's override. Its mask texture (if materialized) stays cached.

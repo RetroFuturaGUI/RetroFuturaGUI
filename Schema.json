@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "d77ecfae6f076caa559326d8b058c8fb8712b04a02e45907d546e67e7d8c9571",
+    "headersHash": "eb309841ed0ade4302c8c953d6d7a788bc116bcbffe2c0f2e7bac08f23fefc2d",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -1002,7 +1002,8 @@
                 "CellCheckBoxBorder",
                 "CellCheckBoxCheckmark",
                 "ScrollButtonBackground",
-                "ScrollButtonIcon"
+                "ScrollButtonIcon",
+                "Icon"
             ]
         },
         "StyleScope": {
@@ -2222,6 +2223,10 @@
                     "getter": "GetBorder",
                     "type": "Border"
                 },
+                "Icon": {
+                    "getter": "GetIcon",
+                    "type": "Icon"
+                },
                 "Text": {
                     "getter": "GetText",
                     "type": "WidgetText"
@@ -2265,12 +2270,45 @@
                         ]
                     }
                 ],
+                "IconPath": [
+                    {
+                        "call": "SetIconPath",
+                        "params": [
+                            {
+                                "name": "iconPath",
+                                "type": "std::string_view"
+                            }
+                        ]
+                    }
+                ],
+                "IconScale": [
+                    {
+                        "call": "SetIconScale",
+                        "params": [
+                            {
+                                "name": "scale",
+                                "type": "f32"
+                            }
+                        ]
+                    }
+                ],
                 "Invalid": [
                     {
                         "call": "SetInvalid",
                         "params": [
                             {
                                 "name": "isInvalid",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
                                 "type": "bool"
                             }
                         ]
@@ -3118,6 +3156,17 @@
                         ]
                     }
                 ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "MoveX": [
                     {
                         "call": "MoveX",
@@ -3596,6 +3645,17 @@
                         ]
                     }
                 ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "MoveX": [
                     {
                         "call": "MoveX",
@@ -4060,6 +4120,17 @@
                         "params": [
                             {
                                 "name": "isInvalid",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
                                 "type": "bool"
                             }
                         ]
@@ -4622,6 +4693,17 @@
                             {
                                 "name": "count",
                                 "type": "uSize"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
                             }
                         ]
                     }
@@ -5354,6 +5436,17 @@
                         ]
                     }
                 ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "MoveX": [
                     {
                         "call": "MoveX",
@@ -5802,6 +5895,17 @@
                         "params": [
                             {
                                 "name": "isInvalid",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
                                 "type": "bool"
                             }
                         ]
@@ -6331,6 +6435,17 @@
                             {
                                 "name": "count",
                                 "type": "uSize"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
                             }
                         ]
                     }
@@ -6923,6 +7038,10 @@
                 "HoverText": {
                     "getter": "GetHoverText",
                     "type": "FlavorHoverText"
+                },
+                "Icon": {
+                    "getter": "GetIcon",
+                    "type": "FlavorPart"
                 },
                 "Indicator": {
                     "getter": "GetIndicator",
@@ -8679,7 +8798,12 @@
             "bases": [
                 "IWidgetDecoration"
             ],
-            "parts": {},
+            "parts": {
+                "Glow": {
+                    "getter": "GetGlow",
+                    "type": "Glow"
+                }
+            },
             "setters": {
                 "Colors": [
                     {
@@ -9394,6 +9518,17 @@
                         ]
                     }
                 ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "MoveX": [
                     {
                         "call": "MoveX",
@@ -10002,6 +10137,17 @@
                         "params": [
                             {
                                 "name": "isInvalid",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
                                 "type": "bool"
                             }
                         ]
@@ -10712,6 +10858,17 @@
                         ]
                     }
                 ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "MoveX": [
                     {
                         "call": "MoveX",
@@ -11162,6 +11319,17 @@
                             {
                                 "name": "layerDefinition",
                                 "type": "std::vector<f32>"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
                             }
                         ]
                     }
@@ -11727,6 +11895,17 @@
                         ]
                     }
                 ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "MoveX": [
                     {
                         "call": "MoveX",
@@ -12220,6 +12399,17 @@
                         ]
                     }
                 ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "MoveX": [
                     {
                         "call": "MoveX",
@@ -12709,6 +12899,17 @@
                         ]
                     }
                 ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "MoveX": [
                     {
                         "call": "MoveX",
@@ -13042,6 +13243,336 @@
                 }
             },
             "fields": {},
+            "constructorArgs": [],
+            "namedPart": {
+                "getter": "GetMesh",
+                "type": "ModelMesh"
+            }
+        },
+        "ModelMesh": {
+            "cpp": "RetroFuturaGUI::ModelMesh",
+            "header": "Widgets/Parts/ModelMesh.hpp",
+            "role": "named",
+            "bases": [
+                "IClickable"
+            ],
+            "parts": {
+                "Wireframe": {
+                    "getter": "GetWireframe",
+                    "type": "Wireframe"
+                }
+            },
+            "setters": {
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "MoveX": [
+                    {
+                        "call": "MoveX",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "MoveX",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "MoveY": [
+                    {
+                        "call": "MoveY",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "MoveY",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "MoveZ": [
+                    {
+                        "call": "MoveZ",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "MoveZ",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "Position": [
+                    {
+                        "call": "SetPosition",
+                        "params": [
+                            {
+                                "name": "position",
+                                "type": "glm::vec3"
+                            }
+                        ]
+                    }
+                ],
+                "RotateX": [
+                    {
+                        "call": "RotateX",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "RotateX",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "RotateY": [
+                    {
+                        "call": "RotateY",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "RotateY",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "RotateZ": [
+                    {
+                        "call": "RotateZ",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "RotateZ",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "Rotation": [
+                    {
+                        "call": "SetRotation",
+                        "params": [
+                            {
+                                "name": "rotation",
+                                "type": "glm::vec3"
+                            }
+                        ]
+                    }
+                ],
+                "ScaleX": [
+                    {
+                        "call": "ScaleX",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "ScaleX",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "ScaleY": [
+                    {
+                        "call": "ScaleY",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "ScaleY",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "ScaleZ": [
+                    {
+                        "call": "ScaleZ",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "ScaleZ",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "Shown": [
+                    {
+                        "call": "Show",
+                        "params": [
+                            {
+                                "name": "show",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "Size": [
+                    {
+                        "call": "SetSize",
+                        "params": [
+                            {
+                                "name": "size",
+                                "type": "glm::vec3"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "signals": {
+                "OnClick": {
+                    "connect": "Connect_OnClick",
+                    "slot": "typename Signal<>::Slot"
+                },
+                "OnMouseEnter": {
+                    "connect": "Connect_OnMouseEnter",
+                    "slot": "typename Signal<>::Slot"
+                },
+                "OnMouseLeave": {
+                    "connect": "Connect_OnMouseLeave",
+                    "slot": "typename Signal<>::Slot"
+                },
+                "OnRelease": {
+                    "connect": "Connect_OnRelease",
+                    "slot": "typename Signal<>::Slot"
+                }
+            },
+            "slots": {
+                "StartMotions": {
+                    "call": "StartMotions",
+                    "params": []
+                },
+                "StopMotions": {
+                    "call": "StopMotions",
+                    "params": []
+                }
+            },
+            "fields": {},
             "constructorArgs": []
         },
         "MotionRun": {
@@ -13164,6 +13695,17 @@
                         "params": [
                             {
                                 "name": "isInvalid",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
                                 "type": "bool"
                             }
                         ]
@@ -13573,6 +14115,17 @@
                         "params": [
                             {
                                 "name": "isInvalid",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
                                 "type": "bool"
                             }
                         ]
@@ -14146,6 +14699,17 @@
                         ]
                     }
                 ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "MoveX": [
                     {
                         "call": "MoveX",
@@ -14596,6 +15160,17 @@
                         ],
                         "template": [
                             "T"
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
                         ]
                     }
                 ],
@@ -15156,6 +15731,17 @@
                         ]
                     }
                 ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "MoveX": [
                     {
                         "call": "MoveX",
@@ -15641,6 +16227,17 @@
                             {
                                 "name": "pixels",
                                 "type": "f32"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
                             }
                         ]
                     }
@@ -16204,6 +16801,17 @@
                         ]
                     }
                 ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "MoveX": [
                     {
                         "call": "MoveX",
@@ -16761,6 +17369,17 @@
                         ]
                     }
                 ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "MoveX": [
                     {
                         "call": "MoveX",
@@ -17201,6 +17820,17 @@
                         ],
                         "template": [
                             "T"
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
                         ]
                     }
                 ],
@@ -17687,6 +18317,17 @@
                         "params": [
                             {
                                 "name": "isInvalid",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
                                 "type": "bool"
                             }
                         ]
@@ -18199,6 +18840,17 @@
                         "params": [
                             {
                                 "name": "isInvalid",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
                                 "type": "bool"
                             }
                         ]
@@ -18853,6 +19505,17 @@
                             {
                                 "name": "size",
                                 "type": "f32"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
                             }
                         ]
                     }
@@ -19679,6 +20342,17 @@
                         ]
                     }
                 ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "MoveX": [
                     {
                         "call": "MoveX",
@@ -20234,6 +20908,17 @@
                         "params": [
                             {
                                 "name": "isInvalid",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
                                 "type": "bool"
                             }
                         ]
@@ -21324,6 +22009,17 @@
                         "params": [
                             {
                                 "name": "isInvalid",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "MotionsStopped": [
+                    {
+                        "call": "SetMotionsStopped",
+                        "params": [
+                            {
+                                "name": "stopped",
                                 "type": "bool"
                             }
                         ]

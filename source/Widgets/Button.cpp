@@ -1,6 +1,9 @@
 #include "Button.hpp"
 #include "Parts/Border.hpp"
 #include "PlatformBridge.hpp"
+#include "ResourceManager.hpp"
+#include <algorithm>
+#include <cmath>
 
 #if defined(TARGET_PLATFORM_LINUX)
     #define GLFW_EXPOSE_NATIVE_X11
@@ -18,6 +21,7 @@ RetroFuturaGUI::Button::Button(std::string_view name, Projection* projection, IW
     _border.SetTransitionSettings(&_transitionSettings);
     useBorderGap(&_background, &_border);
     useFlavors(&_background, &_border, &_text);
+    useSubPartFlavors(_icon, StylePart::Icon);
 }
 
 void RetroFuturaGUI::Button::Draw()
@@ -25,6 +29,7 @@ void RetroFuturaGUI::Button::Draw()
     _background.Draw();
     _border.Draw();
     _text.Draw();
+    _icon.Draw();
 }
 
 void RetroFuturaGUI::Button::applySize(const glm::vec3& size)
@@ -36,6 +41,7 @@ void RetroFuturaGUI::Button::applySize(const glm::vec3& size)
 
     _text.SetSize(glm::vec2(size.x, size.y));
     _text.SetPosition(_position + glm::vec3(0.0f, 0.0f, 0.02f));
+    placeIcon();
 }
 
 void RetroFuturaGUI::Button::applyPosition(const glm::vec3& position)
@@ -45,6 +51,46 @@ void RetroFuturaGUI::Button::applyPosition(const glm::vec3& position)
     _background.SetPosition(position);
     _border.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.01f));
     _text.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.02f));
+    _icon.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.03f));
+}
+
+void RetroFuturaGUI::Button::SetIconPath(std::string_view iconPath)
+{
+    _icon.SetSvg(iconPath.empty() ? nullptr : ResourceManager::CreateSvgTexture(iconPath, &_projection));
+    _icon.SetColorState(_colorState); //colored whole from the start, whether its colors are its own or its flavors'
+    placeIcon();
+}
+
+void RetroFuturaGUI::Button::SetIconScale(const f32 scale)
+{
+    _iconScale = std::clamp(scale, 0.0f, 1.0f);
+    placeIcon();
+}
+
+RetroFuturaGUI::Icon& RetroFuturaGUI::Button::GetIcon()
+{
+    return _icon;
+}
+
+const RetroFuturaGUI::Icon& RetroFuturaGUI::Button::GetIcon() const
+{
+    return _icon;
+}
+
+void RetroFuturaGUI::Button::placeIcon()
+{
+    if(!_icon.HasSvg())
+        return;
+
+    //As large as its share of the shorter side allows, the drawing's aspect ratio kept.
+    const f32
+        aspectRatio { std::max(_icon.GetAspectRatio(), 0.001f) },
+        side { std::min(_size.x, _size.y) * _iconScale };
+    const glm::vec2 size { 1.0f <= aspectRatio ? glm::vec2(side, side / aspectRatio) : glm::vec2(side * aspectRatio, side) };
+
+    _icon.SetSize(size);
+    _icon.SetPosition(_position + glm::vec3(0.0f, 0.0f, 0.03f));
+    _icon.Rasterize(glm::max(glm::i32vec2(glm::ceil(size * 2.0f)), glm::i32vec2(1))); //twice the size, so it stays sharp when the button tilts toward the eye.
 }
 
 f32 RetroFuturaGUI::Button::getShapeSkew() const
@@ -126,6 +172,7 @@ void RetroFuturaGUI::Button::applyColors(const ColorState state)
     _background.SetColorState(state);
     _border.SetColorState(state);
     _text.SetColorState(state);
+    _icon.SetColorState(state);
 }
 
 RetroFuturaGUI::Background& RetroFuturaGUI::Button::GetBackground()

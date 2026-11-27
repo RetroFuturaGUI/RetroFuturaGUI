@@ -268,7 +268,13 @@ RetroFuturaGUI aims to break these barriers!
   <li>Open: whether the other SvgTexture users (Icon, Background's SVG image) draw from paths too, or keep the lunasvg raster for what the meshes can't draw</li>
   <li>SvgImage's glow: a rasterized SvgImage shows none; no flavor reaches it (it has no StylePart); it surrounds the whole drawing, hidden paths (a fill without colors) included</li>
   </ul>
-<li>Custom icons from images</li>
+<li>3D models' meshes (ModelMesh, .bechaml plan 2.9), what comes after setting them from markup:</li>
+  <ul>
+  <li>The animations a model file brings itself: a glTF's keyframes, a skinned character's bones. The library plays none of them yet; today a mesh moves only by the motions markup and flavors give it</li>
+  <li>Hit testing against a mesh's triangles instead of the box around it: a mesh inside another's box (the cassette's reels inside its shell's) can't be hovered or clicked by boxes. With triangles, a see-through part in front (the cassette's window) catches the pointer first, so either a texture's transparency counts or a mesh can be left out of hit testing</li>
+  <li>Follow onto a mesh (<code>&lt;Follow Widget=@Cassette.Reel_Left …/&gt;</code>), so a widget or a Node stays on a turning part</li>
+  </ul>
+<li>Custom icons from images. A Button shows an SVG icon (SetIconPath, GetIcon, built 2026-11-27, colored whole through the SVG's whole-drawing layer); flavors style it with <code>&lt;Icon Colors=…/&gt;</code> (StylePart::Icon); what's left: raster images (PNG) as icons, icons beside a button's text instead of over it, and icons on other widgets</li>
 <li>Tab: the strip runs along the top only; strips along the other edges</li>
 <li>Color states in their order, Disabled, Invalid, Clicked, Hover, Selected, Enabled: a selected item shows Hover while hovered and Clicked while pressed, and Selected again once the pointer leaves or the press ends. Today a selected Tab or WindowTab field and a selected Table row show Selected whatever the pointer does (ITab::fieldStyleState, Table's row state)</li>
 <li>WindowTab</li>

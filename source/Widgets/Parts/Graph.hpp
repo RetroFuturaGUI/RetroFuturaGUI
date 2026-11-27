@@ -1,8 +1,10 @@
 #pragma once
 #include "IncludeHelper.hpp"
 #include "IWidgetDecoration.hpp"
+#include "GlowRectangle.hpp"
 #include "WavePlane.hpp"
 #include <functional>
+#include <memory>
 #include <span>
 #include <vector>
 
@@ -168,7 +170,18 @@ namespace RetroFuturaGUI
         /// @brief Has the colors and corner radii move to new values over the widget's transitions
         void SetTransitionSettings(const TransitionSettings* settings);
 
+        /// @brief Returns the light around the graph, hidden until GetGlow().Show(true): around each bar a Histogram draws, and
+        ///        following the widget's state as the graph's colors do
+        Glow& GetGlow();
+        const Glow& GetGlow() const;
+
     private:
+        /// @brief Takes the glow's values from the widget's flavors too
+        void restyle() override;
+
+        /// @brief Draws the glow around the graph, just behind it
+        void drawGlow();
+
         /// @brief Hands the wave plane the colors of the current state. A Selected state without colors shows the Enabled ones
         void setColors() override;
         void setCornerShape() override;
@@ -180,6 +193,9 @@ namespace RetroFuturaGUI
         void notifyLayoutChange();
 
         WavePlane _wavePlane;
+        Glow _glow {};
+        std::unique_ptr<GlowRectangle> _glowRectangle { nullptr };
+        static constexpr f32 _glowDepthOffset { 0.0015f }; //behind the fill, as a background's glow
         std::function<void()> _onLayoutChange {};
         GraphMode _mode { GraphMode::Bar };
         f32 _width { 0.0f };

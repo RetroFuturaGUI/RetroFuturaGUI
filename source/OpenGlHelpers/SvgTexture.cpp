@@ -326,6 +326,10 @@ void RetroFuturaGUI::SvgTexture::discoverNamedPaths()
         _layers.push_back(PathLayer { ._Name = id, ._Element = element });
         _pathInfoCache.push_back(SvgPathInfo { ._Name = id, ._Bounds = glm::vec4(bounds.x, bounds.y, bounds.w, bounds.h) });
     }
+
+    //The whole drawing as one more layer under the empty name, so an icon is colored whole whatever its shapes are, or named.
+    //Its mask is everything the drawing covers, and with it overridden the base layer draws nothing
+    _layers.push_back(PathLayer { ._Name = {}, ._Element = _document->documentElement() });
 }
 
 lunasvg::Matrix RetroFuturaGUI::SvgTexture::computeScaleMatrix(glm::i32vec2 targetResolution) const

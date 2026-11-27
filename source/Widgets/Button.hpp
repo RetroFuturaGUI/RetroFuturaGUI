@@ -3,7 +3,9 @@
 #include "IClickable.hpp"
 #include "Background.hpp"
 #include "Border.hpp"
+#include "Icon.hpp"
 #include "WidgetText.hpp"
+#include <string_view>
 
 namespace RetroFuturaGUI
 {
@@ -35,6 +37,17 @@ namespace RetroFuturaGUI
         WidgetText& GetText();
         const WidgetText& GetText() const;
 
+        /// @brief Shows the SVG at iconPath (UTF-8) in the button's middle, over its text, in place of the one before; an empty
+        ///        path shows none. The whole drawing takes the icon's colors per state (GetIcon().SetColors), white until set
+        void SetIconPath(std::string_view iconPath);
+
+        /// @brief Sets how much of the button's shorter side the icon takes, its aspect ratio kept. 0.5 by default
+        void SetIconScale(const f32 scale);
+
+        /// @brief Returns the icon SetIconPath shows: its colors per state and their fill
+        Icon& GetIcon();
+        const Icon& GetIcon() const;
+
     protected:
         /// @brief Sets the size of the button.
         void applySize(const glm::vec3& size) override;
@@ -49,8 +62,13 @@ namespace RetroFuturaGUI
         void interact() override;
         void applyColors(const ColorState state) override;
 
+        /// @brief Sizes the icon to its share of the button's shorter side and centers it, drawn sharp at that size
+        void placeIcon();
+
         Background _background { &_projection };
         Border _border { &_projection };
         WidgetText _text { &_projection };
+        Icon _icon { nullptr, {}, SvgPathFill {}, IconColors { ._Enabled = { glm::vec4(1.0f) }, ._Disabled = {}, ._Clicked = {}, ._Hover = {}, ._Selected = {} } }; //the whole drawing, by the empty path name.
+        f32 _iconScale { 0.5f };
     };
 }

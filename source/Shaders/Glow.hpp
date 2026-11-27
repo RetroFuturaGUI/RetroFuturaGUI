@@ -44,6 +44,7 @@ namespace RetroFuturaGUI
         friend class Model; //draws its wireframe's
         friend class Border; //draw it.
         friend class Background;
+        friend class Graph; //draws it around its bars
 
         /// @brief The width shown now
         f32 getShownWidth() const;

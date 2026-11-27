@@ -249,7 +249,7 @@ void RetroFuturaGUI::ResourceManager::prepareNode(const aiNode* node, const aiSc
     for(u32 i = 0; i < node->mNumMeshes; ++i)
     {
         PreparedMesh& mesh { model._Meshes.emplace_back(prepareMesh(scene->mMeshes[node->mMeshes[i]], scene, directory, model)) };
-        mesh._PartName = node->mName.C_Str(); //an OBJ's object, whose meshes Assimp names after their materials
+        mesh._ObjectName = node->mName.C_Str(); //an OBJ's object, whose meshes Assimp names after their materials
     }
 
     for(u32 i = 0; i < node->mNumChildren; ++i)
@@ -349,7 +349,7 @@ std::unique_ptr<RetroFuturaGUI::ResourceManager::LoadedModel> RetroFuturaGUI::Re
             textures.push_back(MeshTexture { ._Texture = texture, ._Type = "texture_diffuse", ._Path = std::move(texturePath) });
         }
 
-        model->_Meshes.emplace_back(mesh._Name, mesh._PartName, std::move(mesh._Vertices), std::move(mesh._Indices), std::move(textures), mesh._HasSplitPolygons, mesh._Color);
+        model->_Meshes.emplace_back(mesh._Name, mesh._ObjectName, std::move(mesh._Vertices), std::move(mesh._Indices), std::move(textures), mesh._HasSplitPolygons, mesh._Color);
     }
 
     return model;

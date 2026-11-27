@@ -968,6 +968,8 @@ const RetroFuturaGUI::FlavorPart* RetroFuturaGUI::Flavor::FindPart(const StylePa
             return _closeButton ? &_closeButton->GetIcon() : nullptr;
         case StylePart::ScrollButtonBackground:
             return _scrollButton ? &_scrollButton->GetBackground() : nullptr;
+        case StylePart::Icon:
+            return _icon.get();
         case StylePart::ScrollButtonIcon:
             return _scrollButton ? &_scrollButton->GetIcon() : nullptr;
         case StylePart::CellStyleBackground:
@@ -1049,6 +1051,19 @@ RetroFuturaGUI::FlavorPart& RetroFuturaGUI::Flavor::GetCheckmark()
 const RetroFuturaGUI::FlavorPart* RetroFuturaGUI::Flavor::FindCheckmark() const
 {
     return _checkmark.get();
+}
+
+RetroFuturaGUI::FlavorPart& RetroFuturaGUI::Flavor::GetIcon()
+{
+    if(!_icon)
+        _icon = std::make_unique<FlavorPart>();
+
+    return *_icon;
+}
+
+const RetroFuturaGUI::FlavorPart* RetroFuturaGUI::Flavor::FindIcon() const
+{
+    return _icon.get();
 }
 
 RetroFuturaGUI::FlavorPart& RetroFuturaGUI::Flavor::GetArrow()

@@ -4,8 +4,8 @@
 
 namespace RetroFuturaGUI
 {
-    Mesh::Mesh(std::string_view name, std::string_view partName, std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<MeshTexture> textures, const bool hasSplitPolygons, const glm::vec4& color)
-        : _name(name), _partName(partName), _vertexLayout(MeshVertexLayout::Model), _hasSplitPolygons(hasSplitPolygons), _textures(std::move(textures)), _color(color)
+    Mesh::Mesh(std::string_view name, std::string_view objectName, std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<MeshTexture> textures, const bool hasSplitPolygons, const glm::vec4& color)
+        : _name(name), _objectName(objectName), _vertexLayout(MeshVertexLayout::Model), _hasSplitPolygons(hasSplitPolygons), _textures(std::move(textures)), _color(color)
     {
         setupMesh(vertices.data(), vertices.size() * sizeof(Vertex), indices);
 
@@ -30,7 +30,7 @@ namespace RetroFuturaGUI
     }
 
     Mesh::Mesh(Mesh&& other) noexcept
-        : _name(std::move(other._name)), _partName(std::move(other._partName)), _vertexLayout(other._vertexLayout), _vbo(other._vbo), _ebo(other._ebo),
+        : _name(std::move(other._name)), _objectName(std::move(other._objectName)), _vertexLayout(other._vertexLayout), _vbo(other._vbo), _ebo(other._ebo),
           _wireframeEbo(other._wireframeEbo),
           _vertexArray(std::move(other._vertexArray)), _wireframeVertexArray(std::move(other._wireframeVertexArray)), _indexCount(other._indexCount), _hasSplitPolygons(other._hasSplitPolygons), _textures(std::move(other._textures)),
           _drawingSize(other._drawingSize), _boundsMin(other._boundsMin), _boundsMax(other._boundsMax), _color(other._color), _fill(std::move(other._fill)), _stepClock(other._stepClock)
@@ -51,7 +51,7 @@ namespace RetroFuturaGUI
         glDeleteBuffers(1, &_wireframeEbo);
 
         _name = std::move(other._name);
-        _partName = std::move(other._partName);
+        _objectName = std::move(other._objectName);
         _vertexLayout = other._vertexLayout;
         _vbo = other._vbo;
         _ebo = other._ebo;
@@ -99,9 +99,9 @@ namespace RetroFuturaGUI
         return _name;
     }
 
-    const std::string& Mesh::GetPartName() const
+    const std::string& Mesh::GetObjectName() const
     {
-        return _partName;
+        return _objectName;
     }
 
     MeshVertexLayout Mesh::GetVertexLayout() const

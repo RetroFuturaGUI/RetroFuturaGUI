@@ -76,7 +76,7 @@ namespace RetroFuturaGUI
         {
             std::string
                 _Name {}, //as the model file names it
-                _PartName {}; //the node's that holds it, an OBJ's object
+                _ObjectName {}; //the node's that holds it, an OBJ's object
             std::vector<Vertex> _Vertices {};
             std::vector<u32> _Indices {};
             std::vector<std::string> _TexturePaths {}; //its diffuse textures

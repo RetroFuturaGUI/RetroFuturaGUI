@@ -18,8 +18,8 @@ RetroFuturaGUI::Model::Model(std::string_view name, Projection* projection, IWid
 void RetroFuturaGUI::Model::LoadModel(std::string_view path)
 {
     _meshes = ResourceManager::GetModel(path);
-    _parts.clear();
-    _meshParts.assign(_meshes ? _meshes->size() : 0, nullptr);
+    _modelMeshes.clear(); //their references empty themselves
+    _meshOwners.assign(_meshes ? _meshes->size() : 0, nullptr);
 }
 
 void RetroFuturaGUI::Model::Draw()
@@ -27,21 +27,33 @@ void RetroFuturaGUI::Model::Draw()
     if(!_meshes)
         return;
 
-    for(uSize i { 0 }; _meshes->size() > i; ++i)
-        (*_meshes)[i].Draw(_projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), getMeshScaling(i)); //turned by the widget's frame.
+    for(const std::unique_ptr<ModelMesh>& modelMesh : _modelMeshes)
+        modelMesh->followFlavors();
 
-    drawWireframe();
+    for(uSize i { 0 }; _meshes->size() > i; ++i)
+    {
+        if(!isMeshShown(i))
+            continue;
+
+        (*_meshes)[i].Draw(_projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), getMeshScaling(i)); //turned by the widget's frame
+    }
+
+    //A mesh's own wireframe covers it instead of the model's
+    drawWireframe(_wireframe, nullptr);
+
+    for(const std::unique_ptr<ModelMesh>& modelMesh : _modelMeshes)
+        drawWireframe(modelMesh->_wireframe, modelMesh.get());
 }
 
-RetroFuturaGUI::ModelPart* RetroFuturaGUI::Model::GetPart(std::string_view name)
+RetroFuturaGUI::ModelMesh* RetroFuturaGUI::Model::GetMesh(std::string_view name)
 {
     if(!_meshes)
         return nullptr;
 
-    for(const std::unique_ptr<ModelPart>& part : _parts)
+    for(const std::unique_ptr<ModelMesh>& modelMesh : _modelMeshes)
     {
-        if(name == part->GetName())
-            return part.get();
+        if(name == modelMesh->GetName())
+            return modelMesh.get();
     }
 
     //It turns around the middle of the box around all its meshes
@@ -54,7 +66,7 @@ RetroFuturaGUI::ModelPart* RetroFuturaGUI::Model::GetPart(std::string_view name)
     {
         const Mesh& mesh { (*_meshes)[i] };
 
-        if(name != mesh.GetPartName())
+        if(name != mesh.GetObjectName())
             continue;
 
         boundsMin = glm::min(boundsMin, mesh.GetBoundsMin());
@@ -65,30 +77,40 @@ RetroFuturaGUI::ModelPart* RetroFuturaGUI::Model::GetPart(std::string_view name)
     if(meshIndices.empty())
         return nullptr;
 
-    ModelPart* part { _parts.emplace_back(std::make_unique<ModelPart>(name, (boundsMin + boundsMax) * 0.5f)).get() };
+    ModelMesh* modelMesh { _modelMeshes.emplace_back(std::make_unique<ModelMesh>(name, (boundsMin + boundsMax) * 0.5f, &_transitionSettings)).get() };
 
     for(const uSize meshIndex : meshIndices)
-        _meshParts[meshIndex] = part;
+        _meshOwners[meshIndex] = modelMesh;
 
-    return part;
+    return modelMesh;
 }
 
 glm::mat4 RetroFuturaGUI::Model::getMeshScaling(const uSize meshIndex) const
 {
-    const ModelPart* part { getMeshPart(meshIndex) };
+    const ModelMesh* owner { getMeshOwner(meshIndex) };
 
-    if(!part)
+    if(!owner)
         return _scalingMatrix;
 
-    return _scalingMatrix * part->getPlacement();
+    return _scalingMatrix * owner->getPlacement();
 }
 
-const RetroFuturaGUI::ModelPart* RetroFuturaGUI::Model::getMeshPart(const uSize meshIndex) const
+RetroFuturaGUI::ModelMesh* RetroFuturaGUI::Model::getMeshOwner(const uSize meshIndex) const
 {
-    if(_meshParts.size() <= meshIndex)
+    if(_meshOwners.size() <= meshIndex)
         return nullptr;
 
-    return _meshParts[meshIndex];
+    return _meshOwners[meshIndex];
+}
+
+bool RetroFuturaGUI::Model::isMeshShown(const uSize meshIndex) const
+{
+    const ModelMesh* owner { getMeshOwner(meshIndex) };
+
+    if(!owner)
+        return true;
+
+    return owner->IsShown();
 }
 
 RetroFuturaGUI::Wireframe& RetroFuturaGUI::Model::GetWireframe()
@@ -101,9 +123,12 @@ const RetroFuturaGUI::Wireframe& RetroFuturaGUI::Model::GetWireframe() const
     return _wireframe;
 }
 
-void RetroFuturaGUI::Model::drawWireframe()
+void RetroFuturaGUI::Model::drawWireframe(Wireframe& wireframe, const ModelMesh* owner)
 {
-    if(!_wireframe.IsShown())
+    if(!wireframe.IsShown())
+        return;
+
+    if(owner && !owner->IsShown())
         return;
 
     //The lines lie on the surface drawn before, so they win where the depth is the same, and leave it as it is
@@ -117,7 +142,7 @@ void RetroFuturaGUI::Model::drawWireframe()
     glEnable(GL_POLYGON_OFFSET_FILL);
     glPolygonOffset(-1.0f, -1.0f);
 
-    Glow& glow { _wireframe._glow };
+    Glow& glow { wireframe._glow };
     const f32 glowWidth { glow.getDrawnWidth() };
 
     if(glow.isDrawn() && 0.0f < glowWidth && !glow.FillStyle::getShownColors().empty())
@@ -126,15 +151,15 @@ void RetroFuturaGUI::Model::drawWireframe()
         shader.UseProgram();
         glow.uploadFill(shader, 0);
         shader.SetUniformFloat("uGlowWidth", glowWidth);
-        drawWireframeWith(shader);
+        drawWireframeWith(shader, wireframe, owner);
     }
 
-    if(0.0f < _wireframe.getShownWidth() && !_wireframe.FillStyle::getShownColors().empty())
+    if(0.0f < wireframe.getShownWidth() && !wireframe.FillStyle::getShownColors().empty())
     {
-        Shader& shader { ShaderManager::GetWireframeShader(_wireframe._fillType) };
+        Shader& shader { ShaderManager::GetWireframeShader(wireframe._fillType) };
         shader.UseProgram();
-        _wireframe.uploadFill(shader, 0);
-        drawWireframeWith(shader);
+        wireframe.uploadFill(shader, 0);
+        drawWireframeWith(shader, wireframe, owner);
     }
 
     if(!wasOffset)
@@ -144,7 +169,7 @@ void RetroFuturaGUI::Model::drawWireframe()
     glDepthFunc(static_cast<GLenum>(depthFunction));
 }
 
-void RetroFuturaGUI::Model::drawWireframeWith(Shader& shader)
+void RetroFuturaGUI::Model::drawWireframeWith(Shader& shader, Wireframe& wireframe, const ModelMesh* owner)
 {
     if(!_meshes)
         return;
@@ -152,11 +177,29 @@ void RetroFuturaGUI::Model::drawWireframeWith(Shader& shader)
     GLint viewport[4] { 0, 0, 1, 1 };
     glGetIntegerv(GL_VIEWPORT, viewport);
     shader.SetUniformVec4("uViewport", static_cast<f32>(viewport[0]), static_cast<f32>(viewport[1]), static_cast<f32>(viewport[2]), static_cast<f32>(viewport[3]));
-    shader.SetUniformFloat("uLineWidth", _wireframe.getShownWidth());
+    shader.SetUniformFloat("uLineWidth", wireframe.getShownWidth());
     shader.SetUniformFloat("uPixelScale", getPixelScale(static_cast<f32>(viewport[3])));
 
     for(uSize i { 0 }; _meshes->size() > i; ++i)
-        (*_meshes)[i].DrawWireframeWith(shader, _projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), getMeshScaling(i)); //turned by the widget's frame.
+    {
+        if(!isWireframeOn(i, owner))
+            continue;
+
+        (*_meshes)[i].DrawWireframeWith(shader, _projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), getMeshScaling(i)); //turned by the widget's frame
+    }
+}
+
+bool RetroFuturaGUI::Model::isWireframeOn(const uSize meshIndex, const ModelMesh* owner) const
+{
+    const ModelMesh* meshOwner { getMeshOwner(meshIndex) };
+
+    if(owner)
+        return owner == meshOwner;
+
+    if(!meshOwner)
+        return true;
+
+    return meshOwner->IsShown() && !meshOwner->GetWireframe().IsShown();
 }
 
 f32 RetroFuturaGUI::Model::getPixelScale(const f32 viewportHeight) const
@@ -197,12 +240,18 @@ void RetroFuturaGUI::Model::interact()
     if(pointer._IsCaptured)
         return; //a ScrollView above has taken the pointer.
 
+    const std::optional<uSize> meshUnderPointer { _isEnabledFlag && pointer._HasPosition ? findMeshAt(pointer._WindowPosition) : std::nullopt };
+    const ModelMesh* ownerUnderPointer { meshUnderPointer ? getMeshOwner(*meshUnderPointer) : nullptr };
     const bool
         isPressed { pointer._LeftButtonPressed },
         isPressStart { isPressed && !_wasClicked },
         isRelease { !isPressed && _wasClicked },
-        isInside { _isEnabledFlag && pointer._HasPosition && isOnModel(pointer._WindowPosition) };
+        isInside { meshUnderPointer.has_value() };
     _wasClicked = isPressed;
+
+    //Each of its meshes as the model, by the one the pointer reaches first.
+    for(const std::unique_ptr<ModelMesh>& modelMesh : _modelMeshes)
+        modelMesh->interact(modelMesh.get() == ownerUnderPointer, isPressed);
 
     if(!isInside)
     {
@@ -247,37 +296,46 @@ void RetroFuturaGUI::Model::interact()
     }
 }
 
-bool RetroFuturaGUI::Model::isOnModel(const glm::vec2& windowPoint) const
+std::optional<uSize> RetroFuturaGUI::Model::findMeshAt(const glm::vec2& windowPoint) const
 {
     if(!_meshes)
-        return false;
+        return std::nullopt;
 
     if(glm::any(glm::equal(_size, glm::vec3(0.0f))))
-        return false;
+        return std::nullopt;
 
     //The model draws its file's units times its size around its position, so the view goes back to the file's units.
     const auto [rayStart, rayEnd] { toOwnLayoutRay(windowPoint) };
     const glm::vec3
         start { (rayStart - _position) / _size },
         direction { (rayEnd - rayStart) / _size };
+    std::optional<uSize> nearestMesh {};
+    f32 nearestEntry { std::numeric_limits<f32>::max() };
 
     for(uSize i { 0 }; _meshes->size() > i; ++i)
     {
+        if(!isMeshShown(i))
+            continue;
+
         const Mesh& mesh { (*_meshes)[i] };
-        const ModelPart* part { getMeshPart(i) };
-        const glm::mat4 toMesh { part ? glm::inverse(part->getPlacement()) : glm::mat4(1.0f) }; //undoes its part's turn
+        const ModelMesh* owner { getMeshOwner(i) };
+        const glm::mat4 toMesh { owner ? glm::inverse(owner->getPlacement()) : glm::mat4(1.0f) }; //undoes its ModelMesh's placement
         const glm::vec3
             meshStart { toMesh * glm::vec4(start, 1.0f) },
             meshDirection { toMesh * glm::vec4(direction, 0.0f) };
+        const std::optional<f32> entry { getLineEntry(meshStart, meshDirection, mesh.GetBoundsMin(), mesh.GetBoundsMax()) };
 
-        if(isLineThroughBox(meshStart, meshDirection, mesh.GetBoundsMin(), mesh.GetBoundsMax()))
-            return true;
+        if(!entry || *entry >= nearestEntry)
+            continue;
+
+        nearestEntry = *entry;
+        nearestMesh = i;
     }
 
-    return false;
+    return nearestMesh;
 }
 
-bool RetroFuturaGUI::Model::isLineThroughBox(const glm::vec3& start, const glm::vec3& direction, const glm::vec3& boxMin, const glm::vec3& boxMax)
+std::optional<f32> RetroFuturaGUI::Model::getLineEntry(const glm::vec3& start, const glm::vec3& direction, const glm::vec3& boxMin, const glm::vec3& boxMax)
 {
     //Where the line enters and leaves the slab between the box's two sides, axis by axis; it passes through where all overlap.
     f32
@@ -289,7 +347,7 @@ bool RetroFuturaGUI::Model::isLineThroughBox(const glm::vec3& start, const glm::
         if(1e-9f > std::abs(direction[axis]))
         {
             if(start[axis] < boxMin[axis] || start[axis] > boxMax[axis])
-                return false; //alongside the slab, outside it.
+                return std::nullopt; //alongside the slab, outside it.
 
             continue;
         }
@@ -301,8 +359,8 @@ bool RetroFuturaGUI::Model::isLineThroughBox(const glm::vec3& start, const glm::
         leave = std::min(leave, std::max(atMin, atMax));
 
         if(enter > leave)
-            return false;
+            return std::nullopt;
     }
 
-    return true;
+    return enter;
 }

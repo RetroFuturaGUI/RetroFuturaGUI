@@ -8,6 +8,7 @@ RetroFuturaGUI::Graph::Graph(Projection* projection, GraphHooks hooks)
     _builtInColors[static_cast<uSize>(ColorState::Clicked)] = { glm::vec4(1.0f, 1.0f, 0.0f, 1.0f) };
     _builtInColors[static_cast<uSize>(ColorState::Hover)] = { glm::vec4(0.0f, 0.0f, 1.0f, 1.0f) };
     _builtInColors[static_cast<uSize>(ColorState::Disabled)] = { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) };
+    _glowRectangle = std::make_unique<GlowRectangle>(_projection, &_glow);
     setColors();
 }
 
@@ -192,7 +193,46 @@ void RetroFuturaGUI::Graph::Draw()
     if(!_isShown)
         return;
 
+    drawGlow();
     _wavePlane.Draw();
+}
+
+RetroFuturaGUI::Glow& RetroFuturaGUI::Graph::GetGlow()
+{
+    return _glow;
+}
+
+const RetroFuturaGUI::Glow& RetroFuturaGUI::Graph::GetGlow() const
+{
+    return _glow;
+}
+
+void RetroFuturaGUI::Graph::restyle()
+{
+    IWidgetDecoration::restyle();
+    _glow.followFlavors(_flavors, _stylePart);
+}
+
+void RetroFuturaGUI::Graph::drawGlow()
+{
+    if(!_glowRectangle)
+        return;
+
+    if(!_glow.isDrawn())
+        return;
+
+    const glm::vec3& position { _wavePlane.GetPosition() };
+    _glowRectangle->SetCaster(ShadowCaster
+    {
+        ._Size = _wavePlane.GetSize(),
+        ._Position = glm::vec3(glm::vec2(position), position.z - _glowDepthOffset),
+        ._CornerRadii = _wavePlane.GetShownCornerRadii(),
+        ._CutCorners = _wavePlane.GetCutCorners(),
+        ._Skew = _wavePlane.GetSkew(),
+        ._RingWidth = 0.0f
+    }, GlowEdge::Outer);
+    _glowRectangle->SetRotation(_wavePlane.GetRotation());
+    _glowRectangle->Draw();
 }
 
 void RetroFuturaGUI::Graph::SetSize(const glm::vec2& size)
@@ -228,11 +268,13 @@ glm::vec3 RetroFuturaGUI::Graph::GetRotation() const
 void RetroFuturaGUI::Graph::SetTransitionSettings(const TransitionSettings* settings)
 {
     _wavePlane.SetTransitionSettings(settings);
+    _glow.SetTransitionSettings(settings);
 }
 
 void RetroFuturaGUI::Graph::setColors()
 {
     _wavePlane.SetColors(GetShownColors(getShownState()));
+    _glow.SetColorState(getShownState());
     followStateRasterAnimationSpeed();
 }
 

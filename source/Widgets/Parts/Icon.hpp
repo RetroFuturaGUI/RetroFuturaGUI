@@ -65,6 +65,13 @@ namespace RetroFuturaGUI
         void ResetSetting(const StyleSetting setting);
 
     //Called by the owning widget
+        /// @brief Shows another SVG, in the icon's colors once it has shown a state. The widget sizes and places it again
+        /// @bechaml internal
+        void SetSvg(std::unique_ptr<SvgTexture> svg);
+
+        /// @brief Returns whether the icon has an SVG to draw
+        bool HasSvg() const;
+
         /// @brief Draws the icon
         void Draw();
 
