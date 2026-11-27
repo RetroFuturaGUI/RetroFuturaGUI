@@ -1043,6 +1043,15 @@ namespace RetroFuturaGUI
         void ResetScrollRepeatGap();
         const std::optional<f32>& GetScrollRepeatGap() const;
 
+        /// @brief Sets whether every Label with the flavor scrolls its text only while it doesn't fit. See Label::EnableScrollWhenCut
+        /// @bechaml setter
+        /// @bechaml name ScrollWhenCut
+        void EnableScrollWhenCut(const bool enable);
+
+        /// @brief Leaves scrolling only while cut unset, so it comes from further down
+        void ResetScrollWhenCut();
+        const std::optional<bool>& GetScrollWhenCut() const;
+
     private:
         /// @brief Adds the motion in place of one of the same kind, axis and state.
         void addMotion(const Motion& motion);
@@ -1059,7 +1068,9 @@ namespace RetroFuturaGUI
             _innerPadding {},
             _scrollSpeed {},
             _scrollRepeatGap {};
-        std::optional<bool> _scrollRepeat {};
+        std::optional<bool>
+            _scrollRepeat {},
+            _scrollWhenCut {};
         std::unique_ptr<FlavorList> _list {};
         std::unique_ptr<FlavorBox>
             _indicator {},

@@ -1486,6 +1486,23 @@ const std::optional<f32>& RetroFuturaGUI::Flavor::GetScrollRepeatGap() const
     return _scrollRepeatGap;
 }
 
+void RetroFuturaGUI::Flavor::EnableScrollWhenCut(const bool enable)
+{
+    _scrollWhenCut = enable;
+    StylingManager::markChanged();
+}
+
+void RetroFuturaGUI::Flavor::ResetScrollWhenCut()
+{
+    _scrollWhenCut.reset();
+    StylingManager::markChanged();
+}
+
+const std::optional<bool>& RetroFuturaGUI::Flavor::GetScrollWhenCut() const
+{
+    return _scrollWhenCut;
+}
+
 RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorBox::GetBackground()
 {
     return _background;

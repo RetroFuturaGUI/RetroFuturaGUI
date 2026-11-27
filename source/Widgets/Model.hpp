@@ -2,8 +2,10 @@
 #include "IWidget.hpp"
 #include "IClickable.hpp"
 #include "Mesh.hpp"
+#include "ModelPart.hpp"
 #include "Shader.hpp"
 #include "Wireframe.hpp"
+#include <memory>
 #include <vector>
 
 namespace RetroFuturaGUI
@@ -29,6 +31,11 @@ namespace RetroFuturaGUI
             ///        the glow around them: GetWireframe().GetGlow(). They are this Model's own, whichever others show its file
             Wireframe& GetWireframe();
             const Wireframe& GetWireframe() const;
+
+            /// @brief Returns the meshes the model's file groups under the name, an OBJ's object for instance, to turn them on
+            ///        their own. GetPart("Reel_Left")->RotateZ(...). nullptr when the file has none of that name. It lasts until
+            ///        the next LoadModel
+            ModelPart* GetPart(std::string_view name);
 
             /// @brief Draws all meshes of the loaded model, then the wireframe over them when it is shown
             void Draw() override;
@@ -64,8 +71,16 @@ namespace RetroFuturaGUI
             /// @brief Whether the line from start along the direction, from 0 to 1 times it, passes through the box
             static bool isLineThroughBox(const glm::vec3& start, const glm::vec3& direction, const glm::vec3& boxMin, const glm::vec3& boxMax);
 
+            /// @brief The scaling the mesh draws with. The model's size, after its part turned it. Only the size without a part
+            glm::mat4 getMeshScaling(const uSize meshIndex) const;
+
+            /// @brief The part the mesh belongs to, or nullptr while GetPart hasn't asked for it
+            const ModelPart* getMeshPart(const uSize meshIndex) const;
+
             Wireframe _wireframe {};
             std::vector<Mesh>* _meshes { nullptr };
+            std::vector<std::unique_ptr<ModelPart>> _parts {}; //the ones GetPart asked for
+            std::vector<ModelPart*> _meshParts {}; //one per mesh, nullptr for a mesh without a part asked for
             glm::mat4
                 _translationMatrix { 1.0f },
                 _scalingMatrix { 1.0f };

@@ -5,6 +5,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 RetroFuturaGUI::Model::Model(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
@@ -17,6 +18,8 @@ RetroFuturaGUI::Model::Model(std::string_view name, Projection* projection, IWid
 void RetroFuturaGUI::Model::LoadModel(std::string_view path)
 {
     _meshes = ResourceManager::GetModel(path);
+    _parts.clear();
+    _meshParts.assign(_meshes ? _meshes->size() : 0, nullptr);
 }
 
 void RetroFuturaGUI::Model::Draw()
@@ -24,10 +27,68 @@ void RetroFuturaGUI::Model::Draw()
     if(!_meshes)
         return;
 
-    for(Mesh& mesh : *_meshes)
-        mesh.Draw(_projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), _scalingMatrix); //turned by the widget's frame.
+    for(uSize i { 0 }; _meshes->size() > i; ++i)
+        (*_meshes)[i].Draw(_projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), getMeshScaling(i)); //turned by the widget's frame.
 
     drawWireframe();
+}
+
+RetroFuturaGUI::ModelPart* RetroFuturaGUI::Model::GetPart(std::string_view name)
+{
+    if(!_meshes)
+        return nullptr;
+
+    for(const std::unique_ptr<ModelPart>& part : _parts)
+    {
+        if(name == part->GetName())
+            return part.get();
+    }
+
+    //It turns around the middle of the box around all its meshes
+    glm::vec3
+        boundsMin { std::numeric_limits<f32>::max() },
+        boundsMax { std::numeric_limits<f32>::lowest() };
+    std::vector<uSize> meshIndices {};
+
+    for(uSize i { 0 }; _meshes->size() > i; ++i)
+    {
+        const Mesh& mesh { (*_meshes)[i] };
+
+        if(name != mesh.GetPartName())
+            continue;
+
+        boundsMin = glm::min(boundsMin, mesh.GetBoundsMin());
+        boundsMax = glm::max(boundsMax, mesh.GetBoundsMax());
+        meshIndices.push_back(i);
+    }
+
+    if(meshIndices.empty())
+        return nullptr;
+
+    ModelPart* part { _parts.emplace_back(std::make_unique<ModelPart>(name, (boundsMin + boundsMax) * 0.5f)).get() };
+
+    for(const uSize meshIndex : meshIndices)
+        _meshParts[meshIndex] = part;
+
+    return part;
+}
+
+glm::mat4 RetroFuturaGUI::Model::getMeshScaling(const uSize meshIndex) const
+{
+    const ModelPart* part { getMeshPart(meshIndex) };
+
+    if(!part)
+        return _scalingMatrix;
+
+    return _scalingMatrix * part->getPlacement();
+}
+
+const RetroFuturaGUI::ModelPart* RetroFuturaGUI::Model::getMeshPart(const uSize meshIndex) const
+{
+    if(_meshParts.size() <= meshIndex)
+        return nullptr;
+
+    return _meshParts[meshIndex];
 }
 
 RetroFuturaGUI::Wireframe& RetroFuturaGUI::Model::GetWireframe()
@@ -94,8 +155,8 @@ void RetroFuturaGUI::Model::drawWireframeWith(Shader& shader)
     shader.SetUniformFloat("uLineWidth", _wireframe.getShownWidth());
     shader.SetUniformFloat("uPixelScale", getPixelScale(static_cast<f32>(viewport[3])));
 
-    for(Mesh& mesh : *_meshes)
-        mesh.DrawWireframeWith(shader, _projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), _scalingMatrix); //turned by the widget's frame.
+    for(uSize i { 0 }; _meshes->size() > i; ++i)
+        (*_meshes)[i].DrawWireframeWith(shader, _projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), getMeshScaling(i)); //turned by the widget's frame.
 }
 
 f32 RetroFuturaGUI::Model::getPixelScale(const f32 viewportHeight) const
@@ -200,9 +261,16 @@ bool RetroFuturaGUI::Model::isOnModel(const glm::vec2& windowPoint) const
         start { (rayStart - _position) / _size },
         direction { (rayEnd - rayStart) / _size };
 
-    for(const Mesh& mesh : *_meshes)
+    for(uSize i { 0 }; _meshes->size() > i; ++i)
     {
-        if(isLineThroughBox(start, direction, mesh.GetBoundsMin(), mesh.GetBoundsMax()))
+        const Mesh& mesh { (*_meshes)[i] };
+        const ModelPart* part { getMeshPart(i) };
+        const glm::mat4 toMesh { part ? glm::inverse(part->getPlacement()) : glm::mat4(1.0f) }; //undoes its part's turn
+        const glm::vec3
+            meshStart { toMesh * glm::vec4(start, 1.0f) },
+            meshDirection { toMesh * glm::vec4(direction, 0.0f) };
+
+        if(isLineThroughBox(meshStart, meshDirection, mesh.GetBoundsMin(), mesh.GetBoundsMax()))
             return true;
     }
 

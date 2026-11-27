@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "d4b739e92bb0712baa8cab7b070c20fb424c5fe605f6dc041862fd0eeae71cf1",
+    "headersHash": "d77ecfae6f076caa559326d8b058c8fb8712b04a02e45907d546e67e7d8c9571",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -1346,6 +1346,7 @@
                 "WindowTab",
                 "Tab",
                 "EnvironmentView",
+                "Node",
                 "Unknown"
             ]
         },
@@ -7249,6 +7250,17 @@
                         ]
                     }
                 ],
+                "ScrollWhenCut": [
+                    {
+                        "call": "EnableScrollWhenCut",
+                        "params": [
+                            {
+                                "name": "enable",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
                 "Size": [
                     {
                         "call": "SetSize",
@@ -10315,7 +10327,8 @@
             "constructorArgs": [
                 {
                     "name": "imagePath",
-                    "type": "std::string_view"
+                    "type": "std::string_view",
+                    "hasDefault": true
                 }
             ]
         },
@@ -10986,6 +10999,17 @@
                             {
                                 "name": "pixelsPerSecond",
                                 "type": "f32"
+                            }
+                        ]
+                    }
+                ],
+                "ScrollWhenCut": [
+                    {
+                        "call": "EnableScrollWhenCut",
+                        "params": [
+                            {
+                                "name": "enable",
+                                "type": "bool"
                             }
                         ]
                     }
@@ -13495,6 +13519,402 @@
             },
             "fields": {},
             "constructorArgs": []
+        },
+        "Node": {
+            "cpp": "RetroFuturaGUI::Node",
+            "header": "Widgets/Containers/Node.hpp",
+            "role": "widget",
+            "bases": [
+                "IWidget",
+                "IContainer"
+            ],
+            "parts": {},
+            "setters": {
+                "BorderGap": [
+                    {
+                        "call": "SetBorderGap",
+                        "params": [
+                            {
+                                "name": "gap",
+                                "type": "glm::vec4"
+                            }
+                        ]
+                    }
+                ],
+                "Enabled": [
+                    {
+                        "call": "SetEnabled",
+                        "params": [
+                            {
+                                "name": "enable",
+                                "type": "bool"
+                            },
+                            {
+                                "name": "emitSignal",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "Follow": [
+                    {
+                        "call": "Follow",
+                        "params": [
+                            {
+                                "name": "follow",
+                                "type": "WidgetFollow"
+                            }
+                        ]
+                    }
+                ],
+                "Invalid": [
+                    {
+                        "call": "SetInvalid",
+                        "params": [
+                            {
+                                "name": "isInvalid",
+                                "type": "bool"
+                            }
+                        ]
+                    }
+                ],
+                "MoveX": [
+                    {
+                        "call": "MoveX",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "MoveX",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "MoveY": [
+                    {
+                        "call": "MoveY",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "MoveY",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "MoveZ": [
+                    {
+                        "call": "MoveZ",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "MoveZ",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "Opacity": [
+                    {
+                        "call": "SetOpacity",
+                        "params": [
+                            {
+                                "name": "opacity",
+                                "type": "f32"
+                            }
+                        ]
+                    }
+                ],
+                "Placement": [
+                    {
+                        "call": "SetPlacement",
+                        "params": [
+                            {
+                                "name": "name",
+                                "type": "std::string_view"
+                            },
+                            {
+                                "name": "placement",
+                                "type": "EnvironmentPlacement"
+                            }
+                        ]
+                    }
+                ],
+                "Position": [
+                    {
+                        "call": "SetPosition",
+                        "params": [
+                            {
+                                "name": "position",
+                                "type": "glm::vec3"
+                            }
+                        ]
+                    }
+                ],
+                "RotateX": [
+                    {
+                        "call": "RotateX",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "RotateX",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "RotateY": [
+                    {
+                        "call": "RotateY",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "RotateY",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "RotateZ": [
+                    {
+                        "call": "RotateZ",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "RotateZ",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "Rotation": [
+                    {
+                        "call": "SetRotation",
+                        "params": [
+                            {
+                                "name": "rotation",
+                                "type": "glm::vec3"
+                            }
+                        ]
+                    }
+                ],
+                "ScaleX": [
+                    {
+                        "call": "ScaleX",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "ScaleX",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "ScaleY": [
+                    {
+                        "call": "ScaleY",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "ScaleY",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "ScaleZ": [
+                    {
+                        "call": "ScaleZ",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            }
+                        ]
+                    },
+                    {
+                        "call": "ScaleZ",
+                        "params": [
+                            {
+                                "name": "run",
+                                "type": "MotionRun"
+                            },
+                            {
+                                "name": "state",
+                                "type": "ColorState",
+                                "isState": true
+                            }
+                        ]
+                    }
+                ],
+                "Size": [
+                    {
+                        "call": "SetSize",
+                        "params": [
+                            {
+                                "name": "size",
+                                "type": "glm::vec3"
+                            }
+                        ]
+                    }
+                ],
+                "TooltipText": [
+                    {
+                        "call": "SetTooltipText",
+                        "params": [
+                            {
+                                "name": "text",
+                                "type": "std::string_view"
+                            }
+                        ]
+                    }
+                ],
+                "Transition": [
+                    {
+                        "call": "SetTransition",
+                        "params": [
+                            {
+                                "name": "properties",
+                                "type": "TransitionProperty"
+                            },
+                            {
+                                "name": "transition",
+                                "type": "Transition"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "signals": {
+                "OnDisable": {
+                    "connect": "Connect_OnDisable",
+                    "slot": "typename Signal<>::Slot"
+                },
+                "OnEnable": {
+                    "connect": "Connect_OnEnable",
+                    "slot": "typename Signal<>::Slot"
+                }
+            },
+            "slots": {
+                "StartMotions": {
+                    "call": "StartMotions",
+                    "params": []
+                },
+                "StopMotions": {
+                    "call": "StopMotions",
+                    "params": []
+                }
+            },
+            "fields": {},
+            "constructorArgs": [],
+            "container": {
+                "add": "AddWidget",
+                "placement": "EnvironmentPlacement"
+            }
         },
         "Outline": {
             "cpp": "RetroFuturaGUI::Outline",

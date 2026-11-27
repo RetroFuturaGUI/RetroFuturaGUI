@@ -219,7 +219,7 @@ RetroFuturaGUI::ResourceManager::LoadedModel* RetroFuturaGUI::ResourceManager::a
 std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::ResourceManager::prepareModel(std::string_view path, const bool decodeTextures)
 {
     Assimp::Importer importer;
-    const aiScene* scene { importer.ReadFile(std::string(path), aiProcess_Triangulate | aiProcess_FlipUVs) };
+    const aiScene* scene { importer.ReadFile(std::string(path), aiProcess_Triangulate) }; //no aiProcess_FlipUVs: the textures are decoded bottom row first, so flipping the UVs as well turned them upside down.
 
     if(!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)
     {
@@ -247,7 +247,10 @@ std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::Re
 void RetroFuturaGUI::ResourceManager::prepareNode(const aiNode* node, const aiScene* scene, std::string_view directory, PreparedModel& model)
 {
     for(u32 i = 0; i < node->mNumMeshes; ++i)
-        model._Meshes.push_back(prepareMesh(scene->mMeshes[node->mMeshes[i]], scene, directory, model));
+    {
+        PreparedMesh& mesh { model._Meshes.emplace_back(prepareMesh(scene->mMeshes[node->mMeshes[i]], scene, directory, model)) };
+        mesh._PartName = node->mName.C_Str(); //an OBJ's object, whose meshes Assimp names after their materials
+    }
 
     for(u32 i = 0; i < node->mNumChildren; ++i)
         prepareNode(node->mChildren[i], scene, directory, model);
@@ -346,7 +349,7 @@ std::unique_ptr<RetroFuturaGUI::ResourceManager::LoadedModel> RetroFuturaGUI::Re
             textures.push_back(MeshTexture { ._Texture = texture, ._Type = "texture_diffuse", ._Path = std::move(texturePath) });
         }
 
-        model->_Meshes.emplace_back(mesh._Name, std::move(mesh._Vertices), std::move(mesh._Indices), std::move(textures), mesh._HasSplitPolygons, mesh._Color);
+        model->_Meshes.emplace_back(mesh._Name, mesh._PartName, std::move(mesh._Vertices), std::move(mesh._Indices), std::move(textures), mesh._HasSplitPolygons, mesh._Color);
     }
 
     return model;

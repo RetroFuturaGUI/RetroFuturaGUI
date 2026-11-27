@@ -96,6 +96,7 @@ namespace RetroFuturaGUI
         WindowTab,
         Tab,
         EnvironmentView,
+        Node,
         Unknown = -1
     };   
 

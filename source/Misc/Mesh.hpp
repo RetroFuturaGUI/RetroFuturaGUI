@@ -105,11 +105,11 @@ namespace RetroFuturaGUI
     {
     public:
         /// @brief Constructs a model's Mesh from vertex, index and texture data, uploading it to the GPU. The name is the one
-        ///        the model file gives the mesh.
+        ///        the model file gives the mesh, the part name the one of what the file groups it under
         /// @param hasSplitPolygons Whether Assimp split the file's polygons into triangles that follow each other and start at
         ///        the same corner, so a wireframe leaves the edges between them out.
         /// @param color What the mesh is painted in when it has no texture
-        Mesh(std::string_view name, std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<MeshTexture> textures, const bool hasSplitPolygons, const glm::vec4& color);
+        Mesh(std::string_view name, std::string_view partName, std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<MeshTexture> textures, const bool hasSplitPolygons, const glm::vec4& color);
 
         /// @brief Constructs the Mesh of one fill or stroke of an SVG drawing, uploading it to the GPU. Like an SvgTexture's
         ///        quad it spans 1 by 1, the drawing's size filling it, and it is painted in the color the SVG gives until a
@@ -135,6 +135,10 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the name: an SVG path's id, with _stroke appended for its stroke, or the one the model file gives
         const std::string& GetName() const;
+
+        /// @brief Returns the name of what a model file groups the mesh under, an OBJ's object for instance. Empty for an SVG's
+        ///        mesh. Every mesh of a ModelPart has it
+        const std::string& GetPartName() const;
 
         MeshVertexLayout GetVertexLayout() const;
 
@@ -169,7 +173,9 @@ namespace RetroFuturaGUI
 
         void drawSvg(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
 
-        std::string _name {};
+        std::string
+            _name {},
+            _partName {};
         MeshVertexLayout _vertexLayout { MeshVertexLayout::Model };
         u32
             _vbo { 0 },

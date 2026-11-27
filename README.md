@@ -341,6 +341,7 @@ RetroFuturaGUI aims to break these barriers!
   - Types of Graphs can be layed over another
 - Add grids and grid labels to LineDiagram and 
 - A listing let go (the explorer closed, or another folder asked for) stops at its next check, between entries and rows, and on Windows its blocked file system call is cancelled (CancelSynchronousIo, where the driver supports it). GlfwTerminate waits up to 300 ms for such jobs. The sort can't stop partway (about 2 s for WinSxS in Debug), and a call stuck in the system longer than the wait, or any blocked call on Linux, is still cut off at exit, which only reads, so it harms nothing
+- Replace string parameters with string_view where possible
 </details>
 
 #### Nice-to-have's
