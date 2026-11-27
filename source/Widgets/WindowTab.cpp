@@ -620,7 +620,7 @@ glm::ivec4 RetroFuturaGUI::WindowTab::getContentScreenRect() const
     );
 }
 
-void RetroFuturaGUI::WindowTab::showDropPreview(const std::string& title, const uSize slot)
+void RetroFuturaGUI::WindowTab::showDropPreview(std::string_view title, const uSize slot)
 {
     _showsDropPreview = true;
     _previewSlot = std::min(slot, _fields.size());

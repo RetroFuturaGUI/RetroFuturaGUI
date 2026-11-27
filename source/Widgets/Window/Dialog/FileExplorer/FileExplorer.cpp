@@ -1954,7 +1954,7 @@ void RetroFuturaGUI::FileExplorer::on_filesTable_rowSlowDoubleClicked(const uSiz
     startRename(); //the table reports it only on the row that is the one selected
 }
 
-void RetroFuturaGUI::FileExplorer::on_filesTable_cellEditEnded(const TrackIndex&, const Table::EditEnd end, const std::string& text)
+void RetroFuturaGUI::FileExplorer::on_filesTable_cellEditEnded(const TrackIndex&, const Table::EditEnd end, std::string_view text)
 {
     if(!_renamingPath)
         return;

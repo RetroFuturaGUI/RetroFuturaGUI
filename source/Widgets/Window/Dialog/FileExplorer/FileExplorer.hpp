@@ -734,7 +734,7 @@ namespace RetroFuturaGUI
         void on_editMenu_itemClicked();
         void on_viewMenu_itemClicked();
         void on_filesTable_rowSlowDoubleClicked(const uSize row);
-        void on_filesTable_cellEditEnded(const TrackIndex& index, const Table::EditEnd end, const std::string& text);
+        void on_filesTable_cellEditEnded(const TrackIndex& index, const Table::EditEnd end, std::string_view text);
         void on_scrollSlider_valueChanged();
         void on_filterComboBox_indexChanged();
         void on_nameTextBox_textChanged();

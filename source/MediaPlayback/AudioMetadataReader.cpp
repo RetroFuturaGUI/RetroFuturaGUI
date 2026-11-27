@@ -39,7 +39,7 @@ std::string RetroFuturaGUI::AudioMetadataReader::toHex(const u8* bytes, const uS
     return hex;
 }
 
-std::optional<u64> RetroFuturaGUI::AudioMetadataReader::parseUnsigned(const std::string& text)
+std::optional<u64> RetroFuturaGUI::AudioMetadataReader::parseUnsigned(std::string_view text)
 {
     u64 value { 0 };
     const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
@@ -50,7 +50,7 @@ std::optional<u64> RetroFuturaGUI::AudioMetadataReader::parseUnsigned(const std:
     return value;
 }
 
-std::vector<u64> RetroFuturaGUI::AudioMetadataReader::parseHexFields(const std::string& text)
+std::vector<u64> RetroFuturaGUI::AudioMetadataReader::parseHexFields(std::string_view text)
 {
     std::vector<u64> fields;
     const char* position = text.data();

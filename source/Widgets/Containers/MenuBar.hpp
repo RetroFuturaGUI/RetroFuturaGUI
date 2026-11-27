@@ -112,9 +112,7 @@ namespace RetroFuturaGUI
                 return nullptr;
             }
 
-            //Most widget constructors take the name as const std::string&, so it is materialised here
-            const std::string widgetName { name };
-            std::unique_ptr<T> widget { std::make_unique<T>(widgetName, &_projection, this, _widgetTypeID, _parentWindow, std::forward<Args>(args)...) };
+            std::unique_ptr<T> widget { std::make_unique<T>(name, &_projection, this, _widgetTypeID, _parentWindow, std::forward<Args>(args)...) };
             T* addedWidget { widget.get() };
             cell = std::move(widget);
             placeItems();

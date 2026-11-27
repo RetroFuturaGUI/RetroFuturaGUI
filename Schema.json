@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "eb309841ed0ade4302c8c953d6d7a788bc116bcbffe2c0f2e7bac08f23fefc2d",
+    "headersHash": "11c87b3e38c5ed813d3c879b11ad02ea472e1c3a5acca24817a5d5bf3e700b29",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",

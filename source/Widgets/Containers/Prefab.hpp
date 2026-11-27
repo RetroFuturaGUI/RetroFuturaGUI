@@ -38,8 +38,7 @@ namespace RetroFuturaGUI
         template<RootContainer T, typename... Args>
         T* SetRootContainer(std::string_view containerName, Args&&... args)
         {
-            const std::string name { containerName }; //some containers take their name as const std::string&
-            std::unique_ptr<T> container { std::make_unique<T>(name, _rootProjection, this, WidgetTypeID::Prefab, _parentWindow, std::forward<Args>(args)...) };
+            std::unique_ptr<T> container { std::make_unique<T>(containerName, _rootProjection, this, WidgetTypeID::Prefab, _parentWindow, std::forward<Args>(args)...) };
             T* root { container.get() };
             adoptRootContainer(std::move(container));
             return root;

@@ -162,7 +162,7 @@ namespace RetroFuturaGUI
 
         /// @brief Draws a field with the given title in the given slot, where a dragged window would drop. The fields from it on
         ///        make room.
-        void showDropPreview(const std::string& title, const uSize slot);
+        void showDropPreview(std::string_view title, const uSize slot);
         void hideDropPreview();
 
     //Elements

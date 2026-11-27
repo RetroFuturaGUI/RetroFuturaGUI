@@ -54,10 +54,10 @@ namespace RetroFuturaGUI
         static std::string toHex(const u8* bytes, const uSize count);
 
         /// @brief Returns the decimal number the text starts with, or nullopt if it starts with none.
-        static std::optional<u64> parseUnsigned(const std::string& text);
+        static std::optional<u64> parseUnsigned(std::string_view text);
 
         /// @brief Splits a run of space-separated hexadecimal numbers, stopping at the first that doesn't parse.
-        static std::vector<u64> parseHexFields(const std::string& text);
+        static std::vector<u64> parseHexFields(std::string_view text);
 
         /// @brief Returns how long the samples last at the sample rate, or 0 for a sample rate of 0.
         static f64 toSeconds(const u64 samples, const u32 sampleRate);
