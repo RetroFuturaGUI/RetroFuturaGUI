@@ -52,22 +52,23 @@ void RetroFuturaGUI::Tooltip::Update()
     _shownTooltips[_hostWindow] = this; //only where the cursor is
 }
 
-void RetroFuturaGUI::Tooltip::DrawShown(GLFWwindow* window)
+bool RetroFuturaGUI::Tooltip::DrawShown(GLFWwindow* window)
 {
     const auto shown { _shownTooltips.find(window) };
 
     if(_shownTooltips.end() == shown)
-        return;
+        return false;
 
     Tooltip* tooltip { shown->second };
     _shownTooltips.erase(shown);
 
     if(!tooltip)
-        return;
+        return false;
 
     Shader::ClearDepth();
     const Shader::OpacityScope opacity { tooltip->_opacity.Get() };
     tooltip->draw();
+    return true;
 }
 
 void RetroFuturaGUI::Tooltip::SetDefaultFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight)

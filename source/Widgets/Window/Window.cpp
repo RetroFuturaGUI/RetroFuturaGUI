@@ -48,6 +48,7 @@ RetroFuturaGUI::Window::~Window()
     ContextObject::DeletePending(_window);
     _background.reset();
     _border.reset();
+    _shapeCut.reset();
 
     //A later window must not try to share with a destroyed one. Another window of the share group takes over, so later windows
     //still share with the ones left, and glyphs still have a context
@@ -457,6 +458,7 @@ void RetroFuturaGUI::Window::createWindow()
     _projection = std::make_unique<Projection>(static_cast<f32>(_width), static_cast<f32>(_height));
     _background.emplace(_projection.get(), BackgroundHooks { ._OnCornerRadiiChange = [this]() { takeCornerRadii(_backgroundCornerRadii, *_background); } });
     _border.emplace(_projection.get(), BorderHooks { ._OnWidthChange = {}, ._OnCornerRadiiChange = [this]() { takeCornerRadii(_borderCornerRadii, *_border); } });
+    _shapeCut.emplace(_projection.get());
     _background->SetTransitionSettings(&_transitionSettings);
     _background->setStyleSource(&_flavorHashes, StylePart::Background);
     _background->SetPosition(glm::vec3((f32)_width * 0.5f, (f32)_height * 0.5f, -1.0f));

@@ -30,6 +30,7 @@ namespace RetroFuturaGUI
     {
         friend class IWidget; //links the background and tells whether there is a gap for the inward glow
         friend class Background; //draws the inward glow around its fill
+        friend class Window; //cuts its content to the frame's outer edge as it is drawn
 
     public:
         explicit Border(Projection* projection, BorderHooks hooks = {});

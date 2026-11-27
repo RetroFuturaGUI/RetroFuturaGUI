@@ -5,6 +5,7 @@
 #include "Lasagna.hpp"
 #include "Background.hpp"
 #include "Border.hpp"
+#include "ShapeCut.hpp"
 #include "IHierarchyNode.hpp"
 #include "IPointerFilter.hpp"
 #include "IPopup.hpp"
@@ -446,6 +447,27 @@ namespace RetroFuturaGUI
         /// @brief Draws the border over the scenes, when it has a width.
         void drawFrame();
 
+        /// @brief Whether drawFrame draws the border. It has a width and the window isn't in a tab
+        bool isFrameDrawn() const;
+
+        /// @brief Erases what the scenes and their lists drew outside the background's fill. In the rounded corners, and in a
+        ///        gap between the fill and the frame. Before the frame, which lies outside the fill when there is a gap
+        void cutToBackground();
+
+        /// @brief Erases what lies outside the fill and the frame together, so a context menu or tooltip drawn over
+        ///        everything leaves the corners clear too
+        void cutToOutline();
+
+        /// @brief Cuts to the given shapes. Not while in a tab, where the host's own picture lies around the window, and not
+        ///        when a shape keeps the whole window
+        void cutToShapes(std::span<const CutShape> shapes);
+
+        /// @brief The background's fill as it is drawn now: inset, and with its corners where a transition has them
+        CutShape getBackgroundCutShape() const;
+
+        /// @brief The frame's outer edge as it is drawn now
+        CutShape getFrameCutShape() const;
+
         /// @brief Draws the root Lasagna, when the window has one.
         void drawLasagna();
 
@@ -733,6 +755,7 @@ namespace RetroFuturaGUI
         std::unique_ptr<Projection> _projection;
         std::optional<Background> _background {};
         std::optional<Border> _border {};
+        std::optional<ShapeCut> _shapeCut {}; //erases what is drawn outside the rounded corners
         bool
             _showAfterDraw { false }, //a popup's window that just opened, or a window that just left a tab, and shows once it has drawn
             _isHidden { true }, //wasn't drawn last frame, or the system doesn't show it: draws without transitions

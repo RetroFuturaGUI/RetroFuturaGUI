@@ -32,7 +32,8 @@ namespace RetroFuturaGUI
         void Update();
 
         /// @brief Draws the ContextMenu shown this frame in the given window over everything drawn so far. Window::Draw calls it last
-        static void DrawShown(GLFWwindow* window);
+        /// @return whether one was drawn, which the window then cuts to its corners
+        static bool DrawShown(GLFWwindow* window);
 
         /// @brief Sets the font of every ContextMenu, those created before this call included. A ContextMenu given its own font with SetFontFamily keeps it
         static void SetDefaultFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight);

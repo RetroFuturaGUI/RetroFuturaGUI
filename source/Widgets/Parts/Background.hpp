@@ -29,6 +29,7 @@ namespace RetroFuturaGUI
     {
         friend class IWidget; //sets the inset of the widget's border gap
         friend class Border; //draws the glow over itself when it may cover the border
+        friend class Window; //cuts its content to the fill as it is drawn
 
     public:
         explicit Background(Projection* projection, BackgroundHooks hooks = {});

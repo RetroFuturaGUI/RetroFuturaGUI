@@ -104,22 +104,23 @@ void RetroFuturaGUI::ContextMenu::Update()
     _items->Interact();
 }
 
-void RetroFuturaGUI::ContextMenu::DrawShown(GLFWwindow* window)
+bool RetroFuturaGUI::ContextMenu::DrawShown(GLFWwindow* window)
 {
     const auto shown { _shownContextMenus.find(window) };
 
     if(_shownContextMenus.end() == shown)
-        return;
+        return false;
 
     ContextMenu* contextMenu { shown->second };
     _shownContextMenus.erase(shown);
 
     if(!contextMenu)
-        return;
+        return false;
 
     Shader::ClearDepth();
     const Shader::OpacityScope opacity { contextMenu->_opacity.Get() };
     contextMenu->draw();
+    return true;
 }
 
 void RetroFuturaGUI::ContextMenu::SetDefaultFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight)

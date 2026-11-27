@@ -9,13 +9,19 @@ float roundedRectSDF(vec2 p, vec2 halfSize, float radius)
     return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - radius;
 }
 
+// The radius of the corner nearest to p, picked from the given radii, for a shape other than the one in uCornerRadii.
+float cornerRadiusAt(vec2 p, vec4 radii)
+{
+    if (p.x >= 0.0)
+        return p.y >= 0.0 ? radii.y : radii.z;
+
+    return p.y >= 0.0 ? radii.x : radii.w;
+}
+
 // The radius of the corner nearest to p, which is centered on the rectangle with y up. uCornerRadii runs clockwise from the top-left
 float cornerRadiusAt(vec2 p)
 {
-    if (p.x >= 0.0)
-        return p.y >= 0.0 ? uCornerRadii.y : uCornerRadii.z;
-
-    return p.y >= 0.0 ? uCornerRadii.x : uCornerRadii.w;
+    return cornerRadiusAt(p, uCornerRadii);
 }
 
 // A rectangle whose corners are cut off straight, cut long along each edge, as a signed distance: the box's own, or the cut's
@@ -29,8 +35,8 @@ float cutRectSDF(vec2 p, vec2 halfSize, float cut)
     return max(boxDist, cutDist);
 }
 
-// Whether the corner nearest to p is cut rather than rounded
-bool isCutCornerAt(vec2 p)
+// Whether the corner nearest to p is one of the given cut corners, for a shape other than the one in uCutCorners.
+bool isCutCornerAt(vec2 p, int cutCorners)
 {
     int corner;
     if (p.x >= 0.0)
@@ -38,13 +44,25 @@ bool isCutCornerAt(vec2 p)
     else
         corner = p.y >= 0.0 ? 1 : 8;
 
-    return (uCutCorners & corner) != 0;
+    return (cutCorners & corner) != 0;
+}
+
+// Whether the corner nearest to p is cut rather than rounded
+bool isCutCornerAt(vec2 p)
+{
+    return isCutCornerAt(p, uCutCorners);
+}
+
+// The signed distance to the rectangle with the corner nearest to p rounded, or cut where cutCorners says so.
+float cornerShapeSDF(vec2 p, vec2 halfSize, float radius, int cutCorners)
+{
+    return isCutCornerAt(p, cutCorners) ? cutRectSDF(p, halfSize, radius) : roundedRectSDF(p, halfSize, radius);
 }
 
 // The signed distance to the rectangle with the corner nearest to p rounded or cut by radius
 float cornerShapeSDF(vec2 p, vec2 halfSize, float radius)
 {
-    return isCutCornerAt(p) ? cutRectSDF(p, halfSize, radius) : roundedRectSDF(p, halfSize, radius);
+    return cornerShapeSDF(p, halfSize, radius, uCutCorners);
 }
 
 // How much shorter the cut of a corner is on an outline's inner edge, per pixel of its width, so the inner cut runs

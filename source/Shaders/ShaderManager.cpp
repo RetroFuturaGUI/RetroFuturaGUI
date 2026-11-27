@@ -37,6 +37,11 @@ RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetColorFieldShader(Color
     return *_colorFieldShaders[static_cast<uSize>(shape)];
 }
 
+RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetShapeCutShader()
+{
+    return *_shapeCut;
+}
+
 RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetLineFillShader()
 {
     return *_lineFill;
@@ -147,6 +152,8 @@ void RetroFuturaGUI::ShaderManager::compileShaders()
 
     for(uSize shape { 0 }; shape < _colorFieldShapeCount; ++shape)
         _colorFieldShaders[shape] = std::make_unique<Shader>(quadPath.c_str(), colorFieldPath.c_str(), nullptr, std::vector<std::string> { shapeDefines[shape] });
+
+    _shapeCut = std::make_unique<Shader>(quadPath.c_str(), std::string(workingDir + "ShapeCut.fs").c_str());
 
     _lineFill = std::make_unique<Shader>(
         std::string(workingDir + "Line.vs").c_str(),

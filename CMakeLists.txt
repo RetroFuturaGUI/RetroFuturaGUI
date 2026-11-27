@@ -76,6 +76,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/InnerGlowRectangle.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/IRectangle.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/Plane.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ShapeCut.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/WavePlane.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Scenes/Scene.cpp"

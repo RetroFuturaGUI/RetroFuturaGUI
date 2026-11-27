@@ -4,6 +4,8 @@
 #include "ContextMenu.hpp"
 #include "Tooltip.hpp"
 #include <algorithm>
+#include <array>
+#include <span>
 
 i32 RetroFuturaGUI::Window::GetBackgroundImageId() const
 {
@@ -269,9 +271,16 @@ void RetroFuturaGUI::Window::drawContent()
     }
 
     IDropDown::DrawShown(); //after every scene, so an open list covers the widgets drawn after its box
+    cutToBackground();
     drawFrame();
-    ContextMenu::DrawShown(_window);
-    Tooltip::DrawShown(_window); //last, so it covers every scene
+
+    const bool
+        isContextMenuDrawn { ContextMenu::DrawShown(_window) },
+        isTooltipDrawn { Tooltip::DrawShown(_window) }; //last, so it covers every scene
+
+    //Only then, since each cut fades the fill's smoothed edge once more
+    if(isContextMenuDrawn || isTooltipDrawn)
+        cutToOutline();
 }
 
 void RetroFuturaGUI::Window::drawFrame()
@@ -279,16 +288,102 @@ void RetroFuturaGUI::Window::drawFrame()
     if(!_border)
         return;
 
-    if(IsInTab())
-        return; //it would cut the selected field off from the content
-
-    //Width 0, the default, means no frame
-    if(0.0f >= _border->GetWidth())
+    if(!isFrameDrawn())
         return;
 
     //A fresh depth buffer, so the frame lies over every scene
     Shader::ClearDepth();
     _border->Draw();
+}
+
+bool RetroFuturaGUI::Window::isFrameDrawn() const
+{
+    if(!_border)
+        return false;
+
+    if(IsInTab())
+        return false; //it would cut the selected field off from the content
+
+    //Width 0, the default, means no frame
+    return 0.0f < _border->GetWidth();
+}
+
+void RetroFuturaGUI::Window::cutToBackground()
+{
+    const std::array shapes { getBackgroundCutShape() };
+    cutToShapes(shapes);
+}
+
+void RetroFuturaGUI::Window::cutToOutline()
+{
+    if(!isFrameDrawn())
+    {
+        cutToBackground();
+        return;
+    }
+
+    const std::array shapes { getBackgroundCutShape(), getFrameCutShape() };
+    cutToShapes(shapes);
+}
+
+void RetroFuturaGUI::Window::cutToShapes(std::span<const CutShape> shapes)
+{
+    if(!_shapeCut)
+        return;
+
+    if(IsInTab())
+        return;
+
+    const glm::vec2 windowSize { (f32)_width, (f32)_height };
+
+    //A docked or maximized window's square corners leave nothing to erase.
+    for(const CutShape& shape : shapes)
+    {
+        const glm::vec2 halfSize { shape._Size * 0.5f };
+        const bool coversWindow
+        {
+            glm::all(glm::lessThanEqual(shape._Center - halfSize, glm::vec2(0.0f)))
+            && glm::all(glm::greaterThanEqual(shape._Center + halfSize, windowSize))
+        };
+
+        if(coversWindow && glm::vec4(0.0f) == shape._CornerRadii)
+            return;
+    }
+
+    _shapeCut->SetSize(windowSize);
+    _shapeCut->SetPosition(glm::vec3(windowSize * 0.5f, 0.0f));
+    _shapeCut->SetShapes(shapes);
+    _shapeCut->Draw();
+}
+
+RetroFuturaGUI::CutShape RetroFuturaGUI::Window::getBackgroundCutShape() const
+{
+    const glm::vec2 windowSize { (f32)_width, (f32)_height };
+    const CutShape wholeWindow { ._Center = windowSize * 0.5f, ._Size = windowSize, ._CornerRadii = glm::vec4(0.0f), ._CutCorners = CutCorners::None };
+
+    if(!_background)
+        return wholeWindow;
+
+    if(!_background->_backgroundPlane)
+        return wholeWindow;
+
+    const Plane& fill { *_background->_backgroundPlane };
+    return CutShape { ._Center = glm::vec2(fill.GetPosition()), ._Size = fill.GetSize(), ._CornerRadii = fill.GetShownCornerRadii(), ._CutCorners = fill.GetCutCorners() };
+}
+
+RetroFuturaGUI::CutShape RetroFuturaGUI::Window::getFrameCutShape() const
+{
+    const glm::vec2 windowSize { (f32)_width, (f32)_height };
+    const CutShape wholeWindow { ._Center = windowSize * 0.5f, ._Size = windowSize, ._CornerRadii = glm::vec4(0.0f), ._CutCorners = CutCorners::None };
+
+    if(!_border)
+        return wholeWindow;
+
+    if(!_border->_borderFrame)
+        return wholeWindow;
+
+    const Frame& frame { *_border->_borderFrame };
+    return CutShape { ._Center = glm::vec2(frame.GetPosition()), ._Size = frame.GetSize(), ._CornerRadii = frame.GetShownCornerRadii(), ._CutCorners = frame.GetCutCorners() };
 }
 
 void RetroFuturaGUI::Window::drawLasagna()

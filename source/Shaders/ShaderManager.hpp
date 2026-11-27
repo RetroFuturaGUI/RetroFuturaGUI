@@ -36,6 +36,10 @@ namespace RetroFuturaGUI
         /// @return Reference to the ColorField Shader object for that shape
         static Shader& GetColorFieldShader(ColorFieldShape shape);
 
+        /// @brief Get the shader of a ShapeCut, which writes how much of each pixel its shapes cover
+        /// @return Reference to the ShapeCut Shader object
+        static Shader& GetShapeCutShader();
+
         /// @brief Get the line fill shader
         /// @return Reference to the line fill Shader object
         static Shader& GetLineFillShader();
@@ -115,6 +119,7 @@ namespace RetroFuturaGUI
         static inline std::array<std::unique_ptr<Shader>, _fillTypeCount> _svgMeshGlowShaders;
         static inline std::array<std::unique_ptr<Shader>, _fillTypeCount> _wireframeShaders;
         static inline std::array<std::unique_ptr<Shader>, _fillTypeCount> _wireframeGlowShaders;
+        static inline std::unique_ptr<Shader> _shapeCut;
         static inline std::unique_ptr<Shader> _lineFill;
         static inline std::unique_ptr<Shader> _textureFill;
         static inline std::unique_ptr<Shader> _svgMaskSolidFill;
