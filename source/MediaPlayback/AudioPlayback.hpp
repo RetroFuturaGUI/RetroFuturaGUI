@@ -86,6 +86,9 @@ namespace RetroFuturaGUI
         /// StartPlaying() resumes from the beginning.
         void StopPlaying();
 
+        /// @brief Stops playback where it is. The file stays loaded, so StartPlaying() resumes from there
+        void PausePlaying();
+
         /// @brief Resumes the loaded file from the current position.
         bool StartPlaying();
 

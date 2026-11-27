@@ -458,6 +458,14 @@ void RetroFuturaGUI::AudioPlayback::StopPlaying()
     ma_sound_seek_to_pcm_frame(&_sound, 0);
 }
 
+void RetroFuturaGUI::AudioPlayback::PausePlaying()
+{
+    if(!_soundLoaded)
+        return;
+
+    ma_sound_stop(&_sound);
+}
+
 bool RetroFuturaGUI::AudioPlayback::StartPlaying()
 {
     if(!_soundLoaded)
