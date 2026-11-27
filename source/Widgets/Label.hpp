@@ -61,6 +61,19 @@ namespace RetroFuturaGUI
         /// @brief Returns the room between the end of the repeating text and its next repeat, in pixels
         f32 GetScrollRepeatGap() const;
 
+        /// @brief Sets whether the text scrolls only while it doesn't fit the label: longer along its flow than the label
+        ///        holds inside the text's padding. While it fits it stands where its alignment places it. Off by default. The
+        ///        choice set wins over the label's flavors'
+        /// @bechaml setter
+        /// @bechaml name ScrollWhenCut
+        void EnableScrollWhenCut(const bool enable);
+
+        /// @brief Leaves scrolling only while cut to the label's flavors; without one the text scrolls whenever it has a speed
+        void ResetScrollWhenCut();
+
+        /// @brief Returns whether the text scrolls only while it doesn't fit the label
+        bool IsScrollWhenCutEnabled() const;
+
     protected:
         /// @brief Sets the size of the label.
         void applySize(const glm::vec3& size) override;
@@ -80,6 +93,8 @@ namespace RetroFuturaGUI
         std::optional<f32>
             _ownScrollSpeed {},
             _ownScrollRepeatGap {};
-        std::optional<bool> _ownScrollRepeat {};
+        std::optional<bool>
+            _ownScrollRepeat {},
+            _ownScrollWhenCut {};
     };
 }

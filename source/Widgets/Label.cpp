@@ -94,15 +94,35 @@ f32 RetroFuturaGUI::Label::GetScrollRepeatGap() const
     return _text.GetElement().GetScrollRepeatGap();
 }
 
+void RetroFuturaGUI::Label::EnableScrollWhenCut(const bool enable)
+{
+    _ownScrollWhenCut = enable;
+    resolveWidgetSettings();
+}
+
+void RetroFuturaGUI::Label::ResetScrollWhenCut()
+{
+    _ownScrollWhenCut.reset();
+    resolveWidgetSettings();
+}
+
+bool RetroFuturaGUI::Label::IsScrollWhenCutEnabled() const
+{
+    return _text.GetElement().IsScrollWhenCutEnabled();
+}
+
 void RetroFuturaGUI::Label::resolveWidgetSettings()
 {
     const std::optional<f32>
         speed { _ownScrollSpeed ? _ownScrollSpeed : StylingManager::FindFirst<std::optional<f32>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<f32>& { return flavor.GetScrollSpeed(); }) },
         gap { _ownScrollRepeatGap ? _ownScrollRepeatGap : StylingManager::FindFirst<std::optional<f32>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<f32>& { return flavor.GetScrollRepeatGap(); }) };
-    const std::optional<bool> repeat { _ownScrollRepeat ? _ownScrollRepeat : StylingManager::FindFirst<std::optional<bool>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<bool>& { return flavor.GetScrollRepeat(); }) };
+    const std::optional<bool>
+        repeat { _ownScrollRepeat ? _ownScrollRepeat : StylingManager::FindFirst<std::optional<bool>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<bool>& { return flavor.GetScrollRepeat(); }) },
+        whenCut { _ownScrollWhenCut ? _ownScrollWhenCut : StylingManager::FindFirst<std::optional<bool>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<bool>& { return flavor.GetScrollWhenCut(); }) };
 
     Text& text { _text.GetElement() };
     text.SetScrollSpeed(speed.value_or(0.0f));
     text.EnableScrollRepeat(repeat.value_or(false));
     text.SetScrollRepeatGap(gap.value_or(0.0f));
+    text.EnableScrollWhenCut(whenCut.value_or(false));
 }
