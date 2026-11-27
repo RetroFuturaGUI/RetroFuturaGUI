@@ -48,6 +48,8 @@ void RetroFuturaGUI::Text::Draw()
     if(_colors.empty())
         return;
 
+    followShownSize();
+
     //Shadow, glow and inner glow glyphs are rendered per blur, width and offset, so a change to them lays the glyphs out again
     if(areEffectMeshesStale())
     {
@@ -489,9 +491,24 @@ f32 RetroFuturaGUI::Text::GetScrollRepeatGap() const
     return _scrollRepeatGap;
 }
 
+void RetroFuturaGUI::Text::EnableScrollWhenCut(const bool enable)
+{
+    if(_isScrollWhenCutEnabled == enable)
+        return;
+
+    _isScrollWhenCutEnabled = enable;
+    _isPlacementStale = true;
+}
+
+bool RetroFuturaGUI::Text::IsScrollWhenCutEnabled() const
+{
+    return _isScrollWhenCutEnabled;
+}
+
 void RetroFuturaGUI::Text::SetFontFamily(std::string_view fontFamily, const f32 size, const FontSizeUnit sizeUnit, PlatformBridge::Fonts::Slant slant, PlatformBridge::Fonts::Weight weight)
 {
     _fontSize = FontManager::ToPixels(size, sizeUnit);
+    _rasterSize = _fontSize;
     _glyphSize = glm::vec2(_fontSize);
     _fontKey = FontManager::FontSizeToKey(_fontSize);
     _fontSlant = slant;
@@ -1084,13 +1101,78 @@ void RetroFuturaGUI::Text::advanceScroll()
     if(0.0f == _scrollSpeed)
         return;
 
+    if(!isScrolling())
+    {
+        //Back where the alignment places it, and starting from there without a leap once it no longer fits.
+        if(0.0f != _scrollDistance)
+            _isPlacementStale = true;
+
+        _scrollDistance = 0.0f;
+        _scrollClock = StepClock {};
+        return;
+    }
+
     _scrollDistance += _scrollSpeed * _scrollClock.TakeSeconds();
     _isPlacementStale = true;
 }
 
-void RetroFuturaGUI::Text::applyScroll()
+void RetroFuturaGUI::Text::followShownSize()
+{
+    if(!_fontInfo)
+        return;
+
+    f32 rasterSize { _fontSize };
+
+    //The eye sits the viewing distance in front of the screen plane, so a text at depth z shows d / (d - z) times its size.
+    //Only larger. One further back keeps its glyphs, as it always did
+    if(ProjectionMode::Perspective == _projection.GetMode())
+    {
+        const f32
+            viewingDistance { _projection.GetViewingDistance() },
+            depth { (Shader::GetDrawFrame() * glm::vec4(_position, 1.0f)).z },
+            towardEye { viewingDistance - depth };
+
+        if(0.0f < depth && 0.0f < towardEye)
+        {
+            const f32 magnification { std::min(viewingDistance / towardEye, _maxRasterScale) };
+            rasterSize = std::max(std::round(_fontSize * magnification), _fontSize); //whole pixels, so a moving text doesn't make an atlas for every size it passes.
+        }
+    }
+
+    if(rasterSize == _rasterSize)
+        return;
+
+    const FontInfo* fontInfo { FontManager::GetFontInfo(_fontInfo->_Family, rasterSize, FontSizeUnit::Pixels, _fontSlant, _fontWeight) };
+
+    if(!fontInfo)
+        return;
+
+    //The glyphs keep their size in the layout: drawn larger, they're scaled by the glyph size over the atlas's.
+    _rasterSize = rasterSize;
+    _fontKey = FontManager::FontSizeToKey(_rasterSize);
+    _fontInfo = fontInfo;
+    _isSpanStale = true;
+}
+
+bool RetroFuturaGUI::Text::isScrolling() const
 {
     if(0.0f == _scrollSpeed)
+        return false;
+
+    if(!_isScrollWhenCutEnabled)
+        return true;
+
+    const bool isVertical { TextFlow::Horizontal != _textFlow };
+    const f32
+        length { isVertical ? _textSpan.y : _textSpan.x },
+        room { (isVertical ? _parentSize.y : _parentSize.x) - 2.0f * _textPadding };
+
+    return length > room;
+}
+
+void RetroFuturaGUI::Text::applyScroll()
+{
+    if(!isScrolling())
         return;
 
     if(_isScrollRepeatEnabled)
@@ -1148,7 +1230,7 @@ f32 RetroFuturaGUI::Text::getScrollPeriod() const
 
 glm::ivec2 RetroFuturaGUI::Text::getScrollCopies() const
 {
-    if(0.0f == _scrollSpeed || !_isScrollRepeatEnabled)
+    if(!isScrolling() || !_isScrollRepeatEnabled)
         return glm::ivec2(0);
 
     //Every repeat whose end, effects included, lies past the near edge and whose start lies before the far edge.
@@ -1173,7 +1255,7 @@ glm::vec4 RetroFuturaGUI::Text::getClipBox() const
     const glm::vec2 halfSize { _parentSize * 0.5f };
     glm::vec4 clipBox { glm::vec2(_position) - halfSize, glm::vec2(_position) + halfSize };
 
-    if(0.0f == _scrollSpeed)
+    if(!isScrolling())
         return clipBox;
 
     if(TextFlow::Horizontal != _textFlow)

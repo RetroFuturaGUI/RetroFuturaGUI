@@ -156,6 +156,13 @@ namespace RetroFuturaGUI
         /// @brief Returns the room between the end of a repeating text and the start of its next repeat, in pixels
         f32 GetScrollRepeatGap() const;
 
+        /// @brief Sets whether a text with a scroll speed scrolls only while it is longer along its flow than the parent's box
+        ///        holds inside the padding. While it fits, it stands where its alignment places it. Off by default
+        void EnableScrollWhenCut(const bool enable);
+
+        /// @brief Returns whether the text scrolls only while it doesn't fit.
+        bool IsScrollWhenCutEnabled() const;
+
         /// @brief Returns the glyph size. The font size in pixels, unless SetSize scaled the glyphs
         f32 GetGlyphSize() const;
 
@@ -305,8 +312,15 @@ namespace RetroFuturaGUI
         void updateMesh();
         void alignPosition();
 
-        /// @brief Moves the scroll on by the time since the last draw, while a scroll speed is set
+        /// @brief Moves the scroll on by the time since the last draw, while the text scrolls
         void advanceScroll();
+
+        /// @brief Whether the text scrolls now: a scroll speed is set and, with EnableScrollWhenCut, the text doesn't fit
+        bool isScrolling() const;
+
+        /// @brief Draws the glyphs at the size the text shows. Under perspective, a text nearer the eye than the screen plane
+        ///        shows larger than its font size, and glyphs drawn at the font size would be stretched soft
+        void followShownSize();
 
         /// @brief Wraps the scroll distance into the stretch from entering the parent's box to having left it, and moves the
         ///        aligned position by it along the flow. Called by alignPosition, before the hand-set scroll offset
@@ -436,7 +450,10 @@ namespace RetroFuturaGUI
 
         Projection& _projection;
         glm::vec2 _glyphSize { 16.0f };
-        f32 _fontSize { 16.0f };
+        f32
+            _fontSize { 16.0f },
+            _rasterSize { 16.0f }; //the glyphs' size in the atlas (_fontKey). The font size, larger where perspective shows it larger
+        static constexpr f32 _maxRasterScale { 4.0f }; //how much larger than the font size glyphs are drawn at most
         PlatformBridge::Fonts::Slant _fontSlant { PlatformBridge::Fonts::Slant::Roman };
         PlatformBridge::Fonts::Weight _fontWeight { PlatformBridge::Fonts::Weight::Normal };
         u32 _fontKey { 0 }; // the size's key among the font's atlasses
@@ -454,12 +471,13 @@ namespace RetroFuturaGUI
             _scrollSpeed { 0.0f }, //pixels per second
             _scrollDistance { 0.0f }, //how far the scroll moved the text from its aligned place
             _scrollRepeatGap { 0.0f }; //pixels between a repeating text's end and its next repeat
-        bool _isScrollRepeatEnabled { false };
         static constexpr i32 _maxScrollCopyCount { 256 }; //repeats drawn at most, so a tiny text in a huge box stays cheap
         StepClock _scrollClock {}; //the time between draws, which the scroll moves on by
         bool _isSpanStale { false }, //the text, the font, the size, the flow, the wrapping or the letter spacing changed: the lines are shaped again
             _isMeshStale { false }, //the outline or an effect changed: the glyphs' quads are built again
-            _isPlacementStale { false }; //the position, the parent, the alignment, the scroll offset or the rotation changed
+            _isPlacementStale { false }, //the position, the parent, the alignment, the scroll offset or the rotation changed
+            _isScrollRepeatEnabled { false },
+            _isScrollWhenCutEnabled { false };
 
     // geometry
         glm::vec3 _position { 0.0f };
