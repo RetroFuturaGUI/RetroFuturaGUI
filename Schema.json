@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "11c87b3e38c5ed813d3c879b11ad02ea472e1c3a5acca24817a5d5bf3e700b29",
+    "headersHash": "709dc680717b82c472f14cf4e7f9fdf2fe2ef3483500aa03032f5dd165347f8a",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -21594,6 +21594,17 @@
                             {
                                 "name": "pixels",
                                 "type": "f32"
+                            }
+                        ]
+                    }
+                ],
+                "Mask": [
+                    {
+                        "call": "SetMask",
+                        "params": [
+                            {
+                                "name": "path",
+                                "type": "std::string_view"
                             }
                         ]
                     }

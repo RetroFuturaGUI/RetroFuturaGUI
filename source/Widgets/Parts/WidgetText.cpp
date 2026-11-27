@@ -285,6 +285,11 @@ void RetroFuturaGUI::WidgetText::SetMaskTextureID(const u32 textureID)
     setShader();
 }
 
+void RetroFuturaGUI::WidgetText::SetMask(std::string_view path)
+{
+    SetMaskTextureID(ResourceManager::GetTextureID(path));
+}
+
 void RetroFuturaGUI::WidgetText::SetMaskMode(const MaskMode mode)
 {
     _shader._MaskMode.Set(mode);

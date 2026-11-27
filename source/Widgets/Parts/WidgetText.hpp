@@ -185,6 +185,11 @@ namespace RetroFuturaGUI
         /// @bechaml internal
         void SetMaskTextureID(const u32 textureID);
 
+        /// @brief Sets the mask from the image file at path (UTF-8), loaded through ResourceManager when it isn't yet. A chrome
+        ///        mask's bands with MaskMode Shade over a metal image make chrome text. A file that can't be read shows no mask.
+        ///        See SetMaskTextureID
+        void SetMask(std::string_view path);
+
         /// @brief Sets what the mask does. Make the text see-through (Alpha, the default) or shade it (Shade).
         void SetMaskMode(const MaskMode mode);
 
