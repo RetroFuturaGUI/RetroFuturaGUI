@@ -208,6 +208,12 @@ std::vector<RetroFuturaGUI::Motion> RetroFuturaGUI::StylingManager::CollectMotio
     std::vector<Motion> motions {};
     const u32 defaultHash { GetFlavorHash("default") };
 
+    const auto collect = [&motions](const Flavor& flavor)
+    {
+        for(const Motion& motion : flavor.GetMotions())
+            motions.push_back(motion); //Motions keeps the first of the same kind, axis and state
+    };
+
     for(uSize index { 0 }; flavorHashes.size() >= index; ++index)
     {
         const Flavor* flavor { findFlavor(flavorHashes.size() > index ? flavorHashes[index] : defaultHash) }; //.default last.
@@ -215,8 +221,17 @@ std::vector<RetroFuturaGUI::Motion> RetroFuturaGUI::StylingManager::CollectMotio
         if(!flavor)
             continue; //not made, or removed
 
-        for(const Motion& motion : flavor->GetMotions())
-            motions.push_back(motion); //Motions keeps the first of the same kind, axis and state
+        collect(*flavor);
+
+        for(const u32 borrowedHash : flavor->_flavorHashes)
+        {
+            const Flavor* borrowed { findFlavor(borrowedHash) };
+
+            if(!borrowed)
+                continue; //not made, or removed
+
+            collect(*borrowed);
+        }
     }
 
     return motions;

@@ -1059,7 +1059,24 @@ namespace RetroFuturaGUI
         void ResetScrollWhenCut();
         const std::optional<bool>& GetScrollWhenCut() const;
 
+        /// @brief Borrows a flavor after the ones borrowed before. What this one leaves unset comes from them, in order, before
+        ///        the flavors further down. Made for an Aesthetic's entries: <Aesthetic><Button Flavors={ Flavors.NeonFrame }>
+        ///        is GetAesthetic(...).GetEntry(WidgetTypeID::Button).AddFlavor("NeonFrame"). Borrowed, not copied, so a change
+        ///        to it shows at once. What a borrowed flavor borrows itself isn't followed. A flavor borrowed already keeps its place
+        void AddFlavor(std::string_view name);
+
+        /// @brief Stops borrowing the flavor.
+        void RemoveFlavor(std::string_view name);
+
+        /// @brief Whether the flavor borrows the one with the name
+        bool HasFlavor(std::string_view name) const;
+
+        /// @brief Returns the flavors it borrows, in order, as they were given
+        const std::vector<std::string>& GetFlavors() const;
+
     private:
+        friend class StylingManager; //follows the borrowed flavors
+
         /// @brief Adds the motion in place of one of the same kind, axis and state.
         void addMotion(const Motion& motion);
 
@@ -1071,6 +1088,8 @@ namespace RetroFuturaGUI
         std::optional<glm::vec4> _borderGap {};
         std::optional<glm::vec3> _size {};
         std::vector<Motion> _motions {};
+        std::vector<std::string> _flavorNames {}; //borrowed, as given
+        std::vector<u32> _flavorHashes {}; //the same, as StylingManager keeps them
         std::optional<f32>
             _innerPadding {},
             _scrollSpeed {},

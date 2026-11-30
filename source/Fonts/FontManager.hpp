@@ -324,7 +324,12 @@ namespace RetroFuturaGUI
         /// @brief The block whose font draws a character: its own block's, if that font has it, else its character set's font's,
         ///        else the first other font of the fontset that has it (in the order of their blocks), else the default font's.
         ///        When none has it, its own block, which draws the font's "missing" glyph, or nullptr when no block covers it.
-        static GlyphBlock* findDrawingBlock(const FontInfo& font, GlyphAtlas& atlas, const u32 codePoint);
+        ///        A character shown as an emoji (isEmojiStyle) asks its character set's font first, so a text font's
+        ///        black-and-white 🐱 doesn't come before the emoji font's
+        static GlyphBlock* findDrawingBlock(const FontInfo& font, GlyphAtlas& atlas, const u32 codePoint, const bool isEmojiStyle);
+
+        /// @brief The block of a character's character set's font, when that font has the character, nullptr otherwise
+        static GlyphBlock* findCharsetFontBlock(const FontInfo& font, GlyphAtlas& atlas, const u32 codePoint);
 
         /// @brief The default font opened at the atlas's size, kept among its fallback blocks; nullptr when it's one of the
         ///        fontset's own fonts (asked already) or can't be opened.
@@ -364,6 +369,10 @@ namespace RetroFuturaGUI
         /// @brief Whether a character belongs to the character before it rather than starting a run of its own: joiners,
         ///        variation selectors, combining marks, skin tones and the tags of subdivision flags.
         static bool isAttaching(const u32 codePoint);
+
+        /// @brief Whether a character is shown as an emoji without a variation selector after it (Unicode's
+        ///        Emoji_Presentation): 🐱, and ☕ are, ❤ and ☘ only with U+FE0F after them
+        static bool isEmojiPresentation(const u32 codePoint);
 
         /// @brief Where a glyph goes: the page, its side and the glyph's top left corner on it.
         struct GlyphSlot

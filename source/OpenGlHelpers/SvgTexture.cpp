@@ -380,7 +380,7 @@ void RetroFuturaGUI::SvgTexture::rasterizeBaseLayer(glm::i32vec2 targetResolutio
         const u8* srcRow = bitmap.data() + static_cast<uSize>(row) * srcStride;
         u8* dstRow = pixelData.data() +
             static_cast<uSize>(_verticallyFlipped ? (targetResolution.y - 1 - row) : row) * rowBytes;
-        memcpy_s(dstRow, rowBytes, srcRow, rowBytes);
+        std::memcpy(dstRow, srcRow, rowBytes);
     }
 
     uploadBaseLayer(pixelData, targetResolution);

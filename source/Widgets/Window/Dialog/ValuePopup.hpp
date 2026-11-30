@@ -1,5 +1,6 @@
 #pragma once
 #include "IncludeHelper.hpp"
+#include "Button.hpp"
 #include "CheckBox.hpp"
 #include "ColorPicker.hpp"
 #include "ComboBox.hpp"

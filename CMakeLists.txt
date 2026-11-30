@@ -203,23 +203,33 @@ if(DEFINED DYNLIB_MODE AND DYNLIB_MODE)
     )
 endif()
 
-# The predefined prefabs, source/Prefabs/<Name>/: the code Roux generated from <Name>.bechaml in generated/ (GeneratePrefabs
-# writes it), and code written by hand in code/. Globbed, so a new prefab needs no change here
-file(GLOB RetroFuturaGuiPrefabSources CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Prefabs/*/generated/*.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Prefabs/*/code/*.cpp"
-)
-file(GLOB RetroFuturaGuiPrefabFolders CONFIGURE_DEPENDS LIST_DIRECTORIES true
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Prefabs/*/generated"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Prefabs/*/code"
-)
-list(APPEND RetroFuturaGuiSources ${RetroFuturaGuiPrefabSources})
+# What Roux generates from the library's .bechaml files: the predefined prefabs (source/Prefabs/<Name>/<Name>.bechaml) and
+# the library's own flavors and Aesthetics (source/Flavors/, source/Aesthetics/), with RegisterStyles in
+# RetroFuturaGuiStyles.cpp. Roux writes that code into the project, never into RetroFuturaGUI, and the project names its
+# folder in RETROFUTURAGUI_GENERATED_DIR. The prefabs' code written by hand (source/Prefabs/<Name>/code/) derives from it,
+# so it's compiled with it. Without the folder the library is built without its prefabs and styles. Globbed, so a new
+# prefab needs no change here
+if(DEFINED RETROFUTURAGUI_GENERATED_DIR)
+    file(GLOB RetroFuturaGuiGeneratedSources CONFIGURE_DEPENDS
+        "${RETROFUTURAGUI_GENERATED_DIR}/Prefabs/*.cpp"
+        "${RETROFUTURAGUI_GENERATED_DIR}/Styles/*.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/Prefabs/*/code/*.cpp"
+    )
+    file(GLOB RetroFuturaGuiPrefabCodeFolders CONFIGURE_DEPENDS LIST_DIRECTORIES true
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/Prefabs/*/code"
+    )
+    list(APPEND RetroFuturaGuiSources ${RetroFuturaGuiGeneratedSources})
+endif()
 
 add_library("RetroFuturaGUI" STATIC "${RetroFuturaGuiSources}")
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/PlatformBridge")
 
-if(RetroFuturaGuiPrefabFolders)
-    target_include_directories("RetroFuturaGUI" PUBLIC ${RetroFuturaGuiPrefabFolders})
+if(DEFINED RETROFUTURAGUI_GENERATED_DIR)
+    target_include_directories("RetroFuturaGUI" PUBLIC
+        "${RETROFUTURAGUI_GENERATED_DIR}/Prefabs"
+        "${RETROFUTURAGUI_GENERATED_DIR}/Styles"
+        ${RetroFuturaGuiPrefabCodeFolders}
+    )
 endif()
 
 target_include_directories("RetroFuturaGUI" PUBLIC

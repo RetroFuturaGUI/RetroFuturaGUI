@@ -7,12 +7,7 @@
 #include <glm/ext/vector_float3.hpp>
 #include <memory>
 #include <iterator>
-#if defined(TARGET_PLATFORM_LINUX)
-    #define GLFW_EXPOSE_NATIVE_X11
-#elif defined(TARGET_PLATFORM_WINDOWS)
-    #define GLFW_EXPOSE_NATIVE_WIN32
-#endif
-#include <GLFW/glfw3native.h>
+#include "GlfwNative.hpp"
 
 RetroFuturaGUI::ComboBox::ComboBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
     : IDropDown(name, projection, parentWidget, parentWidgetTypeID, parentWindow),

@@ -30,7 +30,7 @@ void RetroFuturaGUI::FogStyle::SetFogNoise(const FogNoise& noise)
 
 u32 RetroFuturaGUI::FogStyle::getFogFeatures() const
 {
-    return 0 < _fogDensityCount ? ShaderFeatures::FogEffect : 0;
+    return 0 < _fogDensityCount ? static_cast<u32>(ShaderFeatures::FogEffect) : 0u;
 }
 
 void RetroFuturaGUI::FogStyle::uploadFog(Shader& shader)

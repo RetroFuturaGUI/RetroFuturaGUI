@@ -5,6 +5,7 @@ module RetroFuturaGUI;
 #else
 #include "Flavor.hpp"
 #include "StylingManager.hpp"
+#include <algorithm>
 #endif
 
 void RetroFuturaGUI::FlavorPart::SetColors(std::span<const glm::vec4> colors, const ColorState state)
@@ -1516,6 +1517,38 @@ void RetroFuturaGUI::Flavor::ResetScrollWhenCut()
 const std::optional<bool>& RetroFuturaGUI::Flavor::GetScrollWhenCut() const
 {
     return _scrollWhenCut;
+}
+
+void RetroFuturaGUI::Flavor::AddFlavor(std::string_view name)
+{
+    if(HasFlavor(name))
+        return;
+
+    _flavorNames.emplace_back(name);
+    _flavorHashes.push_back(StylingManager::GetFlavorHash(name));
+    StylingManager::markChanged();
+}
+
+void RetroFuturaGUI::Flavor::RemoveFlavor(std::string_view name)
+{
+    const auto found { std::ranges::find(_flavorHashes, StylingManager::GetFlavorHash(name)) };
+
+    if(_flavorHashes.end() == found)
+        return;
+
+    _flavorNames.erase(_flavorNames.begin() + std::distance(_flavorHashes.begin(), found));
+    _flavorHashes.erase(found);
+    StylingManager::markChanged();
+}
+
+bool RetroFuturaGUI::Flavor::HasFlavor(std::string_view name) const
+{
+    return std::ranges::contains(_flavorHashes, StylingManager::GetFlavorHash(name));
+}
+
+const std::vector<std::string>& RetroFuturaGUI::Flavor::GetFlavors() const
+{
+    return _flavorNames;
 }
 
 RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorBox::GetBackground()

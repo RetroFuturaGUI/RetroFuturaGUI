@@ -1,12 +1,7 @@
 #include "ITextBox.hpp"
 #include <array>
 
-#if defined(TARGET_PLATFORM_LINUX)
-    #define GLFW_EXPOSE_NATIVE_X11
-#elif defined(TARGET_PLATFORM_WINDOWS)
-    #define GLFW_EXPOSE_NATIVE_WIN32
-#endif
-#include <GLFW/glfw3native.h>
+#include "GlfwNative.hpp"
 
 RetroFuturaGUI::ITextBox::ITextBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, const TextLines lines)
    : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow),

@@ -1,7 +1,9 @@
 #pragma once
 #include <memory>
+#include <optional>
 #include <string>
 #include "IHierarchyNode.hpp"
+#include "Background.hpp"
 #include <string_view>
 #include "Lasagna.hpp"
 #include "Environment.hpp"
@@ -113,6 +115,12 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the name of the scene's own Aesthetic, empty when it takes its window's
         const std::string& GetAesthetic() const;
+
+        /// @brief Returns the scene's own background, which covers its whole area behind its widgets, in place of the window's
+        ///        there. Made the first time it is asked for. It never hides a widget, however far one is tilted back: the scene
+        ///        draws it first, then starts its widgets on a fresh depth buffer
+        Background& GetBackground();
+
         IWidget* GetRootContainer() const;
         const std::string& GetName() const override;
         const IHierarchyNode* GetParent() const override;
@@ -197,6 +205,7 @@ namespace RetroFuturaGUI
 
     //Elements
         std::unique_ptr<IWidget> _rootContainer { nullptr };
+        std::optional<Background> _background {}; //made by GetBackground; none draws until then
 
     //Docking
         DockEdge _reservedEdge { DockEdge::Top };
@@ -252,5 +261,14 @@ namespace RetroFuturaGUI
 
         /// @brief Takes ownership of a new root container and hands it the scene's current geometry.
         void adoptRootContainer(std::unique_ptr<IWidget> container);
+
+        /// @brief The parent window's projection, or nullptr without a parent window. Defined out of line, as Window is only forward-declared here
+        Projection* getParentProjection() const;
+
+        /// @brief Puts the background over the scene's area
+        void placeBackground();
+
+        /// @brief Draws the background at the root container's opacity, so it fades with the widgets, then clears the depth
+        void drawBackground();
     };
 }

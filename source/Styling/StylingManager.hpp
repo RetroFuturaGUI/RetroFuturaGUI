@@ -180,26 +180,17 @@ namespace RetroFuturaGUI
         }
 
         /// @brief The first of the flavors, then .default, that gives a value through pick, for what a flavor sets on the widget
-        ///        itself (its transitions, its border gap), or an empty value when none does
+        ///        itself (its transitions, its border gap), or an empty value when none does. Each flavor's borrowed flavors
+        ///        (Flavor::AddFlavor) are asked right after it
         template<typename Value, typename Pick> static Value FindFirst(std::span<const u32> flavorHashes, Pick pick)
         {
             for(const u32 flavorHash : flavorHashes)
             {
-                const Flavor* flavor { findFlavor(flavorHash) };
-
-                if(!flavor)
-                    continue; //named but not made, or removed
-
-                if(const Value value { pick(*flavor) })
+                if(const Value value { findInFlavor<Value>(flavorHash, pick) })
                     return value;
             }
 
-            const Flavor* defaultFlavor { findFlavor(GetFlavorHash("default")) };
-
-            if(!defaultFlavor)
-                return Value {};
-
-            return pick(*defaultFlavor);
+            return findInFlavor<Value>(GetFlavorHash("default"), pick);
         }
 
     private:
@@ -219,6 +210,31 @@ namespace RetroFuturaGUI
 
         /// @brief The flavor kept under the hash, or nullptr.
         static const Flavor* findFlavor(const u32 flavorHash);
+
+        /// @brief What pick gives for the flavor kept under the hash, else for the first of its borrowed flavors that gives a value, or an empty value when none does
+        template<typename Value, typename Pick> static Value findInFlavor(const u32 flavorHash, Pick& pick)
+        {
+            const Flavor* flavor { findFlavor(flavorHash) };
+
+            if(!flavor)
+                return Value {}; //named but not made, or removed
+
+            if(Value value { pick(*flavor) })
+                return value;
+
+            for(const u32 borrowedHash : flavor->_flavorHashes)
+            {
+                const Flavor* borrowed { findFlavor(borrowedHash) };
+
+                if(!borrowed)
+                    continue; //named but not made, or removed
+
+                if(Value value { pick(*borrowed) })
+                    return value;
+            }
+
+            return Value {};
+        }
 
         /// @brief The reserved name a scope entry is kept under, an Aesthetic's (aestheticHash) or the library's (0). No flavor name
         ///        an application gives looks like it

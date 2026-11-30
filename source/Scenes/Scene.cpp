@@ -4,6 +4,7 @@
 #include "Projection.hpp"
 #include "Window.hpp"
 #include "SceneLoader.hpp"
+#include "Shader.hpp"
 #include <memory>
 #include <utility>
 
@@ -52,6 +53,7 @@ void RetroFuturaGUI::Scene::Draw()
         return;
 
     const SceneLoader::AssetScope assets { *this }; //a flavor's image loads while drawing
+    drawBackground();
     _rootContainer->DrawAtOpacity();
 }
 
@@ -279,6 +281,7 @@ void RetroFuturaGUI::Scene::SetSize(const glm::vec3& size)
 {
     const Transitions::InstantScope instant { true }; //the root container follows the scene, which the window lays out, at once
     _size = size;
+    placeBackground();
 
     if(!_rootContainer)
         return;
@@ -295,6 +298,7 @@ void RetroFuturaGUI::Scene::SetPosition(const glm::vec3& position)
 {
     const Transitions::InstantScope instant { true }; //the root container follows the scene, which the window lays out, at once
     _position = position;
+    placeBackground();
 
     if(!_rootContainer)
         return;
@@ -385,6 +389,47 @@ GLFWwindow* RetroFuturaGUI::Scene::getParentGlfwWindow() const
         return nullptr;
 
     return _parentWindow->GetGlfwWindow();
+}
+
+RetroFuturaGUI::Background& RetroFuturaGUI::Scene::GetBackground()
+{
+    if(!_background)
+    {
+        _background.emplace(getParentProjection());
+        placeBackground();
+    }
+
+    return *_background;
+}
+
+RetroFuturaGUI::Projection* RetroFuturaGUI::Scene::getParentProjection() const
+{
+    if(!_parentWindow)
+        return nullptr;
+
+    return _parentWindow->GetProjection();
+}
+
+void RetroFuturaGUI::Scene::placeBackground()
+{
+    if(!_background)
+        return;
+
+    _background->SetSize(glm::vec2(_size));
+    _background->SetPosition(_position);
+}
+
+void RetroFuturaGUI::Scene::drawBackground()
+{
+    if(!_background)
+        return;
+
+    if(!_rootContainer)
+        return;
+
+    const Shader::OpacityScope opacity { _rootContainer->GetOpacity() };
+    _background->Draw();
+    Shader::ClearDepth(); //its widgets start on their own depth buffer, so none tilted back is hidden behind it
 }
 
 void RetroFuturaGUI::Scene::adoptRootContainer(std::unique_ptr<IWidget> container)

@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "headersHash": "709dc680717b82c472f14cf4e7f9fdf2fe2ef3483500aa03032f5dd165347f8a",
+    "headersHash": "e67e2c2b9a7560eb1f9c7ffdcf79c7635ced5aa4da420a4addafc578685547d1",
     "enums": {
         "AssetKind": {
             "cpp": "RetroFuturaGUI::AssetKind",
@@ -16595,7 +16595,12 @@
             "bases": [
                 "IHierarchyNode"
             ],
-            "parts": {},
+            "parts": {
+                "Background": {
+                    "getter": "GetBackground",
+                    "type": "Background"
+                }
+            },
             "setters": {
                 "Aesthetic": [
                     {

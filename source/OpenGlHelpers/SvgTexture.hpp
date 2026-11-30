@@ -89,7 +89,7 @@ namespace RetroFuturaGUI
             lunasvg::Element _Element;
             u32 _MaskTextureId { 0 };
             bool _HasActiveOverride { false };
-            SvgPathFill _Fill;
+            SvgPathFill _Fill {};
         };
 
         void loadDocument(std::string_view source);

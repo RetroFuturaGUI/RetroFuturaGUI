@@ -19,7 +19,7 @@ RetroFuturaGUI::IDropDown::IDropDown(std::string_view name, Projection* projecti
     useSubPartFlavors(_list.GetBorder(), StylePart::ListBorder);
     useSubPartFlavors(_list.GetHighlight(), StylePart::ListHighlight);
     useSubPartFlavors(_arrow, StylePart::Arrow);
-
+    _arrow.SetColorState(_colorState); //colored from the start, so its flavors and Aesthetic show before the first hover
     _dropDowns.push_back(this);
 }
 

@@ -7,6 +7,10 @@
 #if defined(_MSC_VER)
     #pragma warning(pop)
 #endif
+//assimp links its own, older copy of earcut, with the same names but another layout. Where assimp is linked statically
+//(vcpkg on Linux) the linker would keep one of each pair of functions for both copies, and assimp's triangulation then
+//crashes in this one's object pool. Renamed, this copy shares no names with it. mapbox:: below means the renamed one
+#define mapbox RetroFuturaGUI_mapbox
 #include <mapbox/earcut.hpp>
 #include <glm/gtc/constants.hpp>
 #include <algorithm>
@@ -857,3 +861,5 @@ glm::vec2 RetroFuturaGUI::SvgMeshBuilder::leftOf(const glm::vec2& direction)
 {
     return glm::vec2(-direction.y, direction.x);
 }
+
+#undef mapbox

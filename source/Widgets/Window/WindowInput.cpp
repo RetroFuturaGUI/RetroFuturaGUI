@@ -6,12 +6,7 @@
 #include <algorithm>
 #include <utility>
 
-#if defined(TARGET_PLATFORM_LINUX)
-    #define GLFW_EXPOSE_NATIVE_X11
-#elif defined(TARGET_PLATFORM_WINDOWS)
-    #define GLFW_EXPOSE_NATIVE_WIN32
-#endif
-#include <GLFW/glfw3native.h>
+#include "GlfwNative.hpp"
 
 void RetroFuturaGUI::Window::RequestCursorIcon(GLFWwindow* glfwWindow, const PlatformBridge::CursorIcon icon)
 {

@@ -4,12 +4,7 @@
 #include "PlatformBridge.hpp"
 #include <memory>
 
-#if defined(TARGET_PLATFORM_LINUX)
-    #define GLFW_EXPOSE_NATIVE_X11
-#elif defined(TARGET_PLATFORM_WINDOWS)
-    #define GLFW_EXPOSE_NATIVE_WIN32
-#endif
-#include <GLFW/glfw3native.h>
+#include "GlfwNative.hpp"
 
 RetroFuturaGUI::CheckBox::CheckBox(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
@@ -22,6 +17,7 @@ RetroFuturaGUI::CheckBox::CheckBox(std::string_view name, Projection* projection
     useBorderGap(&_background, &_border);
     useFlavors(&_background, &_border, nullptr);
     useSubPartFlavors(_checkmark, StylePart::Checkmark);
+    _checkmark.SetColorState(_colorState); //colored from the start, so its flavors and Aesthetic show before the first hover
     _border.SetBuiltInColors(styleKey(), std::array { glm::vec4(1.0f, 0.35f, 0.35f, 1.0f) }, ColorState::Invalid); //inheriting a value it has no reference to
 }
 

@@ -18,6 +18,12 @@ namespace RetroFuturaGUI
             return -1;
         }
 
+#if defined(TARGET_PLATFORM_LINUX)
+        // PlatformBridge's Linux side speaks X11 (glfwGetX11Window, glfwGetX11Display). GLFW 3.4 would take Wayland in a
+        // Wayland session, where those return nothing, so X11 is asked for: XWayland runs it there
+        glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+#endif
+
         if (!glfwInit())
         {
             std::println("ERROR: glfw couldn't start");
