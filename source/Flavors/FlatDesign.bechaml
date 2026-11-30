@@ -1,0 +1,8 @@
+<!-- The flavors of the FlatDesign Aesthetic -->
+<Flavors>
+    <!-- The accent in place of the neutral fill. A primary button, or one that is on, as a toggle or the picked one of several -->
+    <Flavor Name="FlatDesignAccent">
+        <Background Colors:Enabled=#3498DB Colors:Hover=#5DADE2 Colors:Clicked=#2980B9/>
+        <Text Colors=#FFFFFF/>
+    </Flavor>
+</Flavors>
