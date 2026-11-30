@@ -1,0 +1,213 @@
+<!-- Classic flat design: solid fills from a small palette with one blue accent, no borders, shadows, gradients or glows,
+     small radii and clean sans text. Hover and pressed only shift a fill's shade -->
+<Aesthetic Name="FlatDesign">
+    <Window>
+        <Background Colors=#22313F FillType="Solid" CornerRadii={ 12.0, 12.0, 12.0, 12.0 }/>
+        <Border Width=0.0 CornerRadii={ 12.0, 12.0, 12.0, 12.0 }/>
+    </Window>
+
+    <AnyWidget> <!-- Every widget's text, after its type's entry -->
+        <Text FontFamily="Arial" Colors=#ECF0F1/>
+    </AnyWidget>
+
+    <Label>
+        <Text Colors=#ECF0F1/>
+    </Label>
+
+    <Button>
+        <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 Colors:Disabled=#2C3E50 FillType="Solid"
+                    CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Width=0.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Text FontSize=18.0 Colors:Enabled=#ECF0F1 Colors:Hover=#FFFFFF Colors:Clicked=#ECF0F1 Colors:Disabled=#95A5A6 Alignment="Center"/>
+        <Icon Colors=#ECF0F1/>
+    </Button>
+
+    <TextBox>
+        <Background Colors:Enabled=#1A252F Colors:Hover=#1F2D3A Colors:Clicked=#1F2D3A Colors:Disabled=#22313F FillType="Solid"
+                    CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Width=0.0 Colors:Invalid=#E74C3C CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Text Colors=#ECF0F1 Padding=6.0/>
+        <Placeholder Colors=#95A5A6/>
+        <Caret Colors=#3498DB/>
+        <SelectedArea Colors={ 0.2, 0.6, 0.86, 0.45 }/>
+    </TextBox>
+
+    <MultilineTextBox>
+        <Background Colors:Enabled=#1A252F Colors:Hover=#1F2D3A Colors:Clicked=#1F2D3A Colors:Disabled=#22313F FillType="Solid"
+                    CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Width=0.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Text Colors=#ECF0F1 Padding=8.0/>
+        <Placeholder Colors=#95A5A6/>
+        <Caret Colors=#3498DB/>
+        <SelectedArea Colors={ 0.2, 0.6, 0.86, 0.45 }/>
+    </MultilineTextBox>
+
+    <CheckBox>
+        <Background Colors:Enabled=#1A252F Colors:Hover=#34495E Colors:Clicked=#2C3E50 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Width=0.0 Colors:Invalid=#E74C3C CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Checkmark Colors=#3498DB/>
+    </CheckBox>
+
+    <RadioButton>
+        <Background Colors:Enabled=#1A252F Colors:Hover=#34495E Colors:Clicked=#2C3E50 FillType="Solid"/>
+        <Border Width=0.0/>
+    </RadioButton>
+
+    <Slider> <!-- Ranged values: a dark track, the accent growing along it, and a light marker riding it -->
+        <Background Colors=#1A252F FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Width=0.0/>
+        <Graph Colors=#3498DB/>
+        <Indicator>
+            <Background Colors:Enabled=#ECF0F1 Colors:Hover=#FFFFFF Colors:Clicked=#5DADE2 FillType="Solid"/>
+            <Border Width=0.0/>
+        </Indicator>
+    </Slider>
+
+    <ProgressBar>
+        <Background Colors=#1A252F FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Width=0.0/>
+        <Graph Colors=#3498DB/>
+        <Indicator>
+            <Background Colors=#ECF0F1 FillType="Solid"/>
+            <Border Width=0.0/>
+        </Indicator>
+    </ProgressBar>
+
+    <Histogram>
+        <Background Colors=#1A252F FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Width=0.0/>
+        <Graph Colors=#3498DB/>
+    </Histogram>
+
+    <LineDiagram>
+        <Background Colors=#1A252F FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Width=0.0/>
+        <Graph Colors=#3498DB/>
+        <Indicator>
+            <Background Colors=#ECF0F1 FillType="Solid"/>
+            <Border Width=0.0/>
+        </Indicator>
+        <HoverText>
+            <Background Colors=#34495E FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+            <Text Colors=#ECF0F1/>
+        </HoverText>
+    </LineDiagram>
+
+    <!-- Drop-downs: a neutral box, its list a shade lighter, the hovered row in the accent. -->
+    <ComboBox>
+        <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Width=0.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Arrow Colors=#ECF0F1/>
+        <ItemText Colors:Enabled=#ECF0F1 Colors:Hover=#FFFFFF Colors:Clicked=#ECF0F1 Colors:Disabled=#95A5A6/>
+        <List>
+            <Background Colors=#34495E FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+            <Border Width=0.0/>
+            <Highlight Colors=#3498DB/>
+        </List>
+    </ComboBox>
+
+    <ExtendedComboBox>
+        <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Width=0.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Arrow Colors=#ECF0F1/>
+        <Preview Colors=#ECF0F1/>
+        <List>
+            <Background Colors=#34495E FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+            <Border Width=0.0/>
+            <Highlight Colors=#3498DB/>
+        </List>
+    </ExtendedComboBox>
+
+    <Table>
+        <Background Colors=#1A252F FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Width=0.0/>
+        <CellStyle BackgroundColors:Enabled=#1A252F BackgroundColors:Hover=#2C3E50 BackgroundColors:Selected=#3498DB
+                   TextColors:Enabled=#ECF0F1 TextColors:Selected=#FFFFFF InnerBorderWidth=0.0 FontFamily="Arial"/>
+        <HeaderStyle BackgroundColors:Enabled=#34495E BackgroundColors:Hover=#415B76 TextColors=#ECF0F1 InnerBorderWidth=0.0
+                     OuterBorderWidth=0.0 FontFamily="Arial"/>
+        <SelectionBand>
+            <Background Colors={ 0.2, 0.6, 0.86, 0.25 } FillType="Solid"/>
+            <Border Colors=#3498DB Width=1.0/>
+        </SelectionBand>
+        <CellCheckBox>
+            <Background Colors=#34495E FillType="Solid" CornerRadii={ 3.0, 3.0, 3.0, 3.0 }/>
+            <Border Width=0.0/>
+            <Checkmark Colors=#3498DB/>
+        </CellCheckBox>
+        <Caret Colors=#3498DB/>
+        <SelectedArea Colors={ 0.2, 0.6, 0.86, 0.45 }/>
+    </Table>
+
+    <MenuBar>
+        <Background Colors=#2C3E50 FillType="Solid"/>
+        <Border Width=0.0/>
+        <ItemStyle>
+            <Background Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover=#34495E Colors:Clicked=#415B76 FillType="Solid"/>
+            <Border Width=0.0/>
+        </ItemStyle>
+        <SeparatorLine Colors=#34495E/>
+    </MenuBar>
+
+    <ScrollView>
+        <Background Colors={ 0.0, 0.0, 0.0, 0.0 } FillType="Solid"/>
+        <Border Width=0.0/>
+    </ScrollView>
+
+    <Tab> <!-- Tab strips: the fields neutral, the selected one in the accent -->
+        <Background Colors=#2C3E50 FillType="Solid"/>
+        <Border Width=0.0/>
+        <FieldStyle>
+            <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 Colors:Selected=#3498DB FillType="Solid"
+                        CornerRadii={ 4.0, 4.0, 0.0, 0.0 }/>
+            <Border Width=0.0/>
+        </FieldStyle>
+        <CloseButton>
+            <Background Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover=#E74C3C Colors:Clicked=#C0392B FillType="Solid"/>
+            <Icon Colors=#ECF0F1/>
+        </CloseButton>
+        <ScrollButton>
+            <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 FillType="Solid"/>
+            <Icon Colors=#ECF0F1/>
+        </ScrollButton>
+    </Tab>
+
+    <WindowTab>
+        <Background Colors=#2C3E50 FillType="Solid"/>
+        <Border Width=0.0/>
+        <FieldStyle>
+            <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 Colors:Selected=#3498DB FillType="Solid"
+                        CornerRadii={ 4.0, 4.0, 0.0, 0.0 }/>
+            <Border Width=0.0/>
+        </FieldStyle>
+        <CloseButton>
+            <Background Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover=#E74C3C Colors:Clicked=#C0392B FillType="Solid"/>
+            <Icon Colors=#ECF0F1/>
+        </CloseButton>
+        <ScrollButton>
+            <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 FillType="Solid"/>
+            <Icon Colors=#ECF0F1/>
+        </ScrollButton>
+    </WindowTab>
+
+    <ColorPicker>
+        <Border Width=0.0/>
+        <Indicator>
+            <Border Colors=#ECF0F1 Width=2.0/>
+        </Indicator>
+    </ColorPicker>
+
+    <ColorPreview>
+        <Border Width=0.0/>
+    </ColorPreview>
+
+    <SeparatorLine>
+        <Background Colors=#34495E FillType="Solid"/>
+        <Text Colors=#95A5A6/>
+    </SeparatorLine>
+
+    <Popup> <!-- Every popup: its bar's title, and the widgets inside take the entries above -->
+        <Title>
+            <Text Colors=#ECF0F1/>
+        </Title>
+    </Popup>
+</Aesthetic>
