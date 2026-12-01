@@ -1,11 +1,12 @@
 #include "ColorPicker.hpp"
+#include "Surface.hpp"
 #include "IWidget.hpp"
 #include "IncludeHelper.hpp"
 #include <cmath>
 #include <glm/gtc/constants.hpp>
 #include <memory>
 
-RetroFuturaGUI::ColorPicker::ColorPicker(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::ColorPicker::ColorPicker(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::ColorPicker;

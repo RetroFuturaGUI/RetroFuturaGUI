@@ -19,7 +19,7 @@ namespace RetroFuturaGUI
     public:
         /// @brief Constructs a prefab and a Lasagna as its root container, its fallback until SetRootContainer replaces it.
         /// @param axisDefinition The rows, columns and layers of the prefab's Lasagna. Falls back to a single full-size cell if invalid
-        Prefab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, const AxisDefinition& axisDefinition = SingleCellAxis);
+        Prefab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow, const AxisDefinition& axisDefinition = SingleCellAxis);
         Prefab() = delete;
         Prefab(const Prefab&) = delete;
         Prefab(Prefab&&) = delete;

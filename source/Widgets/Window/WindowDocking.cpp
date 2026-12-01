@@ -107,7 +107,7 @@ bool RetroFuturaGUI::Window::dockWindowAt(Window* window, const DockEdge edge, c
         return false;
 
     glm::ivec2 size { 0 };
-    glfwGetWindowSize(window->_window, &size.x, &size.y);
+    window->_window->GetSize(size.x, size.y);
 
     window->_dockHost = this;
     window->_dockHostEdge = edge;
@@ -174,14 +174,14 @@ void RetroFuturaGUI::Window::restoreUndockedLength()
         return;
 
     glm::ivec2 size { 0 };
-    glfwGetWindowSize(_window, &size.x, &size.y);
+    _window->GetSize(size.x, size.y);
 
     if(DockEdge::Left == _dockHostEdge || DockEdge::Right == _dockHostEdge)
         size.y = length;
     else
         size.x = length;
 
-    glfwSetWindowSize(_window, size.x, size.y);
+    _window->SetSize(size.x, size.y);
 }
 
 void RetroFuturaGUI::Window::layoutDockedWindows()
@@ -239,14 +239,14 @@ void RetroFuturaGUI::Window::setDockedGeometry(const glm::ivec2& position, const
     glm::ivec2
         currentPosition { 0 },
         currentSize { 0 };
-    glfwGetWindowPos(_window, &currentPosition.x, &currentPosition.y);
-    glfwGetWindowSize(_window, &currentSize.x, &currentSize.y);
+    _window->GetPosition(currentPosition.x, currentPosition.y);
+    _window->GetSize(currentSize.x, currentSize.y);
 
     if(size != currentSize)
-        glfwSetWindowSize(_window, size.x, size.y);
+        _window->SetSize(size.x, size.y);
 
     if(position != currentPosition)
-        glfwSetWindowPos(_window, position.x, position.y);
+        _window->SetPosition(position.x, position.y);
 
     _dockedPosition = position;
     _dockedSize = size;
@@ -275,8 +275,8 @@ void RetroFuturaGUI::Window::followDocking()
     glm::ivec2
         position { 0 },
         size { 0 };
-    glfwGetWindowPos(_window, &position.x, &position.y);
-    glfwGetWindowSize(_window, &size.x, &size.y);
+    _window->GetPosition(position.x, position.y);
+    _window->GetSize(size.x, size.y);
 
     if(position == _dockedPosition && size == _dockedSize)
         return;
@@ -294,10 +294,13 @@ void RetroFuturaGUI::Window::followDocking()
             return;
         }
 
+        if(!root->_window)
+            return;
+
         const glm::ivec2 shift { position - _dockedPosition };
         glm::ivec2 rootPosition { 0 };
-        glfwGetWindowPos(root->_window, &rootPosition.x, &rootPosition.y);
-        glfwSetWindowPos(root->_window, rootPosition.x + shift.x, rootPosition.y + shift.y);
+        root->_window->GetPosition(rootPosition.x, rootPosition.y);
+        root->_window->SetPosition(rootPosition.x + shift.x, rootPosition.y + shift.y);
     }
 
     root->layoutDockedWindows();
@@ -308,7 +311,7 @@ bool RetroFuturaGUI::Window::isMinimizedOrMaximized() const
     if(!_window)
         return false;
 
-    return GLFW_TRUE == glfwGetWindowAttrib(_window, GLFW_ICONIFIED) || GLFW_TRUE == glfwGetWindowAttrib(_window, GLFW_MAXIMIZED);
+    return _window->IsMinimized() || _window->IsMaximized();
 }
 
 RetroFuturaGUI::Window::DockRect RetroFuturaGUI::Window::getScreenRect() const
@@ -318,8 +321,8 @@ RetroFuturaGUI::Window::DockRect RetroFuturaGUI::Window::getScreenRect() const
     if(!_window)
         return rect;
 
-    glfwGetWindowPos(_window, &rect._Position.x, &rect._Position.y);
-    glfwGetWindowSize(_window, &rect._Size.x, &rect._Size.y);
+    _window->GetPosition(rect._Position.x, rect._Position.y);
+    _window->GetSize(rect._Size.x, rect._Size.y);
     return rect;
 }
 
@@ -453,7 +456,7 @@ void RetroFuturaGUI::Window::followMinimize()
         return;
 
     const bool
-        isMinimized { GLFW_TRUE == glfwGetWindowAttrib(_window, GLFW_ICONIFIED) },
+        isMinimized { _window->IsMinimized() },
         wasMinimized { _wasMinimizedInGroup };
     _wasMinimizedInGroup = isMinimized;
 

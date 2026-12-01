@@ -1,4 +1,5 @@
 #include "Window.hpp"
+#include "Surface.hpp"
 #include "MessagePopup.hpp"
 #include "FileExplorer.hpp"
 #include "Scene.hpp"
@@ -6,7 +7,6 @@
 #include <algorithm>
 #include <utility>
 
-#include "GlfwNative.hpp"
 
 bool RetroFuturaGUI::Window::PushPopup(std::unique_ptr<IPopup> popup)
 {
@@ -214,10 +214,13 @@ void RetroFuturaGUI::Window::closeTopPopup()
     if(!top)
         return;
 
+    if(!topWindow->_window)
+        return;
+
     //Closed by the system rather than the popup, which may keep its window open
     if(!top->_isCloseRequested && !top->allowsSystemClose())
     {
-        glfwSetWindowShouldClose(topWindow->_window, GLFW_FALSE);
+        topWindow->_window->SetShouldClose(false);
         return;
     }
 
@@ -238,9 +241,9 @@ void RetroFuturaGUI::Window::closeTopPopup()
     Window* closingWindow { closing->GetWindow() };
 
     //Its window fades out before it goes, letting the mouse through to whatever lies under it meanwhile
-    if(closingWindow && !_isHidden && 0 < Transitions::Resolve(closingWindow->_transitionSettings, TransitionProperty::Opacity)._Duration.count())
+    if(closingWindow && closingWindow->_window && !_isHidden && 0 < Transitions::Resolve(closingWindow->_transitionSettings, TransitionProperty::Opacity)._Duration.count())
     {
-        glfwSetWindowAttrib(closingWindow->_window, GLFW_MOUSE_PASSTHROUGH, GLFW_TRUE);
+        closingWindow->_window->SetMousePassthrough(true);
         closingWindow->fadeOut();
         _fadingPopups.push_back(std::move(closing));
         return;
@@ -249,7 +252,7 @@ void RetroFuturaGUI::Window::closeTopPopup()
     closing.reset();
 
     //Destroying the popup's window left no context current
-    glfwMakeContextCurrent(_window);
+    Surface::MakeCurrent(_window);
 }
 
 void RetroFuturaGUI::Window::drawFadingPopups()
@@ -280,7 +283,7 @@ void RetroFuturaGUI::Window::drawFadingPopups()
 
     //Destroying a popup's window left no context current
     if(0 < fadedCount)
-        glfwMakeContextCurrent(_window);
+        Surface::MakeCurrent(_window);
 }
 
 RetroFuturaGUI::Window* RetroFuturaGUI::Window::getTopPopupWindow()
@@ -309,7 +312,7 @@ void RetroFuturaGUI::Window::refuseCloseWhileBlocked()
     if(!IsBlockedByPopup())
         return;
 
-    glfwSetWindowShouldClose(_window, GLFW_FALSE);
+    _window->SetShouldClose(false);
 }
 
 void RetroFuturaGUI::Window::centerOver(const Window* window)
@@ -327,7 +330,7 @@ void RetroFuturaGUI::Window::centerOver(const Window* window)
         over { window->getScreenRect() },
         own { getScreenRect() };
     const glm::ivec2 position { over._Position + (over._Size - own._Size) / 2 };
-    glfwSetWindowPos(_window, position.x, position.y);
+    _window->SetPosition(position.x, position.y);
 }
 
 void RetroFuturaGUI::Window::showInTaskbar(const bool show)
@@ -335,11 +338,7 @@ void RetroFuturaGUI::Window::showInTaskbar(const bool show)
     if(!_window)
         return;
 
-#if defined(TARGET_PLATFORM_LINUX)
-    PlatformBridge::NativeWindow::ShowInTaskbar(glfwGetX11Display(), glfwGetX11Window(_window), show);
-#elif defined(TARGET_PLATFORM_WINDOWS)
-    PlatformBridge::NativeWindow::ShowInTaskbar(glfwGetWin32Window(_window), show);
-#endif
+    _window->ShowInTaskbar(show);
 }
 
 void RetroFuturaGUI::Window::setNativeOwner(const Window* owner)
@@ -353,11 +352,7 @@ void RetroFuturaGUI::Window::setNativeOwner(const Window* owner)
     if(!owner->_window)
         return;
 
-#if defined(TARGET_PLATFORM_LINUX)
-    PlatformBridge::NativeWindow::SetOwner(glfwGetX11Display(), glfwGetX11Window(_window), glfwGetX11Window(owner->_window));
-#elif defined(TARGET_PLATFORM_WINDOWS)
-    PlatformBridge::NativeWindow::SetOwner(glfwGetWin32Window(_window), glfwGetWin32Window(owner->_window));
-#endif
+    _window->SetOwner(owner->_window);
 }
 
 bool RetroFuturaGUI::Window::PushPopup(const Scene& opener, std::unique_ptr<IPopup> popup)

@@ -1,11 +1,12 @@
 #include "SeparatorLine.hpp"
+#include "Surface.hpp"
 #include "IWidget.hpp"
 #include "IncludeHelper.hpp"
 #include "Text.hpp"
 #include <algorithm>
 #include <memory>
 
-RetroFuturaGUI::SeparatorLine::SeparatorLine(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::SeparatorLine::SeparatorLine(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::SeparatorLine;

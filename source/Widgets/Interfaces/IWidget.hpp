@@ -41,7 +41,7 @@ namespace RetroFuturaGUI
 
     public:
         /// @brief Constructs a widget with the given name, under the given parent widget/window.
-        IWidget(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        IWidget(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         IWidget() = delete;
         virtual ~IWidget();
 
@@ -211,8 +211,8 @@ namespace RetroFuturaGUI
         /// @brief Returns the widget's type ID
         WidgetTypeID GetWidgetTypeID() const;
 
-        /// @brief Returns the GLFW window that owns this widget
-        GLFWwindow* GetParentWindow() const;
+        /// @brief Returns the surface of the window that owns this widget
+        Surface* GetParentWindow() const;
 
         /// @brief Enables or disables the widget, switching it to that state's colors, and emits OnEnable or OnDisable if emitSignal is set.
         ///        In a scene disabled by Scene::SetEnabled the widget stays disabled, and takes this state once the scene is enabled
@@ -282,7 +282,7 @@ namespace RetroFuturaGUI
         std::vector<IWidgetDecoration*> _styledSubParts {}; //the parts inside the widget its flavors style, given by useSubPartFlavors.
         std::vector<WidgetText*> _styledSubTexts {};
         std::vector<IStyledPart*> _styledOtherParts {}; //icons, the caret, the selection, item texts.
-        GLFWwindow* _parentWindow { nullptr };
+        Surface* _parentWindow { nullptr };
         IHierarchyNode* _parentWidget { nullptr };
         WidgetTypeID 
             _parentWidgetTypeID { WidgetTypeID::None },

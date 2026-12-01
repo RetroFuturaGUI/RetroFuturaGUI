@@ -1,4 +1,5 @@
 import os
+import sys
 from enum import Enum, IntFlag
 from ctypes import CDLL, c_char_p, c_int32, c_uint, c_uint32, c_bool, c_float, POINTER, CFUNCTYPE
 
@@ -8,7 +9,7 @@ Callback = CFUNCTYPE(None) # basically a void(*)(), just what widget signals cal
 PathsCallback = CFUNCTYPE(None, POINTER(c_char_p), c_uint)
 DismissCallback = CFUNCTYPE(None)
 
-# Widgets are named by their full path, as the library finds them: "MainWindow/MainScene/RootLasagna/TestButton". A path no
+# Widgets are named by their full path, as the library finds them: "MainWindow/MainScene/RootContainer/TestButton". A path no
 # widget has does nothing. Colors, gradients, images and text reach a widget's main background, border and text. Signals
 # reach Buttons, Labels and TextBoxes
 class RetroFuturaGuiBinding:
@@ -77,11 +78,25 @@ class RetroFuturaGuiBinding:
 
     def LoadDll(self):
         try:
-            self.RetroFuturaGuiDLL = CDLL("./DemoAppNative.dll")
+            self.RetroFuturaGuiDLL = CDLL(self._libraryFile())
             #print("DLL loaded successfully.")
         except Exception as e:
             print(f"Error loading DLL: {e}")
             exit(1)
+
+    # The app's library as each system names it. Android loaded it already as the app started, and finds it by its name
+    @staticmethod
+    def _libraryFile():
+        if sys.platform == "win32":
+            return "./DemoAppNative.dll"
+
+        if sys.platform == "darwin":
+            return "./libDemoAppNative.dylib"
+
+        if sys.platform == "android":
+            return "libDemoAppNative.so"
+
+        return "./libDemoAppNative.so"
 
     def SetDllWorkingDirectory(self):
         self.RetroFuturaGuiDLL.SetWorkingDirectory.argtypes = [c_char_p]

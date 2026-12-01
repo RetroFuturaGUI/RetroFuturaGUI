@@ -1,10 +1,10 @@
 #include "MenuBar.hpp"
+#include "Surface.hpp"
 #include "Window.hpp"
 #include "PlatformBridge.hpp"
 
-#include "GlfwNative.hpp"
 
-RetroFuturaGUI::MenuBar::MenuBar(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::MenuBar::MenuBar(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::MenuBar;
@@ -296,8 +296,8 @@ void RetroFuturaGUI::MenuBar::updateWindowDrag(const MouseState& mouse)
         return;
 
     i32 windowX { 0 }, windowY { 0 };
-    glfwGetWindowPos(_parentWindow, &windowX, &windowY);
-    glfwSetWindowPos(_parentWindow, windowX + slip.x, windowY + slip.y);
+    _parentWindow->GetPosition(windowX, windowY);
+    _parentWindow->SetPosition(windowX + slip.x, windowY + slip.y);
 }
 
 bool RetroFuturaGUI::MenuBar::isPointInsideDragCell(const glm::vec2& point) const
@@ -358,7 +358,7 @@ bool RetroFuturaGUI::MenuBar::isPointInsideUndockCell(const glm::vec2& point) co
 
 void RetroFuturaGUI::MenuBar::undockParentWindow() const
 {
-    Window* window { Window::FromGlfwWindow(_parentWindow) };
+    Window* window { Window::FromSurface(_parentWindow) };
 
     if(!window)
         return;
@@ -368,7 +368,7 @@ void RetroFuturaGUI::MenuBar::undockParentWindow() const
 
 void RetroFuturaGUI::MenuBar::syncUndockCells()
 {
-    Window* window { Window::FromGlfwWindow(_parentWindow) };
+    Window* window { Window::FromSurface(_parentWindow) };
 
     if(!window)
         return;
@@ -410,7 +410,7 @@ bool RetroFuturaGUI::MenuBar::isItemDisabled(const uSize index) const
 
 void RetroFuturaGUI::MenuBar::beginParentWindowDrag() const
 {
-    Window* window { Window::FromGlfwWindow(_parentWindow) };
+    Window* window { Window::FromSurface(_parentWindow) };
 
     if(!window)
         return;
@@ -420,7 +420,7 @@ void RetroFuturaGUI::MenuBar::beginParentWindowDrag() const
 
 void RetroFuturaGUI::MenuBar::endParentWindowDrag() const
 {
-    Window* window { Window::FromGlfwWindow(_parentWindow) };
+    Window* window { Window::FromSurface(_parentWindow) };
 
     if(!window)
         return;

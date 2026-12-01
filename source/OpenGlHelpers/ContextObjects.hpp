@@ -20,11 +20,11 @@ namespace RetroFuturaGUI
 
         /// @brief Deletes what objects destroyed while another context was current left behind for the given context. Does
         ///        nothing unless that context is the current one. Window::Draw calls it right after making its context current.
-        static void DeletePending(GLFWwindow* context);
+        static void DeletePending(Surface* context);
 
         /// @brief Drops every name of a context that is gone, since they died with it. ~Window calls it once its native window
-        ///        is destroyed, so a later window that GLFW gives the same address never finds them.
-        static void ForgetContext(GLFWwindow* context);
+        ///        is destroyed, so a later window that gets the same address never finds them.
+        static void ForgetContext(Surface* context);
 
     protected:
         enum class Kind : u32
@@ -55,10 +55,10 @@ namespace RetroFuturaGUI
 
         /// @brief The names each context holds, by object. Never freed, so an object destroyed late in shutdown can still take
         ///        itself off.
-        static std::unordered_map<GLFWwindow*, std::unordered_map<const ContextObject*, u32>>& getNames();
+        static std::unordered_map<Surface*, std::unordered_map<const ContextObject*, u32>>& getNames();
 
         /// @brief Names of destroyed objects, by the context that has to be current to delete them. Never freed, like getNames().
-        static std::unordered_map<GLFWwindow*, std::vector<PendingName>>& getPendingNames();
+        static std::unordered_map<Surface*, std::vector<PendingName>>& getPendingNames();
 
         static u32 create(const Kind kind);
         static void destroy(const Kind kind, const u32 name);

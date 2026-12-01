@@ -1,4 +1,5 @@
 #include "Window.hpp"
+#include "Surface.hpp"
 #include "WindowTab.hpp"
 #include "ScissorClip.hpp"
 #include "PlatformBridge.hpp"
@@ -39,7 +40,7 @@ bool RetroFuturaGUI::Window::enterTab(WindowTab* tab)
     Undock(); //Leaves its docking group, or the tab it was in, and lets go of the windows docked to it
 
     if(isMinimizedOrMaximized())
-        glfwRestoreWindow(_window);
+        _window->Restore();
 
     if(_dockSnap._Tab && isRegisteredWindowTab(_dockSnap._Tab))
         _dockSnap._Tab->hideDropPreview(); //A drag in progress ends here, since the window no longer moves on its own
@@ -49,10 +50,10 @@ bool RetroFuturaGUI::Window::enterTab(WindowTab* tab)
     _dockSnap = {};
     hideDockPreview();
 
-    glfwGetWindowSize(_window, &_untabbedSize.x, &_untabbedSize.y);
+    _window->GetSize(_untabbedSize.x, _untabbedSize.y);
     _tabHost = tab;
     _showAfterDraw = false;
-    glfwHideWindow(_window);
+    _window->Hide();
     UpdateLayout(); //the scenes hidden in a tab give their strips back
     markLayoutChanged();
     return true;
@@ -70,8 +71,8 @@ void RetroFuturaGUI::Window::leaveTab(const glm::ivec2& position)
         return;
 
     const glm::ivec2 size { 0 < _untabbedSize.x && 0 < _untabbedSize.y ? _untabbedSize : glm::ivec2(_width, _height) };
-    glfwSetWindowSize(_window, size.x, size.y);
-    glfwSetWindowPos(_window, position.x, position.y);
+    _window->SetSize(size.x, size.y);
+    _window->SetPosition(position.x, position.y);
 
     //Shows once it has drawn a frame of its own, so it never shows the picture its native window held before it went into the
     //tab. Its own context's viewport is still the one from back then too, so the next frame sets it again.
@@ -193,14 +194,14 @@ void RetroFuturaGUI::Window::resetTurnedContentDepth()
     glGetBooleanv(GL_COLOR_WRITEMASK, colorMask);
     glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
     glDepthFunc(GL_ALWAYS);
-    glDepthRange(1.0, 1.0);
+    rfgDepthRange(1.0f, 1.0f);
 
     {
         const Shader::OpacityScope opaque { 1.0f, Shader::FrameComposition::Instead };
         _turnedDepthReset->Draw();
     }
 
-    glDepthRange(depthRange[0], depthRange[1]);
+    rfgDepthRange(depthRange[0], depthRange[1]);
     glDepthFunc(static_cast<GLenum>(depthFunction));
     glColorMask(colorMask[0], colorMask[1], colorMask[2], colorMask[3]);
 }
@@ -282,7 +283,7 @@ glm::vec2 RetroFuturaGUI::Window::screenToWindowPoint(const glm::ivec2& screenPo
     glm::ivec2 windowPosition { 0 };
 
     if(_window)
-        glfwGetWindowPos(_window, &windowPosition.x, &windowPosition.y);
+        _window->GetPosition(windowPosition.x, windowPosition.y);
 
     const glm::ivec2 local { screenPoint - windowPosition };
     return glm::vec2(static_cast<f32>(local.x), resolution.y - static_cast<f32>(local.y));
@@ -299,14 +300,14 @@ glm::ivec2 RetroFuturaGUI::Window::windowPointToScreen(const glm::vec2& windowPo
     glm::ivec2 windowPosition { 0 };
 
     if(_window)
-        glfwGetWindowPos(_window, &windowPosition.x, &windowPosition.y);
+        _window->GetPosition(windowPosition.x, windowPosition.y);
 
     return windowPosition + glm::ivec2(static_cast<i32>(std::lround(windowPoint.x)), static_cast<i32>(std::lround(resolution.y - windowPoint.y)));
 }
 
-bool RetroFuturaGUI::Window::readTurnedTabPointer(GLFWwindow* glfwWindow, PointerState& pointer)
+bool RetroFuturaGUI::Window::readTurnedTabPointer(Surface* surface, PointerState& pointer)
 {
-    const Window* window { FromGlfwWindow(glfwWindow) };
+    const Window* window { FromSurface(surface) };
 
     if(!window)
         return false;
@@ -333,7 +334,7 @@ bool RetroFuturaGUI::Window::readTurnedTabPointer(GLFWwindow* glfwWindow, Pointe
         return true;
 
     glm::ivec2 readerPosition { 0 };
-    glfwGetWindowPos(reader->_window, &readerPosition.x, &readerPosition.y);
+    reader->_window->GetPosition(readerPosition.x, readerPosition.y);
     pointer._WindowPosition = window->screenToWindowPoint(readerPosition + glm::ivec2(cursorX, cursorY));
     return true;
 }
@@ -380,8 +381,8 @@ void RetroFuturaGUI::Window::followCursor()
     i32
         windowX { 0 },
         windowY { 0 };
-    glfwGetWindowPos(_window, &windowX, &windowY);
-    glfwSetWindowPos(_window, windowX + slip.x, windowY + slip.y);
+    _window->GetPosition(windowX, windowY);
+    _window->SetPosition(windowX + slip.x, windowY + slip.y);
 }
 
 RetroFuturaGUI::Window* RetroFuturaGUI::Window::getTabHostWindow() const

@@ -1,6 +1,7 @@
 #include "TextBox.hpp"
+#include "Surface.hpp"
 
-RetroFuturaGUI::TextBox::TextBox(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::TextBox::TextBox(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
    : ITextBox(name, projection, parentWidget, parentWidgetTypeID, parentWindow, TextLines::Single)
 {
     _widgetTypeID = WidgetTypeID::TextBox;

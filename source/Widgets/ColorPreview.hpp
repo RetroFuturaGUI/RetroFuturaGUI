@@ -19,7 +19,7 @@ namespace RetroFuturaGUI
         };
 
         ColorPreview() = delete;
-        ColorPreview(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        ColorPreview(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         ~ColorPreview() = default;
         ColorPreview(const ColorPreview&) = delete;
         ColorPreview(ColorPreview&&) = delete;

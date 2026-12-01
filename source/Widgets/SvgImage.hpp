@@ -21,7 +21,7 @@ namespace RetroFuturaGUI
     {
     public:
         /// @brief Constructs an SvgImage widget that shows the SVG at SvgImagePath, drawn as drawMode says.
-        SvgImage(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, std::string_view SvgImagePath, const SvgDrawMode drawMode = SvgDrawMode::Raster);
+        SvgImage(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow, std::string_view SvgImagePath, const SvgDrawMode drawMode = SvgDrawMode::Raster);
         SvgImage() = delete;
         SvgImage(const SvgImage&) = delete;
         SvgImage(SvgImage&&) = delete;

@@ -66,6 +66,6 @@ namespace RetroFuturaGUI
         AVRational _timeBase { .num = 0, .den = 1 };
         i32 _streamIndex { -1 };
         std::thread _thread;
-        uSize _threadCount { 0 };
+        [[maybe_unused]] uSize _threadCount { 0 };
     };
 }

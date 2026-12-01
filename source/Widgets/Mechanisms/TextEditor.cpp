@@ -1,4 +1,5 @@
 #include "TextEditor.hpp"
+#include "Surface.hpp"
 #include "PlatformBridge.hpp"
 #include "DoubleEncodedString.hpp"
 #include "Window.hpp"
@@ -6,14 +7,13 @@
 #include <algorithm>
 #include <utility>
 
-#include "GlfwNative.hpp"
 
 RetroFuturaGUI::TextEditor::~TextEditor()
 {
     ReleaseKeyboardFocus();
 }
 
-RetroFuturaGUI::TextEditor::TextEditor(Projection* projection, GLFWwindow* parentWindow, const TextLines lines, const OverwriteCaret overwriteCaret, TextEditorHooks hooks)
+RetroFuturaGUI::TextEditor::TextEditor(Projection* projection, Surface* parentWindow, const TextLines lines, const OverwriteCaret overwriteCaret, TextEditorHooks hooks)
     : _parentWindow(parentWindow), _lines(lines), _overwriteCaret(overwriteCaret), _hooks(std::move(hooks)), _caret(projection), _selectedArea(projection)
 {
     _caret.SetSize(glm::vec2(_caretThickness, 0.0f)); //updateCaretPosition sets caret size by text size
@@ -166,12 +166,12 @@ void RetroFuturaGUI::TextEditor::TakeKeyboardFocus()
     //Keys arrive at the window that has the focus, which is the host's while this window sits in a tab, the view's for a box
     //clicked through an EnvironmentView
     _keyboardWindow = EnvironmentView::redirectWindow(_parentWindow);
-#if defined(TARGET_PLATFORM_LINUX)
-    PlatformBridge::Input::SetActiveDisplay(glfwGetX11Display());
-    PlatformBridge::Input::SetActiveWindow(glfwGetX11Window(Window::KeyboardWindowOf(_keyboardWindow)));
-#elif defined(TARGET_PLATFORM_WINDOWS)
-    PlatformBridge::Input::SetActiveWindow(glfwGetWin32Window(Window::KeyboardWindowOf(_keyboardWindow)));
-#endif
+    const Surface* keyboardWindow { Window::KeyboardWindowOf(_keyboardWindow) };
+
+    if(!keyboardWindow)
+        return;
+
+    keyboardWindow->TakeKeyboardInput();
 }
 
 void RetroFuturaGUI::TextEditor::ReleaseKeyboardFocus()
@@ -189,16 +189,13 @@ bool RetroFuturaGUI::TextEditor::HasKeyboardFocus() const
     if(this != _keyboardFocus)
         return false;
 
-    const uint64_t activeWindowId { PlatformBridge::Input::GetActiveWindowID() };
-
     //The window keys arrive at, which is the host's while this window sits in a tab
-#if defined(TARGET_PLATFORM_LINUX)
-    return activeWindowId == static_cast<uint64_t>(glfwGetX11Window(Window::KeyboardWindowOf(_keyboardWindow)));
-#elif defined(TARGET_PLATFORM_WINDOWS)
-    return activeWindowId == reinterpret_cast<uint64_t>(glfwGetWin32Window(Window::KeyboardWindowOf(_keyboardWindow)));
-#else
-    return false;
-#endif
+    const Surface* keyboardWindow { Window::KeyboardWindowOf(_keyboardWindow) };
+
+    if(!keyboardWindow)
+        return false;
+
+    return PlatformBridge::Input::GetActiveWindowID() == keyboardWindow->GetNativeId();
 }
 
 void RetroFuturaGUI::TextEditor::resetCaretBlink()
@@ -865,6 +862,59 @@ void RetroFuturaGUI::TextEditor::updateCaretBlink()
 
 void RetroFuturaGUI::TextEditor::updateCaretPosition()
 {
+    //Only a caret in use pulls the text after it. A text set while nobody edits it shows from its start
+    if(_editingEnabled)
+        keepCaretLineVisible();
+
+    placeCaret(_editingEnabled);
+}
+
+void RetroFuturaGUI::TextEditor::keepCaretLineVisible()
+{
+    if(TextLines::Multiple != _lines)
+        return;
+
+    Text* text { getActiveText() };
+
+    if(!text)
+        return;
+
+    const TextEditArea area { getTextArea() };
+    const f32
+        fullHeight { getCaretHeight() },
+        lineScroll { text->GetLineScrollOffset() };
+    const glm::vec3 caretPosition { text->GetBoundaryPosition(_caretPosition, fullHeight) };
+
+    if(TextFlow::Horizontal == text->GetTextFlow())
+    {
+        const f32
+            top { caretPosition.y + fullHeight * 0.5f },
+            bottom { caretPosition.y - fullHeight * 0.5f };
+
+        if(top > area._Top) //above the box: scroll back toward the first line
+            text->SetLineScrollOffset(lineScroll - (top - area._Top));
+        else if(bottom < area._Bottom)
+            text->SetLineScrollOffset(lineScroll + (area._Bottom - bottom));
+
+        return;
+    }
+
+    //In columns the caret lies across its column, as wide as a line. Scrolling on moves the text right when the later
+    //columns lie to the left, and left otherwise
+    const f32
+        halfLine { text->GetLineHeight() * 0.5f },
+        left { caretPosition.x - halfLine },
+        right { caretPosition.x + halfLine },
+        direction { TextFlow::VerticalRightToLeft == text->GetTextFlow() ? 1.0f : -1.0f };
+
+    if(left < area._Left)
+        text->SetLineScrollOffset(lineScroll + direction * (area._Left - left));
+    else if(right > area._Right)
+        text->SetLineScrollOffset(lineScroll - direction * (right - area._Right));
+}
+
+void RetroFuturaGUI::TextEditor::placeCaret(const bool scrollToCaret)
+{
     Text* text { getActiveText() };
 
     if(!text)
@@ -895,7 +945,12 @@ void RetroFuturaGUI::TextEditor::updateCaretPosition()
         return;
     }
 
-    caretPosition.x = keepCaretVisible(caretPosition.x, _caretThickness * 0.5f);
+    //Scrolled away by hand, the caret may lie outside the text area along its line, and hides until the text scrolls back
+    const f32 halfThickness { _caretThickness * 0.5f };
+    const bool isAlongLineInView { scrollToCaret || ClampToTextBounds(caretPosition.x, halfThickness) == caretPosition.x };
+
+    if(scrollToCaret)
+        caretPosition.x = keepCaretVisible(caretPosition.x, halfThickness);
 
     if(_isOverwriting)
     {
@@ -909,7 +964,7 @@ void RetroFuturaGUI::TextEditor::updateCaretPosition()
         clippedBottomY { clampToTextBoundsY(caretPosition.y - fullHeight * 0.5f) },
         clippedHeight { clippedTopY - clippedBottomY };
 
-    _isCaretInView = 0.0f < clippedHeight; //false while the caret's line is outside the text area
+    _isCaretInView = isAlongLineInView && 0.0f < clippedHeight; //false while the caret's line is outside the text area
     caretPosition.y = clippedBottomY + clippedHeight * 0.5f;
     _caret.MoveTo(caretPosition, glm::vec2(_caretThickness, clippedHeight));
     resetCaretBlink();
@@ -1176,6 +1231,17 @@ void RetroFuturaGUI::TextEditor::FollowText()
     updateCaretPosition();
 
     //Only a selection shown: the marks of one dropped (by an arrow key, say) stay, and would show it again
+    if(!_isSelected)
+        return;
+
+    updateSelectedArea();
+}
+
+void RetroFuturaGUI::TextEditor::FollowScroll()
+{
+    placeCaret(false);
+
+    //Only a selection shown. The marks of one dropped (by an arrow key, say) stay, and would show it again
     if(!_isSelected)
         return;
 

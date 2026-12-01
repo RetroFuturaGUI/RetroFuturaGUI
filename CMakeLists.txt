@@ -65,6 +65,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Tooltip.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/ContextObjects.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/TextureSizes.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/Projection.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/ScissorClip.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/SvgTexture.cpp"
@@ -221,7 +222,52 @@ if(DEFINED RETROFUTURAGUI_GENERATED_DIR)
     list(APPEND RetroFuturaGuiSources ${RetroFuturaGuiGeneratedSources})
 endif()
 
+# The two axes a platform differs on. A header stays where it is and its shared .cpp next to it; what differs per platform
+# lies in a folder next to them named after the variant, and every .cpp in such a folder anywhere under source/ is compiled
+# for the variant chosen here:
+# - RFG_WINDOW_MODEL: MultiWindow (desktop: native windows through GLFW) or SingleScreen (Android: the one screen, through EGL)
+# - RFG_RENDERER: OpenGL (desktop GL 3.3 core, loaded through glad) or OpenGL_ES (GLES 3.0)
+string(TOLOWER "${TARGETPLATFORM}" TARGETPLATFORM_LOWER)
+
+if(NOT DEFINED RFG_WINDOW_MODEL)
+    if(TARGETPLATFORM_LOWER MATCHES "android")
+        set(RFG_WINDOW_MODEL "SingleScreen")
+    else()
+        set(RFG_WINDOW_MODEL "MultiWindow")
+    endif()
+endif()
+
+if(NOT DEFINED RFG_RENDERER)
+    if(TARGETPLATFORM_LOWER MATCHES "android")
+        set(RFG_RENDERER "OpenGL_ES")
+    else()
+        set(RFG_RENDERER "OpenGL")
+    endif()
+endif()
+
+message(STATUS "RetroFuturaGUI window model: ${RFG_WINDOW_MODEL}, renderer: ${RFG_RENDERER}")
+
+file(GLOB_RECURSE RetroFuturaGuiVariantSources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/source/*.cpp")
+list(FILTER RetroFuturaGuiVariantSources INCLUDE REGEX "/(${RFG_WINDOW_MODEL}|${RFG_RENDERER})/[^/]+\\.cpp$")
+list(APPEND RetroFuturaGuiSources ${RetroFuturaGuiVariantSources})
+
 add_library("RetroFuturaGUI" STATIC "${RetroFuturaGuiSources}")
+
+if(RFG_WINDOW_MODEL STREQUAL "MultiWindow")
+    target_compile_definitions("RetroFuturaGUI" PUBLIC RFG_MULTI_WINDOW)
+elseif(RFG_WINDOW_MODEL STREQUAL "SingleScreen")
+    target_compile_definitions("RetroFuturaGUI" PUBLIC RFG_SINGLE_SCREEN)
+else()
+    message(FATAL_ERROR "RFG_WINDOW_MODEL is ${RFG_WINDOW_MODEL}: MultiWindow or SingleScreen")
+endif()
+
+if(RFG_RENDERER STREQUAL "OpenGL")
+    target_compile_definitions("RetroFuturaGUI" PUBLIC RFG_RENDERER_OPENGL)
+elseif(RFG_RENDERER STREQUAL "OpenGL_ES")
+    target_compile_definitions("RetroFuturaGUI" PUBLIC RFG_RENDERER_OPENGL_ES)
+else()
+    message(FATAL_ERROR "RFG_RENDERER is ${RFG_RENDERER}: OpenGL or OpenGL_ES")
+endif()
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/PlatformBridge")
 
 if(DEFINED RETROFUTURAGUI_GENERATED_DIR)
@@ -252,30 +298,43 @@ target_include_directories("RetroFuturaGUI" PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/Dialog/FileExplorer"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Prefabs"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/${RFG_RENDERER}"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Svg"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture"
 )
 
-# Check for OpenGL installation
-find_package(OpenGL REQUIRED)
-if(OpenGL_FOUND)
-    message(STATUS "OpenGL is installed and available for ${TARGETPLATFORM}")
-else()
-    message(FATAL_ERROR "OpenGL is not installed or not found. Please install OpenGL development libraries.")
-endif()
-
 if(TARGETPLATFORM STREQUAL "x64-osx")
     message(FATAL_ERROR "macOS not yet supported")
 endif()
 
-# Check for GLFW installation
-find_package(glfw3 CONFIG REQUIRED)
-if(glfw3_FOUND)
-    message(STATUS "GLFW is installed and found")
-else()
-    message(FATAL_ERROR "GLFW is not found. Please install GLFW via VCPKG.")
+# Desktop GL and its loader, for the OpenGL renderer
+if(RFG_RENDERER STREQUAL "OpenGL")
+    find_package(OpenGL REQUIRED)
+    find_package(glad CONFIG REQUIRED)
+    target_link_libraries("RetroFuturaGUI" PUBLIC OpenGL::GL glad::glad)
+endif()
+
+# GLFW opens the native windows of the MultiWindow model
+if(RFG_WINDOW_MODEL STREQUAL "MultiWindow")
+    find_package(glfw3 CONFIG REQUIRED)
+    target_link_libraries("RetroFuturaGUI" PRIVATE glfw)
+endif()
+
+# GLES 3 from the system, for the OpenGL_ES renderer
+if(RFG_RENDERER STREQUAL "OpenGL_ES")
+    target_link_libraries("RetroFuturaGUI" PUBLIC GLESv3)
+endif()
+
+# Android: the NDK's glue between NativeActivity and android_main (SingleScreen/AndroidMain.cpp), EGL for the screen. Nothing
+# in the app names android_main or the glue's ANativeActivity_onCreate, which the system calls, so the linker is told to keep both
+if(ANDROID)
+    add_library("RetroFuturaGuiAndroidGlue" STATIC "${ANDROID_NDK}/sources/android/native_app_glue/android_native_app_glue.c")
+    target_include_directories("RetroFuturaGuiAndroidGlue" PUBLIC "${ANDROID_NDK}/sources/android/native_app_glue")
+    target_compile_options("RetroFuturaGuiAndroidGlue" PRIVATE -w) #the NDK's code, not held to the project's warnings
+    target_link_libraries("RetroFuturaGUI" PUBLIC "RetroFuturaGuiAndroidGlue" EGL android log)
+    target_link_options("RetroFuturaGUI" INTERFACE "-Wl,--undefined=ANativeActivity_onCreate" "-Wl,--undefined=android_main")
 endif()
 
 # Check for gml installation
@@ -284,22 +343,6 @@ if(glm_FOUND)
     message(STATUS "glm is installed and found")
 else()
     message(FATAL_ERROR "glm is not found. Please install glm via VCPKG.")
-endif()
-
-# Check for GLEW installation
-find_package(GLEW CONFIG REQUIRED)
-if(GLEW_FOUND)
-    message(STATUS "GLEW is installed and found")
-else()
-    message(FATAL_ERROR "GLEW is not found. Please install GLEW via VCPKG.")
-endif()
-
-# Check for glad installation
-find_package(glad CONFIG REQUIRED)
-if(TARGET glad::glad)
-    message(STATUS "glad is installed and found")
-else()
-    message(FATAL_ERROR "glad is not found. Please install glad via VCPKG.")
 endif()
 
 # Check for Freetype installation
@@ -381,14 +424,10 @@ target_link_directories("RetroFuturaGUI" PUBLIC ${FFMPEG_LIBRARY_DIRS})
 target_include_directories("RetroFuturaGUI" PUBLIC ${MINIAUDIO_INCLUDE_DIRS})
 
 target_link_libraries("RetroFuturaGUI" PUBLIC
-    OpenGL::GL 
-    glfw
     Freetype::Freetype
     harfbuzz::harfbuzz
     SheenBidi::SheenBidi
     glm::glm-header-only
-    GLEW::GLEW
-    glad::glad
     assimp::assimp
     lunasvg::lunasvg
     ${FFMPEG_LIBRARIES}
@@ -398,13 +437,13 @@ target_link_libraries("RetroFuturaGUI" PUBLIC
 # Only SvgMeshBuilder.cpp includes their headers.
 target_link_libraries("RetroFuturaGUI" PRIVATE Clipper2::Clipper2 earcut_hpp::earcut_hpp)
 
-string(TOLOWER "${TARGETPLATFORM}" TARGETPLATFORM_LOWER)
-
 if(TARGETPLATFORM_LOWER STREQUAL "x64-linux")
     target_compile_definitions("RetroFuturaGUI" PUBLIC TARGET_PLATFORM_LINUX)
 elseif(TARGETPLATFORM_LOWER STREQUAL "x64-windows")
     #NOMINMAX: windows.h, which PlatformBridge's headers bring along, would otherwise define min and max as macros
     target_compile_definitions("RetroFuturaGUI" PUBLIC TARGET_PLATFORM_WINDOWS NOMINMAX)
+elseif(ANDROID)
+    target_compile_definitions("RetroFuturaGUI" PUBLIC TARGET_PLATFORM_ANDROID)
 endif()
 
 # Decode royalty-free codecs only (DecodingPolicy.hpp's FreeCodecs): on by default, for a build that may ship commercially.
@@ -446,7 +485,7 @@ if(RETROFUTURAGUI_FUZZING)
     # annotated for it on this side.
     target_compile_definitions("RetroFuturaGUI" PUBLIC _DISABLE_VECTOR_ANNOTATION _DISABLE_STRING_ANNOTATION)
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/tools/fuzz")
-else()
+elseif(NOT ANDROID)
     # The decoder helper: the file explorer's previews and thumbnails are decoded in a process of their own (IsolatedDecoder),
     # so a malicious or broken file takes only the helper down. Built into the top build folder, beside the program and
     # library that use RetroFuturaGUI, where IsolatedDecoder looks for it.

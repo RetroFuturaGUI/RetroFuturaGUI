@@ -1,13 +1,13 @@
 #include "RadioButton.hpp"
+#include "Surface.hpp"
 #include "RadioButtonGroup.hpp"
 #include "IncludeHelper.hpp"
 #include "PlatformBridge.hpp"
 #include <memory>
 #include <string>
 
-#include "GlfwNative.hpp"
 
-RetroFuturaGUI::RadioButton::RadioButton(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, RadioButtonGroup* parentGroup)
+RetroFuturaGUI::RadioButton::RadioButton(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow, RadioButtonGroup* parentGroup)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow),
       _label(std::string(name) + "Label", projection, parentWidget, parentWidgetTypeID, parentWindow)
 {

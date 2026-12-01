@@ -1,9 +1,10 @@
 #include "Lasagna.hpp"
+#include "Surface.hpp"
 #include <algorithm>
 #include <optional>
 #include <utility>
 
-RetroFuturaGUI::Lasagna::Lasagna(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, const AxisDefinition& axisDefinition)
+RetroFuturaGUI::Lasagna::Lasagna(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow, const AxisDefinition& axisDefinition)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow), _axisDefinition(axisDefinition)
 {
     _widgetTypeID = WidgetTypeID::Lasagna;

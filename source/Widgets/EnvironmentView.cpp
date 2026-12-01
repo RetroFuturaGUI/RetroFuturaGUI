@@ -1,11 +1,13 @@
 #include "EnvironmentView.hpp"
+#include "TextureSizes.hpp"
+#include "Surface.hpp"
 #include "Shader.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 #include <algorithm>
 #include <array>
 #include <cmath>
 
-RetroFuturaGUI::EnvironmentView::EnvironmentView(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::EnvironmentView::EnvironmentView(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::EnvironmentView;
@@ -69,7 +71,8 @@ glm::i32vec2 RetroFuturaGUI::EnvironmentView::getPictureSize() const
     const glm::vec2
         halfSize { glm::vec2(_size) * 0.5f },
         resolution { _projection.GetResolution() };
-    const glm::i32vec2 laidOutSize { std::max(1L, std::lround(_size.x)), std::max(1L, std::lround(_size.y)) };
+    const f32 contentScale { Surface::GetCurrentContentScale() }; //in the framebuffer's pixels, more of them on a dense screen
+    const glm::i32vec2 laidOutSize { std::max(1L, std::lround(_size.x * contentScale)), std::max(1L, std::lround(_size.y * contentScale)) };
     std::array<glm::vec2, 4> corners {};
     const std::array<glm::vec2, 4> offsets { glm::vec2(-1.0f, -1.0f), glm::vec2(1.0f, -1.0f), glm::vec2(1.0f, 1.0f), glm::vec2(-1.0f, 1.0f) };
 
@@ -85,8 +88,8 @@ glm::i32vec2 RetroFuturaGUI::EnvironmentView::getPictureSize() const
 
     //As many pixels along each side as it spans at its longer edge, so nothing that shows is magnified
     const f32
-        width { std::max(glm::distance(corners[0], corners[1]), glm::distance(corners[3], corners[2])) },
-        height { std::max(glm::distance(corners[0], corners[3]), glm::distance(corners[1], corners[2])) };
+        width { std::max(glm::distance(corners[0], corners[1]), glm::distance(corners[3], corners[2])) * contentScale },
+        height { std::max(glm::distance(corners[0], corners[3]), glm::distance(corners[1], corners[2])) * contentScale };
     const i32 maxSide { getMaxPictureSide() };
     return glm::i32vec2(std::clamp(static_cast<i32>(std::lround(width)), 1, maxSide), std::clamp(static_cast<i32>(std::lround(height)), 1, maxSide));
 }
@@ -263,7 +266,7 @@ void RetroFuturaGUI::EnvironmentView::sizePicture(const glm::i32vec2& pixelSize)
 
     _pictureSize = pixelSize;
     glBindTexture(GL_TEXTURE_2D, _pictureTexture);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, pixelSize.x, pixelSize.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    TextureSizes::Upload(GL_RGBA8, pixelSize.x, pixelSize.y, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
     glBindTexture(GL_TEXTURE_2D, 0);
     glBindRenderbuffer(GL_RENDERBUFFER, _depthBuffer);
     glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, pixelSize.x, pixelSize.y);
@@ -294,7 +297,7 @@ const std::optional<RetroFuturaGUI::EnvironmentView::ViewPointer>& RetroFuturaGU
     return _viewPointer;
 }
 
-GLFWwindow* RetroFuturaGUI::EnvironmentView::redirectWindow(GLFWwindow* window)
+RetroFuturaGUI::Surface* RetroFuturaGUI::EnvironmentView::redirectWindow(Surface* window)
 {
     if(!_viewPointer || !_viewPointer->_World)
         return window;

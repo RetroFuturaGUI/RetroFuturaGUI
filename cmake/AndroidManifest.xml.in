@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by rfg_add_apk (AndroidPackage.cmake) from the project's name, identifier and version. A purely native app:
+     no Java code, NativeActivity loads lib@RFG_APK_LIBRARY@.so, whose android_main RetroFuturaGUI defines -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="@RFG_APK_IDENTIFIER@"
+          android:versionCode="@RFG_APK_VERSION_CODE@"
+          android:versionName="@RFG_APK_VERSION@">
+
+    <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+
+    <!-- The user's media, which the FileExplorer opens once the user allowed it (FileSystem::RequestSharedStorageAccess): one
+         permission per kind from Android 13, all of shared storage before -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+
+    <application android:label="@RFG_APK_LABEL@" android:hasCode="false">
+        <!-- The app turns and resizes itself (the window just changes size), so Android never restarts it for that -->
+        <activity android:name="android.app.NativeActivity"
+                  android:exported="true"
+                  android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|density|uiMode"
+                  android:screenOrientation="@RFG_APK_ORIENTATION@">
+            <meta-data android:name="android.app.lib_name" android:value="@RFG_APK_LIBRARY@"/>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

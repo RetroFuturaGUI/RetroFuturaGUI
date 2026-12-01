@@ -33,7 +33,7 @@ namespace RetroFuturaGUI
 
         /// @brief Draws the ContextMenu shown this frame in the given window over everything drawn so far. Window::Draw calls it last
         /// @return whether one was drawn, which the window then cuts to its corners
-        static bool DrawShown(GLFWwindow* window);
+        static bool DrawShown(Surface* window);
 
         /// @brief Sets the font of every ContextMenu, those created before this call included. A ContextMenu given its own font with SetFontFamily keeps it
         static void SetDefaultFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight);
@@ -116,7 +116,7 @@ namespace RetroFuturaGUI
         };
 
         /// @brief Builds the rows for a window: theirs is the window the menu shows in, and so is the mouse they read
-        void buildItems(GLFWwindow* window);
+        void buildItems(Surface* window);
 
         /// @brief Adds an item's or a node's row.
         void addEntry(const MenuEntry& entry);
@@ -131,7 +131,7 @@ namespace RetroFuturaGUI
         bool isPointerOverMenu() const;
 
         Projection _hostProjection; //its host window's. Declared before what draws through it
-        GLFWwindow
+        Surface
             * _hostWindow { nullptr }, //where it opened: the widget's window, or an EnvironmentView's seeing the widget
             * _itemsWindow { nullptr }; //the window the rows were built for
         IWidget* _widget { nullptr };
@@ -159,7 +159,7 @@ namespace RetroFuturaGUI
         u32 _appliedDefaultFontVersion { 0 };
 
         //Per window, since every window interacts before any draws: drawn and cleared by DrawShown at the end of its frame
-        inline static std::unordered_map<GLFWwindow*, ContextMenu*> _shownContextMenus {};
+        inline static std::unordered_map<Surface*, ContextMenu*> _shownContextMenus {};
         inline static std::string _defaultFontFamily {};
         inline static f32 _defaultFontSize { FontManager::ToPixels(16.0f, FontSizeUnit::Points) };
         inline static PlatformBridge::Fonts::Slant _defaultFontSlant { PlatformBridge::Fonts::Slant::Roman };

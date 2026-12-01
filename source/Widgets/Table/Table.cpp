@@ -1,4 +1,5 @@
 #include "Table.hpp"
+#include "Surface.hpp"
 #include "ITableWidget.hpp"
 #include "IncludeHelper.hpp"
 #include "PlatformBridge.hpp"
@@ -11,9 +12,8 @@
 #include <chrono>
 #include <memory>
 
-#include "GlfwNative.hpp"
 
-RetroFuturaGUI::Table::Table(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::Table::Table(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow),
       _editor
       {
@@ -493,6 +493,19 @@ void RetroFuturaGUI::Table::scrollByWheel(const PointerState& pointer, const Mou
     if(0.0f != pointer._Wheel.y && 0.0f < maxScroll.y)
     {
         scrollPosition.y -= pointer._Wheel.y * notchDistance.y; //away from the user scrolls up, toward the first row
+        takenParts = takenParts | WheelParts::Vertical;
+    }
+
+    //A finger dragging on a touch screen. The cells follow it, as a ScrollView's content does
+    if(0.0f != pointer._Drag.x && 0.0f < maxScroll.x)
+    {
+        scrollPosition.x -= pointer._Drag.x;
+        takenParts = takenParts | WheelParts::Horizontal;
+    }
+
+    if(0.0f != pointer._Drag.y && 0.0f < maxScroll.y)
+    {
+        scrollPosition.y += pointer._Drag.y; //y runs up, so dragging up shows the rows further down
         takenParts = takenParts | WheelParts::Vertical;
     }
 

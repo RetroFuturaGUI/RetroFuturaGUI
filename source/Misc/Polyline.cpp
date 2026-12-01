@@ -27,8 +27,8 @@ void RetroFuturaGUI::Polyline::SetPoints(std::span<const glm::vec2> points)
         _bufferVertexCount = _vertexCount;
     }
 
-    // GL_LINE_STRIP_ADJACENCY reads a neighbour beyond each end, so the first and last points go in twice - where the neighbour
-    // coincides, Line.gs cuts the end square
+    // Line.vs reads a neighbour beyond each end of a segment, so the first and last points go in twice - where the neighbour
+    // coincides, it cuts the end square
     constexpr GLsizeiptr vertexSize { sizeof(glm::vec2) };
     glBufferSubData(GL_ARRAY_BUFFER, 0, vertexSize, &points.front());
     glBufferSubData(GL_ARRAY_BUFFER, vertexSize, static_cast<GLsizeiptr>(points.size_bytes()), points.data());
@@ -120,12 +120,16 @@ void RetroFuturaGUI::Polyline::drawPass(Shader& shader, const f32 thickness, con
 
     //The fully covered fragments first, then the faded edges into the pixels still free, so where pieces of a turn overlap a
     //faded edge never keeps a full fragment out
+    //One instance per segment, which Line.vs widens into its quad and bevel: the points around each one, four at a time
+    if(4 > _vertexCount)
+        return;
+
     _vertexArray->Bind();
 
     for(const i32 band : { 1, 2 })
     {
         shader.SetUniformInt("uCoverageBand", band);
-        glDrawArrays(GL_LINE_STRIP_ADJACENCY, 0, static_cast<GLsizei>(_vertexCount));
+        glDrawArraysInstanced(GL_TRIANGLES, 0, 9, static_cast<GLsizei>(_vertexCount - 3));
     }
 
     VertexArray::Unbind();
@@ -138,7 +142,13 @@ void RetroFuturaGUI::Polyline::setupMesh()
     _vertexArray = std::make_unique<VertexArray>([vbo = _vbo]()
         {
             glBindBuffer(GL_ARRAY_BUFFER, vbo);
-            glEnableVertexAttribArray(0);
-            glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(glm::vec2), nullptr);
+
+            //The same points four times, a point further each: instance i reads the points i to i + 3
+            for(GLuint point { 0 }; 4 > point; ++point)
+            {
+                glEnableVertexAttribArray(point);
+                glVertexAttribPointer(point, 2, GL_FLOAT, GL_FALSE, sizeof(glm::vec2), reinterpret_cast<const void*>(point * sizeof(glm::vec2)));
+                glVertexAttribDivisor(point, 1);
+            }
         });
 }

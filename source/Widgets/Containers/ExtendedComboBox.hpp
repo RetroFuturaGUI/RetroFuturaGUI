@@ -35,7 +35,7 @@ namespace RetroFuturaGUI
     class ExtendedComboBox final : public IDropDown, public IContainer
     {
     public:
-        ExtendedComboBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        ExtendedComboBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         ExtendedComboBox() = delete;
         ExtendedComboBox(const ExtendedComboBox&) = delete;
         ExtendedComboBox(ExtendedComboBox&&) = delete;

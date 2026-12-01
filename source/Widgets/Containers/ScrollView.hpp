@@ -87,7 +87,7 @@ namespace RetroFuturaGUI
             bool _PendingRemoval { false };
         };
 
-        ScrollView(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        ScrollView(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         ScrollView() = delete;
         ScrollView(const ScrollView&) = delete;
         ScrollView(ScrollView&&) = delete;

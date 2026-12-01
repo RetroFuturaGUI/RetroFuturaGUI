@@ -7,13 +7,13 @@ uniform float uGlowWidth = 0.0; // above 0, the strip is a glow around a line uC
 uniform float uCoreThickness; // the line's own width, in pixels, which a glow surrounds
 uniform int uCoverageBand = 0; // 1: only the fully covered fragments, 2: only the faded ones, 0: both
 
-in float gs_Distance;
-in vec2 gs_Position;
+in float v_Distance;
+in vec2 v_Position;
 flat in vec4
-    gs_PreviousPiece,
-    gs_Piece,
-    gs_NextPiece;
-flat in vec2 gs_HasNeighbours;
+    v_PreviousPiece,
+    v_Piece,
+    v_NextPiece;
+flat in vec2 v_HasNeighbours;
 out vec4 FragColor;
 
 // How far point lies outside the piece of the line from piece.xy to piece.zw, halfWidth to each side (negative inside). A square
@@ -47,13 +47,13 @@ float distanceToLine()
 {
     float
         halfWidth = uCoreThickness * 0.5,
-        distance = distanceToPiece(gs_Position, gs_Piece, halfWidth, 0.0 == gs_HasNeighbours.x, 0.0 == gs_HasNeighbours.y);
+        distance = distanceToPiece(v_Position, v_Piece, halfWidth, 0.0 == v_HasNeighbours.x, 0.0 == v_HasNeighbours.y);
 
-    if (0.0 < gs_HasNeighbours.x)
-        distance = min(distance, distanceToPiece(gs_Position, gs_PreviousPiece, halfWidth, false, false));
+    if (0.0 < v_HasNeighbours.x)
+        distance = min(distance, distanceToPiece(v_Position, v_PreviousPiece, halfWidth, false, false));
 
-    if (0.0 < gs_HasNeighbours.y)
-        distance = min(distance, distanceToPiece(gs_Position, gs_NextPiece, halfWidth, false, false));
+    if (0.0 < v_HasNeighbours.y)
+        distance = min(distance, distanceToPiece(v_Position, v_NextPiece, halfWidth, false, false));
 
     return distance;
 }
@@ -65,7 +65,7 @@ void main()
     // rectangles and text, all around the line, its square ends included
     float coverage = uGlowWidth > 0.0
         ? 1.0 - smoothstep(0.0, uGlowWidth, distanceToLine())
-        : clamp(uLineThickness * 0.5 + 0.5 - abs(gs_Distance), 0.0, 1.0);
+        : clamp(uLineThickness * 0.5 + 0.5 - abs(v_Distance), 0.0, 1.0);
 
     // Nothing to draw, and it mustn't write depth either, or it would hide what is drawn behind it later
     if (coverage <= 0.0)

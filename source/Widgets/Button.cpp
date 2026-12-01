@@ -1,13 +1,13 @@
 #include "Button.hpp"
+#include "Surface.hpp"
 #include "Parts/Border.hpp"
 #include "PlatformBridge.hpp"
 #include "ResourceManager.hpp"
 #include <algorithm>
 #include <cmath>
 
-#include "GlfwNative.hpp"
 
-RetroFuturaGUI::Button::Button(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::Button::Button(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
    : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::Button;

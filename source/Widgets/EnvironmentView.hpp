@@ -25,7 +25,7 @@ namespace RetroFuturaGUI
     class EnvironmentView final : public IWidget
     {
     public:
-        EnvironmentView(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        EnvironmentView(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         EnvironmentView() = delete;
         EnvironmentView(const EnvironmentView&) = delete;
         EnvironmentView(EnvironmentView&&) = delete;
@@ -78,7 +78,7 @@ namespace RetroFuturaGUI
         {
             const Environment* _World { nullptr };
             glm::vec2 _WindowPoint { 0.0f }; //a point of the world's window that its projection, made the camera, sends where the view sees the pointer
-            GLFWwindow* _Window { nullptr }; //the view's
+            Surface* _Window { nullptr }; //the view's
             glm::vec2 _ViewWindowPoint { 0.0f }; //where the cursor really is, in the view's window
         };
 
@@ -110,7 +110,7 @@ namespace RetroFuturaGUI
         static const std::optional<ViewPointer>& getViewPointer();
 
         /// @brief The view's window while a view passes the world's widgets the pointer and window is the world's, else window.
-        static GLFWwindow* redirectWindow(GLFWwindow* window);
+        static Surface* redirectWindow(Surface* window);
 
     //Elements
         std::unique_ptr<Plane> _plane { nullptr }; //shows the picture

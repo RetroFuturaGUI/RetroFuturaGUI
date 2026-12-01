@@ -180,9 +180,10 @@ namespace RetroFuturaGUI
         u32
             _vbo { 0 },
             _ebo { 0 },
-            _wireframeEbo { 0 };
+            _wireframeVbo { 0 };
         std::unique_ptr<VertexArray> _vertexArray { nullptr }; //one VAO per context that draws the mesh, over the same buffers
         std::unique_ptr<VertexArray> _wireframeVertexArray { nullptr }; //nullptr until the wireframe is first drawn.
+        uSize _wireframeVertexCount { 0 }; //three per triangle, each with its whole triangle (Wireframe.vs)
         uSize _indexCount { 0 };
         bool _hasSplitPolygons { false };
         std::vector<MeshTexture> _textures;

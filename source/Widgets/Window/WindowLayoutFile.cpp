@@ -74,7 +74,7 @@ std::string RetroFuturaGUI::Window::writeLayout()
         //While maximized, minimized or in a tab its own rect isn't on screen, so the last one it had there is kept
         const bool
             isMaximized { window->IsMaximized() },
-            isNormal { !isMaximized && GLFW_FALSE == glfwGetWindowAttrib(window->_window, GLFW_ICONIFIED) && !window->IsInTab() };
+            isNormal { !isMaximized && !window->_window->IsMinimized() && !window->IsInTab() };
         const DockRect current { window->getScreenRect() };
         const glm::ivec2
             position { isNormal ? current._Position : window->_normalPosition },
@@ -288,9 +288,12 @@ void RetroFuturaGUI::Window::applyLayout(const std::string& text)
         if(!saved._HasRect || 0 >= saved._Size.x || 0 >= saved._Size.y || window->IsInTab())
             continue;
 
+        if(!window->_window)
+            continue;
+
         const glm::ivec4 rect { keepOnMonitors(glm::ivec4(saved._Position, saved._Size)) };
         window->SetWindowSize(rect.z, rect.w);
-        glfwSetWindowPos(window->_window, rect.x, rect.y);
+        window->_window->SetPosition(rect.x, rect.y);
         window->_normalPosition = glm::ivec2(rect.x, rect.y);
         window->_normalSize = glm::ivec2(rect.z, rect.w);
     }
@@ -378,7 +381,10 @@ void RetroFuturaGUI::Window::applyLayout(const std::string& text)
         if(!saved._IsMaximized || window->IsInTab() || window->IsMaximized())
             continue;
 
-        glfwMaximizeWindow(window->_window);
+        if(!window->_window)
+            continue;
+
+        window->_window->Maximize();
     }
 }
 
@@ -408,7 +414,7 @@ void RetroFuturaGUI::Window::watchLayout()
 
     const bool
         isMaximized { IsMaximized() },
-        isMinimized { GLFW_TRUE == glfwGetWindowAttrib(_window, GLFW_ICONIFIED) };
+        isMinimized { _window->IsMinimized() };
 
     if(isMaximized != _wasMaximized || isMinimized != _wasMinimized)
     {

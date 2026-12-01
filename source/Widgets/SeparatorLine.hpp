@@ -10,7 +10,7 @@ namespace RetroFuturaGUI
     class SeparatorLine final : public IWidget
     {
     public:
-        SeparatorLine(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        SeparatorLine(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         SeparatorLine() = delete;
         SeparatorLine(const SeparatorLine&) = delete;
         SeparatorLine(SeparatorLine&&) = delete;

@@ -1,11 +1,12 @@
 #include "WindowTab.hpp"
+#include "Surface.hpp"
 #include "Window.hpp"
 #include "PlatformBridge.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
 
-RetroFuturaGUI::WindowTab::WindowTab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::WindowTab::WindowTab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : ITab(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::WindowTab;
@@ -135,7 +136,7 @@ uSize RetroFuturaGUI::WindowTab::GetWindowCount() const
 
 RetroFuturaGUI::Window* RetroFuturaGUI::WindowTab::GetHostWindow() const
 {
-    return Window::FromGlfwWindow(_parentWindow);
+    return Window::FromSurface(_parentWindow);
 }
 
 void RetroFuturaGUI::WindowTab::Connect_OnSelectionChanged(const typename Signal<Window*>::Slot& slot, const bool async)
@@ -198,13 +199,13 @@ void RetroFuturaGUI::WindowTab::followKeys()
     if(!host)
         return;
 
-    GLFWwindow* glfwHost { host->GetGlfwWindow() };
+    Surface* hostSurface { host->GetSurface() };
 
-    if(!glfwHost)
+    if(!hostSurface)
         return;
 
     //Only the focused window's tabs switch; it takes the keys once it is focused, its text boxes' keys arrive there anyway
-    if(GLFW_FALSE == glfwGetWindowAttrib(glfwHost, GLFW_FOCUSED) || !_isEnabledFlag)
+    if(!hostSurface->IsFocused() || !_isEnabledFlag)
     {
         _hasKeyboard = false;
         return;
@@ -399,7 +400,7 @@ glm::ivec2 RetroFuturaGUI::WindowTab::toScreen(const glm::vec2& point) const
         return local;
 
     glm::ivec2 windowPosition { 0 };
-    glfwGetWindowPos(_parentWindow, &windowPosition.x, &windowPosition.y);
+    _parentWindow->GetPosition(windowPosition.x, windowPosition.y);
     return windowPosition + local;
 }
 
@@ -507,12 +508,12 @@ void RetroFuturaGUI::WindowTab::closeField(const uSize index)
     if(!window)
         return;
 
-    GLFWwindow* glfwWindow { window->GetGlfwWindow() };
+    Surface* surface { window->GetSurface() };
 
-    if(!glfwWindow)
+    if(!surface)
         return;
 
-    glfwSetWindowShouldClose(glfwWindow, GLFW_TRUE);
+    surface->SetShouldClose(true);
 }
 
 bool RetroFuturaGUI::WindowTab::dragsOutOfStrip(const uSize index, const glm::vec2& point)
@@ -569,7 +570,7 @@ glm::vec2 RetroFuturaGUI::WindowTab::fromScreen(const glm::ivec2& screenPoint) c
     glm::ivec2 windowPosition { 0 };
 
     if(_parentWindow)
-        glfwGetWindowPos(_parentWindow, &windowPosition.x, &windowPosition.y);
+        _parentWindow->GetPosition(windowPosition.x, windowPosition.y);
 
     const glm::ivec2 local { screenPoint - windowPosition };
     return glm::vec2(static_cast<f32>(local.x), _projection.GetResolution().y - static_cast<f32>(local.y));

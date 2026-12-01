@@ -1,6 +1,6 @@
 use libloading::Library;
 use std::ffi::{CStr, CString};
-use std::os::raw::{c_char, c_int, c_uint, c_float, c_void};
+use std::os::raw::{c_char, c_int, c_uint, c_float};
 
 #[repr(i32)]
 #[derive(Debug, Clone, Copy)]
@@ -28,6 +28,19 @@ pub enum ColorState {
 }
 
 pub type Callback = extern "C" fn();
+
+/// How a background, border or text spreads its colors: one color, or a gradient across them.
+#[repr(u32)]
+#[derive(Debug, Clone, Copy)]
+pub enum FillType {
+    Solid = 0,
+    LinearShift,
+    RadialShift,
+    ConicShift,
+}
+
+/// A color as the library takes it. red, green, blue and alpha, each from 0 to 1.
+pub type Rgba = [f32; 4];
 
 /// Gets UTF-8 paths, valid during the call only: paths_from_callback copies them.
 pub type PathsCallback = extern "C" fn(*const *const c_char, u32);
@@ -62,290 +75,255 @@ pub mod file_explorer_flags {
 /// Only with the arguments the callback was called with, while it runs.
 pub unsafe fn paths_from_callback(paths: *const *const c_char, path_count: u32) -> Vec<String> {
     (0..path_count as usize)
-        .map(|index| CStr::from_ptr(*paths.add(index)).to_string_lossy().into_owned())
+        .map(|index| unsafe { CStr::from_ptr(*paths.add(index)) }.to_string_lossy().into_owned())
         .collect()
 }
 
-pub struct RetroFuturaGuiBinding {
-    _lib: Library, // Keep library alive
-    
-    // Function pointers
-    set_working_directory: libloading::Symbol<unsafe extern "C" fn(*const c_char)>,
-    init_retro_futura_gui: libloading::Symbol<unsafe extern "C" fn()>,
-    draw: libloading::Symbol<unsafe extern "C" fn()>,
-    
-    connect_slot: libloading::Symbol<unsafe extern "C" fn(*const c_char, Callback, c_int, bool)>,
-    disconnect_slot: libloading::Symbol<unsafe extern "C" fn(*const c_char, Callback, c_int)>,
-    
-    set_rotation: libloading::Symbol<unsafe extern "C" fn(*const c_char, c_float)>,
-    set_size: libloading::Symbol<unsafe extern "C" fn(*const c_char, c_float, c_float)>,
-    
-    set_background_colors: libloading::Symbol<unsafe extern "C" fn(*const c_char, *const c_void, c_uint, c_uint)>,
-    set_background_gradient_offset: libloading::Symbol<unsafe extern "C" fn(*const c_char, c_float)>,
-    set_background_gradient_animation_speed: libloading::Symbol<unsafe extern "C" fn(*const c_char, c_float)>,
-    set_background_gradient_degree: libloading::Symbol<unsafe extern "C" fn(*const c_char, c_float)>,
-    set_background_gradient_rotation_speed: libloading::Symbol<unsafe extern "C" fn(*const c_char, c_float)>,
-    set_window_background_image_texture_id: libloading::Symbol<unsafe extern "C" fn(*const c_char, c_uint)>,
-    
-    set_border_colors: libloading::Symbol<unsafe extern "C" fn(*const c_char, *const c_void, c_uint, c_uint)>,
-    set_border_gradient_offset: libloading::Symbol<unsafe extern "C" fn(*const c_char, c_float)>,
-    set_border_gradient_animation_speed: libloading::Symbol<unsafe extern "C" fn(*const c_char, c_float)>,
-    set_border_gradient_degree: libloading::Symbol<unsafe extern "C" fn(*const c_char, c_float)>,
-    set_border_gradient_rotation_speed: libloading::Symbol<unsafe extern "C" fn(*const c_char, c_float)>,
-    set_window_border_image_texture_id: libloading::Symbol<unsafe extern "C" fn(*const c_char, c_uint)>,
-    
-    set_enabled: libloading::Symbol<unsafe extern "C" fn(*const c_char, bool)>,
-    
-    set_text_colors: libloading::Symbol<unsafe extern "C" fn(*const c_char, *const c_void, c_uint, c_uint)>,
-    set_text: libloading::Symbol<unsafe extern "C" fn(*const c_char, *const c_char)>,
+/// The app's library as each system names it. Android loaded it already as the app started, and finds it by its name
+#[cfg(target_os = "windows")]
+const LIBRARY_FILE: &str = "DemoAppNative.dll";
+#[cfg(target_os = "macos")]
+const LIBRARY_FILE: &str = "libDemoAppNative.dylib";
+#[cfg(target_os = "android")]
+const LIBRARY_FILE: &str = "libDemoAppNative.so";
+#[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "android")))]
+const LIBRARY_FILE: &str = "./libDemoAppNative.so";
 
-    open_file_explorer: libloading::Symbol<unsafe extern "C" fn(*const c_char, i32, i32, *const c_char, u32, *const c_char, Option<PathsCallback>, Option<Callback>) -> bool>,
+/// The app's C interface (its main.cpp), each function looked up once. Widgets are named by their full path, as the library
+/// finds them: "MainWindow/MainScene/RootContainer/NoteButton". A path no widget has does nothing
+pub struct RetroFuturaGuiBinding {
+    // The functions below point into it: it lives as long as they're used
+    _lib: Library,
+
+    set_working_directory: unsafe extern "C" fn(*const c_char),
+    init_retro_futura_gui: unsafe extern "C" fn(),
+    draw: unsafe extern "C" fn(),
+
+    connect_slot: unsafe extern "C" fn(*const c_char, Callback, c_int, bool),
+    disconnect_slot: unsafe extern "C" fn(*const c_char, Callback, c_int),
+
+    set_rotation: unsafe extern "C" fn(*const c_char, c_float, c_float, c_float),
+    set_position: unsafe extern "C" fn(*const c_char, c_float, c_float, c_float),
+    set_size: unsafe extern "C" fn(*const c_char, c_float, c_float),
+    set_enabled: unsafe extern "C" fn(*const c_char, bool, bool),
+
+    set_background_colors: unsafe extern "C" fn(*const c_char, *const c_float, c_uint, c_uint),
+    set_background_fill_type: unsafe extern "C" fn(*const c_char, c_uint),
+    set_background_gradient_offset: unsafe extern "C" fn(*const c_char, c_float),
+    set_background_gradient_animation_speed: unsafe extern "C" fn(*const c_char, c_float),
+    set_background_gradient_degree: unsafe extern "C" fn(*const c_char, c_float),
+    set_background_gradient_rotation_speed: unsafe extern "C" fn(*const c_char, c_float),
+    set_window_background_image_texture_id: unsafe extern "C" fn(*const c_char, c_uint),
+
+    set_border_colors: unsafe extern "C" fn(*const c_char, *const c_float, c_uint, c_uint),
+    set_border_fill_type: unsafe extern "C" fn(*const c_char, c_uint),
+    set_border_gradient_offset: unsafe extern "C" fn(*const c_char, c_float),
+    set_border_gradient_animation_speed: unsafe extern "C" fn(*const c_char, c_float),
+    set_border_gradient_degree: unsafe extern "C" fn(*const c_char, c_float),
+    set_border_gradient_rotation_speed: unsafe extern "C" fn(*const c_char, c_float),
+    set_window_border_image_texture_id: unsafe extern "C" fn(*const c_char, c_uint),
+
+    set_text_colors: unsafe extern "C" fn(*const c_char, *const c_float, c_uint, c_uint),
+    set_text_fill_type: unsafe extern "C" fn(*const c_char, c_uint),
+    set_text: unsafe extern "C" fn(*const c_char, *const c_char, bool),
+
+    open_file_explorer: unsafe extern "C" fn(*const c_char, i32, i32, *const c_char, u32, *const c_char, Option<PathsCallback>, Option<Callback>) -> bool,
+}
+
+/// A C string for the call. Text with a NUL inside can't cross into C: it's cut there.
+fn c_string(text: &str) -> CString {
+    let end = text.find('\0').unwrap_or(text.len());
+    CString::new(&text[..end]).unwrap_or_default()
 }
 
 impl RetroFuturaGuiBinding {
-    /// Loads the DLL and resolves all symbols.
+    /// Loads the app's library and looks up its functions.
     pub fn new() -> Result<Self, libloading::Error> {
-        // On Windows, you might need ".dll" extension explicitly depending on the system config
-        // On Linux/macOS, this would be ".so" or ".dylib" respectively.
-        let lib = Library::new("DemoAppNative.dll")?;
-
         unsafe {
-            Ok(RetroFuturaGuiBinding {
-                _lib: lib, // Store library to prevent unloading
-                
-                set_working_directory: lib.get(b"SetWorkingDirectory")?,
-                init_retro_futura_gui: lib.get(b"InitRetroFuturaGUI")?,
-                draw: lib.get(b"Draw")?,
-                
-                connect_slot: lib.get(b"ConnectSlot")?,
-                disconnect_slot: lib.get(b"DisconnectSlot")?,
-                
-                set_rotation: lib.get(b"SetRotation")?,
-                set_size: lib.get(b"SetSize")?,
-                
-                set_background_colors: lib.get(b"SetBackgroundColors")?,
-                set_background_gradient_offset: lib.get(b"SetBackgroundGradientOffset")?,
-                set_background_gradient_animation_speed: lib.get(b"SetBackgroundGradientAnimationSpeed")?,
-                set_background_gradient_degree: lib.get(b"SetBackgroundGradientDegree")?,
-                set_background_gradient_rotation_speed: lib.get(b"SetBackgroundGradientRotationSpeed")?,
-                set_window_background_image_texture_id: lib.get(b"SetWindowBackgroundImageTextureID")?,
-                
-                set_border_colors: lib.get(b"SetBorderColors")?,
-                set_border_gradient_offset: lib.get(b"SetBorderGradientOffset")?,
-                set_border_gradient_animation_speed: lib.get(b"SetBorderGradientAnimationSpeed")?,
-                set_border_gradient_degree: lib.get(b"SetBorderGradientDegree")?,
-                set_border_gradient_rotation_speed: lib.get(b"SetBorderGradientRotationSpeed")?,
-                set_window_border_image_texture_id: lib.get(b"SetWindowBorderImageTextureID")?,
-                
-                set_enabled: lib.get(b"SetEnabled")?,
-                
-                set_text_colors: lib.get(b"SetTextColors")?,
-                set_text: lib.get(b"SetText")?,
+            let lib = Library::new(LIBRARY_FILE)?;
 
-                open_file_explorer: lib.get(b"OpenFileExplorer")?,
+            // The function pointers are copied out of the symbols, and stay valid as long as the library is loaded
+            Ok(RetroFuturaGuiBinding {
+                set_working_directory: *lib.get(b"SetWorkingDirectory\0")?,
+                init_retro_futura_gui: *lib.get(b"InitRetroFuturaGUI\0")?,
+                draw: *lib.get(b"Draw\0")?,
+
+                connect_slot: *lib.get(b"ConnectSlot\0")?,
+                disconnect_slot: *lib.get(b"DisconnectSlot\0")?,
+
+                set_rotation: *lib.get(b"SetRotation\0")?,
+                set_position: *lib.get(b"SetPosition\0")?,
+                set_size: *lib.get(b"SetSize\0")?,
+                set_enabled: *lib.get(b"SetEnabled\0")?,
+
+                set_background_colors: *lib.get(b"SetBackgroundColors\0")?,
+                set_background_fill_type: *lib.get(b"SetBackgroundFillType\0")?,
+                set_background_gradient_offset: *lib.get(b"SetBackgroundGradientOffset\0")?,
+                set_background_gradient_animation_speed: *lib.get(b"SetBackgroundGradientAnimationSpeed\0")?,
+                set_background_gradient_degree: *lib.get(b"SetBackgroundGradientDegree\0")?,
+                set_background_gradient_rotation_speed: *lib.get(b"SetBackgroundGradientRotationSpeed\0")?,
+                set_window_background_image_texture_id: *lib.get(b"SetWindowBackgroundImageTextureID\0")?,
+
+                set_border_colors: *lib.get(b"SetBorderColors\0")?,
+                set_border_fill_type: *lib.get(b"SetBorderFillType\0")?,
+                set_border_gradient_offset: *lib.get(b"SetBorderGradientOffset\0")?,
+                set_border_gradient_animation_speed: *lib.get(b"SetBorderGradientAnimationSpeed\0")?,
+                set_border_gradient_degree: *lib.get(b"SetBorderGradientDegree\0")?,
+                set_border_gradient_rotation_speed: *lib.get(b"SetBorderGradientRotationSpeed\0")?,
+                set_window_border_image_texture_id: *lib.get(b"SetWindowBorderImageTextureID\0")?,
+
+                set_text_colors: *lib.get(b"SetTextColors\0")?,
+                set_text_fill_type: *lib.get(b"SetTextFillType\0")?,
+                set_text: *lib.get(b"SetText\0")?,
+
+                open_file_explorer: *lib.get(b"OpenFileExplorer\0")?,
+
+                _lib: lib,
             })
         }
     }
 
-    // --- Wrapper Methods ---
-
-    pub fn set_working_directory(&self, dir: &str) -> Result<(), libloading::Error> {
-        let c_dir = CString::new(dir).unwrap();
-        unsafe {
-            (self.set_working_directory)(c_dir.as_ptr());
-        }
-        Ok(())
+    /// Where the app's files lie: the program's folder on the desktop. Android keeps the app's own folder whatever it gets
+    pub fn set_working_directory(&self, dir: &str) {
+        let c_dir = c_string(dir);
+        unsafe { (self.set_working_directory)(c_dir.as_ptr()) }
     }
 
     pub fn init_retro_futura_gui(&self) {
-        unsafe {
-            (self.init_retro_futura_gui)();
-        }
+        unsafe { (self.init_retro_futura_gui)() }
     }
 
+    /// Runs the windows until they close
     pub fn draw(&self) {
-        unsafe {
-            (self.draw)();
-        }
+        unsafe { (self.draw)() }
     }
 
-    pub fn connect_slot(&self, id: &str, callback: Callback, action: WidgetAction, async_flag: bool) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.connect_slot)(c_id.as_ptr(), callback, action as c_int, async_flag);
-        }
-        Ok(())
+    /// Calls the callback when the widget's signal for the action fires. Several may be connected to one action
+    pub fn connect_slot(&self, id: &str, callback: Callback, action: WidgetAction, is_async: bool) {
+        let c_id = c_string(id);
+        unsafe { (self.connect_slot)(c_id.as_ptr(), callback, action as c_int, is_async) }
     }
 
-    pub fn disconnect_slot(&self, id: &str, callback: Callback, action: WidgetAction) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.disconnect_slot)(c_id.as_ptr(), callback, action as c_int);
-        }
-        Ok(())
+    pub fn disconnect_slot(&self, id: &str, callback: Callback, action: WidgetAction) {
+        let c_id = c_string(id);
+        unsafe { (self.disconnect_slot)(c_id.as_ptr(), callback, action as c_int) }
     }
 
-    pub fn set_rotation(&self, id: &str, degree: f32) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_rotation)(c_id.as_ptr(), degree);
-        }
-        Ok(())
+    /// The rotation about the x, y and z axes, in degrees.
+    pub fn set_rotation(&self, id: &str, x: f32, y: f32, z: f32) {
+        let c_id = c_string(id);
+        unsafe { (self.set_rotation)(c_id.as_ptr(), x, y, z) }
     }
 
-    pub fn set_size(&self, id: &str, width: f32, height: f32) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_size)(c_id.as_ptr(), width, height);
-        }
-        Ok(())
+    pub fn set_position(&self, id: &str, x: f32, y: f32, z: f32) {
+        let c_id = c_string(id);
+        unsafe { (self.set_position)(c_id.as_ptr(), x, y, z) }
     }
 
-    // Helper to convert Rust slice to pointer for color arrays
-    // Assuming colors are passed as an array of u32 or similar struct
-    pub fn set_background_colors(&self, id: &str, colors: &[u32], state: ColorState) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_background_colors)(
-                c_id.as_ptr(),
-                colors.as_ptr() as *const c_void,
-                colors.len() as c_uint,
-                state as c_uint,
-            );
-        }
-        Ok(())
+    pub fn set_size(&self, id: &str, width: f32, height: f32) {
+        let c_id = c_string(id);
+        unsafe { (self.set_size)(c_id.as_ptr(), width, height) }
     }
 
-    pub fn set_background_gradient_offset(&self, id: &str, offset: f32) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_background_gradient_offset)(c_id.as_ptr(), offset);
-        }
-        Ok(())
+    pub fn set_enabled(&self, id: &str, enabled: bool, emit_signal: bool) {
+        let c_id = c_string(id);
+        unsafe { (self.set_enabled)(c_id.as_ptr(), enabled, emit_signal) }
     }
 
-    pub fn set_background_gradient_animation_speed(&self, id: &str, speed: f32) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_background_gradient_animation_speed)(c_id.as_ptr(), speed);
-        }
-        Ok(())
+    pub fn set_background_colors(&self, id: &str, colors: &[Rgba], state: ColorState) {
+        let c_id = c_string(id);
+        unsafe { (self.set_background_colors)(c_id.as_ptr(), colors.as_ptr().cast(), colors.len() as c_uint, state as c_uint) }
     }
 
-    pub fn set_background_gradient_degree(&self, id: &str, degree: f32) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_background_gradient_degree)(c_id.as_ptr(), degree);
-        }
-        Ok(())
+    pub fn set_background_fill_type(&self, id: &str, fill_type: FillType) {
+        let c_id = c_string(id);
+        unsafe { (self.set_background_fill_type)(c_id.as_ptr(), fill_type as c_uint) }
     }
 
-    pub fn set_background_gradient_rotation_speed(&self, id: &str, speed: f32) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_background_gradient_rotation_speed)(c_id.as_ptr(), speed);
-        }
-        Ok(())
+    pub fn set_background_gradient_offset(&self, id: &str, offset: f32) {
+        let c_id = c_string(id);
+        unsafe { (self.set_background_gradient_offset)(c_id.as_ptr(), offset) }
     }
 
-    pub fn set_window_background_image_texture_id(&self, id: &str, texture_id: u32) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_window_background_image_texture_id)(c_id.as_ptr(), texture_id);
-        }
-        Ok(())
+    pub fn set_background_gradient_animation_speed(&self, id: &str, speed: f32) {
+        let c_id = c_string(id);
+        unsafe { (self.set_background_gradient_animation_speed)(c_id.as_ptr(), speed) }
     }
 
-    pub fn set_border_colors(&self, id: &str, colors: &[u32], state: ColorState) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_border_colors)(
-                c_id.as_ptr(),
-                colors.as_ptr() as *const c_void,
-                colors.len() as c_uint,
-                state as c_uint,
-            );
-        }
-        Ok(())
+    pub fn set_background_gradient_degree(&self, id: &str, degree: f32) {
+        let c_id = c_string(id);
+        unsafe { (self.set_background_gradient_degree)(c_id.as_ptr(), degree) }
     }
 
-    pub fn set_border_gradient_offset(&self, id: &str, offset: f32) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_border_gradient_offset)(c_id.as_ptr(), offset);
-        }
-        Ok(())
+    pub fn set_background_gradient_rotation_speed(&self, id: &str, speed: f32) {
+        let c_id = c_string(id);
+        unsafe { (self.set_background_gradient_rotation_speed)(c_id.as_ptr(), speed) }
     }
 
-    pub fn set_border_gradient_animation_speed(&self, id: &str, speed: f32) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_border_gradient_animation_speed)(c_id.as_ptr(), speed);
-        }
-        Ok(())
+    pub fn set_window_background_image_texture_id(&self, id: &str, texture_id: u32) {
+        let c_id = c_string(id);
+        unsafe { (self.set_window_background_image_texture_id)(c_id.as_ptr(), texture_id) }
     }
 
-    pub fn set_border_gradient_degree(&self, id: &str, degree: f32) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_border_gradient_degree)(c_id.as_ptr(), degree);
-        }
-        Ok(())
+    pub fn set_border_colors(&self, id: &str, colors: &[Rgba], state: ColorState) {
+        let c_id = c_string(id);
+        unsafe { (self.set_border_colors)(c_id.as_ptr(), colors.as_ptr().cast(), colors.len() as c_uint, state as c_uint) }
     }
 
-    pub fn set_border_gradient_rotation_speed(&self, id: &str, speed: f32) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_border_gradient_rotation_speed)(c_id.as_ptr(), speed);
-        }
-        Ok(())
+    pub fn set_border_fill_type(&self, id: &str, fill_type: FillType) {
+        let c_id = c_string(id);
+        unsafe { (self.set_border_fill_type)(c_id.as_ptr(), fill_type as c_uint) }
     }
 
-    pub fn set_window_border_image_texture_id(&self, id: &str, texture_id: u32) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_window_border_image_texture_id)(c_id.as_ptr(), texture_id);
-        }
-        Ok(())
+    pub fn set_border_gradient_offset(&self, id: &str, offset: f32) {
+        let c_id = c_string(id);
+        unsafe { (self.set_border_gradient_offset)(c_id.as_ptr(), offset) }
     }
 
-    pub fn set_enabled(&self, id: &str, enable: bool) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_enabled)(c_id.as_ptr(), enable);
-        }
-        Ok(())
+    pub fn set_border_gradient_animation_speed(&self, id: &str, speed: f32) {
+        let c_id = c_string(id);
+        unsafe { (self.set_border_gradient_animation_speed)(c_id.as_ptr(), speed) }
     }
 
-    pub fn set_text_colors(&self, id: &str, colors: &[u32], state: ColorState) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        unsafe {
-            (self.set_text_colors)(
-                c_id.as_ptr(),
-                colors.as_ptr() as *const c_void,
-                colors.len() as c_uint,
-                state as c_uint,
-            );
-        }
-        Ok(())
+    pub fn set_border_gradient_degree(&self, id: &str, degree: f32) {
+        let c_id = c_string(id);
+        unsafe { (self.set_border_gradient_degree)(c_id.as_ptr(), degree) }
     }
 
-    pub fn set_text(&self, id: &str, text: &str) -> Result<(), libloading::Error> {
-        let c_id = CString::new(id).unwrap();
-        let c_text = CString::new(text).unwrap();
-        unsafe {
-            (self.set_text)(c_id.as_ptr(), c_text.as_ptr());
-        }
-        Ok(())
+    pub fn set_border_gradient_rotation_speed(&self, id: &str, speed: f32) {
+        let c_id = c_string(id);
+        unsafe { (self.set_border_gradient_rotation_speed)(c_id.as_ptr(), speed) }
+    }
+
+    pub fn set_window_border_image_texture_id(&self, id: &str, texture_id: u32) {
+        let c_id = c_string(id);
+        unsafe { (self.set_window_border_image_texture_id)(c_id.as_ptr(), texture_id) }
+    }
+
+    pub fn set_text_colors(&self, id: &str, colors: &[Rgba], state: ColorState) {
+        let c_id = c_string(id);
+        unsafe { (self.set_text_colors)(c_id.as_ptr(), colors.as_ptr().cast(), colors.len() as c_uint, state as c_uint) }
+    }
+
+    pub fn set_text_fill_type(&self, id: &str, fill_type: FillType) {
+        let c_id = c_string(id);
+        unsafe { (self.set_text_fill_type)(c_id.as_ptr(), fill_type as c_uint) }
+    }
+
+    pub fn set_text(&self, id: &str, text: &str, emit_signal: bool) {
+        let c_id = c_string(id);
+        let c_text = c_string(text);
+        unsafe { (self.set_text)(c_id.as_ptr(), c_text.as_ptr(), emit_signal) }
     }
 
     /// Opens a file explorer over the main window, with flags from file_explorer_flags. on_result gets the chosen paths
     /// (read them with paths_from_callback), on_dismiss hears it closed without. None for start_path starts in the working
-    /// directory, None for extensions ("*.cpp, .hpp" for instance) lists every file.
+    /// directory, None for extensions ("*.cpp, .hpp" for instance) lists every file
+    #[allow(clippy::too_many_arguments)]
     pub fn open_file_explorer(&self, title: &str, width: i32, height: i32, start_path: Option<&str>, flags: u32, extensions: Option<&str>, on_result: Option<PathsCallback>, on_dismiss: Option<Callback>) -> bool {
-        let c_title = CString::new(title).unwrap();
-        let c_start_path = start_path.map(|path| CString::new(path).unwrap());
-        let c_extensions = extensions.map(|list| CString::new(list).unwrap());
+        let c_title = c_string(title);
+        let c_start_path = start_path.map(c_string);
+        let c_extensions = extensions.map(c_string);
         unsafe {
             (self.open_file_explorer)(
                 c_title.as_ptr(),

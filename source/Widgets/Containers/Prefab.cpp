@@ -1,4 +1,5 @@
 #include "Prefab.hpp"
+#include "Surface.hpp"
 #include "IWidget.hpp"
 #include "IncludeHelper.hpp"
 #include "Transition.hpp"
@@ -6,7 +7,7 @@
 #include <memory>
 #include <print>
 
-RetroFuturaGUI::Prefab::Prefab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, const AxisDefinition& axisDefinition)
+RetroFuturaGUI::Prefab::Prefab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow, const AxisDefinition& axisDefinition)
     : RetroFuturaGUI::IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow), _rootProjection(projection)
 {
     //Without this the prefab stays WidgetTypeID::None and the dynamic library dispatch never matches it

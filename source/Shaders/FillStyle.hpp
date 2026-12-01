@@ -180,7 +180,7 @@ namespace RetroFuturaGUI
         /// @brief How much of an area of the given size a texture spans per axis when laid over it with the fit: 1 when
         ///        stretched, more along the axis it overhangs when filling, less along the axis it leaves free when fitting.
         ///        Reads the size of the texture bound to GL_TEXTURE_2D.
-        static glm::vec2 getCoverage(const ImageFit fit, const glm::vec2& size);
+        static glm::vec2 getCoverage(const ImageFit fit, const glm::vec2& size, const u32 texture);
 
     //Fill
         std::span<const glm::vec4> _colors; //this considers the color source may change many during runtime

@@ -15,7 +15,7 @@ namespace RetroFuturaGUI
     class ComboBox final : public IDropDown
     {
     public:
-        ComboBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        ComboBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         ComboBox() = delete;
         ComboBox(const ComboBox&) = delete;
         ComboBox(ComboBox&&) = delete;

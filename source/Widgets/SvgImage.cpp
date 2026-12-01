@@ -1,11 +1,12 @@
 #include "SvgImage.hpp"
+#include "Surface.hpp"
 #include "ResourceManager.hpp"
 #include "ShaderManager.hpp"
 #include <glm/common.hpp>
 #include <algorithm>
 #include <print>
 
-RetroFuturaGUI::SvgImage::SvgImage(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, std::string_view SvgImagePath, const SvgDrawMode drawMode)
+RetroFuturaGUI::SvgImage::SvgImage(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow, std::string_view SvgImagePath, const SvgDrawMode drawMode)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow), _drawMode(drawMode)
 {
     _widgetTypeID = WidgetTypeID::SvgImage;

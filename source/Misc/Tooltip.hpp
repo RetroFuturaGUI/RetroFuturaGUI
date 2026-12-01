@@ -31,7 +31,7 @@ namespace RetroFuturaGUI
 
         /// @brief Draws the tooltip shown this frame in the given window over everything drawn so far. Window::Draw calls it last
         /// @return whether one was drawn, which the window then cuts to its corners
-        static bool DrawShown(GLFWwindow* window);
+        static bool DrawShown(Surface* window);
 
         /// @brief Sets the font of every tooltip, those created before this call included. A tooltip given its own font with SetFontFamily keeps it
         static void SetDefaultFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight);
@@ -70,7 +70,7 @@ namespace RetroFuturaGUI
         void followHostWindow();
 
         Projection _hostProjection; //its host window's, copied when it draws. Declared before what draws through it
-        GLFWwindow* _hostWindow { nullptr }; //where the cursor is over the widget: the widget's window, or an EnvironmentView's seeing it
+        Surface* _hostWindow { nullptr }; //where the cursor is over the widget. The widget's window, or an EnvironmentView's seeing it
         IWidget* _widget { nullptr };
         Background _background { &_hostProjection };
         Border _border { &_hostProjection, { ._OnWidthChange = [this]() { setSize(); }, ._OnCornerRadiiChange = {} } };
@@ -86,8 +86,8 @@ namespace RetroFuturaGUI
         TransitionValue<f32> _opacity {};
         u32 _appliedDefaultFontVersion { 0 };
 
-        //Per window, since every window interacts before any draws: drawn and cleared by DrawShown at the end of its frame
-        inline static std::unordered_map<GLFWwindow*, Tooltip*> _shownTooltips {};
+        //Per window, since every window interacts before any draws. Dawn and cleared by DrawShown at the end of its frame
+        inline static std::unordered_map<Surface*, Tooltip*> _shownTooltips {};
         inline static std::string _defaultFontFamily {};
         inline static f32 _defaultFontSize { FontManager::ToPixels(16.0f, FontSizeUnit::Points) }; //in pixels, as every stored font size
         inline static PlatformBridge::Fonts::Slant _defaultFontSlant { PlatformBridge::Fonts::Slant::Roman };

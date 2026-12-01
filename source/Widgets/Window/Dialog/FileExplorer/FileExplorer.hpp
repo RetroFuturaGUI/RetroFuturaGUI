@@ -29,6 +29,22 @@ namespace RetroFuturaGUI
     class CheckBox;
     class ComboBox;
 
+#if defined(__cpp_lib_chrono) && 201907L <= __cpp_lib_chrono
+    using FileTimeZone = const std::chrono::time_zone*;
+    using FileTimeZoneInfo = std::chrono::sys_info;
+#else
+    /// @brief A standard library without the time zone database (Android's libc++). The C library's local time stands in
+    struct FileTimeZoneInfo
+    {
+        std::chrono::sys_seconds
+            begin {},
+            end {}; //as long as begin, so every time is looked up again
+        std::chrono::seconds offset { 0 };
+    };
+
+    using FileTimeZone = const FileTimeZoneInfo*; //non-null for the C library's local time, nullptr for UTC
+#endif
+
     /// @brief A popup that browses the file system and closes with the chosen paths, UTF-8 encoded. Connect to OnResult and
     ///        OnDismiss, call Open with the features it offers, then hand it to Window::PushPopup. WriteFile and Folder close
     ///        with one path.
@@ -152,12 +168,15 @@ namespace RetroFuturaGUI
             uSize _Index { 0 }; //into _shownEntries
         };
 
+        using LocalZone = FileTimeZone;
+        using LocalZoneInfo = FileTimeZoneInfo;
+
         /// @brief Turns file times into local time. Each offset lookup searches the time zone database, so the last offset is
         ///        kept for as long as the times fall in the span it holds for.
         struct LocalClock
         {
-            const std::chrono::time_zone* _Zone { nullptr }; //nullptr: UTC
-            std::chrono::sys_info _Info {};
+            LocalZone _Zone { nullptr }; //nullptr: UTC
+            LocalZoneInfo _Info {};
             bool _HasInfo { false };
         };
 
@@ -311,6 +330,7 @@ namespace RetroFuturaGUI
                 * _FileMenu { nullptr },
                 * _EditMenu { nullptr }, //null when it would hold nothing
                 * _ViewMenu { nullptr },
+                * _PlacesMenu { nullptr }, //a narrow window's places, in place of the places panel
                 * _Filter { nullptr };
             Label* _Status { nullptr };
         };
@@ -320,6 +340,11 @@ namespace RetroFuturaGUI
         ///        its widget.
         /// @return false when one of the widgets every mode needs couldn't be built
         bool buildView(ViewHost& host, std::string_view title);
+
+        /// @brief The bar with the title and the close button, in a window of its own. None on the whole screen (Android), which
+        ///        the system's status bar lies over. Cancel closes the explorer there
+        /// @return false when the bar couldn't be built
+        bool attachWindowBar(ViewHost& host, Lasagna& lasagna, const Surface& surface, std::string_view title, const glm::vec2& windowSize, ViewWidgets& built);
 
         /// @brief Gives a toggle the On accessor while it is on, so its scope's Button:on entry (the accent, by default) shows it
         ///        without "on"/"off" text. Off, it looks like the other buttons.
@@ -342,6 +367,10 @@ namespace RetroFuturaGUI
         static std::vector<Table::TrackDefinition> columnDefinition(const ViewFont& font, const bool hasThumbnails, const f32 listWidth);
 
         bool hasPreview() const;
+
+        /// @brief Whether the window is too narrow for the places panel and the preview beside the files, as a phone's screen is.
+        ///        The files then take the whole width, and the places go into a menu
+        bool isNarrow() const;
 
     //Setup
         /// @brief Returns the mode the flags pick: the one mode bit set, or SingleFile without any.
@@ -383,6 +412,9 @@ namespace RetroFuturaGUI
         void applyMode();
         void addPlaces();
         void addPlaceButton(std::string_view text, const std::filesystem::path& place, const uSize index);
+
+        /// @brief Adds a place to the window's places: a button in the places panel, or in a narrow window an item of the places menu
+        void addPlace(std::string_view text, const std::filesystem::path& place, const uSize index);
         void addFilters();
 
     //Browsing
@@ -727,6 +759,7 @@ namespace RetroFuturaGUI
         void on_upButton_click();
         void on_addressTextBox_enterPressed();
         void on_placeButton_click(const std::filesystem::path& place);
+        void on_placesMenu_itemClicked();
         void on_filesTable_selectionChanged();
         void on_filesTable_rowDoubleClicked(const uSize row);
         void on_filesTable_headerClicked(const uSize column);
@@ -763,7 +796,7 @@ namespace RetroFuturaGUI
         static std::string formatTime(const std::filesystem::file_time_type time, LocalClock& clock);
 
         /// @brief The local time zone, or nullptr when the system has no time zone database.
-        static const std::chrono::time_zone* getLocalZone();
+        static LocalZone getLocalZone();
         /// @brief "Folder", "File" without an extension, otherwise the extension as the file spells it: "png", "JPG".
         static std::string typeName(const Entry& entry);
 
@@ -804,6 +837,7 @@ namespace RetroFuturaGUI
             _draggedPaths {},        //the rows a drag carries
             _draggedOutPaths {};     //the rows the system's drag carried last, which may come back as a drop on the explorer
         std::vector<std::pair<Button*, std::filesystem::path>> _placeButtons {}; //owned by the places ScrollView
+        std::vector<std::filesystem::path> _placesMenuTargets {}; //a narrow window's places menu: each item's place, in its order
         Button* _dropTargetPlace { nullptr }; //marked while a drag is over it
         std::chrono::steady_clock::time_point _draggedOutAt {};
         bool
@@ -905,9 +939,12 @@ namespace RetroFuturaGUI
             _filesColumnCount { 22 },
             _previewColumnCount { 10 }, //without a preview the files take its columns
             _menuColumnCount { 5 },     //a menu title's columns in the menu strip. Its caption and the arrow side by side, in the full font
+            _narrowMenuColumnCount { 10 }, //in a narrow window, where four menus share the strip, Places among them
+            _narrowMenuListColumnCount { 20 }, //an open menu's width there
             _menuListColumnCount { 9 }, //an open menu's width, enough for "Delete permanently"
             _statusColumnCount { 19 },  //the status line's columns beside the Stop button; it takes the Stop button's too without operations
             _stopColumnCount { 5 };
+        static constexpr i32 _narrowWidth { 640 }; //in the layout's pixels: narrower, and the explorer has no panels beside the files
         static constexpr std::chrono::milliseconds _ownDropWindow { 2000 }; //a drop of the rows dragged out this soon after is their own
         static constexpr std::chrono::milliseconds _typingPause { 1000 }; //a letter typed later starts a new name to jump to
         static constexpr std::array<MenuAction, 5> _fileMenuChoices { MenuAction::NewFolder, MenuAction::Rename, MenuAction::Delete, MenuAction::DeletePermanently, MenuAction::Close };

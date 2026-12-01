@@ -20,7 +20,7 @@ namespace RetroFuturaGUI
     {
     public:
         /// @brief Constructs an empty Tab
-        Tab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        Tab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         Tab() = delete;
         Tab(const Tab&) = delete;
         Tab(Tab&&) = delete;

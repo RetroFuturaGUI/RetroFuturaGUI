@@ -1,4 +1,5 @@
 #include "Shader.hpp"
+#include "ShaderDialect.hpp"
 #include <algorithm>
 #include <format>
 #include <fstream>
@@ -6,8 +7,19 @@
 
 RetroFuturaGUI::Shader::Shader(const char* vertexPath, const char* fragmentPath, const char* geometryPath, const std::vector<std::string>& defines)
 {
+    //A program that needs a geometry shader stays empty where the renderer has none: it draws nothing
+    if(geometryPath && !ShaderDialect::HasGeometryShaders())
+    {
+        std::println("Shader {} needs a geometry shader, which this renderer doesn't have", geometryPath);
+        return;
+    }
+
     std::string vertexCode = loadShaderSource(vertexPath, defines);
     std::string fragmentCode = loadShaderSource(fragmentPath, defines);
+    const bool isClippedByVertexStage { std::string::npos != vertexCode.find("clipToScopes(") };
+    std::vector<ShaderDialect::UniformDefault> uniformDefaults {};
+    vertexCode = ShaderDialect::Adapt(std::move(vertexCode), false, isClippedByVertexStage, uniformDefaults);
+    fragmentCode = ShaderDialect::Adapt(std::move(fragmentCode), true, isClippedByVertexStage, uniformDefaults);
     const char* vShaderCode = vertexCode.c_str();
     const char* fShaderCode = fragmentCode.c_str();
     _programId = glCreateProgram();
@@ -17,7 +29,7 @@ RetroFuturaGUI::Shader::Shader(const char* vertexPath, const char* fragmentPath,
 
     if (geometryPath)
     {
-        std::string geometryCode = loadShaderSource(geometryPath, defines);
+        std::string geometryCode = ShaderDialect::Adapt(loadShaderSource(geometryPath, defines), false, false, uniformDefaults);
         const char* gShaderCode = geometryCode.c_str();
         geometryShader = compileShader(gShaderCode, GL_GEOMETRY_SHADER);
     }
@@ -38,6 +50,8 @@ RetroFuturaGUI::Shader::Shader(const char* vertexPath, const char* fragmentPath,
     glDeleteShader(fragmentShader);
     if (geometryPath)
         glDeleteShader(geometryShader);
+
+    ShaderDialect::SetUniformDefaults(_programId, uniformDefaults);
 
     //glUseProgram(_programId);
     // -1 for shaders that don't project anything - YuvToRgb, for one, renders into a texture, not onto the screen
@@ -217,13 +231,7 @@ std::array<glm::vec4, 4> RetroFuturaGUI::Shader::clipPlanesOf(const glm::vec4& b
 
 void RetroFuturaGUI::Shader::enableClipPlanes(const u32 count, const u32 previousCount)
 {
-    for(u32 plane = std::min(count, previousCount); std::max(count, previousCount) > plane; ++plane)
-    {
-        if(count > plane)
-            glEnable(GL_CLIP_DISTANCE0 + plane);
-        else
-            glDisable(GL_CLIP_DISTANCE0 + plane);
-    }
+    ShaderDialect::EnableClipPlanes(count, previousCount);
 }
 
 void RetroFuturaGUI::Shader::UseProgram()
@@ -234,6 +242,14 @@ void RetroFuturaGUI::Shader::UseProgram()
 
     if(0 < _clipPlaneCount)
         SetUniformVec4("uClipPlanes", glm::value_ptr(_clipPlanes[0]), _clipPlaneCount); //outside every ClipScope the planes are off
+
+    //Where the fragment shader cuts by itself, it is told how many of the planes are in use, none outside every ClipScope
+    const char* clipPlaneCountUniform { ShaderDialect::GetClipPlaneCountUniform() };
+
+    if(!clipPlaneCountUniform)
+        return;
+
+    SetUniformInt(clipPlaneCountUniform, static_cast<i32>(_clipPlaneCount));
 }
 
 void RetroFuturaGUI::Shader::SetUniformBool(std::string_view name, bool value) const

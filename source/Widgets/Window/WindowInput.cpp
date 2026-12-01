@@ -1,4 +1,5 @@
 #include "Window.hpp"
+#include "Surface.hpp"
 #include "WindowTab.hpp"
 #include "Scene.hpp"
 #include "PlatformBridge.hpp"
@@ -6,12 +7,11 @@
 #include <algorithm>
 #include <utility>
 
-#include "GlfwNative.hpp"
 
-void RetroFuturaGUI::Window::RequestCursorIcon(GLFWwindow* glfwWindow, const PlatformBridge::CursorIcon icon)
+void RetroFuturaGUI::Window::RequestCursorIcon(Surface* surface, const PlatformBridge::CursorIcon icon)
 {
     //The window keys arrive at is the one on screen: the host's while this one sits in a WindowTab, the view's for a world seen through it
-    Window* window { FromGlfwWindow(KeyboardWindowOf(EnvironmentView::redirectWindow(glfwWindow))) };
+    Window* window { FromSurface(KeyboardWindowOf(EnvironmentView::redirectWindow(surface))) };
 
     if(!window)
         return;
@@ -19,13 +19,14 @@ void RetroFuturaGUI::Window::RequestCursorIcon(GLFWwindow* glfwWindow, const Pla
     window->_requestedCursorIcon = icon;
 }
 
-void RetroFuturaGUI::Window::ReadWheel(GLFWwindow* glfwWindow, PointerState& pointer)
+void RetroFuturaGUI::Window::ReadWheel(Surface* surface, PointerState& pointer)
 {
     pointer._Wheel = glm::vec2(0.0f);
+    pointer._Drag = glm::vec2(0.0f);
     pointer._PinchScale = 1.0f;
 
     //The window on screen, which is the host's while this one sits in a tab. It reads the mouse each frame, so it keeps what was taken
-    const Window* window { FromGlfwWindow(KeyboardWindowOf(EnvironmentView::redirectWindow(glfwWindow))) };
+    const Window* window { FromSurface(KeyboardWindowOf(EnvironmentView::redirectWindow(surface))) };
 
     if(!window)
         return;
@@ -33,21 +34,34 @@ void RetroFuturaGUI::Window::ReadWheel(GLFWwindow* glfwWindow, PointerState& poi
     if(!window->_hasPointer)
         return;
 
+    if(!window->_window)
+        return;
+
     const PlatformBridge::WheelDelta wheel { PlatformBridge::Input::GetWheelDelta() };
 
+    //A finger's drag comes in the screen's pixels, y down, The layout's are fewer on a dense screen, and run up
+    const f32 contentScale { window->_window->GetContentScale() };
+    const glm::vec2 drag { wheel._DragX / contentScale, -wheel._DragY / contentScale };
+
     if(!HasWheelPart(window->_takenWheelParts, WheelParts::Horizontal))
+    {
         pointer._Wheel.x = wheel._X;
+        pointer._Drag.x = drag.x;
+    }
 
     if(!HasWheelPart(window->_takenWheelParts, WheelParts::Vertical))
+    {
         pointer._Wheel.y = wheel._Y;
+        pointer._Drag.y = drag.y;
+    }
 
     if(!HasWheelPart(window->_takenWheelParts, WheelParts::Pinch))
         pointer._PinchScale = PlatformBridge::Input::GetPinchScale();
 }
 
-void RetroFuturaGUI::Window::TakeWheel(GLFWwindow* glfwWindow, const WheelParts parts)
+void RetroFuturaGUI::Window::TakeWheel(Surface* surface, const WheelParts parts)
 {
-    Window* window { FromGlfwWindow(KeyboardWindowOf(EnvironmentView::redirectWindow(glfwWindow))) };
+    Window* window { FromSurface(KeyboardWindowOf(EnvironmentView::redirectWindow(surface))) };
 
     if(!window)
         return;
@@ -55,7 +69,7 @@ void RetroFuturaGUI::Window::TakeWheel(GLFWwindow* glfwWindow, const WheelParts 
     window->_takenWheelParts = window->_takenWheelParts | parts;
 }
 
-GLFWwindow* RetroFuturaGUI::Window::GetKeyboardWindow() const
+RetroFuturaGUI::Surface* RetroFuturaGUI::Window::GetKeyboardWindow() const
 {
     const Window* host { getTabHostWindow() };
 
@@ -67,25 +81,20 @@ GLFWwindow* RetroFuturaGUI::Window::GetKeyboardWindow() const
 
 void RetroFuturaGUI::Window::TakeKeyboardInput() const
 {
-    GLFWwindow* keyboardWindow { GetKeyboardWindow() };
+    Surface* keyboardWindow { GetKeyboardWindow() };
 
     if(!keyboardWindow)
         return;
 
-#if defined(TARGET_PLATFORM_LINUX)
-    PlatformBridge::Input::SetActiveDisplay(glfwGetX11Display());
-    PlatformBridge::Input::SetActiveWindow(glfwGetX11Window(keyboardWindow));
-#elif defined(TARGET_PLATFORM_WINDOWS)
-    PlatformBridge::Input::SetActiveWindow(glfwGetWin32Window(keyboardWindow));
-#endif
+    keyboardWindow->TakeKeyboardInput();
 }
 
-GLFWwindow* RetroFuturaGUI::Window::KeyboardWindowOf(GLFWwindow* glfwWindow)
+RetroFuturaGUI::Surface* RetroFuturaGUI::Window::KeyboardWindowOf(Surface* surface)
 {
-    const Window* window { FromGlfwWindow(glfwWindow) };
+    const Window* window { FromSurface(surface) };
 
     if(!window)
-        return glfwWindow;
+        return surface;
 
     return window->GetKeyboardWindow();
 }
@@ -143,9 +152,9 @@ void RetroFuturaGUI::Window::pollInput()
         _ignoreHeldPress = false;
 
     if (isMouseButtonDown && !_wasMouseButtonDown && !_ignoreHeldPress && _hasPointer) //press
-        setResizeState(GLFW_MOUSE_BUTTON_LEFT, GLFW_PRESS, 0);
+        setResizeState(true);
     else if (!isMouseButtonDown && _wasMouseButtonDown) //release
-        setResizeState(GLFW_MOUSE_BUTTON_LEFT, GLFW_RELEASE, 0);
+        setResizeState(false);
 
     _wasMouseButtonDown = isMouseButtonDown;
 
@@ -157,24 +166,15 @@ bool RetroFuturaGUI::Window::isUnderMouse() const
     if(!_window)
         return false;
 
-#if defined(TARGET_PLATFORM_LINUX)
-    return PlatformBridge::Input::IsWindowUnderMouse(glfwGetX11Window(_window));
-#elif defined(TARGET_PLATFORM_WINDOWS)
-    return PlatformBridge::Input::IsWindowUnderMouse(glfwGetWin32Window(_window));
-#else
-    return true;
-#endif
+    return _window->IsUnderMouse();
 }
 
 bool RetroFuturaGUI::Window::getCursorPosition(i32& x, i32& y) const
 {
-#if defined(TARGET_PLATFORM_LINUX)
-    return PlatformBridge::Input::GetMouseWindowPosition(glfwGetX11Window(_window), x, y);
-#elif defined(TARGET_PLATFORM_WINDOWS)
-    return PlatformBridge::Input::GetMouseWindowPosition(glfwGetWin32Window(_window), x, y);
-#else
-    return false;
-#endif
+    if(!_window)
+        return false;
+
+    return _window->GetMousePosition(x, y);
 }
 
 void RetroFuturaGUI::Window::setCursorPosition()
@@ -225,20 +225,19 @@ void RetroFuturaGUI::Window::setCursorIcon()
 
     _cursorIcon = icon;
 
-#if defined(TARGET_PLATFORM_LINUX)
-    PlatformBridge::Cursor::SetIcon(glfwGetX11Display(), glfwGetX11Window(_window), icon);
-#elif defined(TARGET_PLATFORM_WINDOWS)
-    PlatformBridge::Cursor::SetIcon(glfwGetWin32Window(_window), icon);
-#endif
+    _window->SetCursorIcon(icon);
 }
 
-void RetroFuturaGUI::Window::setResizeState(i32 button, i32 action, [[maybe_unused]] i32 mods)
+void RetroFuturaGUI::Window::setResizeState(const bool isPressed)
 {
-    if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS)
+    if(!_window)
+        return;
+
+    if(isPressed)
     {
         i32 x { 0 }, y { 0 };
         getCursorPosition(x, y);
-        glfwGetWindowPos(_window, &_windowPosX, &_windowPosY);
+        _window->GetPosition(_windowPosX, _windowPosY);
         _absoluteCursorPosX = x + _windowPosX;
         _absoluteCursorPosY = y + _windowPosY;
         _cursorPosX = x;
@@ -259,7 +258,7 @@ void RetroFuturaGUI::Window::setResizeState(i32 button, i32 action, [[maybe_unus
         if (_resizeEdge != ResizeEdge::None)
             _isResizing = true;
     } 
-    else if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE)
+    else
     {
         _isResizing = false;
         _resizeEdge = ResizeEdge::None;
@@ -268,12 +267,15 @@ void RetroFuturaGUI::Window::setResizeState(i32 button, i32 action, [[maybe_unus
 
 void RetroFuturaGUI::Window::resize()
 {
+    if(!_window)
+        return;
+
     if (!_isResizing) 
         return;
 
     i32 rx { 0 }, ry { 0 };
     getCursorPosition(rx, ry);
-    glfwGetWindowPos(_window, &_windowPosX, &_windowPosY);
+    _window->GetPosition(_windowPosX, _windowPosY);
     _absoluteCursorPosX = rx + _windowPosX;
     _absoluteCursorPosY = ry + _windowPosY;
 
@@ -332,8 +334,8 @@ void RetroFuturaGUI::Window::resize()
     _height = std::max<i32>(newHeight, _minWindowSpan);
     _windowPosX = newPosX;
     _windowPosY = newPosY;
-    glfwSetWindowPos(_window, _windowPosX, _windowPosY);
-    glfwSetWindowSize(_window, _width, _height);
+    _window->SetPosition(_windowPosX, _windowPosY);
+    _window->SetSize(_width, _height);
     _windowSizeChanged = true;
 }
 
@@ -399,9 +401,9 @@ bool RetroFuturaGUI::Window::canResize(const ResizeEdge edge) const
     }
 }
 
-void RetroFuturaGUI::Window::dropCallback(GLFWwindow* glfwWindow, const int32_t pathCount, const char* paths[])
+void RetroFuturaGUI::Window::dropCallback(Surface* surface, const int32_t pathCount, const char* paths[])
 {
-    Window* window { FromGlfwWindow(glfwWindow) };
+    Window* window { FromSurface(surface) };
 
     if(!window)
         return;

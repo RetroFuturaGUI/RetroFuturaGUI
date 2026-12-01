@@ -1,4 +1,5 @@
 #include "ComboBox.hpp"
+#include "Surface.hpp"
 #include "IWidget.hpp"
 #include "IncludeHelper.hpp"
 #include "Interfaces/IDropDown.hpp"
@@ -7,9 +8,8 @@
 #include <glm/ext/vector_float3.hpp>
 #include <memory>
 #include <iterator>
-#include "GlfwNative.hpp"
 
-RetroFuturaGUI::ComboBox::ComboBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::ComboBox::ComboBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IDropDown(name, projection, parentWidget, parentWidgetTypeID, parentWindow),
       _itemText([this](const ItemTextLayout& layout) { applyItemLayout(layout); })
 {

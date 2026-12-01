@@ -1,4 +1,5 @@
 #include "RadioButtonGroup.hpp"
+#include "Surface.hpp"
 #include "WidgetText.hpp"
 #include "IWidget.hpp"
 #include "IncludeHelper.hpp"
@@ -13,7 +14,7 @@
 #include <utility>
 #include <memory>
 
-RetroFuturaGUI::RadioButtonGroup::RadioButtonGroup(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::RadioButtonGroup::RadioButtonGroup(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::RadioButtonGroup;

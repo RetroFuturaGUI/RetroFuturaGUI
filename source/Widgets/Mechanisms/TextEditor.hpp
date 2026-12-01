@@ -55,7 +55,7 @@ namespace RetroFuturaGUI
         /// @param parentWindow The owning widget's window, whose native window takes the keystrokes
         /// @param hooks Every hook must be set
         /// @param overwriteCaret How the caret shows the character insert mode overwrites
-        TextEditor(Projection* projection, GLFWwindow* parentWindow, const TextLines lines, const OverwriteCaret overwriteCaret, TextEditorHooks hooks);
+        TextEditor(Projection* projection, Surface* parentWindow, const TextLines lines, const OverwriteCaret overwriteCaret, TextEditorHooks hooks);
         TextEditor() = delete;
         TextEditor(const TextEditor&) = delete;
         TextEditor(TextEditor&&) = delete;
@@ -165,6 +165,9 @@ namespace RetroFuturaGUI
 
         /// @brief Lays the caret and the selection out again where the text is now, after the widget moved, resized or scrolled
         void FollowText();
+
+        /// @brief Lays the caret and the selection out again after the text was scrolled by hand (the wheel, a finger), without scrolling it back to the caret
+        void FollowScroll();
 
         /// @brief Returns whether Enter was pressed in the last editing frame. Its release is signalled in the next
         bool WasEnterPressed() const;
@@ -304,6 +307,13 @@ namespace RetroFuturaGUI
         /// @brief Repositions the caret visual to _caretPosition
         void updateCaretPosition();
 
+        /// @brief Places the caret where its glyph boundary lies now, without scrolling across the lines to it
+        /// @param scrollToCaret Whether the text scrolls along the line to keep the caret inside the text area
+        void placeCaret(const bool scrollToCaret);
+
+        /// @brief Scrolls a text of several lines across them just far enough that the caret's line shows inside the text area
+        void keepCaretLineVisible();
+
         /// @brief Resizes the selection highlight to the marked range
         void updateSelectedArea();
 
@@ -316,8 +326,8 @@ namespace RetroFuturaGUI
         f32 getCaretHeight() const;
 
     //Owner
-        GLFWwindow* _parentWindow { nullptr };
-        GLFWwindow* _keyboardWindow { nullptr }; //whose keys it takes. Its own window's, or an EnvironmentView's it was clicked through
+        Surface* _parentWindow { nullptr };
+        Surface* _keyboardWindow { nullptr }; //whose keys it takes. Its own window's, or an EnvironmentView's it was clicked through
         TextLines _lines { TextLines::Single };
         OverwriteCaret _overwriteCaret { OverwriteCaret::Underline };
         TextEditorHooks _hooks {};

@@ -17,7 +17,7 @@ namespace RetroFuturaGUI
     {
     public:
         /// @brief Constructs a RadioButton widget under the given parent widget/window.
-        RadioButton(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, RadioButtonGroup* parentGroup);
+        RadioButton(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow, RadioButtonGroup* parentGroup);
         RadioButton(const RadioButton&) = delete;
         RadioButton(RadioButton&&) = delete;
         ~RadioButton() = default;

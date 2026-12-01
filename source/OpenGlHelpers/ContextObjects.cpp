@@ -1,4 +1,5 @@
 #include "ContextObjects.hpp"
+#include "Surface.hpp"
 #include <utility>
 
 RetroFuturaGUI::ContextObject::ContextObject(const Kind kind, std::function<void()> describe)
@@ -9,7 +10,7 @@ RetroFuturaGUI::ContextObject::ContextObject(const Kind kind, std::function<void
 RetroFuturaGUI::ContextObject::~ContextObject()
 {
     //Null when no context is current (during shutdown, ...); every name waits
-    GLFWwindow* current { glfwGetCurrentContext() };
+    Surface* current { Surface::GetCurrent() };
 
     for(auto& [context, contextNames] : getNames())
     {
@@ -27,12 +28,12 @@ RetroFuturaGUI::ContextObject::~ContextObject()
     }
 }
 
-void RetroFuturaGUI::ContextObject::DeletePending(GLFWwindow* context)
+void RetroFuturaGUI::ContextObject::DeletePending(Surface* context)
 {
     if(!context)
         return;
 
-    if(glfwGetCurrentContext() != context)
+    if(Surface::GetCurrent() != context)
         return;
 
     const auto found { getPendingNames().find(context) };
@@ -46,7 +47,7 @@ void RetroFuturaGUI::ContextObject::DeletePending(GLFWwindow* context)
     getPendingNames().erase(found);
 }
 
-void RetroFuturaGUI::ContextObject::ForgetContext(GLFWwindow* context)
+void RetroFuturaGUI::ContextObject::ForgetContext(Surface* context)
 {
     if(!context)
         return;
@@ -57,7 +58,7 @@ void RetroFuturaGUI::ContextObject::ForgetContext(GLFWwindow* context)
 
 void RetroFuturaGUI::ContextObject::bindInCurrentContext()
 {
-    GLFWwindow* context { glfwGetCurrentContext() };
+    Surface* context { Surface::GetCurrent() };
 
     if(!context)
         return;
@@ -80,15 +81,15 @@ void RetroFuturaGUI::ContextObject::bindInCurrentContext()
         _describe();
 }
 
-std::unordered_map<GLFWwindow*, std::unordered_map<const RetroFuturaGUI::ContextObject*, u32>>& RetroFuturaGUI::ContextObject::getNames()
+std::unordered_map<RetroFuturaGUI::Surface*, std::unordered_map<const RetroFuturaGUI::ContextObject*, u32>>& RetroFuturaGUI::ContextObject::getNames()
 {
-    static std::unordered_map<GLFWwindow*, std::unordered_map<const ContextObject*, u32>>* table { new std::unordered_map<GLFWwindow*, std::unordered_map<const ContextObject*, u32>>() };
+    static std::unordered_map<Surface*, std::unordered_map<const ContextObject*, u32>>* table { new std::unordered_map<Surface*, std::unordered_map<const ContextObject*, u32>>() };
     return *table;
 }
 
-std::unordered_map<GLFWwindow*, std::vector<RetroFuturaGUI::ContextObject::PendingName>>& RetroFuturaGUI::ContextObject::getPendingNames()
+std::unordered_map<RetroFuturaGUI::Surface*, std::vector<RetroFuturaGUI::ContextObject::PendingName>>& RetroFuturaGUI::ContextObject::getPendingNames()
 {
-    static std::unordered_map<GLFWwindow*, std::vector<PendingName>>* table { new std::unordered_map<GLFWwindow*, std::vector<PendingName>>() };
+    static std::unordered_map<Surface*, std::vector<PendingName>>* table { new std::unordered_map<Surface*, std::vector<PendingName>>() };
     return *table;
 }
 

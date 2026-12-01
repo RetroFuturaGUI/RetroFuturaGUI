@@ -11,7 +11,7 @@ namespace RetroFuturaGUI
     {
     public:
         /// @brief Constructs a Label widget under the given parent widget/window
-        Label(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        Label(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         Label() = delete;
         Label(const Label&) = delete;
         Label(Label&&) = delete;

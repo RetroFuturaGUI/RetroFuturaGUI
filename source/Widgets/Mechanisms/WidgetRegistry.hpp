@@ -9,7 +9,7 @@ namespace RetroFuturaGUI
 {
     class IWidget;
 
-    /// @brief Every widget that exists, found by its path ("MainWindow/MainScene/RootLasagna/OkButton") or by the hash of
+    /// @brief Every widget that exists, found by its path ("MainWindow/MainScene/RootContainer/OkButton") or by the hash of
     ///        it (IWidget::GetPathHash, Fnv1aHash of the path). Widgets add themselves when they are created and leave when
     ///        they are destroyed. A rename changes the paths of everything below the widget, so the hashes are worked out
     ///        again on the first lookup after widgets came, went or were renamed. Used from the GUI thread only

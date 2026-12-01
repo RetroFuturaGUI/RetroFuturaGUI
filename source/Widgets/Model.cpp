@@ -1,4 +1,5 @@
 #include "Model.hpp"
+#include "Surface.hpp"
 #include "ResourceManager.hpp"
 #include "ShaderManager.hpp"
 #include "config.hpp"
@@ -7,7 +8,7 @@
 #include <cmath>
 #include <limits>
 
-RetroFuturaGUI::Model::Model(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::Model::Model(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::Model;

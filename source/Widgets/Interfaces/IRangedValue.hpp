@@ -46,7 +46,7 @@ namespace RetroFuturaGUI
             Inverted
         };
 
-        IRangedValue(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        IRangedValue(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
 
         /// @brief Sets whether the track runs horizontally or vertically at 0° rotation.
         void SetOrientation(const Orientation orientation);

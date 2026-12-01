@@ -1,4 +1,5 @@
 #include "Window.hpp"
+#include "Surface.hpp"
 #include "Scene.hpp"
 #include "WindowTab.hpp"
 #include "ContextObjects.hpp"
@@ -44,7 +45,7 @@ RetroFuturaGUI::Window::~Window()
 
     //The background's and the border's GL objects belong to this window's context, so they go while it still exists and is current.
     //A background picture is ResourceManager's and stays
-    glfwMakeContextCurrent(_window);
+    Surface::MakeCurrent(_window);
     ContextObject::DeletePending(_window);
     _background.reset();
     _border.reset();
@@ -58,7 +59,7 @@ RetroFuturaGUI::Window::~Window()
         FontManager::SetUploadContext(_shareWindow);
     }
 
-    glfwDestroyWindow(_window);
+    Surface::Destroy(_window);
     ContextObject::ForgetContext(_window); //its VAOs and framebuffers went with it
 }
 
@@ -67,7 +68,7 @@ void RetroFuturaGUI::Window::fadeIn()
     if(!_window)
         return;
 
-    if(GLFW_FALSE == glfwGetWindowAttrib(_window, GLFW_VISIBLE))
+    if(!_window->IsVisible())
         _opacity.Jump(0.0f);
 
     _opacity.Set(1.0f, Transitions::Resolve(_transitionSettings, TransitionProperty::Opacity));
@@ -96,15 +97,18 @@ void RetroFuturaGUI::Window::applyOpacity()
         return;
 
     _appliedOpacity = opacity;
-    glfwSetWindowOpacity(_window, opacity);
+    _window->SetOpacity(opacity);
 }
 
 bool RetroFuturaGUI::Window::isHiddenOnScreen() const
 {
+    if(!_window)
+        return true;
+
     if(IsInTab())
         return false;
 
-    return GLFW_FALSE == glfwGetWindowAttrib(_window, GLFW_VISIBLE) || GLFW_TRUE == glfwGetWindowAttrib(_window, GLFW_ICONIFIED);
+    return !_window->IsVisible() || _window->IsMinimized();
 }
 
 bool RetroFuturaGUI::Window::WindowShouldClose()
@@ -113,7 +117,7 @@ bool RetroFuturaGUI::Window::WindowShouldClose()
         return true;
 
     refuseCloseWhileBlocked();
-    const bool isClosing { GLFW_TRUE == glfwWindowShouldClose(_window) };
+    const bool isClosing { _window->ShouldClose() };
 
     //Written once as it is asked to close, before the app destroys it, so the file still has it where it was
     if(isClosing && !_wasCloseRequested && WindowRole::Normal == _role)
@@ -131,7 +135,7 @@ void RetroFuturaGUI::Window::Interact()
         return;
 
     //Another window may have interacted last, and the GL calls of a slot below have to land in this window's context
-    glfwMakeContextCurrent(_window);
+    Surface::MakeCurrent(_window);
 
     //The layout file, read on the first frame and written when the last one changed it, by the first window even in a tab
     if(!getAllWindows().empty() && this == getAllWindows().front())
@@ -158,7 +162,7 @@ void RetroFuturaGUI::Window::Update()
     if(!_window)
         return;
 
-    glfwMakeContextCurrent(_window); //a widget's update may upload a texture, like a video's next picture
+    Surface::MakeCurrent(_window); //a widget's update may upload a texture, like a video's next picture
 
     //Not drawn last frame means its tab didn't show
     followFlavors();
@@ -197,9 +201,11 @@ void RetroFuturaGUI::Window::Draw()
         return; //the window holding its WindowTab draws it
 
     //Another window may have drawn last, and every GL call below has to land in this window's context
-    glfwMakeContextCurrent(_window);
+    Surface::MakeCurrent(_window);
     ContextObject::DeletePending(_window); //VAOs and framebuffers of objects destroyed while another window's context was current
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    //A popup over the one screen (Android) draws over the window under it, so it keeps its colors and starts with a fresh depth only
+    glClear(_window->IsOverlay() ? GL_DEPTH_BUFFER_BIT : GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     //Color blends as usual. Alpha only ever adds up, so a semi-transparent widget on the opaque background leaves the window
     //opaque there, instead of lowering its alpha and letting the desktop show through. The result is premultiplied by alpha,
@@ -214,7 +220,7 @@ void RetroFuturaGUI::Window::Draw()
     }
 
     _isDrawnSinceUpdate = true;
-    glfwSwapBuffers(_window);
+    _window->SwapBuffers();
 
     if(_showAfterDraw)
     {
@@ -223,12 +229,12 @@ void RetroFuturaGUI::Window::Draw()
         if(WindowRole::Popup == _role)
             fadeIn(); //a popup fades in as it first shows
 
-        glfwShowWindow(_window);
+        _window->Show();
     }
 
     applyOpacity();
 
-    glfwPollEvents();
+    Surface::PollEvents();
     refuseCloseWhileBlocked();
     followCursor(); //before the docking, which looks at where the window is now
     followDocking(); //After the scenes, because a window bar may have dragged this window while it interacted
@@ -245,6 +251,9 @@ void RetroFuturaGUI::Window::SetWindowSize(i32 width, i32 height)
 
 void RetroFuturaGUI::Window::SetWidth(i32 width)
 {
+    if(!_window)
+        return;
+
     if(IsInTab())
     {
         _untabbedSize.x = width;
@@ -252,11 +261,14 @@ void RetroFuturaGUI::Window::SetWidth(i32 width)
     }
 
     _width = width;
-    glfwSetWindowSize(_window, _width, _height);
+    _window->SetSize(_width, _height);
 }
 
 void RetroFuturaGUI::Window::SetHeight(i32 height)
 {
+    if(!_window)
+        return;
+
     if(IsInTab())
     {
         _untabbedSize.y = height;
@@ -264,7 +276,7 @@ void RetroFuturaGUI::Window::SetHeight(i32 height)
     }
 
     _height = height;
-    glfwSetWindowSize(_window, _width, _height);
+    _window->SetSize(_width, _height);
 }
 
 void RetroFuturaGUI::Window::SetWindowTitle(std::string_view title)
@@ -307,7 +319,7 @@ bool RetroFuturaGUI::Window::followSceneTitles()
         return false;
 
     _shownTitle = title;
-    glfwSetWindowTitle(_window, _shownTitle.c_str());
+    _window->SetTitle(_shownTitle);
 
     for(Scene* scene : _scenes)
     {
@@ -320,7 +332,7 @@ bool RetroFuturaGUI::Window::followSceneTitles()
     return true;
 }
 
-GLFWwindow* RetroFuturaGUI::Window::GetGlfwWindow() const
+RetroFuturaGUI::Surface* RetroFuturaGUI::Window::GetSurface() const
 {
     return _window;
 }
@@ -346,9 +358,9 @@ void RetroFuturaGUI::Window::ToggleMaximize()
         return;
 
     if(IsMaximized())
-        glfwRestoreWindow(_window);
+        _window->Restore();
     else
-        glfwMaximizeWindow(_window);
+        _window->Maximize();
 }
 
 void RetroFuturaGUI::Window::Minimize()
@@ -356,7 +368,7 @@ void RetroFuturaGUI::Window::Minimize()
     if(!_window)
         return;
 
-    glfwIconifyWindow(_window);
+    _window->Minimize();
 }
 
 void RetroFuturaGUI::Window::CloseWindow()
@@ -364,7 +376,7 @@ void RetroFuturaGUI::Window::CloseWindow()
     if(!_window)
         return;
 
-    glfwSetWindowShouldClose(_window, GLFW_TRUE);
+    _window->SetShouldClose(true);
 }
 
 bool RetroFuturaGUI::Window::IsMaximized() const
@@ -372,43 +384,37 @@ bool RetroFuturaGUI::Window::IsMaximized() const
     if(!_window)
         return false;
 
-    return GLFW_TRUE == glfwGetWindowAttrib(_window, GLFW_MAXIMIZED);
+    return _window->IsMaximized();
 }
 
-RetroFuturaGUI::Window* RetroFuturaGUI::Window::FromGlfwWindow(GLFWwindow* glfwWindow)
+RetroFuturaGUI::Window* RetroFuturaGUI::Window::FromSurface(Surface* surface)
 {
-    if(!glfwWindow)
+    if(!surface)
         return nullptr;
 
-    return static_cast<Window*>(glfwGetWindowUserPointer(glfwWindow));
+    return static_cast<Window*>(surface->GetUserPointer());
 }
 
 void RetroFuturaGUI::Window::createWindow()
 {
-    //Hints outlive the window they were set for, so every one this window depends on is set each time
-    glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
-    glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
-
-    //enable transparency on cut out corners
-    glfwWindowHint(GLFW_TRANSPARENT_FRAMEBUFFER, GLFW_TRUE);
-    glfwWindowHint(GLFW_ALPHA_BITS, 8);
-
     //A docking preview shows only once it is placed, stays above the windows it previews and never takes the focus. A popup
     //shows once it is centered and has drawn, and takes the focus then.
-    glfwWindowHint(GLFW_VISIBLE, WindowRole::Normal == _role ? GLFW_TRUE : GLFW_FALSE);
-    glfwWindowHint(GLFW_FLOATING, WindowRole::DockPreview == _role ? GLFW_TRUE : GLFW_FALSE);
-    glfwWindowHint(GLFW_FOCUS_ON_SHOW, WindowRole::DockPreview == _role ? GLFW_FALSE : GLFW_TRUE);
-
     //Shares GL objects with the first window, so the shaders compiled once below and the fonts and images loaded there work in this one too.
     //VAOs are never shared, so a widget still has to be built, drawn and destroyed with its own window's context current.
     _shownTitle = _windowTitle;
-    _window = glfwCreateWindow(_width, _height, _windowTitle.c_str(), nullptr, _shareWindow);
-    glfwSetWindowTitle(_window, _windowTitle.c_str());
-
-    if (!_window)
+    _window = Surface::Create(SurfaceSettings
     {
-        std::println("{0}", "Failed to create GLFW window");
-        glfwTerminate();
+        ._Width = _width,
+        ._Height = _height,
+        ._Title = _windowTitle,
+        ._IsVisible = WindowRole::Normal == _role,
+        ._IsFloating = WindowRole::DockPreview == _role,
+        ._TakesFocusOnShow = WindowRole::DockPreview != _role
+    }, _shareWindow);
+
+    if(!_window)
+    {
+        std::println("Failed to create the window {}", _name);
         return;
     }
 
@@ -418,35 +424,24 @@ void RetroFuturaGUI::Window::createWindow()
         FontManager::SetUploadContext(_window);
     }
 
-    //Lets a window bar, which only gets the GLFW window, reach this one, e.g. to undock it
-    glfwSetWindowUserPointer(_window, this);
-    glfwSetDropCallback(_window, &Window::dropCallback);
+    //Lets a window bar, which only gets the surface, reach this one, e.g. to undock it
+    _window->SetUserPointer(this);
+    _window->SetDropCallback(&Window::dropCallback);
 
     _prevResizeX = (f64)_width;
     _prevResizeY = (f64)_height;
 
-    glfwMakeContextCurrent(_window);
-
-    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
-    {
-        std::println("Failed to initialize GLAD in Window::createWindow");
-        glfwDestroyWindow(_window);
-        _window = nullptr;
-        glfwTerminate();
-        return;
-    }
+    Surface::MakeCurrent(_window);
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f); //what is left where nothing draws, the corners outside the background: invisible
-    glViewport(0, 0, _width, _height);
-
-    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
-    {
-        std::println("Failed to initialize GLAD");
-        return;
-    }
+    i32
+        framebufferWidth { _width },
+        framebufferHeight { _height };
+    _window->GetFramebufferSize(framebufferWidth, framebufferHeight);
+    glViewport(0, 0, framebufferWidth, framebufferHeight);
 
     static bool shadersInitialized = false;
     if (!shadersInitialized)

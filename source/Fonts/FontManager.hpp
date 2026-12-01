@@ -84,6 +84,7 @@ namespace RetroFuturaGUI
         std::unordered_map<u32, GlyphBlock*> _FallbackFor {}; // the block drawing a character its own block's font lacks, nullptr for none; found once
         std::unordered_set<u32> _CharsetBlocksTried {}; // the character sets' blocks it tried to add, by first code point, each tried once
         std::unordered_map<u32, GlyphBlock> _CharsetFallbackBlocks {}; // the character sets' fonts drawing what the font's own blocks lack, keyed by first codepoint. One without a source couldn't be opened
+        std::unordered_map<std::string, GlyphBlock> _SystemFallbackBlocks {}; // the system's fallback fonts (Android's CJK and emoji) drawing what no other font has, by file and face. One without a source couldn't be opened
         bool _IsDefaultFontLookedFor { false };
     };
 
@@ -143,7 +144,7 @@ namespace RetroFuturaGUI
         /// @return A pointer to the matching FontInfo, or nullptr if it couldn't be loaded.
         static const FontInfo* GetFontInfo(std::string_view fontFamily, const f32 size, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight weight);
 
-        /// @brief Returns the family shown in place of one that isn't installed. The default font (SetDefaultFont), else the first font loaded, else Arial (DejaVu Sans on Linux)
+        /// @brief Returns the family shown in place of one that isn't installed. The default font (SetDefaultFont), else the first font loaded, else Arial (DejaVu Sans on Linux, Roboto on Android)
         static std::string GetDefaultFontFamily();
 
         /// @brief Sets the font shown in place of a family that isn't installed, loading it.
@@ -231,7 +232,7 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the context glyphs are uploaded with when none is current, which shares its textures with every window.
         ///        Window hands over the first window's context and passes it on when that window goes.
-        static void SetUploadContext(GLFWwindow* context);
+        static void SetUploadContext(Surface* context);
 
     private:
         /// @brief Makes the upload context current for its lifetime when no context is, so glyphs can be uploaded at any time.
@@ -331,6 +332,14 @@ namespace RetroFuturaGUI
         /// @brief The block of a character's character set's font, when that font has the character, nullptr otherwise
         static GlyphBlock* findCharsetFontBlock(const FontInfo& font, GlyphAtlas& atlas, const u32 codePoint);
 
+        /// @brief The first of the system's fallback fonts (PlatformBridge::Fonts::GetFallbackFonts) that has the character, opened
+        ///        at the atlas's size: the system's own way to draw what none of the text's fonts has, as Android draws CJK and
+        ///        emoji. nullptr when none has it
+        static GlyphBlock* findSystemFallbackBlock(const FontInfo& font, GlyphAtlas& atlas, const u32 codePoint);
+
+        /// @brief The block of a system fallback font, opened the first time it's asked for
+        static GlyphBlock* getSystemFallbackBlock(const FontInfo& font, GlyphAtlas& atlas, const PlatformBridge::Fonts::FontProperty& property);
+
         /// @brief The default font opened at the atlas's size, kept among its fallback blocks; nullptr when it's one of the
         ///        fontset's own fonts (asked already) or can't be opened.
         static GlyphBlock* getDefaultFontBlock(const FontInfo& font, GlyphAtlas& atlas);
@@ -395,7 +404,7 @@ namespace RetroFuturaGUI
         static inline std::vector<Charset> _charsets {};
         static inline FT_Library _ft { nullptr };
         static inline std::string _defaultFontFamily;
-        static inline GLFWwindow* _uploadContext { nullptr };
+        static inline Surface* _uploadContext { nullptr };
         static inline bool _hasUnflushedUploads { false };
         static inline std::vector<GlyphPage>
             _pages {}, // one byte per pixel
@@ -410,8 +419,10 @@ namespace RetroFuturaGUI
         static constexpr f32
             _pixelsPerInch { 96.0f },
             _pointsPerInch { 72.0f };
-#ifdef _WIN32
+#if defined(_WIN32)
         static constexpr std::string_view _lastResortFamily { "Arial" };
+#elif defined(TARGET_PLATFORM_ANDROID)
+        static constexpr std::string_view _lastResortFamily { "Roboto" };
 #else
         static constexpr std::string_view _lastResortFamily { "DejaVu Sans" };
 #endif

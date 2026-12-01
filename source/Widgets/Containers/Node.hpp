@@ -17,7 +17,7 @@ namespace RetroFuturaGUI
     class Node final : public IWidget, public IContainer
     {
     public:
-        Node(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        Node(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         Node() = delete;
         Node(const Node&) = delete;
         Node(Node&&) = delete;

@@ -1,4 +1,5 @@
 #include "LineDiagram.hpp"
+#include "Surface.hpp"
 #include "FillStyle.hpp"
 #include "config.hpp"
 #include "Input.hpp"
@@ -7,9 +8,8 @@
 #include <cmath>
 #include <format>
 
-#include "GlfwNative.hpp"
 
-RetroFuturaGUI::LineDiagram::LineDiagram(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::LineDiagram::LineDiagram(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IRangedMultiValue(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::LineDiagram;
@@ -126,7 +126,7 @@ void RetroFuturaGUI::LineDiagram::alignElementsToTrack()
 
     //Inside the border and the inner padding, and half the thickest line further on every side, so no line reaches past them
     const f32 lineInset { _lineThickness + _hoverThicknessIncrease };
-    _plotSize = (glm::max)(getContentSize() - glm::vec2(lineInset), glm::vec2(0.0f)); // parenthesized: glfw3native.h brings in windows.h and its max macro
+    _plotSize = (glm::max)(getContentSize() - glm::vec2(lineInset), glm::vec2(0.0f)); // parenthesized: windows.h, which PlatformBridge's headers can bring along, defines a max macro
 
     for(uSize lineIndex = 0; lineIndex < _lines.size(); ++lineIndex)
         alignLine(lineIndex, *track);

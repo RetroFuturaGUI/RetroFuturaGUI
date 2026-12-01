@@ -13,7 +13,7 @@ namespace RetroFuturaGUI
     class Video final : public IWidget
     {
     public:
-        Video(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        Video(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         ~Video();
         Video(const Video&) = delete;
         Video(Video&&) = delete;

@@ -27,6 +27,15 @@ public class RetroFuturaGuiBinding
         Invalid
     };
 
+    //How a background, border or text spreads its colors. One color, or a gradient across them
+    public enum FillType : UInt32
+    {
+        Solid,
+        LinearShift,
+        RadialShift,
+        ConicShift
+    };
+
     [Flags]
     public enum FileExplorerFlags : UInt32
     {
@@ -52,12 +61,15 @@ public class RetroFuturaGuiBinding
         FileOperations         = NewFolder | Rename | Delete | CopyAndMove | DragAndDrop | Undo
     };
 
+    //Native code keeps calling a connected callback: keep the delegate itself alive (in a field) as long as it's connected
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate void Callback();
 
     //The paths are UTF-8 C strings, valid during the call only: ReadPaths copies them
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate void PathsCallback(IntPtr paths, UInt32 pathCount);
 
+    //DemoAppNative.dll on Windows, libDemoAppNative.so on Linux and Android, where Android loaded it already as the app started
     const string dllName = "DemoAppNative";
 
     //The delegates of each open explorer, so the garbage collector can't free them while native code still calls them
@@ -80,7 +92,7 @@ public class RetroFuturaGuiBinding
         [MarshalAs(UnmanagedType.LPStr)] string id,
         Callback callback,
         int action,
-        bool async
+        [MarshalAs(UnmanagedType.I1)] bool async
     );
 
     [DllImport(dllName, CallingConvention = CallingConvention.Cdecl)]
@@ -93,7 +105,17 @@ public class RetroFuturaGuiBinding
     [DllImport(dllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern void SetRotation(
         [MarshalAs(UnmanagedType.LPStr)] string id,
-        float degree
+        float x,
+        float y,
+        float z
+    );
+
+    [DllImport(dllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern void SetPosition(
+        [MarshalAs(UnmanagedType.LPStr)] string id,
+        float x,
+        float y,
+        float z
     );
 
     [DllImport(dllName, CallingConvention = CallingConvention.Cdecl)]
@@ -111,6 +133,11 @@ public class RetroFuturaGuiBinding
         UInt32 colorState
     );
 
+    [DllImport(dllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern void SetBackgroundFillType(
+        [MarshalAs(UnmanagedType.LPStr)] string id,
+        FillType fillType
+    );
 
     [DllImport(dllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern void SetBackgroundGradientOffset(
@@ -151,6 +178,12 @@ public class RetroFuturaGuiBinding
     );
 
     [DllImport(dllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern void SetBorderFillType(
+        [MarshalAs(UnmanagedType.LPStr)] string id,
+        FillType fillType
+    );
+
+    [DllImport(dllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern void SetBorderGradientOffset(
         [MarshalAs(UnmanagedType.LPStr)] string id,
         float gradientOffset
@@ -183,7 +216,8 @@ public class RetroFuturaGuiBinding
     [DllImport(dllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern void SetEnabled(
         [MarshalAs(UnmanagedType.LPStr)] string id,
-        bool enable
+        [MarshalAs(UnmanagedType.I1)] bool enable,
+        [MarshalAs(UnmanagedType.I1)] bool emitSignal
     );
 
     [DllImport(dllName, CallingConvention = CallingConvention.Cdecl)]
@@ -193,11 +227,18 @@ public class RetroFuturaGuiBinding
         UInt32 colorCount,
         UInt32 colorState
     );
-    
+
+    [DllImport(dllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern void SetTextFillType(
+        [MarshalAs(UnmanagedType.LPStr)] string id,
+        FillType fillType
+    );
+
     [DllImport(dllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern void SetText(
         [MarshalAs(UnmanagedType.LPStr)] string id,
-        [MarshalAs(UnmanagedType.LPStr)] string text
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string text,
+        [MarshalAs(UnmanagedType.I1)] bool emitSignal
     );
 
     //Opens a file explorer over a window. The caller keeps both delegates alive until one of them was called; the

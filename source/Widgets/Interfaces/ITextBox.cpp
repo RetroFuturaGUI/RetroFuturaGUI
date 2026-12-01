@@ -1,9 +1,12 @@
 #include "ITextBox.hpp"
+#include "Surface.hpp"
+#include "Window.hpp"
+#include "PlatformBridge.hpp"
+#include <algorithm>
 #include <array>
 
-#include "GlfwNative.hpp"
 
-RetroFuturaGUI::ITextBox::ITextBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, const TextLines lines)
+RetroFuturaGUI::ITextBox::ITextBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow, const TextLines lines)
    : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow),
      _placeholder(projection),
      _text(projection, [this](const WidgetTextChange change) { textChanged(change); }, &_placeholder),
@@ -22,6 +25,7 @@ RetroFuturaGUI::ITextBox::ITextBox(std::string_view name, Projection* projection
          }
      }
 {
+    _lines = lines;
     _placeholder.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Enabled);
     _border.SetBuiltInColors(styleKey(), std::array { glm::vec4(1.0f, 0.35f, 0.35f, 1.0f) }, ColorState::Invalid); //a text that doesn't read as its value's type.
     _text.SetTransitionSettings(&_transitionSettings);
@@ -104,6 +108,8 @@ void RetroFuturaGUI::ITextBox::interact()
     if(pointer._IsCaptured)
         return; //ScrollView above has taken the pointer. Typing still works, the keyboard was handled above
 
+    scrollText(pointer, isMouseInside);
+
     if(_editor.IsMarking())
     {
         if(isMouseTextBoxPressed && pointer._HasPosition)
@@ -171,6 +177,84 @@ void RetroFuturaGUI::ITextBox::interact()
     }
 
     _wasClicked = isMouseTextBoxPressed;
+}
+
+void RetroFuturaGUI::ITextBox::scrollText(const PointerState& pointer, const bool isPointerInside)
+{
+    if(!_isEnabledFlag || !isPointerInside)
+        return;
+
+    Text& text { _text.GetElement() };
+    const bool isHorizontal { TextFlow::Horizontal == text.GetTextFlow() };
+
+    //Across the lines only a box of several has room to scroll. Along them only a horizontal text, whose lines run sideways
+    const f32
+        maxLineScroll { TextLines::Multiple == _lines ? text.GetMaxLineScroll() : 0.0f },
+        alongOverflow { isHorizontal ? text.GetWidth() - (_size.x - 2.0f * text.GetPadding()) : 0.0f },
+        maxAlongScroll { 0.0f < alongOverflow ? alongOverflow : 0.0f };
+
+    if(0.0f >= maxLineScroll && 0.0f >= maxAlongScroll) //all of it shows: the wheel stays for the containers around the box
+        return;
+
+    const u32 linesPerNotch { PlatformBridge::Input::GetWheelScrollLines() };
+    //0 lines means a page per notch: As far as the box shows
+    const f32 notchDistance { 0 == linesPerNotch ? (isHorizontal ? _size.y : _size.x) : static_cast<f32>(linesPerNotch) * text.GetLineHeight() };
+    f32
+        lineScroll { text.GetLineScrollOffset() },
+        alongScroll { text.GetScrollOffset() };
+    WheelParts takenParts { WheelParts::None };
+
+    if(0.0f < maxLineScroll)
+    {
+        if(0.0f != pointer._Wheel.y) //away from the user scrolls back toward the first line, in rows and columns alike
+        {
+            lineScroll -= pointer._Wheel.y * notchDistance;
+            takenParts = takenParts | WheelParts::Vertical;
+        }
+
+        //A finger dragging on a touch screen: The lines follow it. Columns follow it sideways, the later ones coming in from
+        //the left when they lie to the left
+        if(isHorizontal && 0.0f != pointer._Drag.y)
+        {
+            lineScroll += pointer._Drag.y; //y runs up, so dragging up shows the lines further down
+            takenParts = takenParts | WheelParts::Vertical;
+        }
+        else if(!isHorizontal && 0.0f != pointer._Drag.x)
+        {
+            lineScroll += TextFlow::VerticalRightToLeft == text.GetTextFlow() ? pointer._Drag.x : -pointer._Drag.x;
+            takenParts = takenParts | WheelParts::Horizontal;
+        }
+    }
+
+    if(0.0f < maxAlongScroll)
+    {
+        if(0.0f != pointer._Wheel.x)
+        {
+            alongScroll += pointer._Wheel.x * notchDistance;
+            takenParts = takenParts | WheelParts::Horizontal;
+        }
+
+        if(0.0f != pointer._Drag.x)
+        {
+            alongScroll -= pointer._Drag.x;
+            takenParts = takenParts | WheelParts::Horizontal;
+        }
+    }
+
+    if(WheelParts::None == takenParts)
+        return;
+
+    Window::TakeWheel(_parentWindow, takenParts);
+    text.SetLineScrollOffset(std::clamp(lineScroll, 0.0f, maxLineScroll));
+    //A text overflows its box where its alignment lets it run: past the right edge, past the left one, or half past each
+    const f32 alongStart
+    {
+        TextAlignment::Right == text.GetTextAlignment() ? -maxAlongScroll
+            : TextAlignment::Center == text.GetTextAlignment() ? -maxAlongScroll * 0.5f
+            : 0.0f
+    };
+    text.SetScrollOffset(std::clamp(alongScroll, alongStart, alongStart + maxAlongScroll));
+    _editor.FollowScroll(); //the caret and selection move with the text, without scrolling it back to the caret
 }
 
 void RetroFuturaGUI::ITextBox::TakeKeyboardFocus()

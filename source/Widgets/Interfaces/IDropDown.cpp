@@ -1,4 +1,5 @@
 #include "IDropDown.hpp"
+#include "Surface.hpp"
 #include "ResourceManager.hpp"
 #include "PlatformBridge.hpp"
 #include "Window.hpp"
@@ -7,7 +8,7 @@
 #include <cmath>
 #include <utility>
 
-RetroFuturaGUI::IDropDown::IDropDown(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::IDropDown::IDropDown(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _list.SetTransitionSettings(&_transitionSettings);
@@ -91,7 +92,7 @@ void RetroFuturaGUI::IDropDown::DrawShown()
     _shownDropDowns.clear();
 }
 
-void RetroFuturaGUI::IDropDown::CaptureUnderOpenList(const IHierarchyNode* reader, GLFWwindow* readerWindow, PointerState& pointer)
+void RetroFuturaGUI::IDropDown::CaptureUnderOpenList(const IHierarchyNode* reader, Surface* readerWindow, PointerState& pointer)
 {
     if(!pointer._HasPosition)
         return;
@@ -109,7 +110,7 @@ void RetroFuturaGUI::IDropDown::CaptureUnderOpenList(const IHierarchyNode* reade
     }
 }
 
-bool RetroFuturaGUI::IDropDown::IsOpenListAt(GLFWwindow* window, const glm::vec2& windowPoint)
+bool RetroFuturaGUI::IDropDown::IsOpenListAt(Surface* window, const glm::vec2& windowPoint)
 {
     return std::any_of(_dropDowns.begin(), _dropDowns.end(), [window, &windowPoint](const IDropDown* dropDown)
     {
@@ -117,7 +118,7 @@ bool RetroFuturaGUI::IDropDown::IsOpenListAt(GLFWwindow* window, const glm::vec2
     });
 }
 
-bool RetroFuturaGUI::IDropDown::CloseOpenLists(GLFWwindow* window)
+bool RetroFuturaGUI::IDropDown::CloseOpenLists(Surface* window)
 {
     bool wasOpen { false };
 
@@ -136,7 +137,7 @@ bool RetroFuturaGUI::IDropDown::CloseOpenLists(GLFWwindow* window)
     return wasOpen;
 }
 
-bool RetroFuturaGUI::IDropDown::isListOver(const IHierarchyNode* reader, GLFWwindow* readerWindow, const glm::vec2& windowPoint) const
+bool RetroFuturaGUI::IDropDown::isListOver(const IHierarchyNode* reader, Surface* readerWindow, const glm::vec2& windowPoint) const
 {
     if(!_showDropDown && !_holdsPickPress)
         return false;
@@ -426,7 +427,7 @@ void RetroFuturaGUI::IDropDown::setListOpen(const bool open)
 
 void RetroFuturaGUI::IDropDown::scrollListByWheel(const PointerState& pointer, const bool isOverList)
 {
-    if(!_showDropDown || !isOverList || 0.0f == pointer._Wheel.y)
+    if(!_showDropDown || !isOverList || (0.0f == pointer._Wheel.y && 0.0f == pointer._Drag.y))
         return;
 
     const uSize visibleCount { getVisibleItemCount() };
@@ -438,6 +439,10 @@ void RetroFuturaGUI::IDropDown::scrollListByWheel(const PointerState& pointer, c
     const u32 linesPerNotch { PlatformBridge::Input::GetWheelScrollLines() };
     const f32 rowsPerNotch { static_cast<f32>(0 == linesPerNotch ? visibleCount : linesPerNotch) };
     _wheelRowRemainder -= pointer._Wheel.y * rowsPerNotch; //away from the user scrolls up, toward the first item
+
+    //A finger dragging on a touch screen moves the rows with it: up shows the items further down
+    if(0.0f < _size.y)
+        _wheelRowRemainder += pointer._Drag.y / _size.y;
     const f32 wholeRows { std::trunc(_wheelRowRemainder) };
     _wheelRowRemainder -= wholeRows;
 

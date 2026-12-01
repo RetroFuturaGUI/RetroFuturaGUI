@@ -1,11 +1,12 @@
 #include "IRangedMultiValue.hpp"
+#include "Surface.hpp"
 #include <algorithm>
 #include <bit>
 #include <format>
 #include <string>
 #include <type_traits>
 
-RetroFuturaGUI::IRangedMultiValue::IRangedMultiValue(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::IRangedMultiValue::IRangedMultiValue(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IRangedValue(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
 }

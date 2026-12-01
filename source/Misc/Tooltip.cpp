@@ -1,4 +1,5 @@
 #include "Tooltip.hpp"
+#include "Surface.hpp"
 #include "Background.hpp"
 #include "FontManager.hpp"
 #include "WidgetText.hpp"
@@ -52,7 +53,7 @@ void RetroFuturaGUI::Tooltip::Update()
     _shownTooltips[_hostWindow] = this; //only where the cursor is
 }
 
-bool RetroFuturaGUI::Tooltip::DrawShown(GLFWwindow* window)
+bool RetroFuturaGUI::Tooltip::DrawShown(Surface* window)
 {
     const auto shown { _shownTooltips.find(window) };
 
@@ -125,7 +126,7 @@ void RetroFuturaGUI::Tooltip::applyDefaultFont()
 
 void RetroFuturaGUI::Tooltip::followHostWindow()
 {
-    const Window* host { Window::FromGlfwWindow(_hostWindow) };
+    const Window* host { Window::FromSurface(_hostWindow) };
 
     if(!host)
         return;

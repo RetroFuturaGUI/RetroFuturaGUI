@@ -1,4 +1,5 @@
 #include "Scene.hpp"
+#include "Surface.hpp"
 #include "IHierarchyNode.hpp"
 #include "IncludeHelper.hpp"
 #include "Projection.hpp"
@@ -383,12 +384,12 @@ void RetroFuturaGUI::Scene::requestWindowTitle() const
     _parentWindow->followSceneTitles();
 }
 
-GLFWwindow* RetroFuturaGUI::Scene::getParentGlfwWindow() const
+RetroFuturaGUI::Surface* RetroFuturaGUI::Scene::getParentGlfwWindow() const
 {
     if(!_parentWindow)
         return nullptr;
 
-    return _parentWindow->GetGlfwWindow();
+    return _parentWindow->GetSurface();
 }
 
 RetroFuturaGUI::Background& RetroFuturaGUI::Scene::GetBackground()

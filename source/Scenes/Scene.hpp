@@ -133,12 +133,12 @@ namespace RetroFuturaGUI
             if(!projection)
                 return nullptr;
 
-            GLFWwindow* glfwWindow { getParentGlfwWindow() };
+            Surface* surface { getParentGlfwWindow() };
 
-            if(!glfwWindow)
+            if(!surface)
                 return nullptr;
 
-            std::unique_ptr<T> container { std::make_unique<T>("RootContainer", projection, this, WidgetTypeID::None, glfwWindow, std::forward<Args>(args)...) };
+            std::unique_ptr<T> container { std::make_unique<T>("RootContainer", projection, this, WidgetTypeID::None, surface, std::forward<Args>(args)...) };
             T* root { container.get() };
             adoptRootContainer(std::move(container));
             return root;
@@ -255,9 +255,9 @@ namespace RetroFuturaGUI
         ///        reserves from it just changed.
         void requestWindowLayout() const;
 
-        /// @brief The parent window's GLFW window, or nullptr without a parent window. Defined out of
+        /// @brief The parent window's surface, or nullptr without a parent window. Defined out of
         ///        line, because Window is only forward-declared here and SetRootContainer cannot reach into it.
-        GLFWwindow* getParentGlfwWindow() const;
+        Surface* getParentGlfwWindow() const;
 
         /// @brief Takes ownership of a new root container and hands it the scene's current geometry.
         void adoptRootContainer(std::unique_ptr<IWidget> container);

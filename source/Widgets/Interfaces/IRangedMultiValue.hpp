@@ -8,7 +8,7 @@ namespace RetroFuturaGUI
     class IRangedMultiValue : public IRangedValue
     {
     public:
-        IRangedMultiValue(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        IRangedMultiValue(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         IRangedMultiValue() = delete;
         IRangedMultiValue(const IRangedMultiValue&) = delete;
         IRangedMultiValue(IRangedMultiValue&&) = delete;

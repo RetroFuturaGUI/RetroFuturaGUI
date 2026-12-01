@@ -1,4 +1,6 @@
 #include "Mesh.hpp"
+#include <algorithm>
+#include <cstring>
 #include "ShaderManager.hpp"
 #include <limits>
 
@@ -31,13 +33,13 @@ namespace RetroFuturaGUI
 
     Mesh::Mesh(Mesh&& other) noexcept
         : _name(std::move(other._name)), _objectName(std::move(other._objectName)), _vertexLayout(other._vertexLayout), _vbo(other._vbo), _ebo(other._ebo),
-          _wireframeEbo(other._wireframeEbo),
-          _vertexArray(std::move(other._vertexArray)), _wireframeVertexArray(std::move(other._wireframeVertexArray)), _indexCount(other._indexCount), _hasSplitPolygons(other._hasSplitPolygons), _textures(std::move(other._textures)),
+          _wireframeVbo(other._wireframeVbo),
+          _vertexArray(std::move(other._vertexArray)), _wireframeVertexArray(std::move(other._wireframeVertexArray)), _wireframeVertexCount(other._wireframeVertexCount), _indexCount(other._indexCount), _hasSplitPolygons(other._hasSplitPolygons), _textures(std::move(other._textures)),
           _drawingSize(other._drawingSize), _boundsMin(other._boundsMin), _boundsMax(other._boundsMax), _color(other._color), _fill(std::move(other._fill)), _stepClock(other._stepClock)
     {
         other._vbo = 0;
         other._ebo = 0;
-        other._wireframeEbo = 0;
+        other._wireframeVbo = 0;
         other._indexCount = 0;
     }
 
@@ -48,16 +50,17 @@ namespace RetroFuturaGUI
 
         glDeleteBuffers(1, &_vbo);
         glDeleteBuffers(1, &_ebo);
-        glDeleteBuffers(1, &_wireframeEbo);
+        glDeleteBuffers(1, &_wireframeVbo);
 
         _name = std::move(other._name);
         _objectName = std::move(other._objectName);
         _vertexLayout = other._vertexLayout;
         _vbo = other._vbo;
         _ebo = other._ebo;
-        _wireframeEbo = other._wireframeEbo;
+        _wireframeVbo = other._wireframeVbo;
         _vertexArray = std::move(other._vertexArray);
         _wireframeVertexArray = std::move(other._wireframeVertexArray);
+        _wireframeVertexCount = other._wireframeVertexCount;
         _hasSplitPolygons = other._hasSplitPolygons;
         _indexCount = other._indexCount;
         _textures = std::move(other._textures);
@@ -70,7 +73,7 @@ namespace RetroFuturaGUI
 
         other._vbo = 0;
         other._ebo = 0;
-        other._wireframeEbo = 0;
+        other._wireframeVbo = 0;
         other._indexCount = 0;
 
         return *this;
@@ -80,7 +83,7 @@ namespace RetroFuturaGUI
     {
         glDeleteBuffers(1, &_vbo);
         glDeleteBuffers(1, &_ebo);
-        glDeleteBuffers(1, &_wireframeEbo);
+        glDeleteBuffers(1, &_wireframeVbo);
     }
 
     void Mesh::Draw(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling)
@@ -225,8 +228,38 @@ namespace RetroFuturaGUI
         shader.SetUniformMat4("uRotation", rotation);
         shader.SetUniformMat4("uScaling", scaling);
         _wireframeVertexArray->Bind();
-        glDrawElements(GL_TRIANGLES_ADJACENCY, static_cast<i32>(_indexCount * 2), GL_UNSIGNED_INT, nullptr); //each corner with what lies beyond its edge.
+        glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(_wireframeVertexCount)); //each corner with its whole triangle and what lies beyond its edges.
         VertexArray::Unbind();
+    }
+
+    namespace
+    {
+        /// @brief One corner of a triangle as Wireframe.vs takes it: the whole triangle and what lies beyond its edges, since
+        ///        without a geometry shader no vertex sees the others
+        struct WireframeVertex
+        {
+            Vec3 _Triangle[6]; //the corners at 0, 2 and 4, each followed by what lies beyond its edge to the next
+            Vec2 _TextureCoordinate;
+            f32
+                _Corner, //0, 1 or 2
+                _InnerEdges; //a bit per edge that splits a polygon
+        };
+
+        /// @brief Copies a buffer's first bytes back from the GPU, through a mapping, which GLES 3.0 has too (it has no glGetBufferSubData)
+        template<typename T>
+        std::vector<T> readBack(const u32 buffer, const uSize count)
+        {
+            std::vector<T> values(count);
+            glBindBuffer(GL_ARRAY_BUFFER, buffer);
+            const void* mapped { glMapBufferRange(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(count * sizeof(T)), GL_MAP_READ_BIT) };
+
+            if(!mapped)
+                return {};
+
+            std::memcpy(values.data(), mapped, count * sizeof(T));
+            glUnmapBuffer(GL_ARRAY_BUFFER);
+            return values;
+        }
     }
 
     void Mesh::setupWireframe()
@@ -234,24 +267,67 @@ namespace RetroFuturaGUI
         if(0 == _indexCount)
             return;
 
-        std::vector<u32> indices(_indexCount);
-        glBindBuffer(GL_ARRAY_BUFFER, _ebo);
-        glGetBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<i64>(indices.size() * sizeof(u32)), indices.data());
+        const std::vector<u32> indices { readBack<u32>(_ebo, _indexCount) };
 
-        std::vector<u32> adjacentIndices;
-        adjacentIndices.reserve(indices.size() * 2);
+        if(indices.empty())
+            return;
 
-        for(uSize index { 0 }; indices.size() > index; ++index)
+        const std::vector<Vertex> vertices { readBack<Vertex>(_vbo, static_cast<uSize>(*std::ranges::max_element(indices)) + 1) };
+
+        if(vertices.empty())
+            return;
+
+        std::vector<WireframeVertex> wireframe {};
+        wireframe.reserve(indices.size());
+
+        for(uSize first { 0 }; indices.size() >= first + 3; first += 3)
         {
-            adjacentIndices.push_back(indices[index]);
-            adjacentIndices.push_back(indices[findCornerBeyond(indices, index / 3, index % 3)]);
+            WireframeVertex corner {};
+            u32 innerEdges { 0 };
+
+            for(uSize edge { 0 }; 3 > edge; ++edge)
+            {
+                const uSize beyond { findCornerBeyond(indices, first / 3, edge) };
+                corner._Triangle[edge * 2] = vertices[indices[first + edge]]._Position;
+                corner._Triangle[edge * 2 + 1] = vertices[indices[beyond]]._Position;
+
+                if(indices[first + edge] != indices[beyond])
+                    innerEdges |= 1u << edge;
+            }
+
+            corner._InnerEdges = static_cast<f32>(innerEdges);
+
+            for(uSize index { 0 }; 3 > index; ++index)
+            {
+                corner._Corner = static_cast<f32>(index);
+                corner._TextureCoordinate = vertices[indices[first + index]]._TextureCoordinate;
+                wireframe.push_back(corner);
+            }
         }
 
-        glGenBuffers(1, &_wireframeEbo);
-        glBindBuffer(GL_ARRAY_BUFFER, _wireframeEbo); //as in setupMesh.
-        glBufferData(GL_ARRAY_BUFFER, static_cast<i64>(adjacentIndices.size() * sizeof(u32)), adjacentIndices.data(), GL_STATIC_DRAW);
+        glGenBuffers(1, &_wireframeVbo);
+        glBindBuffer(GL_ARRAY_BUFFER, _wireframeVbo);
+        glBufferData(GL_ARRAY_BUFFER, static_cast<i64>(wireframe.size() * sizeof(WireframeVertex)), wireframe.data(), GL_STATIC_DRAW);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
-        _wireframeVertexArray = makeVertexArray(_wireframeEbo);
+        _wireframeVertexCount = wireframe.size();
+
+        _wireframeVertexArray = std::make_unique<VertexArray>([vbo = _wireframeVbo]()
+            {
+                glBindBuffer(GL_ARRAY_BUFFER, vbo);
+
+                for(GLuint point { 0 }; 6 > point; ++point)
+                {
+                    glEnableVertexAttribArray(point);
+                    glVertexAttribPointer(point, 3, GL_FLOAT, GL_FALSE, sizeof(WireframeVertex), reinterpret_cast<void*>(offsetof(WireframeVertex, _Triangle) + point * sizeof(Vec3)));
+                }
+
+                glEnableVertexAttribArray(6);
+                glVertexAttribPointer(6, 2, GL_FLOAT, GL_FALSE, sizeof(WireframeVertex), reinterpret_cast<void*>(offsetof(WireframeVertex, _TextureCoordinate)));
+                glEnableVertexAttribArray(7);
+                glVertexAttribPointer(7, 1, GL_FLOAT, GL_FALSE, sizeof(WireframeVertex), reinterpret_cast<void*>(offsetof(WireframeVertex, _Corner)));
+                glEnableVertexAttribArray(8);
+                glVertexAttribPointer(8, 1, GL_FLOAT, GL_FALSE, sizeof(WireframeVertex), reinterpret_cast<void*>(offsetof(WireframeVertex, _InnerEdges)));
+            });
     }
 
     uSize Mesh::findCornerBeyond(std::span<const u32> indices, const uSize triangle, const uSize corner) const

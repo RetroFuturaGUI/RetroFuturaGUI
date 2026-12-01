@@ -157,6 +157,10 @@ glm::vec4 RetroFuturaGUI::Window::GetDrawnCornerRadii() const
 
 glm::vec4 RetroFuturaGUI::Window::drawnCornerRadii(const glm::vec4& asked) const
 {
+    //The whole screen (Android) has the device's corners, none of its own
+    if(fillsScreen())
+        return glm::vec4(0.0f);
+
     if(IsInTab())
         return _tabCornerRadii;
 
@@ -213,7 +217,16 @@ RetroFuturaGUI::ScreenRect RetroFuturaGUI::Window::reserveEdge(const DockEdge ed
 void RetroFuturaGUI::Window::updateProjection()
 {
     updateSize();
-    glViewport(0, 0, _width, _height);
+
+    if(!_window)
+        return;
+
+    //The layout is in its own pixels, GL draws into the framebuffer's, more of them on a dense screen (Surface::GetContentScale)
+    i32
+        framebufferWidth { _width },
+        framebufferHeight { _height };
+    _window->GetFramebufferSize(framebufferWidth, framebufferHeight);
+    glViewport(0, 0, framebufferWidth, framebufferHeight);
 }
 
 bool RetroFuturaGUI::Window::updateSize()
@@ -224,7 +237,7 @@ bool RetroFuturaGUI::Window::updateSize()
     if(!_projection)
         return false;
 
-    glfwGetWindowSize(_window, &_width, &_height);
+    _window->GetSize(_width, _height);
 
     if (_lastSize == glm::ivec2(_width, _height))
         return false;
@@ -530,4 +543,12 @@ void RetroFuturaGUI::Window::followFlavors()
 
     _styleGeneration = StylingManager::GetGeneration();
     StylingManager::ResolveTransitions(_ownTransitions, _flavorHashes, _transitionSettings);
+}
+
+bool RetroFuturaGUI::Window::fillsScreen() const
+{
+    if(!_window)
+        return false;
+
+    return _window->FillsScreen();
 }

@@ -14,7 +14,7 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <GL/gl.h>
+#include "GlApi.hpp"
 #include <span>
 
 namespace RetroFuturaGUI
@@ -51,7 +51,7 @@ namespace RetroFuturaGUI
         /// @brief Constructs a Text object that renders using the given projection
         Text(Projection* projection);
         Text() = delete;
-        ~Text();
+        virtual ~Text();
 
         /// @brief Draws the text.
         void Draw();
@@ -132,6 +132,17 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the current horizontal scroll offset
         f32 GetScrollOffset() const;
+
+        /// @brief Scrolls a text of several lines across its lines, in pixels. A horizontal text upward, so the lines below
+        ///        come in, a vertical one toward its later columns. Placing the text holds it between 0 and GetMaxLineScroll
+        void SetLineScrollOffset(const f32 offset);
+
+        /// @brief Returns how far the text is scrolled across its lines, in pixels
+        f32 GetLineScrollOffset() const;
+
+        /// @brief Returns how far the lines reach past the parent's box, inside its padding: the most SetLineScrollOffset scrolls.
+        ///        0 while every line fits
+        f32 GetMaxLineScroll() const;
 
         /// @brief Moves the text along its flow on its own, in pixels per second. A horizontal text to the left, a vertical one
         ///        upward, and the other way round for a negative speed. It starts where its alignment places it, and once it has
@@ -326,6 +337,9 @@ namespace RetroFuturaGUI
         ///        aligned position by it along the flow. Called by alignPosition, before the hand-set scroll offset
         void applyScroll();
 
+        /// @brief How far the lines reach past the parent's box across them, from the span as last laid out
+        f32 maxLineScroll() const;
+
         /// @brief Where the text lies along its flow and the edges it scrolls through, measured from where the flow starts.
         ///        Rightward from a horizontal text's left edge, downward from a vertical text's top edge
         struct ScrollAxis
@@ -467,6 +481,7 @@ namespace RetroFuturaGUI
         f32 _textPadding { 0.0f };
         f32 _letterSpacing { 0.0f }; //in pixels.
         f32 _scrollOffset { 0.0f };
+        f32 _lineScrollOffset { 0.0f }; //across the lines, see SetLineScrollOffset
         f32
             _scrollSpeed { 0.0f }, //pixels per second
             _scrollDistance { 0.0f }, //how far the scroll moved the text from its aligned place

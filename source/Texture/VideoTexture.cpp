@@ -1,4 +1,5 @@
 #include "VideoTexture.hpp"
+#include "TextureSizes.hpp"
 #include "ShaderManager.hpp"
 
 extern "C"
@@ -88,7 +89,7 @@ bool RetroFuturaGUI::VideoTexture::allocate(const i32 width, const i32 height)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    TextureSizes::Upload(GL_RGBA8, width, height, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
 
     // the planes: one channel each, U and V at half size. Linear filtering upsamples the chroma smoothly.
     for(uSize plane = 0; _planeTextureIds.size() > plane; ++plane)
@@ -101,7 +102,7 @@ bool RetroFuturaGUI::VideoTexture::allocate(const i32 width, const i32 height)
 
         const i32 planeWidth { 0 == plane ? width : chromaSize(width) };
         const i32 planeHeight { 0 == plane ? height : chromaSize(height) };
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, planeWidth, planeHeight, 0, GL_RED, GL_UNSIGNED_BYTE, nullptr);
+        TextureSizes::Upload(GL_R8, planeWidth, planeHeight, GL_RED, GL_UNSIGNED_BYTE, nullptr);
     }
 
     _framebuffer->Bind();

@@ -2,8 +2,7 @@
     mode, color state) used across the rendering and widget headers.
 */
 #pragma once
-#include <glad/glad.h>
-#include <GLFW/glfw3.h>
+#include "GlApi.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -12,6 +11,7 @@
 
 namespace RetroFuturaGUI
 {
+    class Surface; //what a Window draws into
     class Window;
     class Lasagna;
     class Label;

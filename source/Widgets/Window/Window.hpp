@@ -13,6 +13,7 @@
 #include "DockEdge.hpp"
 #include "Signal.hpp"
 #include "CursorIcon.hpp"
+#include "Surface.hpp"
 #include <algorithm>
 #include <list>
 #include <memory>
@@ -45,7 +46,7 @@ namespace RetroFuturaGUI
     class Window final : public IHierarchyNode, public IPointerFilter
     {
     public:
-        /// @brief Creates a native GLFW window with the given title and size.
+        /// @brief Creates a native window (a Surface) with the given title and size.
         Window(std::string_view name, const i32 width, const i32 height);
         Window() = delete;
         Window(const Window&) = delete;
@@ -92,8 +93,8 @@ namespace RetroFuturaGUI
         ///        (Scene::SetTitle), else its own. The native title bar shows it, and each scene hears of it (Scene::OnTitleChange)
         const std::string& GetShownTitle() const;
 
-        /// @brief Returns the underlying GLFW window handle.
-        GLFWwindow* GetGlfwWindow() const;
+        /// @brief Returns the surface the window draws into
+        Surface* GetSurface() const;
 
         /// @brief Returns the window's projection.
         Projection* GetProjection() const;
@@ -117,32 +118,32 @@ namespace RetroFuturaGUI
         /// @bechaml slot
         void CloseWindow();
 
-        /// @brief Returns whether the window is maximized. GLFW is asked each time rather than a flag being kept, so the answer cannot drift from the real window.
+        /// @brief Returns whether the window is maximized. The surface is asked each time rather than a flag being kept, so the answer cannot drift from the real window
         bool IsMaximized() const;
 
-        /// @brief Returns the window that drives the given GLFW window, or nullptr when there is none.
-        static Window* FromGlfwWindow(GLFWwindow* glfwWindow);
+        /// @brief Returns the window that drives the given surface, or nullptr when there is none
+        static Window* FromSurface(Surface* surface);
 
     //Input
         /// @brief Asks for the icon the mouse cursor shows this frame, over the current window
-        static void RequestCursorIcon(GLFWwindow* glfwWindow, const PlatformBridge::CursorIcon icon);
+        static void RequestCursorIcon(Surface* surface, const PlatformBridge::CursorIcon icon);
 
         /// @brief Fills in the frame's wheel and pinch for a widget in the given window
-        static void ReadWheel(GLFWwindow* glfwWindow, PointerState& pointer);
+        static void ReadWheel(Surface* surface, PointerState& pointer);
 
         /// @brief Takes parts of this frame's wheel and pinch, so the widgets read after this one, like the containers around it
-        static void TakeWheel(GLFWwindow* glfwWindow, const WheelParts parts);
+        static void TakeWheel(Surface* surface, const WheelParts parts);
 
         /// @brief Returns the native window keyboard input arrives at: the host's while this window is docked into a WindowTab,
         ///        since its own native window is hidden then and never has the focus, otherwise its own.
-        GLFWwindow* GetKeyboardWindow() const;
+        Surface* GetKeyboardWindow() const;
 
         /// @brief Makes key presses arrive at this window
         void TakeKeyboardInput() const;
 
-        /// @brief The native window keyboard input for the given GLFW window's widgets arrives at, see GetKeyboardWindow. Widgets
-        ///        only hold the GLFW window, so they ask through this. A GLFW window without a Window answers for itself.
-        static GLFWwindow* KeyboardWindowOf(GLFWwindow* glfwWindow);
+        /// @brief The native window keyboard input for the given surface's widgets arrives at, see GetKeyboardWindow. Widgets
+        ///        only hold the surface, so they ask through this. A surface without a Window answers for itself
+        static Surface* KeyboardWindowOf(Surface* surface);
 
         /// @brief Takes all interactions away from this window's widgets while a popup lies over it
         void FilterPointer(PointerState& pointer, const IHierarchyNode* reader) const override;
@@ -406,7 +407,8 @@ namespace RetroFuturaGUI
         bool getCursorPosition(i32& x, i32& y) const;
         void setCursorPosition();
         void setCursorIcon();
-        void setResizeState(i32 button, i32 action, [[maybe_unused]] i32 mods);
+        /// @brief Starts a resize on a press near an edge, and ends it on the release
+        void setResizeState(const bool isPressed);
         void resize();
 
         /// @brief The edge or corner a press at the given window coordinates would resize, or None.
@@ -416,8 +418,8 @@ namespace RetroFuturaGUI
         ///        only its far edge is left.
         bool canResize(const ResizeEdge edge) const;
 
-        /// @brief GLFW's drop callback: keeps the drop for the next Interact.
-        static void dropCallback(GLFWwindow* glfwWindow, const int pathCount, const char* paths[]);
+        /// @brief The surface's drop callback. Keeps the drop for the next Interact
+        static void dropCallback(Surface* surface, const int pathCount, const char* paths[]);
 
         /// @brief Sends the files dropped since the last frame, unless a popup lies over the window.
         void emitDroppedFiles();
@@ -480,8 +482,12 @@ namespace RetroFuturaGUI
         /// @brief Keeps the radii a part shows through its style layers as the ones asked for
         void takeCornerRadii(glm::vec4& asked, const IWidgetDecoration& part);
 
-        /// @brief The radii with the corners where docked windows meet squared, or the tab's while the window is in a tab
+        /// @brief The radii with the corners where docked windows meet squared, or the tab's while the window is in a tab. None
+        ///        when the window is the whole screen
         glm::vec4 drawnCornerRadii(const glm::vec4& radii) const;
+
+        /// @brief Whether the window is the whole screen, as on Android (Surface::FillsScreen)
+        bool fillsScreen() const;
 
         /// @brief Has the background, the border and the transitions take their values again. The flavors changed
         void restyleParts();
@@ -686,7 +692,7 @@ namespace RetroFuturaGUI
 
         /// @brief For a widget in a window that is turned in a tab: the cursor, read through the host's, in the window's pixels
         /// @return false for any other window, whose widgets read the cursor from its native window
-        static bool readTurnedTabPointer(GLFWwindow* glfwWindow, PointerState& pointer);
+        static bool readTurnedTabPointer(Surface* surface, PointerState& pointer);
 
         /// @brief Moves the window with the cursor, held at the given point, until the left button is let go, then ends the drag,
         ///        which docks or tabs it where its preview showed. For a window just pulled out of a tab, since the press that
@@ -739,10 +745,10 @@ namespace RetroFuturaGUI
         static WindowTab* findWindowTab(std::string_view path);
 
     //Native window
-        GLFWwindow* _window {nullptr};
+        Surface* _window {nullptr};
 
         // The first window created. Every later one shares its textures, buffers and shaders, which are only loaded once
-        static inline GLFWwindow* _shareWindow { nullptr };
+        static inline Surface* _shareWindow { nullptr };
 
         i32
             _width { 1280 },

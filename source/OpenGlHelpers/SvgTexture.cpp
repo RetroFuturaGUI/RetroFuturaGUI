@@ -1,4 +1,5 @@
 #include "SvgTexture.hpp"
+#include "TextureSizes.hpp"
 #include "ShaderManager.hpp"
 #include <cstring>
 #include <print>
@@ -454,7 +455,7 @@ void RetroFuturaGUI::SvgTexture::uploadBaseLayer(const std::vector<u8>& rgba, gl
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, resolution.x, resolution.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+    TextureSizes::Upload(GL_RGBA, resolution.x, resolution.y, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
     glGenerateMipmap(GL_TEXTURE_2D);
 
     _resolution = resolution;
@@ -475,7 +476,7 @@ void RetroFuturaGUI::SvgTexture::uploadMask(PathLayer& layer, const std::vector<
     // R8 rows of arbitrary width aren't 4-byte aligned; every other texture upload in this
     // codebase is RGBA, so the default alignment must be restored afterward.
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, resolution.x, resolution.y, 0, GL_RED, GL_UNSIGNED_BYTE, alphaOnly.data());
+    TextureSizes::Upload(GL_R8, resolution.x, resolution.y, GL_RED, GL_UNSIGNED_BYTE, alphaOnly.data());
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 }
 

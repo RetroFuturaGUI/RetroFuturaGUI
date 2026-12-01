@@ -25,7 +25,7 @@ namespace RetroFuturaGUI
     {
     public:
         /// @brief Constructs a LineDiagram widget with non-owning data. Data must be updated externally, and must remain valid for the lifetime of the LineDiagram or be set to nullptr.
-        LineDiagram(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        LineDiagram(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         LineDiagram() = delete;
         LineDiagram(const LineDiagram&) = delete;
         LineDiagram(LineDiagram&&) = delete;

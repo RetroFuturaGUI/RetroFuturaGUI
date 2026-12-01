@@ -1,7 +1,8 @@
 #include "Image.hpp"
+#include "Surface.hpp"
 #include "ResourceManager.hpp"
 
-RetroFuturaGUI::Image::Image(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, std::string_view imagePath)
+RetroFuturaGUI::Image::Image(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow, std::string_view imagePath)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::Image;

@@ -1,5 +1,6 @@
 #pragma once
 #include "config.hpp"
+#include "MoveOnlyFunction.hpp"
 #include <chrono>
 #include <condition_variable>
 #include <deque>
@@ -68,8 +69,8 @@ namespace RetroFuturaGUI
         static bool WaitForLetGoJobs(const std::chrono::milliseconds limit);
 
     private:
-        using Finish = std::move_only_function<void()>; //a job's slot bound to its result, run by Drain
-        using Job = std::move_only_function<Finish(std::stop_token)>;
+        using Finish = MoveOnlyFunction<void()>; //a job's slot bound to its result, run by Drain
+        using Job = MoveOnlyFunction<Finish(std::stop_token)>;
 
         /// @brief What the worker thread shares with its BackgroundWork. Owned by both, so a thread let go to finish its job still has it once the BackgroundWork is gone.
         struct State

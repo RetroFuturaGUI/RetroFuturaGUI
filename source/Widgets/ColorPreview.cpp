@@ -1,9 +1,10 @@
 #include "ColorPreview.hpp"
+#include "Surface.hpp"
 #include "IncludeHelper.hpp"
 #include <memory>
 #include <span>
 
-RetroFuturaGUI::ColorPreview::ColorPreview(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::ColorPreview::ColorPreview(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::ColorPreview;

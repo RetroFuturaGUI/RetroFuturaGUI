@@ -146,9 +146,8 @@ namespace RetroFuturaGUI
         static std::vector<std::pair<std::string, std::string>> fileDetails(const Entry& entry);
 
         ViewHost& _host;
-        Lasagna
-            * _pane { nullptr },
-            * _media { nullptr };
+        Lasagna* _pane { nullptr };
+        [[maybe_unused]] Lasagna* _media { nullptr };
         Image* _picture { nullptr };
         Video* _frame { nullptr };
         Label* _message { nullptr };

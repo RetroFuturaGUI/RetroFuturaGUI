@@ -11,7 +11,7 @@ void RetroFuturaGUI::Window::BeginDrag()
 
     _isDragged = true;
     _dockSnap = {};
-    glfwGetWindowPos(_window, &_dragStartPosition.x, &_dragStartPosition.y);
+    _window->GetPosition(_dragStartPosition.x, _dragStartPosition.y);
 }
 
 void RetroFuturaGUI::Window::EndDrag()
@@ -127,7 +127,7 @@ RetroFuturaGUI::Window::DockSnap RetroFuturaGUI::Window::findDockSnap() const
         if(target->isMinimizedOrMaximized())
             continue;
 
-        if(GLFW_FALSE == glfwGetWindowAttrib(target->_window, GLFW_VISIBLE))
+        if(!target->_window->IsVisible())
             continue;
 
         const DockRect host { target->getScreenRect() };
@@ -182,11 +182,11 @@ RetroFuturaGUI::Window::DockSnap RetroFuturaGUI::Window::findTabSnap() const
         if(target->isDockedTo(this) || target->isInTabsOf(this))
             continue; //a window of this one's group or tabs moves along with it
 
-        if(GLFW_TRUE == glfwGetWindowAttrib(target->_window, GLFW_ICONIFIED))
+        if(target->_window->IsMinimized())
             continue;
 
         //A window in a tab is drawn by its host, its own native window hidden. Its strips count while they show (_isShown)
-        if(!target->IsInTab() && GLFW_FALSE == glfwGetWindowAttrib(target->_window, GLFW_VISIBLE))
+        if(!target->IsInTab() && !target->_window->IsVisible())
             continue;
 
         for(WindowTab* tab : target->_windowTabs)
@@ -249,12 +249,12 @@ void RetroFuturaGUI::Window::showDockPreview(const DockRect& slot, const glm::ve
     const DockRect current { _dockPreview->getScreenRect() };
 
     if(slot._Size != current._Size)
-        glfwSetWindowSize(_dockPreview->_window, slot._Size.x, slot._Size.y);
+        _dockPreview->_window->SetSize(slot._Size.x, slot._Size.y);
 
     if(slot._Position != current._Position)
-        glfwSetWindowPos(_dockPreview->_window, slot._Position.x, slot._Position.y);
+        _dockPreview->_window->SetPosition(slot._Position.x, slot._Position.y);
 
-    const bool isVisible { GLFW_TRUE == glfwGetWindowAttrib(_dockPreview->_window, GLFW_VISIBLE) };
+    const bool isVisible { _dockPreview->_window->IsVisible() };
 
     //Fades in as it shows, or back in from where a fade out has got to
     if(!isVisible || 1.0f > _dockPreview->_opacity.GetTarget())
@@ -263,7 +263,7 @@ void RetroFuturaGUI::Window::showDockPreview(const DockRect& slot, const glm::ve
     _dockPreview->Draw(); //Drawn before it shows, so it never shows a frame it hasn't drawn
 
     if(!isVisible)
-        glfwShowWindow(_dockPreview->_window);
+        _dockPreview->_window->Show();
 }
 
 glm::vec4 RetroFuturaGUI::Window::cornerRadiiDockedAt(const glm::vec4& asked, const DockEdge edge) const
@@ -293,13 +293,13 @@ void RetroFuturaGUI::Window::hideDockPreview()
     if(!_dockPreview->_window)
         return;
 
-    if(GLFW_FALSE == glfwGetWindowAttrib(_dockPreview->_window, GLFW_VISIBLE))
+    if(!_dockPreview->_window->IsVisible())
         return;
 
     //Without a fade it goes at once, and the native window's opacity stays untouched
     if(0 >= Transitions::Resolve(_dockPreview->_transitionSettings, TransitionProperty::Opacity)._Duration.count())
     {
-        glfwHideWindow(_dockPreview->_window);
+        _dockPreview->_window->Hide();
         return;
     }
 
@@ -320,7 +320,7 @@ void RetroFuturaGUI::Window::fadeDockPreview()
     if(0.0f < _dockPreview->_opacity.GetTarget())
         return; //it shows, and updateDockSnap draws it
 
-    if(GLFW_FALSE == glfwGetWindowAttrib(_dockPreview->_window, GLFW_VISIBLE))
+    if(!_dockPreview->_window->IsVisible())
         return;
 
     if(!_dockPreview->isFadedOut())
@@ -329,7 +329,7 @@ void RetroFuturaGUI::Window::fadeDockPreview()
         return;
     }
 
-    glfwHideWindow(_dockPreview->_window);
+    _dockPreview->_window->Hide();
 }
 
 i32 RetroFuturaGUI::Window::dockDistance(const DockRect& dragged, const DockRect& host, const i32 gap, const DockEdge edge)

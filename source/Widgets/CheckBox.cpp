@@ -1,12 +1,12 @@
 #include "CheckBox.hpp"
+#include "Surface.hpp"
 #include "IncludeHelper.hpp"
 #include "ResourceManager.hpp"
 #include "PlatformBridge.hpp"
 #include <memory>
 
-#include "GlfwNative.hpp"
 
-RetroFuturaGUI::CheckBox::CheckBox(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::CheckBox::CheckBox(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::CheckBox;

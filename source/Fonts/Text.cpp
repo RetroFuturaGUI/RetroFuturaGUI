@@ -1,4 +1,5 @@
 #include "Text.hpp"
+#include "Surface.hpp"
 #include "ShaderManager.hpp"
 #include <SheenBidi/SheenBidi.h>
 #include <algorithm>
@@ -440,6 +441,38 @@ void RetroFuturaGUI::Text::SetScrollOffset(const f32 offset)
 f32 RetroFuturaGUI::Text::GetScrollOffset() const
 {
     return _scrollOffset;
+}
+
+void RetroFuturaGUI::Text::SetLineScrollOffset(const f32 offset)
+{
+    if(_lineScrollOffset == offset)
+        return;
+
+    _lineScrollOffset = offset;
+    _isPlacementStale = true;
+}
+
+f32 RetroFuturaGUI::Text::GetLineScrollOffset() const
+{
+    return _lineScrollOffset;
+}
+
+f32 RetroFuturaGUI::Text::GetMaxLineScroll() const
+{
+    ensureLayout();
+    return maxLineScroll();
+}
+
+f32 RetroFuturaGUI::Text::maxLineScroll() const
+{
+    const f32 overflow
+    {
+        TextFlow::Horizontal == _textFlow
+            ? _textSpan.y - (_parentSize.y - 2.0f * _textPadding)
+            : _textSpan.x - (_parentSize.x - 2.0f * _textPadding)
+    };
+
+    return 0.0f < overflow ? overflow : 0.0f;
 }
 
 void RetroFuturaGUI::Text::SetScrollSpeed(const f32 pixelsPerSecond)
@@ -1093,6 +1126,16 @@ void RetroFuturaGUI::Text::alignPosition()
     applyScroll();
     _positionAligned.x -= _scrollOffset;
 
+    //Across the lines: held inside what overflows, so a text that lost lines doesn't stay scrolled past its end
+    _lineScrollOffset = std::clamp(_lineScrollOffset, 0.0f, maxLineScroll());
+
+    if(TextFlow::Horizontal == _textFlow)
+        _positionAligned.y += _lineScrollOffset;
+    else if(TextFlow::VerticalRightToLeft == _textFlow)
+        _positionAligned.x += _lineScrollOffset; //the later columns lie to the left
+    else
+        _positionAligned.x -= _lineScrollOffset;
+
     _translationMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(_positionAligned, _position.z));
 }
 
@@ -1121,7 +1164,9 @@ void RetroFuturaGUI::Text::followShownSize()
     if(!_fontInfo)
         return;
 
-    f32 rasterSize { _fontSize };
+    //On a dense screen the glyphs are made at the framebuffer's pixels, so they stay sharp at their size in the layout
+    const f32 contentScale { Surface::GetCurrentContentScale() };
+    f32 rasterSize { _fontSize * contentScale };
 
     //The eye sits the viewing distance in front of the screen plane, so a text at depth z shows d / (d - z) times its size.
     //Only larger. One further back keeps its glyphs, as it always did
@@ -1135,7 +1180,7 @@ void RetroFuturaGUI::Text::followShownSize()
         if(0.0f < depth && 0.0f < towardEye)
         {
             const f32 magnification { std::min(viewingDistance / towardEye, _maxRasterScale) };
-            rasterSize = std::max(std::round(_fontSize * magnification), _fontSize); //whole pixels, so a moving text doesn't make an atlas for every size it passes.
+            rasterSize = std::max(std::round(_fontSize * magnification * contentScale), _fontSize * contentScale); //whole pixels, so a moving text doesn't make an atlas for every size it passes.
         }
     }
 

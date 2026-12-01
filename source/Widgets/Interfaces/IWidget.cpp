@@ -1,4 +1,5 @@
 #include "IWidget.hpp"
+#include "Surface.hpp"
 #include "Scene.hpp"
 #include "EnvironmentView.hpp"
 #include "PlatformBridge.hpp"
@@ -19,9 +20,8 @@
 #include <cmath>
 #include <memory>
 
-#include "GlfwNative.hpp"
 
-RetroFuturaGUI::IWidget::IWidget(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::IWidget::IWidget(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : _name(name), _parentWidget(parentWidget), _parentWidgetTypeID(parentWidgetTypeID), _projection(*projection)
 {
     _parentWindow = parentWindow;
@@ -461,7 +461,7 @@ RetroFuturaGUI::WidgetTypeID RetroFuturaGUI::IWidget::GetWidgetTypeID() const
     return _widgetTypeID;
 }
 
-GLFWwindow* RetroFuturaGUI::IWidget::GetParentWindow() const
+RetroFuturaGUI::Surface* RetroFuturaGUI::IWidget::GetParentWindow() const
 {
     return _parentWindow;
 }
@@ -612,11 +612,7 @@ RetroFuturaGUI::PointerState RetroFuturaGUI::IWidget::readPointer() const
             mouseX { 0 },
             mouseY { 0 };
 
-#if defined(TARGET_PLATFORM_LINUX)
-        pointer._HasPosition = PlatformBridge::Input::GetMouseWindowPosition(glfwGetX11Window(_parentWindow), mouseX, mouseY);
-#elif defined(TARGET_PLATFORM_WINDOWS)
-        pointer._HasPosition = PlatformBridge::Input::GetMouseWindowPosition(glfwGetWin32Window(_parentWindow), mouseX, mouseY);
-#endif
+        pointer._HasPosition = nullptr != _parentWindow && _parentWindow->GetMousePosition(mouseX, mouseY);
 
         // PlatformBridge reports native, top-down window coordinates; the library's world space runs bottom-up
         pointer._WindowPosition = glm::vec2(static_cast<f32>(mouseX), _projection.GetResolution().y - static_cast<f32>(mouseY));
@@ -907,7 +903,7 @@ RetroFuturaGUI::StyleAccessor RetroFuturaGUI::IWidget::GetStyleAccessors() const
 void RetroFuturaGUI::IWidget::followStyleScope()
 {
     //A widget lies in its window's scope. The type is known only once the widget's own constructor set it, so this runs again.
-    const Window* window { Window::FromGlfwWindow(_parentWindow) };
+    const Window* window { Window::FromSurface(_parentWindow) };
     const StyleScope scope { window ? window->_styleScope : StyleScope::None };
 
     if(_isFlavorComposed && scope == _composedScope && findAestheticHash() == _composedAesthetic && _widgetTypeID == _composedType && _styleAccessors == _composedAccessors)
@@ -919,7 +915,7 @@ void RetroFuturaGUI::IWidget::followStyleScope()
 
 void RetroFuturaGUI::IWidget::composeFlavors()
 {
-    const Window* window { Window::FromGlfwWindow(_parentWindow) };
+    const Window* window { Window::FromSurface(_parentWindow) };
     _composedScope = window ? window->_styleScope : StyleScope::None;
     _composedAesthetic = findAestheticHash();
     _composedType = _widgetTypeID;
@@ -935,7 +931,7 @@ u32 RetroFuturaGUI::IWidget::findAestheticHash() const
     if(scene && !scene->GetAesthetic().empty())
         return StylingManager::GetAestheticHash(scene->GetAesthetic());
 
-    const Window* window { Window::FromGlfwWindow(_parentWindow) };
+    const Window* window { Window::FromSurface(_parentWindow) };
     return window ? StylingManager::GetAestheticHash(window->GetAesthetic()) : 0;
 }
 

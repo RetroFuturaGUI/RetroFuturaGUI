@@ -1,11 +1,11 @@
 #include "ProgressBar.hpp"
+#include "Surface.hpp"
 #include "Input.hpp"
 #include "PlatformBridge.hpp"
 #include <memory>
 
-#include "GlfwNative.hpp"
 
-RetroFuturaGUI::ProgressBar::ProgressBar(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::ProgressBar::ProgressBar(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
    : IRangedSingleValue(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::ProgressBar;

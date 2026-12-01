@@ -1,4 +1,5 @@
 #include "ScrollView.hpp"
+#include "Surface.hpp"
 #include "IDropDown.hpp"
 #include "IWidget.hpp"
 #include "IncludeHelper.hpp"
@@ -10,9 +11,8 @@
 #include <cmath>
 #include <utility>
 
-#include "GlfwNative.hpp"
 
-RetroFuturaGUI::ScrollView::ScrollView(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::ScrollView::ScrollView(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::ScrollView;
@@ -197,6 +197,19 @@ void RetroFuturaGUI::ScrollView::scrollByWheel()
         // A view that scrolls only in depth takes the plain wheel for it
         const f32 depthNotch { 0 == linesPerNotch ? innerSize.z : static_cast<f32>(linesPerNotch) * _wheelScrollStep };
         scrollPosition.z += pointer._Wheel.y * depthNotch;
+        takenParts = takenParts | WheelParts::Vertical;
+    }
+
+    //A finger dragging on a touch screen: the content follows it, as when it's dragged with a held press (dragScroll)
+    if(0.0f != pointer._Drag.x && canScrollAlong(ScrollEnable::X))
+    {
+        scrollPosition.x -= pointer._Drag.x;
+        takenParts = takenParts | WheelParts::Horizontal;
+    }
+
+    if(0.0f != pointer._Drag.y && canScrollAlong(ScrollEnable::Y))
+    {
+        scrollPosition.y += pointer._Drag.y; //window y counts upward
         takenParts = takenParts | WheelParts::Vertical;
     }
 

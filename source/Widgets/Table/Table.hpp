@@ -136,7 +136,7 @@ namespace RetroFuturaGUI
             std::vector<BodyCell> _cells {}; //row after row, as many per row as there are columns
         };
 
-        Table(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        Table(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         Table(const Table&) = delete;
         Table(Table&&) = delete;
         auto operator =(const Table&) = delete;

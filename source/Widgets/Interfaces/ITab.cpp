@@ -1,4 +1,5 @@
 #include "ITab.hpp"
+#include "Surface.hpp"
 #include "PlatformBridge.hpp"
 #include "Shader.hpp"
 #include "Window.hpp"
@@ -7,7 +8,7 @@
 #include <filesystem>
 #include <optional>
 
-RetroFuturaGUI::ITab::ITab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::ITab::ITab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     //The field elements draw once per field, in its colors, so they switch at once
@@ -698,16 +699,17 @@ void RetroFuturaGUI::ITab::scrollByWheel(const PointerState& pointer)
     if(!contains(getStripRect(), pointer._Position))
         return;
 
-    //Toward the user or to the right shows the fields further on, a field per notch
+    //Toward the user or to the right shows the fields further on, a field per notch. A finger dragging the strip to the left
+    //on a touch screen does too, as far as it moved
     const f32 notches { pointer._Wheel.x - pointer._Wheel.y };
 
-    if(0.0f == notches)
+    if(0.0f == notches && 0.0f == pointer._Drag.x)
         return;
 
-    scrollStrip(notches * (getFieldWidth() + _fieldSpacing));
+    scrollStrip(notches * (getFieldWidth() + _fieldSpacing) - pointer._Drag.x);
     WheelParts takenParts { WheelParts::None };
 
-    if(0.0f != pointer._Wheel.x)
+    if(0.0f != pointer._Wheel.x || 0.0f != pointer._Drag.x)
         takenParts = takenParts | WheelParts::Horizontal;
 
     if(0.0f != pointer._Wheel.y)

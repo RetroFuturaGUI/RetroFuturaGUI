@@ -10,10 +10,10 @@ uniform float uLineWidth; // in pixels of the layout, so it shrinks with the dis
 uniform float uGlowWidth; // likewise.
 #endif
 
-in vec3 gs_Edges;
-flat in int gs_InnerEdges;
-flat in vec2 gs_OtherHalves[9];
-flat in int gs_ShownHalves;
+in vec3 v_Edges;
+flat in int v_InnerEdges;
+flat in vec2 v_OtherHalves[9];
+flat in int v_ShownHalves;
 
 // Nothing shows through a wireframe's fill.
 vec4 overBackground(vec4 color)
@@ -41,25 +41,25 @@ float distanceToSegment(vec2 point, vec2 start, vec2 end)
 // half count as well, so both halves agree where they meet.
 float distanceToEdge()
 {
-    vec3 edges = gs_Edges * gl_FragCoord.w;
+    vec3 edges = v_Edges * gl_FragCoord.w;
     vec3 across = dFdx(edges);
     vec3 down = dFdy(edges);
     float nearest = 1.0e9;
 
     for(int edge = 0; edge < 3; ++edge)
     {
-        if(0 == ((gs_InnerEdges >> edge) & 1))
+        if(0 == ((v_InnerEdges >> edge) & 1))
         {
             nearest = min(nearest, edges[edge] / max(length(vec2(across[edge], down[edge])), 1.0e-12));
             continue;
         }
 
-        if(0 == ((gs_ShownHalves >> edge) & 1))
+        if(0 == ((v_ShownHalves >> edge) & 1))
             continue;
 
-        vec2 corner = gs_OtherHalves[edge * 3 + 1];
-        nearest = min(nearest, distanceToSegment(gl_FragCoord.xy, gs_OtherHalves[edge * 3], corner));
-        nearest = min(nearest, distanceToSegment(gl_FragCoord.xy, corner, gs_OtherHalves[edge * 3 + 2]));
+        vec2 corner = v_OtherHalves[edge * 3 + 1];
+        nearest = min(nearest, distanceToSegment(gl_FragCoord.xy, v_OtherHalves[edge * 3], corner));
+        nearest = min(nearest, distanceToSegment(gl_FragCoord.xy, corner, v_OtherHalves[edge * 3 + 2]));
     }
 
     return nearest;

@@ -26,9 +26,9 @@ namespace RetroFuturaGUI
             Left
         };
 
-        IDropDown(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        IDropDown(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         ~IDropDown();
-        virtual void Draw() = 0;
+        void Draw() override = 0;
 
         /// @brief Draws the lists opened in this frame over everything drawn so far, in a fresh depth buffer.
         ///        Window::drawContent calls it after its scenes, so a list covers the widgets that come after its box.
@@ -36,15 +36,15 @@ namespace RetroFuturaGUI
 
         /// @brief Captures the pointer for a widget lying under the open list of another drop-down in its window, so a
         ///        click on the list reaches only the drop-down. IWidget::readPointer calls it for every widget.
-        static void CaptureUnderOpenList(const IHierarchyNode* reader, GLFWwindow* readerWindow, PointerState& pointer);
+        static void CaptureUnderOpenList(const IHierarchyNode* reader, Surface* readerWindow, PointerState& pointer);
 
         /// @brief Returns whether the open list of any drop-down in the window lies over a window point (bottom-up pixels). Lists
         ///        are drawn over everything, uncut, so a ScrollView lets the pointer through to one sticking out of it
-        static bool IsOpenListAt(GLFWwindow* window, const glm::vec2& windowPoint);
+        static bool IsOpenListAt(Surface* window, const glm::vec2& windowPoint);
 
         /// @brief Closes every open list of the drop-downs in the window, as Escape does in a popup before it dismisses it.
         /// @return Whether one was open.
-        static bool CloseOpenLists(GLFWwindow* window);
+        static bool CloseOpenLists(Surface* window);
 
         virtual void RemoveItem(const uSize index) = 0;
         void Connect_OnItemClicked(const typename Signal<>::Slot& slot, const bool async);
@@ -215,7 +215,7 @@ namespace RetroFuturaGUI
         static void restoreShown(std::vector<IDropDown*>&& shown);
 
         /// @brief Returns whether the list lies over a window point (bottom-up pixels) in the reader's window, and the reader is neither this drop-down nor inside it
-        bool isListOver(const IHierarchyNode* reader, GLFWwindow* readerWindow, const glm::vec2& windowPoint) const;
+        bool isListOver(const IHierarchyNode* reader, Surface* readerWindow, const glm::vec2& windowPoint) const;
 
         glm::vec3 getDropDownCenter() const;
 

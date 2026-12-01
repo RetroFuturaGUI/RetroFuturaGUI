@@ -22,7 +22,7 @@ namespace RetroFuturaGUI
     {
     public:
         /// @brief Constructs an empty WindowTab
-        WindowTab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        WindowTab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         WindowTab() = delete;
         WindowTab(const WindowTab&) = delete;
         WindowTab(WindowTab&&) = delete;

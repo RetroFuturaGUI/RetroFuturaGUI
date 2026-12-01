@@ -1,4 +1,5 @@
 #include "FileExplorer.hpp"
+#include "Surface.hpp"
 #include "FileExplorerPrompts.hpp"
 #include "FilePreview.hpp"
 #include "ThumbnailCache.hpp"
@@ -15,6 +16,7 @@
 #include "Slider.hpp"
 #include "TextBox.hpp"
 #include "Window.hpp"
+#include <ctime>
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -23,7 +25,6 @@
 #include <numeric>
 #include <stdexcept>
 #include <tuple>
-#include "GlfwNative.hpp"
 
 RetroFuturaGUI::FileExplorer::FileExplorer(std::string_view title, const i32 width, const i32 height)
     : Popup(std::format("FileExplorer{}", _createdCount), width, height, StyleScope::File),
@@ -65,14 +66,17 @@ bool RetroFuturaGUI::FileExplorer::openWithFilters(std::string_view startPath, c
     if(1 < std::popcount(static_cast<u32>(modeFlags)))
         return false;
 
+    //Where the user's files are kept from apps until allowed (Android), the platform asks for them now; once allowed, a folder opened again lists them
+    PlatformBridge::FileSystem::RequestSharedStorageAccess();
+
     Window* window { GetWindow() };
 
     if(!window)
         return false;
 
-    GLFWwindow* glfwWindow { window->GetGlfwWindow() };
+    Surface* surface { window->GetSurface() };
 
-    if(!glfwWindow)
+    if(!surface)
         return false;
 
     _flags = flags;
@@ -82,7 +86,7 @@ bool RetroFuturaGUI::FileExplorer::openWithFilters(std::string_view startPath, c
     _showThumbnails = HasFlag(flags, FileExplorerFlags::Thumbnails);
 
     //The widgets' GL objects belong to the explorer's context, whichever was made current since the constructor
-    glfwMakeContextCurrent(glfwWindow);
+    Surface::MakeCurrent(surface);
 
     //Numbered, because the loader's keys span every window and several explorers can be open
     std::unique_ptr<ViewHost> host { std::make_unique<ViewHost>(std::format("FileExplorerScene{}", _explorerNumber), window, _viewAxis) };
@@ -146,25 +150,20 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
     if(!projection)
         return false;
 
-    GLFWwindow* glfwWindow { window->GetGlfwWindow() };
+    Surface* surface { window->GetSurface() };
 
-    if(!glfwWindow)
+    if(!surface)
         return false;
 
+    //The size the window got, which on Android is the whole screen rather than the size asked for
+    surface->GetSize(_width, _height);
     const glm::vec2 windowSize { static_cast<f32>(_width), static_cast<f32>(_height) };
+    const bool isNarrowView { isNarrow() };
+    const uSize menuColumnCount { isNarrowView ? _narrowMenuColumnCount : _menuColumnCount };
     ViewWidgets built {};
 
-    built._Bar = attachBar(host, *lasagna, title, _viewColumnCount, _viewAxis._RowDefinition[0] * windowSize.y, windowSize, _font);
-
-    if(!built._Bar)
+    if(!attachWindowBar(host, *lasagna, *surface, title, windowSize, built))
         return false;
-
-    built._Close = built._Bar->GetWidget<Button>(_barCloseIndex);
-
-    if(!built._Close)
-        return false;
-
-    built._Close->Connect_OnClick([this]() { on_cancelButton_click(); }, false);
 
     const ViewCell //Navigation
         backCell { ._Row = 1, ._Column = 0, ._ColumnSpan = 3, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
@@ -206,11 +205,13 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
     _editMenuActions = menuActionsOf(_editMenuChoices);
     _viewMenuActions = menuActionsOf(_viewMenuChoices);
 
+    const uSize viewMenuIndex { _editMenuActions.empty() ? 1u : 2u };
     const ViewCell
-        fileMenuCell { ._Row = 2, ._Column = 0, ._ColumnSpan = _menuColumnCount, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
-        editMenuCell { ._Row = 2, ._Column = _menuColumnCount, ._ColumnSpan = _menuColumnCount, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
-        viewMenuCell { ._Row = 2, ._Column = (_editMenuActions.empty() ? 1 : 2) * _menuColumnCount, ._ColumnSpan = _menuColumnCount, ._SizingMode = SizingMode::FIXED, ._Layer = 0 };
-    const f32 menuListWidth { windowSize.x * static_cast<f32>(_menuListColumnCount) / static_cast<f32>(_viewColumnCount) };
+        fileMenuCell { ._Row = 2, ._Column = 0, ._ColumnSpan = menuColumnCount, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
+        editMenuCell { ._Row = 2, ._Column = menuColumnCount, ._ColumnSpan = menuColumnCount, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
+        viewMenuCell { ._Row = 2, ._Column = viewMenuIndex * menuColumnCount, ._ColumnSpan = menuColumnCount, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
+        placesMenuCell { ._Row = 2, ._Column = (viewMenuIndex + 1) * menuColumnCount, ._ColumnSpan = menuColumnCount, ._SizingMode = SizingMode::FIXED, ._Layer = 0 };
+    const f32 menuListWidth { windowSize.x * static_cast<f32>(isNarrowView ? _narrowMenuListColumnCount : _menuListColumnCount) / static_cast<f32>(_viewColumnCount) };
 
     built._FileMenu = host.Attach<ComboBox>("FileMenu", *lasagna, fileMenuCell);
 
@@ -240,20 +241,39 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
     styleMenu(*built._ViewMenu, "View", _viewMenuActions, cellSize(_viewAxis, windowSize, viewMenuCell), menuListWidth, _font);
     built._ViewMenu->Connect_OnItemClicked([this]() { on_viewMenu_itemClicked(); }, false);
 
+    //A narrow window has its places in a menu, filled with them by addPlaces
+    if(isNarrowView)
+    {
+        built._PlacesMenu = host.Attach<ComboBox>("PlacesMenu", *lasagna, placesMenuCell);
+
+        if(!built._PlacesMenu)
+            return false;
+
+        styleMenu(*built._PlacesMenu, "Places", std::span<const MenuAction> {}, cellSize(_viewAxis, windowSize, placesMenuCell), menuListWidth, _font);
+        built._PlacesMenu->Connect_OnItemClicked([this]() { on_placesMenu_itemClicked(); }, false);
+    }
+
     //Places, files, the scrollbar, since the table has no drag scrolling of its own, and the preview pane with ImagePreview
-    //or MediaPreview; without it the files take its columns.
-    const uSize filesColumnCount { hasPreview() ? _filesColumnCount : _filesColumnCount + _previewColumnCount };
+    //or MediaPreview; without it the files take its columns. A narrow window has neither panel: the files take the width
+    const bool showsPreview { hasPreview() && !isNarrowView };
+    const uSize
+        placesColumnCount { isNarrowView ? 0u : _placesColumnCount },
+        filesColumnCount { _viewColumnCount - placesColumnCount - 1 - (showsPreview ? _previewColumnCount : 0u) };
     const ViewCell
-        placesCell { ._Row = 3, ._Column = 0, ._ColumnSpan = _placesColumnCount, ._SizingMode = SizingMode::FILL, ._Layer = 0 },
-        filesCell { ._Row = 3, ._Column = _placesColumnCount, ._ColumnSpan = filesColumnCount, ._SizingMode = SizingMode::FILL, ._Layer = 0 },
-        scrollCell { ._Row = 3, ._Column = _placesColumnCount + filesColumnCount, ._ColumnSpan = 1, ._SizingMode = SizingMode::FILL, ._Layer = 0 };
+        placesCell { ._Row = 3, ._Column = 0, ._ColumnSpan = placesColumnCount, ._SizingMode = SizingMode::FILL, ._Layer = 0 },
+        filesCell { ._Row = 3, ._Column = placesColumnCount, ._ColumnSpan = filesColumnCount, ._SizingMode = SizingMode::FILL, ._Layer = 0 },
+        scrollCell { ._Row = 3, ._Column = placesColumnCount + filesColumnCount, ._ColumnSpan = 1, ._SizingMode = SizingMode::FILL, ._Layer = 0 };
 
-    built._Places = host.Attach<ScrollView>("Places", *lasagna, placesCell);
+    if(!isNarrowView)
+    {
+        built._Places = host.Attach<ScrollView>("Places", *lasagna, placesCell);
 
-    if(!built._Places)
-        return false;
+        if(!built._Places)
+            return false;
 
-    built._Places->EnableScrolling(ScrollView::ScrollEnable::Y); //the places stack vertically, the default
+        built._Places->EnableScrolling(ScrollView::ScrollEnable::Y); //the places stack vertically, the default
+    }
+
     built._Files = host.Attach<Table>("Files", *lasagna, filesCell);
 
     if(!built._Files)
@@ -301,7 +321,7 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
     {
         built._Files->Connect_OnSelectionDrag([this](const Table::SelectionDragPhase phase, const glm::vec2 point) { on_filesTable_selectionDrag(phase, point); }, false);
         window->Connect_OnFilesDropped([this](const std::vector<std::string> paths, const glm::vec2 point) { on_window_filesDropped(paths, point); }, false);
-        takeDropsWhileHovering(); //where the platform can, the system then asks the explorer while files hover rather than handing GLFW the drop.
+        takeDropsWhileHovering(); //where the platform can, the system then asks the explorer while files hover rather than handing the surface the drop.
     }
 
     if(HasFlag(_flags, FileExplorerFlags::Rename))
@@ -318,7 +338,7 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
     styleScrollBar(*built._Scroll, rowHeight(_cellFont));
     built._Scroll->Connect_OnValueChanged([this]() { on_scrollSlider_valueChanged(); }, false);
 
-    if(hasPreview())
+    if(showsPreview)
     {
         const ViewCell previewCell { ._Row = 3, ._Column = _placesColumnCount + filesColumnCount + 1, ._ColumnSpan = _previewColumnCount, ._SizingMode = SizingMode::FILL, ._Layer = 0 };
         _stills = std::make_shared<StillCache>();
@@ -736,7 +756,7 @@ void RetroFuturaGUI::FileExplorer::addPlaces()
         if(place.empty())
             continue;
 
-        addPlaceButton(name, place, placeCount);
+        addPlace(name, place, placeCount);
         ++placeCount;
     }
 
@@ -745,9 +765,46 @@ void RetroFuturaGUI::FileExplorer::addPlaces()
         //"Windows OS (C:)", as Windows names drives; a Linux volume goes by its mount point
         const std::filesystem::path drive { root._Path.has_root_name() ? root._Path.root_name() : root._Path };
         const std::string text { root._Label.empty() ? toUtf8(root._Path) : std::format("{} ({})", root._Label, toUtf8(drive)) };
-        addPlaceButton(text, root._Path, placeCount);
+        addPlace(text, root._Path, placeCount);
         ++placeCount;
     }
+}
+
+bool RetroFuturaGUI::FileExplorer::attachWindowBar(ViewHost& host, Lasagna& lasagna, const Surface& surface, std::string_view title, const glm::vec2& windowSize, ViewWidgets& built)
+{
+    //The whole screen (Android) has no window to move or close. The device's status bar lies over the bar's row, which stays empty, and Cancel closes the explorer
+    if(surface.FillsScreen())
+        return true;
+
+    built._Bar = attachBar(host, lasagna, title, _viewColumnCount, _viewAxis._RowDefinition[0] * windowSize.y, windowSize, _font);
+
+    if(!built._Bar)
+        return false;
+
+    built._Close = built._Bar->GetWidget<Button>(_barCloseIndex);
+
+    if(!built._Close)
+        return false;
+
+    built._Close->Connect_OnClick([this]() { on_cancelButton_click(); }, false);
+    return true;
+}
+
+void RetroFuturaGUI::FileExplorer::addPlace(std::string_view text, const std::filesystem::path& place, const uSize index)
+{
+    if(!_widgets._PlacesMenu)
+    {
+        addPlaceButton(text, place, index);
+        return;
+    }
+
+    _widgets._PlacesMenu->AddItem(text);
+    _placesMenuTargets.push_back(place);
+}
+
+bool RetroFuturaGUI::FileExplorer::isNarrow() const
+{
+    return _narrowWidth > _width;
 }
 
 void RetroFuturaGUI::FileExplorer::addPlaceButton(std::string_view text, const std::filesystem::path& place, const uSize index)
@@ -1680,6 +1737,19 @@ void RetroFuturaGUI::FileExplorer::on_placeButton_click(const std::filesystem::p
     navigateTo(place, true);
 }
 
+void RetroFuturaGUI::FileExplorer::on_placesMenu_itemClicked()
+{
+    if(!_widgets._PlacesMenu)
+        return;
+
+    const uSize index { _widgets._PlacesMenu->GetSelectedIndex() };
+
+    if(_placesMenuTargets.size() <= index)
+        return;
+
+    navigateTo(_placesMenuTargets[index], true);
+}
+
 void RetroFuturaGUI::FileExplorer::on_filesTable_selectionChanged()
 {
     if(!_widgets._Files)
@@ -2193,9 +2263,9 @@ void RetroFuturaGUI::FileExplorer::takeDropsWhileHovering()
     if(!window)
         return;
 
-    GLFWwindow* glfwWindow { window->GetGlfwWindow() };
+    Surface* surface { window->GetSurface() };
 
-    if(!glfwWindow)
+    if(!surface)
         return;
 
     using DragDrop = PlatformBridge::DragDrop;
@@ -2206,11 +2276,7 @@ void RetroFuturaGUI::FileExplorer::takeDropsWhileHovering()
         ._OnDrop = [this](const std::vector<std::filesystem::path>& items, const int x, const int y, const DragDrop::DropKeys keys, const DragDrop::DropEffects allowed) { return followDropTarget(items, x, y, keys, allowed, true); }
     };
 
-#if defined(TARGET_PLATFORM_WINDOWS)
-    _isTakingDrops = DragDrop::RegisterDropTarget(glfwGetWin32Window(glfwWindow), std::move(events));
-#elif defined(TARGET_PLATFORM_LINUX)
-    _isTakingDrops = DragDrop::RegisterDropTarget(reinterpret_cast<void*>(glfwGetX11Window(glfwWindow)), std::move(events));
-#endif
+    _isTakingDrops = surface->RegisterDropTarget(std::move(events));
 }
 
 void RetroFuturaGUI::FileExplorer::stopTakingDrops()
@@ -2224,16 +2290,12 @@ void RetroFuturaGUI::FileExplorer::stopTakingDrops()
     if(!window)
         return;
 
-    GLFWwindow* glfwWindow { window->GetGlfwWindow() };
+    Surface* surface { window->GetSurface() };
 
-    if(!glfwWindow)
+    if(!surface)
         return;
 
-#if defined(TARGET_PLATFORM_WINDOWS)
-    PlatformBridge::DragDrop::RevokeDropTarget(glfwGetWin32Window(glfwWindow));
-#elif defined(TARGET_PLATFORM_LINUX)
-    PlatformBridge::DragDrop::RevokeDropTarget(reinterpret_cast<void*>(glfwGetX11Window(glfwWindow)));
-#endif
+    surface->RevokeDropTarget();
 }
 
 PlatformBridge::DragDrop::DropEffect RetroFuturaGUI::FileExplorer::followDropTarget(const std::vector<std::filesystem::path>& items, const int x, const int y, const PlatformBridge::DragDrop::DropKeys keys, const PlatformBridge::DragDrop::DropEffects allowed, const bool isDrop)
@@ -3397,7 +3459,7 @@ void RetroFuturaGUI::FileExplorer::handleKeys()
         isShiftHeld { PlatformBridge::Input::IsKeyDown(PB_KEY_SHIFT_L) || PlatformBridge::Input::IsKeyDown(PB_KEY_SHIFT_R) };
 
     //An open menu or filter list closes first, as it would on a click elsewhere. The next Escape cancels
-    if(isEscapePressed && GetWindow() && IDropDown::CloseOpenLists(GetWindow()->GetGlfwWindow()))
+    if(isEscapePressed && GetWindow() && IDropDown::CloseOpenLists(GetWindow()->GetSurface()))
         return;
 
     jumpToTypedName(PlatformBridge::Input::GetInputString());
@@ -3753,16 +3815,52 @@ std::string RetroFuturaGUI::FileExplorer::formatSize(const u64 size)
     return std::format("{:.1f} {}", value, units[unit]);
 }
 
+namespace
+{
+#if defined(__cpp_lib_chrono) && 201907L <= __cpp_lib_chrono
+    std::chrono::sys_time<std::chrono::system_clock::duration> toSystemTime(const std::filesystem::file_time_type time)
+    {
+        return std::chrono::clock_cast<std::chrono::system_clock>(time);
+    }
+
+    std::chrono::sys_info getZoneInfo(const std::chrono::time_zone* zone, const std::chrono::sys_time<std::chrono::minutes> time)
+    {
+        if(!zone)
+            return {};
+
+        return zone->get_info(time);
+    }
+#else
+    std::chrono::sys_time<std::chrono::system_clock::duration> toSystemTime(const std::filesystem::file_time_type time)
+    {
+        return std::chrono::time_point_cast<std::chrono::system_clock::duration>(std::chrono::file_clock::to_sys(time));
+    }
+
+    //The offset from UTC the C library's local time has at that moment
+    RetroFuturaGUI::FileTimeZoneInfo getZoneInfo(const RetroFuturaGUI::FileTimeZoneInfo* zone, const std::chrono::sys_time<std::chrono::minutes> time)
+    {
+        if(!zone)
+            return {};
+
+        const std::time_t seconds { std::chrono::system_clock::to_time_t(std::chrono::system_clock::time_point { time }) };
+        std::tm local {};
+        localtime_r(&seconds, &local);
+        const std::chrono::sys_seconds at { std::chrono::time_point_cast<std::chrono::seconds>(time) };
+        return { .begin = at, .end = at, .offset = std::chrono::seconds { local.tm_gmtoff } };
+    }
+#endif
+}
+
 std::string RetroFuturaGUI::FileExplorer::formatTime(const std::filesystem::file_time_type time, LocalClock& clock)
 {
     if(time == std::filesystem::file_time_type {})
         return {};
 
-    const std::chrono::sys_time<std::chrono::minutes> systemTime { std::chrono::floor<std::chrono::minutes>(std::chrono::clock_cast<std::chrono::system_clock>(time)) };
+    const std::chrono::sys_time<std::chrono::minutes> systemTime { std::chrono::floor<std::chrono::minutes>(toSystemTime(time)) };
 
     if(clock._Zone && (!clock._HasInfo || clock._Info.begin > systemTime || clock._Info.end <= systemTime))
     {
-        clock._Info = clock._Zone->get_info(systemTime);
+        clock._Info = getZoneInfo(clock._Zone, systemTime);
         clock._HasInfo = true;
     }
 
@@ -3775,7 +3873,8 @@ std::string RetroFuturaGUI::FileExplorer::formatTime(const std::filesystem::file
     return std::format("{:04}-{:02}-{:02} {:02}:{:02}", static_cast<i32>(date.year()), static_cast<u32>(date.month()), static_cast<u32>(date.day()), timeOfDay.hours().count(), timeOfDay.minutes().count());
 }
 
-const std::chrono::time_zone* RetroFuturaGUI::FileExplorer::getLocalZone()
+#if defined(__cpp_lib_chrono) && 201907L <= __cpp_lib_chrono
+RetroFuturaGUI::FileExplorer::LocalZone RetroFuturaGUI::FileExplorer::getLocalZone()
 {
     try
     {
@@ -3786,6 +3885,13 @@ const std::chrono::time_zone* RetroFuturaGUI::FileExplorer::getLocalZone()
         return nullptr;
     }
 }
+#else
+RetroFuturaGUI::FileExplorer::LocalZone RetroFuturaGUI::FileExplorer::getLocalZone()
+{
+    static const LocalZoneInfo cLibraryLocalTime {};
+    return &cLibraryLocalTime;
+}
+#endif
 
 std::string RetroFuturaGUI::FileExplorer::typeName(const Entry& entry)
 {

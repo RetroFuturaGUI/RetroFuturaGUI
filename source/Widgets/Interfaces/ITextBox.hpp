@@ -101,7 +101,7 @@ namespace RetroFuturaGUI
 
     protected:
         /// @brief Creates the box, text, placeholder, caret and selection. Protected: only TextBox and MultilineTextBox create one, and set their own widget type
-        ITextBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, const TextLines lines);
+        ITextBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow, const TextLines lines);
 
         void interact() override;
         void applyColors(const ColorState state) final override;
@@ -123,9 +123,14 @@ namespace RetroFuturaGUI
 
         TextEditArea getTextArea() const;
 
+        /// @brief Scrolls the text by the wheel or a dragging finger while the pointer is over the box. Across the lines in a box of
+        ///        several, and along them where they run wider than the box
+        void scrollText(const PointerState& pointer, const bool isPointerInside);
+
         Background _background { &_projection };
         Border _border { &_projection };
         bool _readOnly { false };
+        TextLines _lines { TextLines::Single };
         WidgetText _placeholder; //follows _text, so it is declared before it.
         mutable WidgetText _text; //the editor's hook hands it out for editing, also from const functions.
         TextEditor _editor;

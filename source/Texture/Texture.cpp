@@ -1,6 +1,7 @@
 #include <algorithm>
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
+#include "TextureSizes.hpp"
 #include "Texture.hpp"
 #include <cmath>
 #include <fstream>
@@ -333,7 +334,7 @@ void RetroFuturaGUI::Texture::uploadToGPU()
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, _resolution.x, _resolution.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, _texture.data());
+    TextureSizes::Upload(GL_RGBA, _resolution.x, _resolution.y, GL_RGBA, GL_UNSIGNED_BYTE, _texture.data());
     glGenerateMipmap(GL_TEXTURE_2D);
 
     // The GPU now owns the pixel data; drop the CPU-side copy instead of holding both forever

@@ -1,4 +1,5 @@
 #include "ContextMenu.hpp"
+#include "Surface.hpp"
 #include "Background.hpp"
 #include "ExtendedComboBox.hpp"
 #include "FontManager.hpp"
@@ -104,7 +105,7 @@ void RetroFuturaGUI::ContextMenu::Update()
     _items->Interact();
 }
 
-bool RetroFuturaGUI::ContextMenu::DrawShown(GLFWwindow* window)
+bool RetroFuturaGUI::ContextMenu::DrawShown(Surface* window)
 {
     const auto shown { _shownContextMenus.find(window) };
 
@@ -339,11 +340,11 @@ void RetroFuturaGUI::ContextMenu::open(const PointerState& pointer)
     _items->SetDropDownOpen(true);
 }
 
-void RetroFuturaGUI::ContextMenu::buildItems(GLFWwindow* window)
+void RetroFuturaGUI::ContextMenu::buildItems(Surface* window)
 {
     //Under the window itself rather than the widget, so only that window's pointer filter applies: not those of the
     //containers around the widget, nor a world's the widget is seen in through a view
-    Window* host { Window::FromGlfwWindow(window) };
+    Window* host { Window::FromSurface(window) };
     _items = std::make_unique<ExtendedComboBox>(_rootNodeName, &_hostProjection, host, WidgetTypeID::Window, window);
     _itemsWindow = window;
 
@@ -366,7 +367,7 @@ void RetroFuturaGUI::ContextMenu::buildItems(GLFWwindow* window)
 
 void RetroFuturaGUI::ContextMenu::followHostWindow()
 {
-    const Window* host { Window::FromGlfwWindow(_hostWindow) };
+    const Window* host { Window::FromSurface(_hostWindow) };
 
     if(!host)
         return;

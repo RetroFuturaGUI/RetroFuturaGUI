@@ -12,7 +12,7 @@ namespace RetroFuturaGUI
     public:
         /// @brief Constructs an Image widget that shows the image at imagePath (UTF-8). ResourceManager loads it and keeps it
         ///        until ResourceManager::Free. Without a path it shows nothing until SetImage gives it a picture
-        Image(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, std::string_view imagePath = {});
+        Image(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow, std::string_view imagePath = {});
         Image() = delete;
         Image(const Image&) = delete;
         Image(Image&&) = delete;

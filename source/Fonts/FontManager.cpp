@@ -1,4 +1,6 @@
 #include "FontManager.hpp"
+#include "TextureSizes.hpp"
+#include "Surface.hpp"
 #include "FreeTypeGlyphSource.hpp"
 #include <algorithm>
 #include <array>
@@ -7,7 +9,7 @@
 #include <cstdlib>
 #include <limits>
 #include <print>
-#include <GL/gl.h>
+#include "GlApi.hpp"
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 
@@ -232,20 +234,20 @@ u32 RetroFuturaGUI::FontManager::FontSizeToKey(const f32 pixels)
     return static_cast<u32>(std::max(1L, std::lround(pixels * 64.0f)));
 }
 
-void RetroFuturaGUI::FontManager::SetUploadContext(GLFWwindow* context)
+void RetroFuturaGUI::FontManager::SetUploadContext(Surface* context)
 {
     _uploadContext = context;
 }
 
 RetroFuturaGUI::FontManager::UploadContextScope::UploadContextScope()
 {
-    if(glfwGetCurrentContext())
+    if(Surface::GetCurrent())
         return;
 
     if(!_uploadContext)
         return;
 
-    glfwMakeContextCurrent(_uploadContext);
+    Surface::MakeCurrent(_uploadContext);
     _isMadeCurrent = true;
 }
 
@@ -259,12 +261,12 @@ RetroFuturaGUI::FontManager::UploadContextScope::~UploadContextScope()
         glFlush();
 
     _hasUnflushedUploads = false;
-    glfwMakeContextCurrent(nullptr);
+    Surface::MakeCurrent(nullptr);
 }
 
 bool RetroFuturaGUI::FontManager::UploadContextScope::HasContext() const
 {
-    return nullptr != glfwGetCurrentContext();
+    return nullptr != Surface::GetCurrent();
 }
 
 const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::GetGlyph(const GlyphAtlas& atlas, const u32 codePoint)
@@ -304,7 +306,7 @@ void RetroFuturaGUI::FontManager::FlushGlyphUploads()
     if(!_hasUnflushedUploads)
         return;
 
-    if(!glfwGetCurrentContext())
+    if(!Surface::GetCurrent())
         return;
 
     glFlush();
@@ -542,7 +544,7 @@ void RetroFuturaGUI::FontManager::addGlyphPage(const u32 side, const GlyphPixelF
     glGenTextures(1, &textureID);
     const UploadState state { beginUpload() };
     glBindTexture(GL_TEXTURE_2D, textureID);
-    glTexImage2D(GL_TEXTURE_2D, 0, isColor ? GL_RGBA8 : GL_R8, static_cast<GLsizei>(side), static_cast<GLsizei>(side), 0, isColor ? GL_RGBA : GL_RED, GL_UNSIGNED_BYTE, cleared.data());
+    TextureSizes::Upload(isColor ? GL_RGBA8 : GL_R8, static_cast<GLsizei>(side), static_cast<GLsizei>(side), isColor ? GL_RGBA : GL_RED, GL_UNSIGNED_BYTE, cleared.data());
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -897,8 +899,56 @@ RetroFuturaGUI::GlyphBlock* RetroFuturaGUI::FontManager::findDrawingBlock(const 
             fallback = defaultFont;
     }
 
+    //Last, the system's own fallback fonts
+    if(!fallback)
+        fallback = findSystemFallbackBlock(font, atlas, codePoint);
+
     atlas._FallbackFor[codePoint] = fallback;
     return fallback ? fallback : own;
+}
+
+RetroFuturaGUI::GlyphBlock* RetroFuturaGUI::FontManager::findSystemFallbackBlock(const FontInfo& font, GlyphAtlas& atlas, const u32 codePoint)
+{
+    for(const PlatformBridge::Fonts::FontProperty& property : PlatformBridge::Fonts::GetFallbackFonts())
+    {
+        //Its ranges first, which are read once per font, so only a font that has the character is opened
+        const std::vector<std::pair<u32, u32>>& ranges { PlatformBridge::Fonts::GetUnicodeRanges(property) };
+        const auto range { std::ranges::upper_bound(ranges, codePoint, {}, [](const std::pair<u32, u32>& candidate) { return candidate.first; }) };
+
+        if(ranges.begin() == range || std::prev(range)->second < codePoint)
+            continue;
+
+        GlyphBlock* block { getSystemFallbackBlock(font, atlas, property) };
+
+        if(!block || !block->_Source || !block->_Source->HasGlyph(codePoint))
+            continue;
+
+        return block;
+    }
+
+    return nullptr;
+}
+
+RetroFuturaGUI::GlyphBlock* RetroFuturaGUI::FontManager::getSystemFallbackBlock(const FontInfo& font, GlyphAtlas& atlas, const PlatformBridge::Fonts::FontProperty& property)
+{
+    const std::string fontFile { property._Path + "#" + std::to_string(property._FaceIndex) };
+    const auto [entry, isNew] { atlas._SystemFallbackBlocks.try_emplace(fontFile) };
+    GlyphBlock& block { entry->second };
+
+    if(!isNew)
+        return &block;
+
+    block._FontFile = fontFile;
+    std::unique_ptr<IGlyphSource> source { FreeTypeGlyphSource::Open(_ft, property._Path, property._FaceIndex, font._Weight) };
+
+    //Kept without a source when it can't be opened, so it isn't tried again
+    if(!source || !source->SetPixelSize(atlas._FontSize))
+        return &block;
+
+    //Glyphs it draws are found by shaping, by their index, and rendered into its own pages as they're first shown
+    block._Scale = atlas._FontSize / std::max(source->GetPixelSize(), 1.0f);
+    block._Source = std::move(source);
+    return &block;
 }
 
 RetroFuturaGUI::GlyphBlock* RetroFuturaGUI::FontManager::getDefaultFontBlock(const FontInfo& font, GlyphAtlas& atlas)

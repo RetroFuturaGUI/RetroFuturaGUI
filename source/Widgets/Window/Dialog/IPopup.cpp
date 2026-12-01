@@ -1,4 +1,5 @@
 #include "IPopup.hpp"
+#include "Surface.hpp"
 #include "Window.hpp"
 #include "IDropDown.hpp"
 #include "PlatformBridge.hpp"
@@ -10,12 +11,12 @@ RetroFuturaGUI::IPopup::IPopup(std::string_view name, const i32 width, const i32
 }
 
 RetroFuturaGUI::IPopup::IPopup(std::string_view name, const i32 width, const i32 height, const StyleScope scope)
-    : _openerContext(glfwGetCurrentContext())
+    : _openerContext(Surface::GetCurrent())
 {
     _window = std::unique_ptr<Window>(new Window(name, width, height, Window::WindowRole::Popup));
     _window->setStyleScope(scope); //before the popup makes its widgets, which take it from the window
 
-    if(const Window* opener { Window::FromGlfwWindow(_openerContext) })
+    if(const Window* opener { Window::FromSurface(_openerContext) })
         _window->SetAesthetic(opener->GetAesthetic());
 }
 
@@ -24,12 +25,12 @@ RetroFuturaGUI::IPopup::~IPopup()
     if(!_window)
         return;
 
-    GLFWwindow* glfwWindow { _window->GetGlfwWindow() };
+    Surface* surface { _window->GetSurface() };
 
-    if(!glfwWindow)
+    if(!surface)
         return;
 
-    glfwMakeContextCurrent(glfwWindow);
+    Surface::MakeCurrent(surface);
 
     if(_isOnStack)
         return; //the window holding the stack makes its own context current once this has gone
@@ -38,7 +39,7 @@ RetroFuturaGUI::IPopup::~IPopup()
     //and the one current when the popup was made comes back
     _scenes.clear();
     _window.reset();
-    glfwMakeContextCurrent(_openerContext);
+    Surface::MakeCurrent(_openerContext);
 }
 
 RetroFuturaGUI::Window* RetroFuturaGUI::IPopup::GetWindow() const
@@ -68,16 +69,16 @@ bool RetroFuturaGUI::IPopup::requestClose()
     if(!_window)
         return false;
 
-    GLFWwindow* glfwWindow { _window->GetGlfwWindow() };
+    Surface* surface { _window->GetSurface() };
 
-    if(!glfwWindow)
+    if(!surface)
         return false;
 
     if(_window->IsBlockedByPopup())
         return false;
 
     _isCloseRequested = true;
-    glfwSetWindowShouldClose(glfwWindow, GLFW_TRUE);
+    surface->SetShouldClose(true);
     return true;
 }
 
@@ -117,7 +118,7 @@ void RetroFuturaGUI::IPopup::followKeys()
         return;
 
     //An open list closes first, as it would on a click elsewhere; the next Escape dismisses the popup.
-    if(IDropDown::CloseOpenLists(_window->GetGlfwWindow()))
+    if(IDropDown::CloseOpenLists(_window->GetSurface()))
         return;
 
     Dismiss();
@@ -126,5 +127,5 @@ void RetroFuturaGUI::IPopup::followKeys()
 void RetroFuturaGUI::IPopup::restoreOpenerContext() const
 {
     //restore context to the state when this window was opening
-    glfwMakeContextCurrent(_openerContext);
+    Surface::MakeCurrent(_openerContext);
 }

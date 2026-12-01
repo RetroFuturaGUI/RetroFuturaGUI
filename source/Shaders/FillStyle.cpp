@@ -1,4 +1,5 @@
 #include "FillStyle.hpp"
+#include "TextureSizes.hpp"
 #include <algorithm>
 #include <limits>
 
@@ -279,7 +280,7 @@ void RetroFuturaGUI::FillStyle::uploadBackgroundImage(Shader& shader, const glm:
     shader.SetUniformVec2("uImagePadding", paddingUV);
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, _backgroundImageTextureID);
-    shader.SetUniformVec2("uImageCoverage", getCoverage(_backgroundImageFit, size - 2.0f * glm::vec2(_backgroundImagePadding))); //fitted inside the padding
+    shader.SetUniformVec2("uImageCoverage", getCoverage(_backgroundImageFit, size - 2.0f * glm::vec2(_backgroundImagePadding), _backgroundImageTextureID)); //fitted inside the padding
     shader.SetUniformInt("uImageRepeat", ImageFit::Repeat == _backgroundImageFit ? 1 : 0);
     shader.SetUniformInt("uImagePremultiplied", _isBackgroundImagePremultiplied ? 1 : 0);
     glActiveTexture(GL_TEXTURE0);
@@ -300,21 +301,20 @@ void RetroFuturaGUI::FillStyle::uploadMask(Shader& shader, const glm::vec2& size
     shader.SetUniformInt("uMaskMode", static_cast<i32>(_maskMode));
     glActiveTexture(GL_TEXTURE3);
     glBindTexture(GL_TEXTURE_2D, _maskTextureID);
-    shader.SetUniformVec2("uMaskCoverage", getCoverage(_maskFit, size));
+    shader.SetUniformVec2("uMaskCoverage", getCoverage(_maskFit, size, _maskTextureID));
     shader.SetUniformInt("uMaskRepeat", ImageFit::Repeat == _maskFit ? 1 : 0);
     glActiveTexture(GL_TEXTURE0);
 }
 
-glm::vec2 RetroFuturaGUI::FillStyle::getCoverage(const ImageFit fit, const glm::vec2& size)
+glm::vec2 RetroFuturaGUI::FillStyle::getCoverage(const ImageFit fit, const glm::vec2& size, const u32 texture)
 {
     if(ImageFit::Stretch == fit)
         return glm::vec2(1.0f);
 
-    GLint
-        width { 0 },
-        height { 0 };
-    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &width);
-    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &height);
+    const glm::ivec2 storedSize { TextureSizes::Get(texture) };
+    const GLint
+        width { storedSize.x },
+        height { storedSize.y };
 
     if(0 >= width || 0 >= height || 0.0f >= size.x || 0.0f >= size.y)
         return glm::vec2(1.0f);
@@ -477,7 +477,7 @@ void RetroFuturaGUI::FillStyle::captureWindowBehind(const glm::mat4& placement)
     if(regionSize.x > _windowBehindTextureSize.x || regionSize.y > _windowBehindTextureSize.y)
     {
         _windowBehindTextureSize = glm::max(_windowBehindTextureSize, regionSize);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, _windowBehindTextureSize.x, _windowBehindTextureSize.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+        TextureSizes::Upload(GL_RGBA8, _windowBehindTextureSize.x, _windowBehindTextureSize.y, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); //each block shows one pixel, unblended
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);

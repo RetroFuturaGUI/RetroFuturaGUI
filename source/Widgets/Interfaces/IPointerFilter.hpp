@@ -16,6 +16,7 @@ namespace RetroFuturaGUI
             _RightButtonPressed { false },
             _IsCaptured { false }; // A container above already uses the pointer, block clicks and hover for this widget this frame
         glm::vec2 _Wheel { 0.0f }; // Notches the wheel turned this frame: x to the right, y to the top. Parts a widget inside took are 0
+        glm::vec2 _Drag { 0.0f }; // How far a finger dragged this frame to scroll (touch screens), in the layout's pixels. x to the right, y to the top. What scrolls follows it. Parts a widget inside took are 0
         f32 _PinchScale { 1.0f }; // How far two fingers spread apart this frame, as a factor; 1 when none, or when a widget inside took it
     };
 

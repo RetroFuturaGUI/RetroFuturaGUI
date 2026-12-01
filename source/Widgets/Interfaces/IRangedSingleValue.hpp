@@ -8,7 +8,7 @@ namespace RetroFuturaGUI
     class IRangedSingleValue : public IRangedValue
     {
     public:
-        IRangedSingleValue(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        IRangedSingleValue(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         IRangedSingleValue() = delete;
         IRangedSingleValue(const IRangedSingleValue&) = delete;
         IRangedSingleValue(IRangedSingleValue&&) = delete;

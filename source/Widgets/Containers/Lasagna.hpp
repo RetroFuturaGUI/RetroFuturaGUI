@@ -90,7 +90,7 @@ namespace RetroFuturaGUI
         using AxisIndex = RetroFuturaGUI::AxisIndex;
 
         /// @brief Constructs a Lasagna layout container with the given row/column/layer definitions.
-        Lasagna(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow, const AxisDefinition& axisDefinition);
+        Lasagna(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow, const AxisDefinition& axisDefinition);
         Lasagna() = delete;
         Lasagna(const Lasagna&) = delete;
         Lasagna(Lasagna&&) = delete;

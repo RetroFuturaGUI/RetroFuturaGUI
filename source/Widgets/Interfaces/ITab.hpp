@@ -24,7 +24,7 @@ namespace RetroFuturaGUI
     class ITab : public IWidget, public IContainer
     {
     public:
-        ITab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        ITab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         ITab() = delete;
         ITab(const ITab&) = delete;
         ITab(ITab&&) = delete;

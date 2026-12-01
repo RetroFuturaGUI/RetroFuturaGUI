@@ -9,7 +9,7 @@ namespace RetroFuturaGUI
     {
     public:
         /// @brief Constructs a Histogram widget with non-owning data. Data must be updated externally, and must remain valid for the lifetime of the Histogram or be set to nullptr.
-        Histogram(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow);
+        Histogram(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow);
         Histogram() = delete;
         Histogram(const Histogram&) = delete;
         Histogram(Histogram&&) = delete;

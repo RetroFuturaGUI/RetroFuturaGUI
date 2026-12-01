@@ -339,7 +339,7 @@ RetroFuturaGUI::IWidget* RetroFuturaGUI::DynamicLibWidgetManager::findWidget(con
     IWidget* widget { WidgetRegistry::Find(std::string_view { id }) };
 
     if(!widget)
-        std::println("Warning: no widget at {0}. Widgets are named by their full path: \"MainWindow/MainScene/RootLasagna/TestButton\".", id);
+        std::println("Warning: no widget at {0}. Widgets are named by their full path: \"MainWindow/MainScene/RootContainer/TestButton\".", id);
 
     return widget;
 }

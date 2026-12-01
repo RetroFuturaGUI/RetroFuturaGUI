@@ -1,10 +1,11 @@
 #include "Video.hpp"
+#include "Surface.hpp"
 #include "AudioPlayback.hpp"
 #include "IWidget.hpp"
 #include "IncludeHelper.hpp"
 #include <memory>
 
-RetroFuturaGUI::Video::Video(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::Video::Video(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::Video;

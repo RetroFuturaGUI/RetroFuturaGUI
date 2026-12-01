@@ -26,7 +26,7 @@ namespace RetroFuturaGUI
     }
 
     /// @brief Exposes widgets to consumers of the dynamic library build (DYNLIB_MODE) via string IDs and C-compatible callbacks, since such consumers cannot hold IWidget pointers directly.
-    ///        An ID is the widget's full path, as WidgetRegistry finds it. "MainWindow/MainScene/RootLasagna/TestButton". Every
+    ///        An ID is the widget's full path, as WidgetRegistry finds it. "MainWindow/MainScene/RootContainer/TestButton". Every
     ///        call with a path no widget has does nothing, so a widget freed meanwhile is never reached.
     ///        Colors, gradients, images and text reach the widget's main background, border and text, the ones its flavors
     ///        style, so every widget that has them takes them; signals reach Buttons, Labels and TextBoxes

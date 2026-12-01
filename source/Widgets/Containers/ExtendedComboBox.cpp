@@ -1,10 +1,10 @@
 #include "ExtendedComboBox.hpp"
+#include "Surface.hpp"
 #include "Image.hpp"
 #include <algorithm>
 
-#include "GlfwNative.hpp"
 
-RetroFuturaGUI::ExtendedComboBox::ExtendedComboBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::ExtendedComboBox::ExtendedComboBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IDropDown(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::ExtendedComboBox;

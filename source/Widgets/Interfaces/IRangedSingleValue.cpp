@@ -1,6 +1,7 @@
 #include "IRangedSingleValue.hpp"
+#include "Surface.hpp"
 
-RetroFuturaGUI::IRangedSingleValue::IRangedSingleValue(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, GLFWwindow* parentWindow)
+RetroFuturaGUI::IRangedSingleValue::IRangedSingleValue(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IRangedValue(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
 }

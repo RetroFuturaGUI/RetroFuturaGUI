@@ -69,7 +69,7 @@ namespace RetroFuturaGUI
     private:
         std::unique_ptr<Window> _window { nullptr };
         std::list<std::unique_ptr<ISceneHost>> _scenes {};
-        GLFWwindow* _openerContext { nullptr };
+        Surface* _openerContext { nullptr };
         u32 _escapePressCountSeen { 0 };
         bool _isCloseRequested { false }; //Close or Dismiss raised the close flag, not the system
         bool _isOnStack { false }; //PushPopup took it; one that never got there brings its opener's context back when it goes
