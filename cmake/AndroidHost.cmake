@@ -7,12 +7,14 @@
 #   Rust:   The host crate built for Android with the NDK's linker, as lib<NAME>.so. Its RetroFuturaGUI_HostMain runs the app.
 #   CSharp: The host project compiled with .NET NativeAOT for linux-bionic, as lib<NAME>.so, exporting
 #           RetroFuturaGUI_HostMain ([UnmanagedCallersOnly]). Microsoft marks NativeAOT on Android experimental.
+#   Goose:  The host program compiled to C by goose on the build machine, and that C by the NDK, as lib<NAME>.so, whose
+#           RetroFuturaGUI_HostMain (AndroidGooseHost.c) runs the program's main (GooseHost.cmake).
 #
-#   rfg_android_host(<target> LANGUAGE <Python|Rust|CSharp> CODE <folder> ASSETS <folder> NAME <host name>)
+#   rfg_android_host(<target> LANGUAGE <Python|Rust|CSharp|Goose> CODE <folder> ASSETS <folder> NAME <host name>)
 #
-# CODE holds the host projects where Roux keeps them: Python/, RustProject/ and CSharpProject/. ASSETS is the folder the
-# APK's assets are packed from. Sets, in the caller's scope, RFG_ANDROID_HOST_TARGET (the target that makes the host, for
-# rfg_add_apk's DEPENDS) and RFG_ANDROID_HOST_LIBRARIES (the .so files for its LIBRARIES).
+# CODE holds the host projects where Roux keeps them: Python/, RustProject/, CSharpProject/ and GooseProject/. ASSETS is
+# the folder the APK's assets are packed from. Sets, in the caller's scope, RFG_ANDROID_HOST_TARGET (the target that makes
+# the host, for rfg_add_apk's DEPENDS) and RFG_ANDROID_HOST_LIBRARIES (the .so files for its LIBRARIES).
 #
 # Roux's install scripts (Roux/packages/core/scripts/Install*.sh and .cmd) install what each language needs, and its Setup
 # tab runs them from the Language row of its Android section: rustup's Android targets for Rust, CPython's Android
@@ -20,6 +22,9 @@
 # AndroidVersions.txt, next to this file, pins the versions for both.
 
 set(RFG_ANDROID_HOST_LIST_DIR "${CMAKE_CURRENT_LIST_DIR}")
+
+# Goose's host is built the same way on the desktop, so its own file. Included here, at file scope, as it enables C
+include("${CMAKE_CURRENT_LIST_DIR}/GooseHost.cmake")
 
 # AndroidVersions.txt as variables: RFG_ANDROID_VERSION_<KEY>
 file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/AndroidVersions.txt" _rfgAndroidVersionLines REGEX "^[A-Za-z0-9_]+=")
@@ -56,8 +61,12 @@ function(rfg_android_host target)
         _rfg_android_rust("${target}")
     elseif(HOST_LANGUAGE STREQUAL "CSharp")
         _rfg_android_csharp("${target}")
+    elseif(HOST_LANGUAGE STREQUAL "Goose")
+        rfg_goose_host("${target}" CODE "${HOST_CODE}" NAME "${HOST_NAME}")
+        set(RFG_ANDROID_HOST_TARGET "${RFG_GOOSE_HOST_TARGET}")
+        set(RFG_ANDROID_HOST_LIBRARIES "${RFG_GOOSE_HOST_LIBRARIES}")
     else()
-        message(FATAL_ERROR "rfg_android_host: no Android host for the language '${HOST_LANGUAGE}' (Python, Rust or CSharp)")
+        message(FATAL_ERROR "rfg_android_host: no Android host for the language '${HOST_LANGUAGE}' (Python, Rust, CSharp or Goose)")
     endif()
 
     set(RFG_ANDROID_HOST_TARGET "${RFG_ANDROID_HOST_TARGET}" PARENT_SCOPE)

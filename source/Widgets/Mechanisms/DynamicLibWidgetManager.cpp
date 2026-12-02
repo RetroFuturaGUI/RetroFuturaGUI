@@ -4,12 +4,19 @@
 #include "Button.hpp"
 #include "FileExplorer.hpp"
 #include "Label.hpp"
+#include "Scene.hpp"
+#include "SceneLoader.hpp"
 #include "TextBox.hpp"
 #include "WidgetRegistry.hpp"
 #include "WidgetText.hpp"
 #include "Window.hpp"
+#include <algorithm>
+#include <array>
+#include <deque>
 #include <memory>
+#include <mutex>
 #include <string>
+#include <utility>
 #include <vector>
 
 void RetroFuturaGUI::DynamicLibWidgetManager::ConnectSlot(const char *id, CallbackType callback, const i32 action, const bool async)
@@ -60,6 +67,137 @@ void RetroFuturaGUI::DynamicLibWidgetManager::DisconnectSlot(const char *id, Cal
         default:
             [[unlikely]];
     }
+}
+
+namespace
+{
+    std::mutex eventMutex {};
+    std::deque<i32> queuedEvents {};
+
+    template<i32 EventNumber> void queueEvent()
+    {
+        const std::lock_guard<std::mutex> lock { eventMutex };
+        queuedEvents.push_back(EventNumber);
+    }
+
+    template<i32... EventNumbers> constexpr std::array<RetroFuturaGUI::CallbackType, sizeof...(EventNumbers)> makeEventCallbacks(std::integer_sequence<i32, EventNumbers...>)
+    {
+        return { &queueEvent<EventNumbers>... };
+    }
+
+    constexpr std::array eventCallbacks { makeEventCallbacks(std::make_integer_sequence<i32, RetroFuturaGUI::DynamicLibWidgetManager::MaxEventCount> {}) }; // a function per event number
+
+    RetroFuturaGUI::CallbackType findEventCallback(const i32 eventNumber)
+    {
+        if(0 > eventNumber || RetroFuturaGUI::DynamicLibWidgetManager::MaxEventCount <= eventNumber)
+        {
+            std::println("Warning: event number {0} is out of range: 0 to {1}.", eventNumber, RetroFuturaGUI::DynamicLibWidgetManager::MaxEventCount - 1);
+            return nullptr;
+        }
+
+        return eventCallbacks[static_cast<uSize>(eventNumber)];
+    }
+
+    /// @brief A scene whose loads queue an event (ConnectSceneEvent), and the scene it saw loaded last. nullptr until one
+    ///        is, and again once that one leaves its window
+    struct SceneEvent
+    {
+        std::string _SceneName {};
+        i32 _EventNumber { -1 };
+        const RetroFuturaGUI::Scene* _LoadedScene { nullptr };
+    };
+
+    //Used from the GUI thread only, as scenes load and leave on it
+    std::vector<SceneEvent> sceneEvents {};
+
+    /// @brief Queues the event of each scene that joined its window since the last look. The scene's unload forgets it, so a
+    ///        scene loaded again is told apart from the one before even where it lands at the same address
+    void queueSceneEvents()
+    {
+        for(SceneEvent& sceneEvent : sceneEvents)
+        {
+            RetroFuturaGUI::Scene* scene { RetroFuturaGUI::SceneLoader::GetScene(sceneEvent._SceneName) };
+
+            if(scene == sceneEvent._LoadedScene)
+                continue;
+
+            sceneEvent._LoadedScene = scene;
+
+            if(!scene)
+                continue;
+
+            {
+                const std::lock_guard<std::mutex> lock { eventMutex };
+                queuedEvents.push_back(sceneEvent._EventNumber);
+            }
+
+            scene->Connect_OnUnload([scene]()
+            {
+                for(SceneEvent& loaded : sceneEvents)
+                {
+                    if(scene == loaded._LoadedScene)
+                        loaded._LoadedScene = nullptr;
+                }
+            }, false);
+        }
+    }
+}
+
+void RetroFuturaGUI::DynamicLibWidgetManager::ConnectEvent(const char* id, const i32 action, const i32 eventNumber)
+{
+    const CallbackType callback { findEventCallback(eventNumber) };
+
+    if(!callback)
+        return;
+
+    ConnectSlot(id, callback, action, false);
+}
+
+void RetroFuturaGUI::DynamicLibWidgetManager::DisconnectEvent(const char* id, const i32 action, const i32 eventNumber)
+{
+    const CallbackType callback { findEventCallback(eventNumber) };
+
+    if(!callback)
+        return;
+
+    DisconnectSlot(id, callback, action);
+}
+
+void RetroFuturaGUI::DynamicLibWidgetManager::ConnectSceneEvent(const char* sceneName, const i32 eventNumber)
+{
+    if(!sceneName)
+        return;
+
+    if(!findEventCallback(eventNumber))
+        return;
+
+    const bool isConnected { std::ranges::any_of(sceneEvents, [sceneName, eventNumber](const SceneEvent& sceneEvent) { return sceneName == sceneEvent._SceneName && eventNumber == sceneEvent._EventNumber; }) };
+
+    if(isConnected)
+        return;
+
+    sceneEvents.push_back(SceneEvent { ._SceneName = sceneName, ._EventNumber = eventNumber });
+}
+
+void RetroFuturaGUI::DynamicLibWidgetManager::DisconnectSceneEvent(const char* sceneName, const i32 eventNumber)
+{
+    if(!sceneName)
+        return;
+
+    std::erase_if(sceneEvents, [sceneName, eventNumber](const SceneEvent& sceneEvent) { return sceneName == sceneEvent._SceneName && eventNumber == sceneEvent._EventNumber; });
+}
+
+i32 RetroFuturaGUI::DynamicLibWidgetManager::PollEvent()
+{
+    queueSceneEvents();
+    const std::lock_guard<std::mutex> lock { eventMutex };
+
+    if(queuedEvents.empty())
+        return -1;
+
+    const i32 eventNumber { queuedEvents.front() };
+    queuedEvents.pop_front();
+    return eventNumber;
 }
 
 void RetroFuturaGUI::DynamicLibWidgetManager::SetRotation(const char *id, const glm::vec3& rotation)

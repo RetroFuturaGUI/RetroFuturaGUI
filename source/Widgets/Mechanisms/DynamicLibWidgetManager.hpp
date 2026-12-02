@@ -40,6 +40,29 @@ namespace RetroFuturaGUI
         /// @brief Disconnects a previously connected callback from the given widget's signal for the given WidgetAction.
         static void DisconnectSlot(const char* id, CallbackType callback, const i32 action);
 
+        /// @brief Connects the given widget's signal for the given WidgetAction to an event number instead of a callback, for a
+        ///        language whose code C may not call back while it runs a frame for it (Goose). When the signal fires the
+        ///        number is queued, and the host takes it with PollEvent between its frames. Each number has a function of
+        ///        its own behind it, so the signal holds it as it holds a callback, and DisconnectEvent finds it again
+        static void ConnectEvent(const char* id, const i32 action, const i32 eventNumber);
+
+        /// @brief Disconnects an event number ConnectEvent connected, from the given widget's signal for the given WidgetAction
+        static void DisconnectEvent(const char* id, const i32 action, const i32 eventNumber);
+
+        /// @brief Queues the event number each time the scene with the given name joins its window, and at the next PollEvent
+        ///        when it's in one already. A scene's widgets come and go with it, so this is when a host that uses events
+        ///        connects them to its widgets and sets them up: before the scene's first frame. Kept across the scene's
+        ///        loads until DisconnectSceneEvent
+        static void ConnectSceneEvent(const char* sceneName, const i32 eventNumber);
+
+        /// @brief Stops queueing the event number ConnectSceneEvent connected to the scene's loads
+        static void DisconnectSceneEvent(const char* sceneName, const i32 eventNumber);
+
+        /// @brief Takes the oldest queued event number off the queue, in the order the signals fired and the scenes loaded.
+        ///        Looks for scenes that loaded since the last call first. Called from the GUI thread, between frames
+        /// @return The number, or -1 when none is queued.
+        static i32 PollEvent();
+
         /// @brief Sets the rotation, in degrees around x, y and z, of the widget with the given ID.
         static void SetRotation(const char* id, const glm::vec3& rotation);
 
@@ -109,6 +132,9 @@ namespace RetroFuturaGUI
         /// @param flags FileExplorer::FileExplorerFlags as their bits.
         /// @return false when there is no window, Open refuses the flags, or the window can't take the popup.
         static bool OpenFileExplorer(Window* window, std::string_view title, const i32 width, const i32 height, std::string_view startPath, const u32 flags, std::string_view extensions, PathsCallbackType onResult, CallbackType onDismiss);
+
+        /// @brief How many event numbers there are: ConnectEvent takes 0 to MaxEventCount - 1
+        static constexpr i32 MaxEventCount { 256 };
 
     private:
         DynamicLibWidgetManager() = default;

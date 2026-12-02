@@ -434,6 +434,13 @@ target_link_libraries("RetroFuturaGUI" PUBLIC
     PlatformBridge
 )
 
+# FFmpeg's x86 assembly reaches its own tables by PC-relative addresses, which a shared library allows only when its
+# references to its own symbols bind inside it: -Bsymbolic, as FFmpeg links its own shared libraries. Without it, a
+# binding's library (DYNLIB_MODE) can't take vcpkg's static FFmpeg on Linux. Only a shared library that links this gets it
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT ANDROID)
+    target_link_options("RetroFuturaGUI" INTERFACE "$<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,SHARED_LIBRARY>:LINKER:-Bsymbolic>")
+endif()
+
 # Only SvgMeshBuilder.cpp includes their headers.
 target_link_libraries("RetroFuturaGUI" PRIVATE Clipper2::Clipper2 earcut_hpp::earcut_hpp)
 
