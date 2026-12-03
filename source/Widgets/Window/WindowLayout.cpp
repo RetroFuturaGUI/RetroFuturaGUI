@@ -78,6 +78,15 @@ void RetroFuturaGUI::Window::UpdateLayout()
     const Transitions::InstantScope instant { true }; //the window lays its scenes out at once, whatever transitions their widgets have
     ScreenRect client { ._Origin = glm::vec2(0.0f), ._Extent = glm::vec2((f32)_width, (f32)_height) };
 
+    //Inside the frame and the gap to it, unless the window fills the screen and has neither. A tab shows no frame either
+    if(!fillsScreen() && !IsInTab())
+    {
+        const f32 inset { (isFrameDrawn() ? _border->GetWidth() : 0.0f) + _borderGap };
+        const glm::vec2 shrink { (glm::min)(glm::vec2(inset), client._Extent * 0.5f) };
+        client._Origin += shrink;
+        client._Extent -= shrink * 2.0f;
+    }
+
     //Docked scenes take their strip in the order they were added, so the first one to claim an edge also owns the corner where two claims meet.
     //A scene hidden in a tab reserves nothing while the window is in one.
     for(Scene* scene : _scenes)
@@ -294,6 +303,17 @@ void RetroFuturaGUI::Window::drawContent()
     //Only then, since each cut fades the fill's smoothed edge once more
     if(isContextMenuDrawn || isTooltipDrawn)
         cutToOutline();
+}
+
+void RetroFuturaGUI::Window::SetBorderGap(const f32 gap)
+{
+    _borderGap = (std::max)(0.0f, gap);
+    UpdateLayout();
+}
+
+f32 RetroFuturaGUI::Window::GetBorderGap() const
+{
+    return _borderGap;
 }
 
 void RetroFuturaGUI::Window::drawFrame()

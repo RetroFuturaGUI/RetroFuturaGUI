@@ -260,6 +260,11 @@ namespace RetroFuturaGUI
         /// @brief Sets, for every window, whether the corners where docked windows meet are squared.
         static void EnableSquaredCornersWhenDocked(const bool enable);
 
+        /// @brief Sets the gap between the window's frame and its scenes in pixels
+        void SetBorderGap(const f32 gap);
+
+        f32 GetBorderGap() const;
+
     //Dragging to dock
         /// @brief Tells the window that the user started dragging it, from a window bar. While it is docked to nothing, dragging
         ///        it near another window's edge shows a translucent preview of where it would dock, and letting go docks it there.
@@ -825,7 +830,9 @@ namespace RetroFuturaGUI
             _rightDockedWindows {},
             _topDockedWindows {},
             _leftDockedWindows {};
-        f32 _dockingPadding { 0.0f };
+        f32
+            _dockingPadding { 0.0f },
+            _borderGap { 0.0f };
         static inline bool _noCornerRadiiWhenDocked { true };
         Window* _dockHost { nullptr };
         DockEdge _dockHostEdge { DockEdge::Top };
