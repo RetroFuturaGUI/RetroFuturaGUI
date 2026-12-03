@@ -51,6 +51,11 @@ void RetroFuturaGUI::WidgetText::SetFontFamily(std::string_view fontFamily, cons
     setLayout();
 }
 
+const std::string& RetroFuturaGUI::WidgetText::GetFontFamily() const
+{
+    return _fontFamily.GetShownOr(_noFontFamily);
+}
+
 void RetroFuturaGUI::WidgetText::SetFontSize(const f32 fontSize, const FontSizeUnit sizeUnit)
 {
     _fontSize.Set(FontManager::ToPixels(fontSize, sizeUnit));
@@ -63,10 +68,20 @@ void RetroFuturaGUI::WidgetText::SetFontSlant(const PlatformBridge::Fonts::Slant
     setLayout();
 }
 
+PlatformBridge::Fonts::Slant RetroFuturaGUI::WidgetText::GetFontSlant() const
+{
+    return _fontSlant.GetShownOr(PlatformBridge::Fonts::Slant::Roman);
+}
+
 void RetroFuturaGUI::WidgetText::SetFontWeight(const PlatformBridge::Fonts::Weight fontWeight)
 {
     _fontWeight.Set(fontWeight);
     setLayout();
+}
+
+PlatformBridge::Fonts::Weight RetroFuturaGUI::WidgetText::GetFontWeight() const
+{
+    return _fontWeight.GetShownOr(PlatformBridge::Fonts::Weight::Normal);
 }
 
 f32 RetroFuturaGUI::WidgetText::GetFontSize(const FontSizeUnit sizeUnit) const
@@ -220,10 +235,20 @@ void RetroFuturaGUI::WidgetText::SetFillType(const FillType fillType)
     setShader();
 }
 
+RetroFuturaGUI::FillType RetroFuturaGUI::WidgetText::GetFillType() const
+{
+    return _shader._FillType.GetShownOr(ShaderLayers::DefaultFillType);
+}
+
 void RetroFuturaGUI::WidgetText::SetGradientOffset(const f32 gradientOffset)
 {
     _shader._GradientOffset.Set(gradientOffset);
     setShader();
+}
+
+f32 RetroFuturaGUI::WidgetText::GetGradientOffset() const
+{
+    return _shader._GradientOffset.GetShownOr(ShaderLayers::DefaultGradientOffset);
 }
 
 void RetroFuturaGUI::WidgetText::SetGradientAnimationSpeed(const f32 animationSpeed)
@@ -232,10 +257,20 @@ void RetroFuturaGUI::WidgetText::SetGradientAnimationSpeed(const f32 animationSp
     setShader();
 }
 
+f32 RetroFuturaGUI::WidgetText::GetGradientAnimationSpeed() const
+{
+    return _shader._GradientAnimationSpeed.GetShownOr(ShaderLayers::DefaultGradientAnimationSpeed);
+}
+
 void RetroFuturaGUI::WidgetText::SetGradientDegree(const f32 degree)
 {
     _shader._GradientDegree.Set(degree);
     setShader();
+}
+
+f32 RetroFuturaGUI::WidgetText::GetGradientDegree() const
+{
+    return _shader._GradientDegree.GetShownOr(ShaderLayers::DefaultGradientDegree);
 }
 
 void RetroFuturaGUI::WidgetText::SetGradientRotationSpeed(const f32 rotationSpeed)
@@ -244,10 +279,20 @@ void RetroFuturaGUI::WidgetText::SetGradientRotationSpeed(const f32 rotationSpee
     setShader();
 }
 
+f32 RetroFuturaGUI::WidgetText::GetGradientRotationSpeed() const
+{
+    return _shader._GradientRotationSpeed.GetShownOr(ShaderLayers::DefaultGradientRotationSpeed);
+}
+
 void RetroFuturaGUI::WidgetText::SetColorGlyphTint(const f32 tint)
 {
     _colorGlyphTint.Set(tint);
     setLayout();
+}
+
+f32 RetroFuturaGUI::WidgetText::GetColorGlyphTint() const
+{
+    return _text.GetColorGlyphTint();
 }
 
 void RetroFuturaGUI::WidgetText::SetWindowBackgroundImageTextureID(const u32 textureID)
@@ -256,10 +301,25 @@ void RetroFuturaGUI::WidgetText::SetWindowBackgroundImageTextureID(const u32 tex
     setShader();
 }
 
+void RetroFuturaGUI::WidgetText::SetWindowBackgroundImage(std::string_view path)
+{
+    SetWindowBackgroundImageTextureID(ResourceManager::GetTextureID(path));
+}
+
+u32 RetroFuturaGUI::WidgetText::GetWindowBackgroundImageTextureID() const
+{
+    return _shader._WindowImageTextureID.GetShownOr(ShaderLayers::DefaultWindowImageTextureID);
+}
+
 void RetroFuturaGUI::WidgetText::SetImageTextureID(const u32 textureID)
 {
     _imageTextureID.Set(textureID);
     setShader();
+}
+
+u32 RetroFuturaGUI::WidgetText::GetImageTextureID() const
+{
+    return _imageTextureID.GetShownOr(0u);
 }
 
 void RetroFuturaGUI::WidgetText::SetImage(std::string_view path)
@@ -273,16 +333,31 @@ void RetroFuturaGUI::WidgetText::SetImagePadding(const f32 padding)
     setShader();
 }
 
+f32 RetroFuturaGUI::WidgetText::GetImagePadding() const
+{
+    return _shader._ImagePadding.GetShownOr(ShaderLayers::DefaultImagePadding);
+}
+
 void RetroFuturaGUI::WidgetText::SetImageFit(const ImageFit fit)
 {
     _shader._ImageFit.Set(fit);
     setShader();
 }
 
+RetroFuturaGUI::ImageFit RetroFuturaGUI::WidgetText::GetImageFit() const
+{
+    return _shader._ImageFit.GetShownOr(ShaderLayers::DefaultImageFit);
+}
+
 void RetroFuturaGUI::WidgetText::SetMaskTextureID(const u32 textureID)
 {
     _shader._MaskTextureID.Set(textureID);
     setShader();
+}
+
+u32 RetroFuturaGUI::WidgetText::GetMaskTextureID() const
+{
+    return _shader._MaskTextureID.GetShownOr(ShaderLayers::DefaultMaskTextureID);
 }
 
 void RetroFuturaGUI::WidgetText::SetMask(std::string_view path)
@@ -296,10 +371,20 @@ void RetroFuturaGUI::WidgetText::SetMaskMode(const MaskMode mode)
     setShader();
 }
 
+RetroFuturaGUI::MaskMode RetroFuturaGUI::WidgetText::GetMaskMode() const
+{
+    return _shader._MaskMode.GetShownOr(ShaderLayers::DefaultMaskMode);
+}
+
 void RetroFuturaGUI::WidgetText::SetMaskFit(const ImageFit fit)
 {
     _shader._MaskFit.Set(fit);
     setShader();
+}
+
+RetroFuturaGUI::ImageFit RetroFuturaGUI::WidgetText::GetMaskFit() const
+{
+    return _shader._MaskFit.GetShownOr(ShaderLayers::DefaultMaskFit);
 }
 
 void RetroFuturaGUI::WidgetText::SetMaskSpan(const MaskSpan maskSpan)
@@ -308,10 +393,20 @@ void RetroFuturaGUI::WidgetText::SetMaskSpan(const MaskSpan maskSpan)
     setLayout();
 }
 
+RetroFuturaGUI::MaskSpan RetroFuturaGUI::WidgetText::GetMaskSpan() const
+{
+    return _text.GetMaskSpan();
+}
+
 void RetroFuturaGUI::WidgetText::SetRasterPattern(const RasterPattern rasterPattern)
 {
     _shader._RasterPattern.Set(rasterPattern);
     setShader();
+}
+
+RetroFuturaGUI::RasterPattern RetroFuturaGUI::WidgetText::GetRasterPattern() const
+{
+    return _shader._RasterPattern.GetShownOr(ShaderLayers::DefaultRasterPattern);
 }
 
 void RetroFuturaGUI::WidgetText::SetPrimaryRasterColor(const glm::vec4& color)
@@ -320,10 +415,20 @@ void RetroFuturaGUI::WidgetText::SetPrimaryRasterColor(const glm::vec4& color)
     setShader();
 }
 
+const glm::vec4& RetroFuturaGUI::WidgetText::GetPrimaryRasterColor() const
+{
+    return _shader._PrimaryRasterColor.GetShownOr(ShaderLayers::DefaultPrimaryRasterColor);
+}
+
 void RetroFuturaGUI::WidgetText::SetSecondaryRasterColor(const glm::vec4& color)
 {
     _shader._SecondaryRasterColor.Set(color);
     setShader();
+}
+
+const glm::vec4& RetroFuturaGUI::WidgetText::GetSecondaryRasterColor() const
+{
+    return _shader._SecondaryRasterColor.GetShownOr(ShaderLayers::DefaultSecondaryRasterColor);
 }
 
 void RetroFuturaGUI::WidgetText::SetRasterSpacing(const f32 spacing)
@@ -332,10 +437,20 @@ void RetroFuturaGUI::WidgetText::SetRasterSpacing(const f32 spacing)
     setShader();
 }
 
+f32 RetroFuturaGUI::WidgetText::GetRasterSpacing() const
+{
+    return _shader._RasterSpacing.GetShownOr(ShaderLayers::DefaultRasterSpacing);
+}
+
 void RetroFuturaGUI::WidgetText::SetRasterDegree(const f32 degree)
 {
     _shader._RasterDegree.Set(degree);
     setShader();
+}
+
+f32 RetroFuturaGUI::WidgetText::GetRasterDegree() const
+{
+    return _shader._RasterDegree.GetShownOr(ShaderLayers::DefaultRasterDegree);
 }
 
 void RetroFuturaGUI::WidgetText::SetPrimaryRasterWidthTransfer(std::span<const f32> widthTransfer)
@@ -344,10 +459,20 @@ void RetroFuturaGUI::WidgetText::SetPrimaryRasterWidthTransfer(std::span<const f
     setShader();
 }
 
+std::span<const f32> RetroFuturaGUI::WidgetText::GetPrimaryRasterWidthTransfer() const
+{
+    return _shader._PrimaryRasterWidthTransfer.GetShownOr(ShaderLayers::DefaultPrimaryRasterWidthTransfer);
+}
+
 void RetroFuturaGUI::WidgetText::SetDotTransparencyTransfer(const f32 transparencyTransfer)
 {
     _shader._DotTransparencyTransfer.Set(transparencyTransfer);
     setShader();
+}
+
+f32 RetroFuturaGUI::WidgetText::GetDotTransparencyTransfer() const
+{
+    return _shader._DotTransparencyTransfer.GetShownOr(ShaderLayers::DefaultDotTransparencyTransfer);
 }
 
 void RetroFuturaGUI::WidgetText::SetRasterAnimationSpeed(const f32 animationSpeed)
@@ -356,10 +481,20 @@ void RetroFuturaGUI::WidgetText::SetRasterAnimationSpeed(const f32 animationSpee
     setShader();
 }
 
+f32 RetroFuturaGUI::WidgetText::GetRasterAnimationSpeed() const
+{
+    return _shader._RasterAnimationSpeed.GetShownOr(ShaderLayers::DefaultRasterAnimationSpeed);
+}
+
 void RetroFuturaGUI::WidgetText::SetFogAlpha(const f32 alpha)
 {
     _shader._FogAlpha.Set(alpha);
     setShader();
+}
+
+f32 RetroFuturaGUI::WidgetText::GetFogAlpha() const
+{
+    return _shader._FogAlpha.GetShownOr(ShaderLayers::DefaultFogAlpha);
 }
 
 void RetroFuturaGUI::WidgetText::SetFogSpeed(const f32 speed)
@@ -368,16 +503,31 @@ void RetroFuturaGUI::WidgetText::SetFogSpeed(const f32 speed)
     setShader();
 }
 
+f32 RetroFuturaGUI::WidgetText::GetFogSpeed() const
+{
+    return _shader._FogSpeed.GetShownOr(ShaderLayers::DefaultFogSpeed);
+}
+
 void RetroFuturaGUI::WidgetText::SetFogDensity(std::span<const f32> density)
 {
     _shader._FogDensity.Set(std::vector<f32>(density.begin(), density.end()));
     setShader();
 }
 
+std::span<const f32> RetroFuturaGUI::WidgetText::GetFogDensity() const
+{
+    return _shader._FogDensity.GetShownOr(ShaderLayers::DefaultFogDensity);
+}
+
 void RetroFuturaGUI::WidgetText::SetFogClearing(const f32 clearing)
 {
     _shader._FogClearing.Set(clearing);
     setShader();
+}
+
+f32 RetroFuturaGUI::WidgetText::GetFogClearing() const
+{
+    return _shader._FogClearing.GetShownOr(ShaderLayers::DefaultFogClearing);
 }
 
 void RetroFuturaGUI::WidgetText::Draw()
@@ -549,10 +699,20 @@ void RetroFuturaGUI::WidgetText::SetGlassNoise(const GlassNoise& noise)
     setShader();
 }
 
+const RetroFuturaGUI::GlassNoise& RetroFuturaGUI::WidgetText::GetGlassNoise() const
+{
+    return _shader._GlassNoise.GetShownOr(ShaderLayers::DefaultGlassNoise);
+}
+
 void RetroFuturaGUI::WidgetText::SetFogNoise(const FogNoise& noise)
 {
     _shader._FogNoise.Set(noise);
     setShader();
+}
+
+const RetroFuturaGUI::FogNoise& RetroFuturaGUI::WidgetText::GetFogNoise() const
+{
+    return _shader._FogNoise.GetShownOr(ShaderLayers::DefaultFogNoise);
 }
 
 void RetroFuturaGUI::WidgetText::setShader()

@@ -64,6 +64,9 @@ namespace RetroFuturaGUI
         /// @bechaml default sizeUnit=Pixels slant=Roman fontWeight=Normal
         void SetFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight);
 
+        /// @brief Returns the font family that shows, whether it's its own, a flavor's or the widget's built-in one. Empty while none is known
+        const std::string& GetFontFamily() const;
+
         /// @brief Sets the font size alone, over every flavor, so the family, slant and weight can still come from a flavor
         /// @bechaml group FontSize FontUnit
         /// @bechaml default sizeUnit=Pixels
@@ -72,8 +75,14 @@ namespace RetroFuturaGUI
         /// @brief Sets the slant alone, over every flavor
         void SetFontSlant(const PlatformBridge::Fonts::Slant slant);
 
+        /// @brief Returns the slant that shows, whether it's its own, a flavor's, or Roman
+        PlatformBridge::Fonts::Slant GetFontSlant() const;
+
         /// @brief Sets the weight alone, over every flavor
         void SetFontWeight(const PlatformBridge::Fonts::Weight fontWeight);
+
+        /// @brief Returns the weight that shows, whether it's its own, a flavor's, or Normal
+        PlatformBridge::Fonts::Weight GetFontWeight() const;
 
         /// @brief Returns the font size in the given unit
         f32 GetFontSize(const FontSizeUnit sizeUnit) const;
@@ -92,6 +101,8 @@ namespace RetroFuturaGUI
 
         /// @brief Sets whether a line too wide for the widget breaks onto the next: after its last space that fits, or inside a
         ///        word longer than the whole line. Off by default. Lines running across only
+        /// @bechaml setter
+        /// @bechaml name WordWrap
         void EnableWordWrap(const bool enable);
 
         /// @brief Returns whether lines too wide for the widget break onto the next
@@ -141,34 +152,65 @@ namespace RetroFuturaGUI
         /// @brief Sets the fill type (solid, linear shift, radial or hue star gradient). A gradient runs across the whole text
         void SetFillType(const FillType fillType);
 
+        /// @brief Returns the fill type that shows
+        FillType GetFillType() const;
+
         /// @brief Sets the offset applied to the gradient's start position
         void SetGradientOffset(const f32 gradientOffset);
+
+        /// @brief Returns the gradient's offset
+        f32 GetGradientOffset() const;
 
         /// @brief Sets the speed at which the gradient animates over time
         void SetGradientAnimationSpeed(const f32 animationSpeed);
 
+        /// @brief Returns the speed at which the gradient animates
+        f32 GetGradientAnimationSpeed() const;
+
         /// @brief Sets the angle of the linear shift (degrees)
         void SetGradientDegree(const f32 degree);
+
+        /// @brief Returns the angle of the linear shift (degrees)
+        f32 GetGradientDegree() const;
 
         /// @brief Sets the speed at which the gradient rotates over time (degrees per second)
         void SetGradientRotationSpeed(const f32 rotationSpeed);
 
+        /// @brief Returns the speed at which the gradient rotates (degrees per second)
+        f32 GetGradientRotationSpeed() const;
+
         /// @brief Sets how far emoji take on the fill color, from 0, their own colors (default), to 1. The raster, fog, glass and mask apply to them either way
         void SetColorGlyphTint(const f32 tint);
+
+        /// @brief Returns how far emoji take on the fill color, from 0 to 1
+        f32 GetColorGlyphTint() const;
 
     //Glass and image
         /// @brief Sets the window-wide backdrop the glass shows, which turns the glass on. 0 turns it off
         /// @bechaml internal
         void SetWindowBackgroundImageTextureID(const u32 textureID);
 
+        /// @brief Sets the backdrop the glass shows from the image file at path (UTF-8), loaded through ResourceManager when it
+        ///        isn't yet, which turns the glass on. A file that can't be read turns it off. See SetWindowBackgroundImageTextureID
+        void SetWindowBackgroundImage(std::string_view path);
+
+        /// @brief Returns the backdrop the glass shows, 0 while the glass is off
+        u32 GetWindowBackgroundImageTextureID() const;
+
         /// @brief Sets the noise the glass is made of. How big its cells are, how far it shifts the window behind, its smoothing and seed
         void SetGlassNoise(const GlassNoise& noise);
+
+        /// @brief Returns the noise the glass is made of
+        const GlassNoise& GetGlassNoise() const;
 
         /// @brief Sets an image shown inside the glyphs, stretched across the whole text behind its fill. The colors' alpha decides how much of it shows: 0 shows the image alone. 0 shows no image
         ///        It wins over a flavor's image (FlavorPart::SetImage, a picture's path; SVGs don't show on text)
         /// @note The text only borrows the texture. A video's texture changes only while its VideoPlayback is updated, and gets a new ID when its picture size changes, so pass its current ID again then
         /// @bechaml internal
         void SetImageTextureID(const u32 textureID);
+
+        /// @brief Returns the image shown inside the glyphs, whether it's its own, a flavor's, or 0 for none
+        u32 GetImageTextureID() const;
 
         /// @brief Sets the image shown inside the glyphs from the image file at path (UTF-8), loaded through ResourceManager
         ///        when it isn't yet. A file that can't be read shows no image. See SetImageTextureID
@@ -177,13 +219,22 @@ namespace RetroFuturaGUI
         /// @brief Sets how far the image stays clear of the text's edges, per side in pixels
         void SetImagePadding(const f32 padding);
 
+        /// @brief Returns how far the image stays clear of the text's edges, per side in pixels
+        f32 GetImagePadding() const;
+
         /// @brief Sets how the image is laid across the text Stretched by default, or keeping its proportions while filling the text (cropped) or fitting into it
         void SetImageFit(const ImageFit fit);
+
+        /// @brief Returns how the image is laid across the text
+        ImageFit GetImageFit() const;
 
     //Mask
         /// @brief Sets a grayscale mask laid across the text, its red channel, the gray as transparency or as shading (SetMaskMode). A shading mask of bright and dark bands over a metal image gives chrome text. 0 shows no mask
         /// @bechaml internal
         void SetMaskTextureID(const u32 textureID);
+
+        /// @brief Returns the mask laid across the text, 0 for none
+        u32 GetMaskTextureID() const;
 
         /// @brief Sets the mask from the image file at path (UTF-8), loaded through ResourceManager when it isn't yet. A chrome
         ///        mask's bands with MaskMode Shade over a metal image make chrome text. A file that can't be read shows no mask.
@@ -193,56 +244,104 @@ namespace RetroFuturaGUI
         /// @brief Sets what the mask does. Make the text see-through (Alpha, the default) or shade it (Shade).
         void SetMaskMode(const MaskMode mode);
 
+        /// @brief Returns what the mask does
+        MaskMode GetMaskMode() const;
+
         /// @brief Sets how the mask is laid across the text. Stretched (default) or keeping its proportions
         void SetMaskFit(const ImageFit fit);
 
+        /// @brief Returns how the mask is laid across the text
+        ImageFit GetMaskFit() const;
+
         /// @brief Sets what the mask is laid over. The whole text (default) or each line on its own, so a chrome mask shades every line of a multiline text as it would a one-line logo
         void SetMaskSpan(const MaskSpan maskSpan);
+
+        /// @brief Returns what the mask is laid over
+        MaskSpan GetMaskSpan() const;
 
     //Raster
         /// @brief Sets which pattern the raster draws
         void SetRasterPattern(const RasterPattern rasterPattern);
 
+        /// @brief Returns which pattern the raster draws
+        RasterPattern GetRasterPattern() const;
+
         /// @brief Sets the raster's primary color. The dots, one of the two square colors, every other stripe, or the grid's lines
         ///        across the raster degree
         void SetPrimaryRasterColor(const glm::vec4& color);
 
+        /// @brief Returns the raster's primary color
+        const glm::vec4& GetPrimaryRasterColor() const;
+
         /// @brief Sets the raster's secondary color. The other square color, the stripes between the primary ones, or the grid's
         ///        lines along the raster degree
         void SetSecondaryRasterColor(const glm::vec4& color);
+
+        /// @brief Returns the raster's secondary color
+        const glm::vec4& GetSecondaryRasterColor() const;
 
         /// @brief Sets the gap, in pixels, between the widest raster elements: each element sits centered in a grid cell as large as
         ///        the largest width plus this gap, so 0 lets the widest elements touch while narrower ones keep more room. The
         ///        elements keep their size; a larger largest width spreads the grid with it
         void SetRasterSpacing(const f32 spacing);
 
+        /// @brief Returns the gap, in pixels, between the widest raster elements
+        f32 GetRasterSpacing() const;
+
         /// @brief Sets the direction (in degrees) along which the raster's widths are sampled and along which it animates
         void SetRasterDegree(const f32 degree);
+
+        /// @brief Returns the raster's direction (degrees)
+        f32 GetRasterDegree() const;
 
         /// @brief Sets the raster's width curve, in pixels, sampled across the text. Turns the raster on when non-empty.
         void SetPrimaryRasterWidthTransfer(std::span<const f32> widthTransfer);
 
+        /// @brief Returns the raster's width curve, in pixels. Empty while the raster is off
+        std::span<const f32> GetPrimaryRasterWidthTransfer() const;
+
         /// @brief Sets how far each of the raster's dots stays opaque before fading out
         void SetDotTransparencyTransfer(const f32 transparencyTransfer);
 
+        /// @brief Returns how far each of the raster's dots stays opaque before fading out
+        f32 GetDotTransparencyTransfer() const;
+
         /// @brief Sets the speed at which the raster animates
         void SetRasterAnimationSpeed(const f32 animationSpeed);
+
+        /// @brief Returns the speed at which the raster animates
+        f32 GetRasterAnimationSpeed() const;
 
     //Fog
         /// @brief Sets the overall opacity of the fog
         void SetFogAlpha(const f32 alpha);
 
+        /// @brief Returns the overall opacity of the fog
+        f32 GetFogAlpha() const;
+
         /// @brief Sets the speed at which the fog drifts over time
         void SetFogSpeed(const f32 speed);
+
+        /// @brief Returns the speed at which the fog drifts
+        f32 GetFogSpeed() const;
 
         /// @brief Sets the per-octave density/weight curve driving the fog. Turns the fog on when non-empty
         void SetFogDensity(std::span<const f32> density);
 
+        /// @brief Returns the fog's density curve. Empty while the fog is off
+        std::span<const f32> GetFogDensity() const;
+
         /// @brief Sets the coverage threshold above which the fog appears
         void SetFogClearing(const f32 clearing);
 
+        /// @brief Returns the coverage threshold above which the fog appears
+        f32 GetFogClearing() const;
+
         /// @brief Sets the noise the fog is made of. How big its cloud and shading cells are, its smoothing and seed
         void SetFogNoise(const FogNoise& noise);
+
+        /// @brief Returns the noise the fog is made of
+        const FogNoise& GetFogNoise() const;
 
     //Outline
         /// @brief Returns the outline around the glyphs, to style it: GetOutline().SetWidth(...)
@@ -381,6 +480,7 @@ namespace RetroFuturaGUI
         LayeredSetting<TextFlow> _flow {};
         LayeredSetting<MaskSpan> _maskSpan {};
         static constexpr f32 _defaultFontSize { 16.0f }; //what a text shows without a size, in pixels
+        inline static const std::string _noFontFamily {}; //what GetFontFamily returns while no family is known
         std::function<void(WidgetTextChange)> _changeHook {};
         WidgetText* _follower { nullptr };
         Signal<>
