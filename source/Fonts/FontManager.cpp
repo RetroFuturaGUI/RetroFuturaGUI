@@ -408,9 +408,9 @@ const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindGlyphOutline(const
     glyph._CodePoint = codePoint;
     GlyphBitmap bitmap {};
 
-    //Widened at the source's own size, so the outline is as wide as asked once the glyph is scaled to the font's size; kept
-    //when it fails too (a bitmap font has no outline), so it isn't tried again.
-    if(editableBlock._Source->RenderGlyphOutline(codePoint, width / editableBlock._Scale, &bitmap))
+    //Widened at the source's own size, so the outline is as wide as asked once the glyph is scaled to the font's size, kept
+    //when it fails too, so it isn't tried again
+    if(renderOutlineShape(*editableBlock._Source, false, codePoint, width / editableBlock._Scale, &bitmap))
         storeGlyph(editableBlock, bitmap, &glyph);
 
     return &editableBlock._OutlineGlyphs.emplace(outlineKey, glyph).first->second;
@@ -1061,8 +1061,8 @@ const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindPlacedGlyphOutline
     glyph._CodePoint = placed._CodePoint;
     GlyphBitmap bitmap {};
 
-    //Widened at the source's own size, as FindGlyphOutline does.
-    if(block._Source->RenderGlyphIndexOutline(placed._GlyphIndex, width / block._Scale, &bitmap))
+    //Widened at the source's own size, as FindGlyphOutline does
+    if(renderOutlineShape(*block._Source, true, placed._GlyphIndex, width / block._Scale, &bitmap))
         storeGlyph(block, bitmap, &glyph);
 
     return &block._IndexOutlineGlyphs.emplace(outlineKey, glyph).first->second;
@@ -1247,18 +1247,142 @@ bool RetroFuturaGUI::FontManager::renderShadowShape(GlyphBlock& block, const Pla
     if(!block._Source)
         return false;
 
-    if(placed._IsShaped)
-    {
-        if(0.0f < outlineWidth)
-            return block._Source->RenderGlyphIndexOutline(placed._GlyphIndex, outlineWidth, bitmap);
-
-        return block._Source->RenderGlyphIndex(placed._GlyphIndex, bitmap);
-    }
+    const u32 glyph { placed._IsShaped ? placed._GlyphIndex : placed._CodePoint };
 
     if(0.0f < outlineWidth)
-        return block._Source->RenderGlyphOutline(placed._CodePoint, outlineWidth, bitmap);
+        return renderOutlineShape(*block._Source, placed._IsShaped, glyph, outlineWidth, bitmap);
 
-    return block._Source->RenderGlyph(placed._CodePoint, bitmap);
+    return placed._IsShaped ? block._Source->RenderGlyphIndex(glyph, bitmap) : block._Source->RenderGlyph(glyph, bitmap);
+}
+
+bool RetroFuturaGUI::FontManager::renderOutlineShape(IGlyphSource& source, const bool isShaped, const u32 glyph, const f32 width, GlyphBitmap* bitmap)
+{
+    if(isShaped ? source.RenderGlyphIndexOutline(glyph, width, bitmap) : source.RenderGlyphOutline(glyph, width, bitmap))
+        return true;
+
+    //A glyph with no shape to stroke, a color emoji's or a bitmap font's, grows its coverage instead
+    if(!(isShaped ? source.RenderGlyphIndex(glyph, bitmap) : source.RenderGlyph(glyph, bitmap)))
+        return false;
+
+    growCoverage(width, bitmap);
+    return true;
+}
+
+void RetroFuturaGUI::FontManager::growCoverage(const f32 width, GlyphBitmap* bitmap)
+{
+    if(!bitmap)
+        return;
+
+    toCoverage(bitmap); //a color glyph's outline follows its alpha
+
+    if(0.0f >= width || 0 == bitmap->_Width || 0 == bitmap->_Height)
+        return;
+
+    //The bitmap grows by the width and a pixel to smooth over on every side
+    const i32 reach { static_cast<i32>(std::ceil(width)) + 1 };
+    const i32
+        width0 { static_cast<i32>(bitmap->_Width) },
+        height0 { static_cast<i32>(bitmap->_Height) },
+        grownWidth { width0 + reach * 2 },
+        grownHeight { height0 + reach * 2 };
+    const auto at = [grownWidth](const i32 x, const i32 y) { return static_cast<uSize>(y) * static_cast<uSize>(grownWidth) + static_cast<uSize>(x); };
+
+    //Every pixel's squared distance to the nearest one at least half covered, in two passes of a one-dimensional
+    //distance transform (Felzenszwalb and Huttenlocher), down the columns, then along the rows
+    constexpr f32 Far { 1e20f };
+    std::vector<f32> distances(static_cast<uSize>(grownWidth) * static_cast<uSize>(grownHeight), Far);
+
+    for(i32 y { 0 }; y < height0; ++y)
+        for(i32 x { 0 }; x < width0; ++x)
+            if(128 <= bitmap->_Pixels[static_cast<uSize>(y) * bitmap->_Width + static_cast<uSize>(x)])
+                distances[at(x + reach, y + reach)] = 0.0f;
+
+    const uSize longest { static_cast<uSize>(std::max(grownWidth, grownHeight)) };
+    std::vector<f32> line(longest), transformed(longest), boundaries(longest + 1);
+    std::vector<i32> parabolas(longest);
+
+    const auto transform = [&](const i32 count)
+    {
+        i32 last { 0 };
+        parabolas[0] = 0;
+        boundaries[0] = -Far;
+        boundaries[1] = Far;
+
+        const auto intersection = [&line](const i32 q, const i32 p)
+        {
+            return ((line[static_cast<uSize>(q)] + static_cast<f32>(q * q)) - (line[static_cast<uSize>(p)] + static_cast<f32>(p * p))) / static_cast<f32>(2 * q - 2 * p);
+        };
+
+        for(i32 pixel { 1 }; pixel < count; ++pixel)
+        {
+            f32 crossing { intersection(pixel, parabolas[static_cast<uSize>(last)]) };
+
+            while(crossing <= boundaries[static_cast<uSize>(last)])
+            {
+                --last;
+                crossing = intersection(pixel, parabolas[static_cast<uSize>(last)]);
+            }
+
+            ++last;
+            parabolas[static_cast<uSize>(last)] = pixel;
+            boundaries[static_cast<uSize>(last)] = crossing;
+            boundaries[static_cast<uSize>(last) + 1] = Far;
+        }
+
+        last = 0;
+
+        for(i32 pixel { 0 }; pixel < count; ++pixel)
+        {
+            while(boundaries[static_cast<uSize>(last) + 1] < static_cast<f32>(pixel))
+                ++last;
+
+            const i32 nearest { parabolas[static_cast<uSize>(last)] };
+            transformed[static_cast<uSize>(pixel)] = static_cast<f32>((pixel - nearest) * (pixel - nearest)) + line[static_cast<uSize>(nearest)];
+        }
+    };
+
+    for(i32 x { 0 }; x < grownWidth; ++x)
+    {
+        for(i32 y { 0 }; y < grownHeight; ++y)
+            line[static_cast<uSize>(y)] = distances[at(x, y)];
+
+        transform(grownHeight);
+
+        for(i32 y { 0 }; y < grownHeight; ++y)
+            distances[at(x, y)] = transformed[static_cast<uSize>(y)];
+    }
+
+    for(i32 y { 0 }; y < grownHeight; ++y)
+    {
+        for(i32 x { 0 }; x < grownWidth; ++x)
+            line[static_cast<uSize>(x)] = distances[at(x, y)];
+
+        transform(grownWidth);
+
+        for(i32 x { 0 }; x < grownWidth; ++x)
+            distances[at(x, y)] = transformed[static_cast<uSize>(x)];
+    }
+
+    //Full within the width of the glyph, fading over the pixel past it. The glyph's own soft edge stays where it is wider
+    std::vector<u8> grown(distances.size());
+
+    for(i32 y { 0 }; y < grownHeight; ++y)
+    {
+        for(i32 x { 0 }; x < grownWidth; ++x)
+        {
+            const bool isInside { reach <= x && x < reach + width0 && reach <= y && y < reach + height0 };
+            const f32 
+                reached { std::clamp(width + 0.5f - std::sqrt(distances[at(x, y)]), 0.0f, 1.0f) },
+                own { isInside ? static_cast<f32>(bitmap->_Pixels[static_cast<uSize>(y - reach) * bitmap->_Width + static_cast<uSize>(x - reach)]) / 255.0f : 0.0f };
+            grown[at(x, y)] = static_cast<u8>(std::lround(std::max(reached, own) * 255.0f));
+        }
+    }
+
+    bitmap->_Pixels = std::move(grown);
+    bitmap->_Width = static_cast<u32>(grownWidth);
+    bitmap->_Height = static_cast<u32>(grownHeight);
+    bitmap->_BearingX -= reach;
+    bitmap->_BearingY += reach;
 }
 
 void RetroFuturaGUI::FontManager::castShadow(const f32 blur, GlyphBitmap* bitmap)

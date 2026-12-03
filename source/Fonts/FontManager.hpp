@@ -301,6 +301,14 @@ namespace RetroFuturaGUI
         /// @brief Renders the shape a placed glyph's shadow is cast by: the glyph, or its outline when width is above 0.
         static bool renderShadowShape(GlyphBlock& block, const PlacedGlyph& placed, const f32 outlineWidth, GlyphBitmap* bitmap);
 
+        /// @brief Renders a glyph (a shaped glyph's index, or else a code point) widened by width pixels for an outline. Its shape
+        ///        stroked, or, for one with no shape to stroke (a color emoji's, a bitmap font's), its coverage grown (growCoverage)
+        static bool renderOutlineShape(IGlyphSource& source, const bool isShaped, const u32 glyph, const f32 width, GlyphBitmap* bitmap);
+
+        /// @brief Grows a rendered glyph's coverage (a color glyph's alpha) by width pixels on every side, full out to the width
+        ///        and smoothed over the pixel past it, the bitmap grown with it
+        static void growCoverage(const f32 width, GlyphBitmap* bitmap);
+
         /// @brief Turns a rendered glyph into its shadow: coverage only (a color glyph's alpha), grown and blurred so its edges
         ///        fade over blur pixels, a Gaussian whose spread is a quarter of the blur.
         static void castShadow(const f32 blur, GlyphBitmap* bitmap);
