@@ -563,6 +563,7 @@ void RetroFuturaGUI::Text::SetTextAlignment(TextAlignment textAlignment)
         return;
 
     _textAlignment = textAlignment;
+    _isMeshStale = true;
     _isPlacementStale = true;
 }
 
@@ -884,7 +885,18 @@ f32 RetroFuturaGUI::Text::getLineStart(const uSize line) const
     if(TextFlow::Horizontal != _textFlow || line >= _isLineRightToLeft.size() || line >= _lineWidths.size())
         return 0.0f;
 
-    return _isLineRightToLeft[line] ? std::round(_textSpan.x - _lineWidths[line]) : 0.0f;
+    //The room a line shorter than the longest leaves, taken before it, split around it or left after it
+    const f32 room { _textSpan.x - _lineWidths[line] };
+
+    switch(_textAlignment)
+    {
+        case TextAlignment::Center:
+            return std::round(room * 0.5f);
+        case TextAlignment::Right:
+            return std::round(room);
+        default:
+            return _isLineRightToLeft[line] ? std::round(room) : 0.0f; //a right-to-left line still starts at the right edge
+    }
 }
 
 f32 RetroFuturaGUI::Text::getLineCenter(const uSize line) const
@@ -1107,6 +1119,9 @@ void RetroFuturaGUI::Text::alignPosition()
         }
     }
 
+    //A column is a line height wide, its glyphs centered in it. The outer columns' glyphs, not their columns, meet the edges
+    const f32 columnInset { TextFlow::Horizontal != _textFlow ? std::max((_lineHeight - _glyphSize.y) * 0.5f, 0.0f) : 0.0f };
+
     switch(_textAlignment)
     {
         case TextAlignment::Center:
@@ -1115,11 +1130,11 @@ void RetroFuturaGUI::Text::alignPosition()
         } break;
         case TextAlignment::Right:
         {
-            _positionAligned = glm::vec2(_position.x - _textSpan.x + _parentSize.x * 0.5f - _textPadding, originY);
+            _positionAligned = glm::vec2(_position.x - _textSpan.x + _parentSize.x * 0.5f - _textPadding + columnInset, originY);
         } break;
         default: //LEFT
         {
-            _positionAligned = glm::vec2(_position.x - _parentSize.x * 0.5f + _textPadding, originY);
+            _positionAligned = glm::vec2(_position.x - _parentSize.x * 0.5f + _textPadding - columnInset, originY);
         }
     }
 

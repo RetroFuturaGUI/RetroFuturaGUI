@@ -408,8 +408,9 @@ namespace RetroFuturaGUI
         /// @brief The middle of a line across it: halfway between its lowest and highest glyph, or a column's middle.
         f32 getLineCenter(const uSize line) const;
 
-        /// @brief Where a line starts across the text: at its left edge, or for a right-to-left line as far in as it leaves
-        ///        room, so it ends at the text's right edge, where it starts reading
+        /// @brief Where a line starts across the text, as the alignment sets it: centered, or as far in as it leaves room so it
+        ///        ends at the text's right edge, or at its left edge; a right-to-left line aligned left still ends at the right
+        ///        edge, where it starts reading
         f32 getLineStart(const uSize line) const;
 
         /// @brief Uses the shader and uploads where the text is and the span its fill runs across
