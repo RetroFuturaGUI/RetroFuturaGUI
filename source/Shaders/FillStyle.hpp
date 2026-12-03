@@ -114,6 +114,9 @@ namespace RetroFuturaGUI
         ///       what is drawn alone. The two can be shown together: the image sits in front of the glass.
         void SetBackgroundImageTextureID(const u32 textureID);
 
+        /// @brief Returns its own image, 0 for none
+        u32 GetBackgroundImageTextureID() const;
+
         /// @brief Sets whether the background image's colors are multiplied by their alpha, as in a texture GL drew into.
         ///        Off by default, as for a loaded image
         void SetBackgroundImagePremultiplied(const bool premultiplied);
@@ -121,8 +124,14 @@ namespace RetroFuturaGUI
         /// @brief Sets how far the background image stays clear of the edges, per side in pixels.
         void SetBackgroundImagePadding(const f32 padding);
 
+        /// @brief Returns how far the background image stays clear of the edges, per side in pixels
+        f32 GetBackgroundImagePadding() const;
+
         /// @brief Sets how the background image is laid over what is drawn: stretched (default) or keeping its proportions.
         void SetBackgroundImageFit(const ImageFit fit);
+
+        /// @brief Returns how the background image is laid over what is drawn
+        ImageFit GetBackgroundImageFit() const;
 
         /// @brief Sets a grayscale mask laid over everything drawn, its red channel the gray, applied as SetMaskMode says. 0 shows no mask.
         void SetMaskTextureID(const u32 textureID);

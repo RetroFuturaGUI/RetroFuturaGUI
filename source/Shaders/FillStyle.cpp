@@ -130,14 +130,29 @@ void RetroFuturaGUI::FillStyle::SetBackgroundImageTextureID(const u32 textureID)
         _shaderFeatureDIP |= ShaderFeatures::BackgroundImage;
 }
 
+u32 RetroFuturaGUI::FillStyle::GetBackgroundImageTextureID() const
+{
+    return _backgroundImageTextureID;
+}
+
 void RetroFuturaGUI::FillStyle::SetBackgroundImagePadding(const f32 padding)
 {
     _backgroundImagePadding = padding;
 }
 
+f32 RetroFuturaGUI::FillStyle::GetBackgroundImagePadding() const
+{
+    return _backgroundImagePadding;
+}
+
 void RetroFuturaGUI::FillStyle::SetBackgroundImageFit(const ImageFit fit)
 {
     _backgroundImageFit = fit;
+}
+
+RetroFuturaGUI::ImageFit RetroFuturaGUI::FillStyle::GetBackgroundImageFit() const
+{
+    return _backgroundImageFit;
 }
 
 void RetroFuturaGUI::FillStyle::SetMaskTextureID(const u32 textureID)
