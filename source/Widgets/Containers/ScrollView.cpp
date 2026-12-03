@@ -306,6 +306,13 @@ f32 RetroFuturaGUI::ScrollView::GetScrollPosition(const ScrollAxis axis) const
     }
 }
 
+f32 RetroFuturaGUI::ScrollView::GetMaxScrollPosition(const ScrollAxis axis) const
+{
+    // ScrollAxis counts X, Y, Z from 0, which is how glm indexes a vector's components
+    const glm::vec3 overflow { _contentExtent - getInnerSize() };
+    return std::max(0.0f, overflow[static_cast<glm::length_t>(axis)]);
+}
+
 void RetroFuturaGUI::ScrollView::SetScrollPosition(const ScrollAxis axis, const f32 scrollPosition)
 {
     // ScrollAxis counts X, Y, Z from 0, which is how glm indexes a vector's components.

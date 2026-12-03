@@ -102,6 +102,10 @@ namespace RetroFuturaGUI
         f32 GetScrollPosition(const ScrollAxis axis) const;
         void SetScrollPosition(const ScrollAxis axis, const f32 scrollPosition);
 
+        /// @brief Returns how far the content can scroll along the axis, in pixels. How far it reaches past the view, 0 when it
+        ///        fits. SetScrollPosition clamps to it, so a scroll bar maps its 0 to 1 onto 0 to this
+        f32 GetMaxScrollPosition(const ScrollAxis axis) const;
+
         /// @brief Connects a slot to be called when the content scrolled along X. Only an axis that actually moved emits
         /// @param async If true, the slot is invoked asynchronously
         void Connect_OnXScrolled(const typename Signal<>::Slot& slot, const bool async);
