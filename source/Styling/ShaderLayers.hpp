@@ -39,6 +39,12 @@ namespace RetroFuturaGUI
             return _shown;
         }
 
+        /// @brief Returns the value last handed to the element, or the element's default while none was
+        const T& GetShownOr(const T& elementDefault) const
+        {
+            return _shown ? *_shown : elementDefault;
+        }
+
         /// @brief Takes the value through the layers (own, flavors, built-in) and returns it when it should go to the element,
         ///        nullptr when not: it didn't change, or nothing ever set it, so the element keeps its own default.
         /// @param isStyled Whether the part takes its widget's flavors at all: a sub-part goes from its own straight to the default
@@ -81,6 +87,37 @@ namespace RetroFuturaGUI
     ///        Kept by the parts; the members are the settings, named as the parts' setters
     struct ShaderLayers final
     {
+        //What each setting shows when nothing sets it: the elements' own defaults, which the parts' getters report too
+        static constexpr FillType DefaultFillType { FillType::Solid };
+        static constexpr f32 DefaultGradientDegree { 45.0f };
+        static constexpr f32 DefaultGradientOffset { 0.0f };
+        static constexpr f32 DefaultGradientAnimationSpeed { 0.018f };
+        static constexpr f32 DefaultGradientRotationSpeed { 1.2f };
+        static constexpr RasterPattern DefaultRasterPattern { RasterPattern::Dotted };
+        inline static const glm::vec4 DefaultPrimaryRasterColor { 1.0f };
+        inline static const glm::vec4 DefaultSecondaryRasterColor { 1.0f };
+        static constexpr f32 DefaultRasterSpacing { 0.0f };
+        static constexpr f32 DefaultRasterDegree { 45.0f };
+        inline static const std::vector<f32> DefaultPrimaryRasterWidthTransfer {};
+        static constexpr f32 DefaultDotTransparencyTransfer { 1.0f };
+        static constexpr f32 DefaultRasterAnimationSpeed { 0.0f };
+        static constexpr u32 DefaultWindowImageTextureID { 0u };
+        inline static const GlassNoise DefaultGlassNoise {};
+        static constexpr f32 DefaultFogAlpha { 0.0f };
+        static constexpr f32 DefaultFogSpeed { 0.0f };
+        inline static const std::vector<f32> DefaultFogDensity {};
+        static constexpr f32 DefaultFogClearing { 0.5f };
+        inline static const FogNoise DefaultFogNoise {};
+        static constexpr f32 DefaultImagePadding { 0.0f };
+        static constexpr ImageFit DefaultImageFit { ImageFit::Stretch };
+        static constexpr u32 DefaultMaskTextureID { 0u };
+        static constexpr MaskMode DefaultMaskMode { MaskMode::Alpha };
+        static constexpr ImageFit DefaultMaskFit { ImageFit::Stretch };
+        inline static const BackgroundGap DefaultBackgroundGaps {};
+        inline static const std::vector<BorderGap> DefaultBorderGaps {};
+        static constexpr f32 DefaultPixelateBlockSize { 0.0f };
+        inline static const CrtEffect DefaultCrtEffect {};
+
         LayeredSetting<FillType> _FillType {};
         LayeredSetting<f32> _GradientDegree {};
         LayeredSetting<f32> _GradientOffset {};
@@ -116,175 +153,175 @@ namespace RetroFuturaGUI
         {
             if constexpr (requires(Element& probe, FillType value) { probe.SetFillType(value); })
             {
-                if(FillType* v { _FillType.Resolve(flavorHashes, isStyled, part, FillType::Solid, [](const FlavorPart& style) -> const std::optional<FillType>& { return style.GetFillType(); }) })
+                if(FillType* v { _FillType.Resolve(flavorHashes, isStyled, part, DefaultFillType, [](const FlavorPart& style) -> const std::optional<FillType>& { return style.GetFillType(); }) })
                     element.SetFillType(*v);
             }
 
             if constexpr (requires(Element& probe, f32 value) { probe.SetGradientDegree(value); })
             {
-                if(f32* v { _GradientDegree.Resolve(flavorHashes, isStyled, part, 45.0f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetGradientDegree(); }) })
+                if(f32* v { _GradientDegree.Resolve(flavorHashes, isStyled, part, DefaultGradientDegree, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetGradientDegree(); }) })
                     element.SetGradientDegree(*v);
             }
 
             if constexpr (requires(Element& probe, f32 value) { probe.SetGradientOffset(value); })
             {
-                if(f32* v { _GradientOffset.Resolve(flavorHashes, isStyled, part, 0.0f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetGradientOffset(); }) })
+                if(f32* v { _GradientOffset.Resolve(flavorHashes, isStyled, part, DefaultGradientOffset, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetGradientOffset(); }) })
                     element.SetGradientOffset(*v);
             }
 
             if constexpr (requires(Element& probe, f32 value) { probe.SetGradientAnimationSpeed(value); })
             {
-                if(f32* v { _GradientAnimationSpeed.Resolve(flavorHashes, isStyled, part, 0.018f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetGradientAnimationSpeed(); }) })
+                if(f32* v { _GradientAnimationSpeed.Resolve(flavorHashes, isStyled, part, DefaultGradientAnimationSpeed, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetGradientAnimationSpeed(); }) })
                     element.SetGradientAnimationSpeed(*v);
             }
 
             if constexpr (requires(Element& probe, f32 value) { probe.SetGradientRotationSpeed(value); })
             {
-                if(f32* v { _GradientRotationSpeed.Resolve(flavorHashes, isStyled, part, 1.2f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetGradientRotationSpeed(); }) })
+                if(f32* v { _GradientRotationSpeed.Resolve(flavorHashes, isStyled, part, DefaultGradientRotationSpeed, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetGradientRotationSpeed(); }) })
                     element.SetGradientRotationSpeed(*v);
             }
 
             if constexpr (requires(Element& probe, RasterPattern value) { probe.SetRasterPattern(value); })
             {
-                if(RasterPattern* v { _RasterPattern.Resolve(flavorHashes, isStyled, part, RasterPattern::Dotted, [](const FlavorPart& style) -> const std::optional<RasterPattern>& { return style.GetRasterPattern(); }) })
+                if(RasterPattern* v { _RasterPattern.Resolve(flavorHashes, isStyled, part, DefaultRasterPattern, [](const FlavorPart& style) -> const std::optional<RasterPattern>& { return style.GetRasterPattern(); }) })
                     element.SetRasterPattern(*v);
             }
 
             if constexpr (requires(Element& probe, glm::vec4 value) { probe.SetPrimaryRasterColor(value); })
             {
-                if(glm::vec4* v { _PrimaryRasterColor.Resolve(flavorHashes, isStyled, part, glm::vec4(1.0f), [](const FlavorPart& style) -> const std::optional<glm::vec4>& { return style.GetPrimaryRasterColor(); }) })
+                if(glm::vec4* v { _PrimaryRasterColor.Resolve(flavorHashes, isStyled, part, DefaultPrimaryRasterColor, [](const FlavorPart& style) -> const std::optional<glm::vec4>& { return style.GetPrimaryRasterColor(); }) })
                     element.SetPrimaryRasterColor(*v);
             }
 
             if constexpr (requires(Element& probe, glm::vec4 value) { probe.SetSecondaryRasterColor(value); })
             {
-                if(glm::vec4* v { _SecondaryRasterColor.Resolve(flavorHashes, isStyled, part, glm::vec4(1.0f), [](const FlavorPart& style) -> const std::optional<glm::vec4>& { return style.GetSecondaryRasterColor(); }) })
+                if(glm::vec4* v { _SecondaryRasterColor.Resolve(flavorHashes, isStyled, part, DefaultSecondaryRasterColor, [](const FlavorPart& style) -> const std::optional<glm::vec4>& { return style.GetSecondaryRasterColor(); }) })
                     element.SetSecondaryRasterColor(*v);
             }
 
             if constexpr (requires(Element& probe, f32 value) { probe.SetRasterSpacing(value); })
             {
-                if(f32* v { _RasterSpacing.Resolve(flavorHashes, isStyled, part, 0.0f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetRasterSpacing(); }) })
+                if(f32* v { _RasterSpacing.Resolve(flavorHashes, isStyled, part, DefaultRasterSpacing, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetRasterSpacing(); }) })
                     element.SetRasterSpacing(*v);
             }
 
             if constexpr (requires(Element& probe, f32 value) { probe.SetRasterDegree(value); })
             {
-                if(f32* v { _RasterDegree.Resolve(flavorHashes, isStyled, part, 45.0f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetRasterDegree(); }) })
+                if(f32* v { _RasterDegree.Resolve(flavorHashes, isStyled, part, DefaultRasterDegree, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetRasterDegree(); }) })
                     element.SetRasterDegree(*v);
             }
 
             if constexpr (requires(Element& probe, std::vector<f32> value) { probe.SetPrimaryRasterWidthTransfer(std::span<f32>(value)); })
             {
-                if(std::vector<f32>* v { _PrimaryRasterWidthTransfer.Resolve(flavorHashes, isStyled, part, std::vector<f32> {}, [](const FlavorPart& style) -> const std::optional<std::vector<f32>>& { return style.GetPrimaryRasterWidthTransfer(); }) })
+                if(std::vector<f32>* v { _PrimaryRasterWidthTransfer.Resolve(flavorHashes, isStyled, part, DefaultPrimaryRasterWidthTransfer, [](const FlavorPart& style) -> const std::optional<std::vector<f32>>& { return style.GetPrimaryRasterWidthTransfer(); }) })
                     element.SetPrimaryRasterWidthTransfer(std::span<f32>(*v));
             }
 
             if constexpr (requires(Element& probe, f32 value) { probe.SetDotTransparencyTransfer(value); })
             {
-                if(f32* v { _DotTransparencyTransfer.Resolve(flavorHashes, isStyled, part, 1.0f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetDotTransparencyTransfer(); }) })
+                if(f32* v { _DotTransparencyTransfer.Resolve(flavorHashes, isStyled, part, DefaultDotTransparencyTransfer, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetDotTransparencyTransfer(); }) })
                     element.SetDotTransparencyTransfer(*v);
             }
 
             if constexpr (requires(Element& probe, f32 value) { probe.SetRasterAnimationSpeed(value); })
             {
-                if(f32* v { _RasterAnimationSpeed.Resolve(flavorHashes, isStyled, part, 0.0f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetRasterAnimationSpeed(); }) })
+                if(f32* v { _RasterAnimationSpeed.Resolve(flavorHashes, isStyled, part, DefaultRasterAnimationSpeed, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetRasterAnimationSpeed(); }) })
                     element.SetRasterAnimationSpeed(*v);
             }
 
             if constexpr (requires(Element& probe, u32 value) { probe.SetWindowBackgroundImageTextureID(value); })
             {
-                if(u32* v { _WindowImageTextureID.Resolve(flavorHashes, isStyled, part, 0u, [](const FlavorPart& style) -> const std::optional<u32>& { return style.GetWindowImageTextureID(); }) })
+                if(u32* v { _WindowImageTextureID.Resolve(flavorHashes, isStyled, part, DefaultWindowImageTextureID, [](const FlavorPart& style) -> const std::optional<u32>& { return style.GetWindowImageTextureID(); }) })
                     element.SetWindowBackgroundImageTextureID(*v);
             }
 
             if constexpr (requires(Element& probe, GlassNoise value) { probe.SetGlassNoise(value); })
             {
-                if(GlassNoise* v { _GlassNoise.Resolve(flavorHashes, isStyled, part, GlassNoise {}, [](const FlavorPart& style) -> const std::optional<GlassNoise>& { return style.GetGlassNoise(); }) })
+                if(GlassNoise* v { _GlassNoise.Resolve(flavorHashes, isStyled, part, DefaultGlassNoise, [](const FlavorPart& style) -> const std::optional<GlassNoise>& { return style.GetGlassNoise(); }) })
                     element.SetGlassNoise(*v);
             }
 
             if constexpr (requires(Element& probe, f32 value) { probe.SetFogAlpha(value); })
             {
-                if(f32* v { _FogAlpha.Resolve(flavorHashes, isStyled, part, 0.0f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetFogAlpha(); }) })
+                if(f32* v { _FogAlpha.Resolve(flavorHashes, isStyled, part, DefaultFogAlpha, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetFogAlpha(); }) })
                     element.SetFogAlpha(*v);
             }
 
             if constexpr (requires(Element& probe, f32 value) { probe.SetFogSpeed(value); })
             {
-                if(f32* v { _FogSpeed.Resolve(flavorHashes, isStyled, part, 0.0f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetFogSpeed(); }) })
+                if(f32* v { _FogSpeed.Resolve(flavorHashes, isStyled, part, DefaultFogSpeed, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetFogSpeed(); }) })
                     element.SetFogSpeed(*v);
             }
 
             if constexpr (requires(Element& probe, std::vector<f32> value) { probe.SetFogDensity(std::span<f32>(value)); })
             {
-                if(std::vector<f32>* v { _FogDensity.Resolve(flavorHashes, isStyled, part, std::vector<f32> {}, [](const FlavorPart& style) -> const std::optional<std::vector<f32>>& { return style.GetFogDensity(); }) })
+                if(std::vector<f32>* v { _FogDensity.Resolve(flavorHashes, isStyled, part, DefaultFogDensity, [](const FlavorPart& style) -> const std::optional<std::vector<f32>>& { return style.GetFogDensity(); }) })
                     element.SetFogDensity(std::span<f32>(*v));
             }
 
             if constexpr (requires(Element& probe, f32 value) { probe.SetFogClearing(value); })
             {
-                if(f32* v { _FogClearing.Resolve(flavorHashes, isStyled, part, 0.5f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetFogClearing(); }) })
+                if(f32* v { _FogClearing.Resolve(flavorHashes, isStyled, part, DefaultFogClearing, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetFogClearing(); }) })
                     element.SetFogClearing(*v);
             }
 
             if constexpr (requires(Element& probe, FogNoise value) { probe.SetFogNoise(value); })
             {
-                if(FogNoise* v { _FogNoise.Resolve(flavorHashes, isStyled, part, FogNoise {}, [](const FlavorPart& style) -> const std::optional<FogNoise>& { return style.GetFogNoise(); }) })
+                if(FogNoise* v { _FogNoise.Resolve(flavorHashes, isStyled, part, DefaultFogNoise, [](const FlavorPart& style) -> const std::optional<FogNoise>& { return style.GetFogNoise(); }) })
                     element.SetFogNoise(*v);
             }
 
             if constexpr (requires(Element& probe, f32 value) { probe.SetBackgroundImagePadding(value); })
             {
-                if(f32* v { _ImagePadding.Resolve(flavorHashes, isStyled, part, 0.0f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetImagePadding(); }) })
+                if(f32* v { _ImagePadding.Resolve(flavorHashes, isStyled, part, DefaultImagePadding, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetImagePadding(); }) })
                     element.SetBackgroundImagePadding(*v);
             }
 
             if constexpr (requires(Element& probe, ImageFit value) { probe.SetBackgroundImageFit(value); })
             {
-                if(ImageFit* v { _ImageFit.Resolve(flavorHashes, isStyled, part, ImageFit::Stretch, [](const FlavorPart& style) -> const std::optional<ImageFit>& { return style.GetImageFit(); }) })
+                if(ImageFit* v { _ImageFit.Resolve(flavorHashes, isStyled, part, DefaultImageFit, [](const FlavorPart& style) -> const std::optional<ImageFit>& { return style.GetImageFit(); }) })
                     element.SetBackgroundImageFit(*v);
             }
 
             if constexpr (requires(Element& probe, u32 value) { probe.SetMaskTextureID(value); })
             {
-                if(u32* v { _MaskTextureID.Resolve(flavorHashes, isStyled, part, 0u, [](const FlavorPart& style) -> const std::optional<u32>& { return style.GetMaskTextureID(); }) })
+                if(u32* v { _MaskTextureID.Resolve(flavorHashes, isStyled, part, DefaultMaskTextureID, [](const FlavorPart& style) -> const std::optional<u32>& { return style.GetMaskTextureID(); }) })
                     element.SetMaskTextureID(*v);
             }
 
             if constexpr (requires(Element& probe, MaskMode value) { probe.SetMaskMode(value); })
             {
-                if(MaskMode* v { _MaskMode.Resolve(flavorHashes, isStyled, part, MaskMode::Alpha, [](const FlavorPart& style) -> const std::optional<MaskMode>& { return style.GetMaskMode(); }) })
+                if(MaskMode* v { _MaskMode.Resolve(flavorHashes, isStyled, part, DefaultMaskMode, [](const FlavorPart& style) -> const std::optional<MaskMode>& { return style.GetMaskMode(); }) })
                     element.SetMaskMode(*v);
             }
 
             if constexpr (requires(Element& probe, ImageFit value) { probe.SetMaskFit(value); })
             {
-                if(ImageFit* v { _MaskFit.Resolve(flavorHashes, isStyled, part, ImageFit::Stretch, [](const FlavorPart& style) -> const std::optional<ImageFit>& { return style.GetMaskFit(); }) })
+                if(ImageFit* v { _MaskFit.Resolve(flavorHashes, isStyled, part, DefaultMaskFit, [](const FlavorPart& style) -> const std::optional<ImageFit>& { return style.GetMaskFit(); }) })
                     element.SetMaskFit(*v);
             }
 
             if constexpr (requires(Element& probe, BackgroundGap value) { probe.SetBackgroundGaps(value); })
             {
-                if(BackgroundGap* v { _BackgroundGaps.Resolve(flavorHashes, isStyled, part, BackgroundGap {}, [](const FlavorPart& style) -> const std::optional<BackgroundGap>& { return style.GetBackgroundGaps(); }) })
+                if(BackgroundGap* v { _BackgroundGaps.Resolve(flavorHashes, isStyled, part, DefaultBackgroundGaps, [](const FlavorPart& style) -> const std::optional<BackgroundGap>& { return style.GetBackgroundGaps(); }) })
                     element.SetBackgroundGaps(*v);
             }
 
             if constexpr (requires(Element& probe, std::vector<BorderGap> value) { probe.SetBorderGaps(std::span<BorderGap>(value)); })
             {
-                if(std::vector<BorderGap>* v { _BorderGaps.Resolve(flavorHashes, isStyled, part, std::vector<BorderGap> {}, [](const FlavorPart& style) -> const std::optional<std::vector<BorderGap>>& { return style.GetBorderGaps(); }) })
+                if(std::vector<BorderGap>* v { _BorderGaps.Resolve(flavorHashes, isStyled, part, DefaultBorderGaps, [](const FlavorPart& style) -> const std::optional<std::vector<BorderGap>>& { return style.GetBorderGaps(); }) })
                     element.SetBorderGaps(std::span<BorderGap>(*v));
             }
 
             if constexpr (requires(Element& probe, f32 value) { probe.SetPixelateBlockSize(value); })
             {
-                if(f32* v { _PixelateBlockSize.Resolve(flavorHashes, isStyled, part, 0.0f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetPixelateBlockSize(); }) })
+                if(f32* v { _PixelateBlockSize.Resolve(flavorHashes, isStyled, part, DefaultPixelateBlockSize, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetPixelateBlockSize(); }) })
                     element.SetPixelateBlockSize(*v);
             }
 
             if constexpr (requires(Element& probe, CrtEffect value) { probe.SetCrtEffect(value); })
             {
-                if(CrtEffect* v { _CrtEffect.Resolve(flavorHashes, isStyled, part, CrtEffect {}, [](const FlavorPart& style) -> const std::optional<CrtEffect>& { return style.GetCrtEffect(); }) })
+                if(CrtEffect* v { _CrtEffect.Resolve(flavorHashes, isStyled, part, DefaultCrtEffect, [](const FlavorPart& style) -> const std::optional<CrtEffect>& { return style.GetCrtEffect(); }) })
                     element.SetCrtEffect(*v);
             }
         }
