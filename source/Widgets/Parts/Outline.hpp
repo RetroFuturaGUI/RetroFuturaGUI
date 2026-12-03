@@ -38,6 +38,9 @@ namespace RetroFuturaGUI
         /// @brief Returns the colors set on the outline itself for the given state, empty when unset
         const std::vector<glm::vec4>& GetColors(const ColorState state) const;
 
+        /// @brief Returns the colors shown in a state: the outline's own, else its flavors', else its default; else the Enabled ones
+        const std::vector<glm::vec4>& GetShownColors(const ColorState state) const;
+
         /// @brief Sets the fill type
         void SetFillType(const FillType fillType);
 
@@ -106,9 +109,6 @@ namespace RetroFuturaGUI
 
         /// @brief Takes every setting through the layers again.
         void restyle();
-
-        /// @brief The colors shown in a state: the outline's own, else its flavors', else its default; else the Enabled ones
-        const std::vector<glm::vec4>& getShownColors(const ColorState state) const;
 
         /// @brief Hands the width and the fill settings that changed through the layers to the drawn outline
         void resolveSettings();

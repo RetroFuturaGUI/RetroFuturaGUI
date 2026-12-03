@@ -27,6 +27,9 @@ namespace RetroFuturaGUI
         /// @brief Returns the colors set on the effect itself for a color state, empty when unset
         const std::vector<glm::vec4>& GetColors(const ColorState state) const;
 
+        /// @brief Returns the colors shown in a state. The effect's own, otherwise its flavors', or its default. If nothing has been specified it is theEnabled ones
+        const std::vector<glm::vec4>& GetShownColors(const ColorState state) const;
+
         /// @brief Shows or hides the effect, over every flavor. Hidden by default
         /// @bechaml setter
         /// @bechaml name Shown
@@ -106,9 +109,6 @@ namespace RetroFuturaGUI
 
         /// @brief Takes every setting through the layers again.
         void restyle();
-
-        /// @brief The colors shown in a state: the effect's own, else its flavors', else its default; else the Enabled ones
-        const std::vector<glm::vec4>& getShownColors(const ColorState state) const;
 
         /// @brief Hands the colors of the state shown to the fill.
         void applyColors();

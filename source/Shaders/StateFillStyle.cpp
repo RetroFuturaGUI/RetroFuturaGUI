@@ -155,7 +155,7 @@ void RetroFuturaGUI::StateFillStyle::restyle()
     resolveNumbers();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::StateFillStyle::getShownColors(const ColorState state) const
+const std::vector<glm::vec4>& RetroFuturaGUI::StateFillStyle::GetShownColors(const ColorState state) const
 {
     const std::vector<glm::vec4>& own { _ownColors[static_cast<uSize>(state)] };
 
@@ -177,12 +177,12 @@ const std::vector<glm::vec4>& RetroFuturaGUI::StateFillStyle::getShownColors(con
     if(!builtIn.empty() || ColorState::Enabled == state)
         return builtIn;
 
-    return getShownColors(ColorState::Enabled); //a state nothing sets looks like Enabled.
+    return GetShownColors(ColorState::Enabled); //a state nothing sets looks like Enabled
 }
 
 void RetroFuturaGUI::StateFillStyle::applyColors()
 {
-    FillStyle::SetColors(getShownColors(_colorState));
+    FillStyle::SetColors(GetShownColors(_colorState));
 }
 
 void RetroFuturaGUI::StateFillStyle::resolveFill()

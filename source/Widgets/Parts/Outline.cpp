@@ -152,7 +152,7 @@ RetroFuturaGUI::ImageFit RetroFuturaGUI::Outline::GetImageFit() const
 void RetroFuturaGUI::Outline::SetColorState(const ColorState state)
 {
     _colorState = state;
-    _text.GetOutline().SetColors(getShownColors(state));
+    _text.GetOutline().SetColors(GetShownColors(state));
 }
 
 void RetroFuturaGUI::Outline::followFlavors(const std::vector<u32>* flavors, const StylePart part)
@@ -168,7 +168,7 @@ void RetroFuturaGUI::Outline::restyle()
     resolveSettings();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::Outline::getShownColors(const ColorState state) const
+const std::vector<glm::vec4>& RetroFuturaGUI::Outline::GetShownColors(const ColorState state) const
 {
     const std::vector<glm::vec4>& own { _ownColors[static_cast<uSize>(state)] };
 
@@ -189,7 +189,7 @@ const std::vector<glm::vec4>& RetroFuturaGUI::Outline::getShownColors(const Colo
     if(!builtIn.empty() || ColorState::Enabled == state)
         return builtIn;
 
-    return getShownColors(ColorState::Enabled); //a state nothing sets looks like Enabled
+    return GetShownColors(ColorState::Enabled); //a state nothing sets looks like Enabled
 }
 
 void RetroFuturaGUI::Outline::resolveSettings()
