@@ -140,6 +140,19 @@ void RetroFuturaGUI::ComboBox::SetItems(std::span<const std::string_view> items,
     _onIndexChanged.Emit();
 }
 
+std::string_view RetroFuturaGUI::ComboBox::GetItem(const uSize index) const
+{
+    if(index >= _itemTexts.size())
+        return {};
+
+    const std::unique_ptr<Text>& item { *std::next(_itemTexts.begin(), static_cast<std::ptrdiff_t>(index)) };
+
+    if(!item)
+        return {};
+
+    return item->GetTextUTF8();
+}
+
 void RetroFuturaGUI::ComboBox::SetCaption(std::string_view caption)
 {
     _hasCaption = !caption.empty();
@@ -155,6 +168,17 @@ void RetroFuturaGUI::ComboBox::SetCaption(std::string_view caption)
 
     _previewText->SetTextUTF8(caption);
     _previewText->SetColors(_itemText.GetShownColors(ColorState::Enabled));
+}
+
+std::string_view RetroFuturaGUI::ComboBox::GetCaption() const
+{
+    if(!_hasCaption)
+        return {};
+
+    if(!_previewText)
+        return {};
+
+    return _previewText->GetTextUTF8();
 }
 
 void RetroFuturaGUI::ComboBox::SetItemEnabled(const uSize index, const bool enable)

@@ -232,6 +232,11 @@ void RetroFuturaGUI::IDropDown::SetDropDownWidth(const f32 width)
     updateDropDownGeometry();
 }
 
+f32 RetroFuturaGUI::IDropDown::GetDropDownWidth() const
+{
+    return _dropDownWidth;
+}
+
 f32 RetroFuturaGUI::IDropDown::getDropDownWidth() const
 {
     return 0.0f < _dropDownWidth ? _dropDownWidth : _size.x;
@@ -375,6 +380,36 @@ f32 RetroFuturaGUI::IDropDown::GetFontSize(const FontSizeUnit sizeUnit) const
     return FontManager::FromPixels(_fontSize, sizeUnit);
 }
 
+const std::string& RetroFuturaGUI::IDropDown::GetFontFamily() const
+{
+    return _fontFamily;
+}
+
+PlatformBridge::Fonts::Slant RetroFuturaGUI::IDropDown::GetFontSlant() const
+{
+    return _slant;
+}
+
+PlatformBridge::Fonts::Weight RetroFuturaGUI::IDropDown::GetFontWeight() const
+{
+    return _fontWeight;
+}
+
+RetroFuturaGUI::TextAlignment RetroFuturaGUI::IDropDown::GetTextAlignment() const
+{
+    return _textAlignment;
+}
+
+f32 RetroFuturaGUI::IDropDown::GetTextPadding() const
+{
+    return _textPadding;
+}
+
+RetroFuturaGUI::IDropDown::DropDownPosition RetroFuturaGUI::IDropDown::GetDropDownPosition() const
+{
+    return _dropDownPosition;
+}
+
 uSize RetroFuturaGUI::IDropDown::GetSelectedIndex() const
 {
     return _currentIndex;
@@ -403,6 +438,11 @@ void RetroFuturaGUI::IDropDown::SetDropDownOpen(const bool open)
 {
     setListOpen(open);
     updateDropDownGeometry();
+}
+
+bool RetroFuturaGUI::IDropDown::IsDropDownOpen() const
+{
+    return _showDropDown;
 }
 
 void RetroFuturaGUI::IDropDown::SetMaxVisibleItemCount(const uSize count)
@@ -475,6 +515,11 @@ void RetroFuturaGUI::IDropDown::clampListScroll()
 void RetroFuturaGUI::IDropDown::SetLabelHiddenWhenOpen(const bool hide)
 {
     _hideLabelWhenOpen = hide;
+}
+
+bool RetroFuturaGUI::IDropDown::IsLabelHiddenWhenOpen() const
+{
+    return _hideLabelWhenOpen;
 }
 
 bool RetroFuturaGUI::IDropDown::IsPointInsideOpenDropDown(const glm::vec2& point) const

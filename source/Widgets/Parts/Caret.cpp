@@ -16,16 +16,31 @@ void RetroFuturaGUI::Caret::SetColors(std::span<const glm::vec4> colors)
     applyStyle();
 }
 
+const std::vector<glm::vec4>& RetroFuturaGUI::Caret::GetColors() const
+{
+    return _colors.GetOwn(ColorState::Enabled);
+}
+
 void RetroFuturaGUI::Caret::SetFillType(const FillType fillType)
 {
     _fillTypeLayer.Set(fillType);
     applyStyle();
 }
 
+RetroFuturaGUI::FillType RetroFuturaGUI::Caret::GetFillType() const
+{
+    return _fillTypeLayer.GetShownOr(ShaderLayers::DefaultFillType);
+}
+
 void RetroFuturaGUI::Caret::SetGradientAnimationSpeed(const f32 speed)
 {
     _gradientAnimationSpeedLayer.Set(speed);
     applyStyle();
+}
+
+f32 RetroFuturaGUI::Caret::GetGradientAnimationSpeed() const
+{
+    return _gradientAnimationSpeedLayer.GetShownOr(ShaderLayers::DefaultGradientAnimationSpeed);
 }
 
 void RetroFuturaGUI::Caret::SetBlinkTime(const f64 milliseconds)
@@ -71,6 +86,11 @@ void RetroFuturaGUI::Caret::SetSize(const glm::vec2& size)
     _plane.SetSize(size);
 }
 
+glm::vec2 RetroFuturaGUI::Caret::GetSize() const
+{
+    return _size.GetTarget();
+}
+
 void RetroFuturaGUI::Caret::SetPosition(const glm::vec3& position)
 {
     //The widget moved: no place in the text, so the next move jumps rather than gliding from here
@@ -80,6 +100,11 @@ void RetroFuturaGUI::Caret::SetPosition(const glm::vec3& position)
     _size.Jump(_size.GetTarget());
     _plane.SetPosition(position);
     _plane.SetSize(_size.GetTarget());
+}
+
+glm::vec3 RetroFuturaGUI::Caret::GetPosition() const
+{
+    return _position.GetTarget();
 }
 
 void RetroFuturaGUI::Caret::SetTransitionSettings(const TransitionSettings* settings)

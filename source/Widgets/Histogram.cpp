@@ -25,6 +25,11 @@ void RetroFuturaGUI::Histogram::SetBarInterstice(const f32 interstice)
     alignElementsToTrack();
 }
 
+f32 RetroFuturaGUI::Histogram::GetBarInterstice() const
+{
+    return _barInterstice;
+}
+
 void RetroFuturaGUI::Histogram::calculateBarWidth()
 {
     if(_dataCount.empty())

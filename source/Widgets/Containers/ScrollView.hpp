@@ -97,8 +97,17 @@ namespace RetroFuturaGUI
 
         void Draw() override;
         void EnableBackground(const bool enable);
+
+        /// @brief Returns whether the background is drawn
+        bool IsBackgroundEnabled() const;
         void EnableBorder(const bool enable);
+
+        /// @brief Returns whether the border is drawn
+        bool IsBorderEnabled() const;
         void EnableScrolling(const ScrollEnable enableMask);
+
+        /// @brief Returns the axes the view scrolls along
+        ScrollEnable GetEnabledScrolling() const;
         f32 GetScrollPosition(const ScrollAxis axis) const;
         void SetScrollPosition(const ScrollAxis axis, const f32 scrollPosition);
 
@@ -132,10 +141,16 @@ namespace RetroFuturaGUI
         ///        past the front or lying beyond the view's depth are left out, and the frontmost cell under the pointer covers the ones behind it
         void SetAlignmentDirection(const ScrollAxis direction);
 
+        /// @brief Returns the axis the cells stack along
+        ScrollAxis GetAlignmentDirection() const;
+
         /// @brief Sets how far one line of the mouse wheel scrolls, in pixels (20 by default). A notch scrolls as many lines as the
         ///        system is set to (3 unless changed), or a whole view when it scrolls a page per notch. A view that scrolls along Z
         ///        but not Y takes the plain wheel for the depth. Away from the user goes deeper
         void SetWheelScrollStep(const f32 step);
+
+        /// @brief Returns how far one line of the mouse wheel scrolls, in pixels
+        f32 GetWheelScrollStep() const;
 
         /// @brief Decides what the widgets inside see of the mouse: A ScrollView may hide a press while it decides between click and scroll, or take the pointer away while scrolling
         ///        Outside its border the pointer is gone for them, since what lies there is cut away. In a stack along Z only the frontmost cell under the pointer sees it

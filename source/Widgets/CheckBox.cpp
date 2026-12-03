@@ -109,6 +109,11 @@ void RetroFuturaGUI::CheckBox::SetInheritValueReference(bool* ref)
     SetInvalid(_useInheritValue && !_inheritValue);
 }
 
+bool* RetroFuturaGUI::CheckBox::GetInheritValueReference() const
+{
+    return _inheritValue;
+}
+
 bool RetroFuturaGUI::CheckBox::GetValue() const
 {
     if(_useInheritValue)
@@ -156,12 +161,35 @@ void RetroFuturaGUI::CheckBox::SetInheritColors(std::span<const glm::vec4> color
     setInheritFillColors();
 }
 
+const std::vector<glm::vec4>& RetroFuturaGUI::CheckBox::GetInheritColors(const ColorState state) const
+{
+    switch(state)
+    {
+        case ColorState::Enabled:
+            return _inheritFillColorsEnabled;
+        case ColorState::Clicked:
+            return _inheritFillColorsClicked;
+        case ColorState::Hover:
+            return _inheritFillColorsHover;
+        default: //Disabled
+            return _inheritFillColorsDisabled;
+    }
+}
+
 void RetroFuturaGUI::CheckBox::SetInheritGradientOffset(const f32 gradientOffset)
 {
     if(!_inheritFill)
         return;
 
     _inheritFill->SetGradientOffset(gradientOffset);
+}
+
+f32 RetroFuturaGUI::CheckBox::GetInheritGradientOffset() const
+{
+    if(!_inheritFill)
+        return ShaderLayers::DefaultGradientOffset;
+
+    return _inheritFill->GetGradientOffset();
 }
 
 void RetroFuturaGUI::CheckBox::SetInheritGradientAnimationSpeed(const f32 animationSpeed)
@@ -172,6 +200,14 @@ void RetroFuturaGUI::CheckBox::SetInheritGradientAnimationSpeed(const f32 animat
     _inheritFill->SetRasterAnimationSpeed(animationSpeed);
 }
 
+f32 RetroFuturaGUI::CheckBox::GetInheritGradientAnimationSpeed() const
+{
+    if(!_inheritFill)
+        return ShaderLayers::DefaultGradientAnimationSpeed;
+
+    return _inheritFill->GetGradientAnimationSpeed();
+}
+
 void RetroFuturaGUI::CheckBox::SetInheritGradientDegree(const f32 degree)
 {
     if(!_inheritFill)
@@ -180,12 +216,28 @@ void RetroFuturaGUI::CheckBox::SetInheritGradientDegree(const f32 degree)
     _inheritFill->SetGradientDegree(degree);
 }
 
+f32 RetroFuturaGUI::CheckBox::GetInheritGradientDegree() const
+{
+    if(!_inheritFill)
+        return ShaderLayers::DefaultGradientDegree;
+
+    return _inheritFill->GetGradientDegree();
+}
+
 void RetroFuturaGUI::CheckBox::SetInheritGradientRotationSpeed(const f32 rotationSpeed)
 {
     if(!_inheritFill)
         return;
 
     _inheritFill->SetGradientRotationSpeed(rotationSpeed);
+}
+
+f32 RetroFuturaGUI::CheckBox::GetInheritGradientRotationSpeed() const
+{
+    if(!_inheritFill)
+        return ShaderLayers::DefaultGradientRotationSpeed;
+
+    return _inheritFill->GetGradientRotationSpeed();
 }
 
 void RetroFuturaGUI::CheckBox::applyColors(const ColorState state)
@@ -289,6 +341,11 @@ void RetroFuturaGUI::CheckBox::EnableInheritedValue(const bool enable)
     SetInvalid(_useInheritValue && !_inheritValue); //there's no value to show until it has a reference
 }
 
+bool RetroFuturaGUI::CheckBox::IsInheritedValueEnabled() const
+{
+    return _useInheritValue;
+}
+
 void RetroFuturaGUI::CheckBox::SetInnerPadding(const f32 pixels)
 {
     if(!_inheritFill)
@@ -300,6 +357,11 @@ void RetroFuturaGUI::CheckBox::SetInnerPadding(const f32 pixels)
     _inheritFill->SetSize(size);
     size -= glm::vec3( _innerPadding * 2.0f,  _innerPadding * 2.0f, 0.0f);
     _checkmark.SetSize(size);
+}
+
+f32 RetroFuturaGUI::CheckBox::GetInnerPadding() const
+{
+    return _innerPadding;
 }
 
 RetroFuturaGUI::Icon& RetroFuturaGUI::CheckBox::GetCheckmark()

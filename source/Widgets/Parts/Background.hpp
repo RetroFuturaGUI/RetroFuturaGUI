@@ -90,57 +90,105 @@ namespace RetroFuturaGUI
         /// @brief Sets the offset applied to the background gradient's start position.
         void SetGradientOffset(const f32 gradientOffset);
 
+        /// @brief Returns the offset applied to the background gradient's start position
+        f32 GetGradientOffset() const;
+
         /// @brief Sets the speed at which the background gradient animates over time.
         void SetGradientAnimationSpeed(const f32 animationSpeed);
+
+        /// @brief Returns the speed at which the background gradient animates over time
+        f32 GetGradientAnimationSpeed() const;
 
         /// @brief Sets the angle of the background's linear gradient, in degrees.
         void SetGradientDegree(const f32 degree);
 
+        /// @brief Returns the angle of the background's linear gradient, in degrees
+        f32 GetGradientDegree() const;
+
         /// @brief Sets the speed at which the background gradient rotates over time.
         void SetGradientRotationSpeed(const f32 rotationSpeed);
+
+        /// @brief Returns the speed at which the background gradient rotates over time
+        f32 GetGradientRotationSpeed() const;
 
         /// @brief Sets the texture ID sampled for the background's glass-effect-with-image shader feature. 0 turns the glass off.
         /// @bechaml internal
         void SetWindowImageTextureID(const u32 textureID);
 
+        /// @brief Returns the texture ID sampled for the background's glass, 0 while the glass is off
+        u32 GetWindowImageTextureID() const;
+
         /// @brief Sets the noise the glass is made of. How big its cells are, how far it shifts the window behind, its smoothing and seed
         void SetGlassNoise(const GlassNoise& noise);
+
+        /// @brief Returns the noise the glass is made of
+        const GlassNoise& GetGlassNoise() const;
 
         /// @brief Pixelates what was drawn behind, before this draws, in square blocks this many pixels wide, under the fill.
         ///        The fill's alpha decides how much of it shows. It takes the glass's place where both are on. 0 turns it off
         void SetPixelateBlockSize(const f32 blockSize);
 
+        /// @brief Returns how many pixels wide the blocks are that what was drawn behind is pixelated in, 0 while off
+        f32 GetPixelateBlockSize() const;
+
         /// @brief Shows what was drawn behind, before this draws, as on a CRT screen. Red and blue pulled apart sideways and
         ///        dark horizontal scanlines, under the fill. Never pixelated: where both are on, it takes the pixelation's place
         void SetCrtEffect(const CrtEffect& crtEffect);
 
+        /// @brief Returns how what was drawn behind is shown as on a CRT screen
+        const CrtEffect& GetCrtEffect() const;
+
         /// @brief Sets which pattern the background's raster draws. Dotted (the default), Checkered, Striped or Grid.
         void SetRasterPattern(const RasterPattern rasterPattern);
+
+        /// @brief Returns which pattern the background's raster draws
+        RasterPattern GetRasterPattern() const;
 
         /// @brief Sets the background's raster's primary color. The dots, one of the two square colors, every other stripe, or the grid's
         ///        lines across the raster degree
         void SetPrimaryRasterColor(const glm::vec4& color);
 
+        /// @brief Returns the background's raster's primary color
+        const glm::vec4& GetPrimaryRasterColor() const;
+
         /// @brief Sets the background's raster's secondary color. The other square color, the stripes between the primary ones, or the
         ///        grid's lines along the raster degree
         void SetSecondaryRasterColor(const glm::vec4& color);
+
+        /// @brief Returns the background's raster's secondary color
+        const glm::vec4& GetSecondaryRasterColor() const;
 
         /// @brief Sets the gap, in pixels, between the widest raster elements: each element sits centered in a grid cell as large as
         ///        the largest width plus this gap, so 0 lets the widest elements touch while narrower ones keep more room. The
         ///        elements keep their size. A larger largest width spreads the grid with it
         void SetRasterSpacing(const f32 spacing);
 
+        /// @brief Returns the gap, in pixels, between the widest raster elements
+        f32 GetRasterSpacing() const;
+
         /// @brief Sets the direction, in degrees, along which the background's raster widths/animation transfer.
         void SetRasterDegree(const f32 degree);
+
+        /// @brief Returns the direction, in degrees, along which the background's raster widths/animation transfer
+        f32 GetRasterDegree() const;
 
         /// @brief Sets the per-position dot width curve, in pixels (each value is a dot's full width across), for the background's Dotted raster pattern. Enables the Raster shader feature when non-empty.
         void SetPrimaryRasterWidthTransfer(std::span<const f32> widthTransfer);
 
+        /// @brief Returns the per-position dot width curve, in pixels, of the background's Dotted raster pattern
+        std::span<const f32> GetPrimaryRasterWidthTransfer() const;
+
         /// @brief Sets how far each background dot's opacity reaches from its center before fading to transparent.
         void SetDotTransparencyTransfer(const f32 transparencyTransfer);
 
+        /// @brief Returns how far each background dot's opacity reaches from its center before fading to transparent
+        f32 GetDotTransparencyTransfer() const;
+
         /// @brief Sets the speed at which the background's raster pattern animates.
         void SetRasterAnimationSpeed(const f32 animationSpeed);
+
+        /// @brief Returns the speed at which the background's raster pattern animates in every state. A state's own speed isn't included
+        f32 GetRasterAnimationSpeed() const;
 
         /// @brief Sets the raster's speed in one color state, which wins over the speed for every state: SetRasterAnimationSpeed(-6.0f,
         ///        ColorState::Hover) moves the dots only while the widget is hovered. When the state ends, they go back to where they started.
@@ -149,17 +197,32 @@ namespace RetroFuturaGUI
         /// @brief Sets the overall opacity of the background's FogEffect shader feature.
         void SetFogAlpha(const f32 alpha);
 
+        /// @brief Returns the overall opacity of the background's fog
+        f32 GetFogAlpha() const;
+
         /// @brief Sets the speed at which the background's fog drifts over time.
         void SetFogSpeed(const f32 speed);
+
+        /// @brief Returns the speed at which the background's fog drifts over time
+        f32 GetFogSpeed() const;
 
         /// @brief Sets the per-octave density/weight curve driving the background's fog. Enables the FogEffect shader feature when non-empty.
         void SetFogDensity(std::span<const f32> density);
 
+        /// @brief Returns the per-octave density/weight curve driving the background's fog
+        std::span<const f32> GetFogDensity() const;
+
         /// @brief Sets the coverage threshold above which the background's fog appears; higher values carve larger clear gaps out of the cloud.
         void SetFogClearing(const f32 clearing);
 
+        /// @brief Returns the coverage threshold above which the background's fog appears
+        f32 GetFogClearing() const;
+
         /// @brief Sets the noise the fog is made of. How big its cloud and shading cells are, its smoothing and seed
         void SetFogNoise(const FogNoise& noise);
+
+        /// @brief Returns the noise the fog is made of
+        const FogNoise& GetFogNoise() const;
 
         /// @brief Shows an image file (UTF-8) on the background. A picture (png, jpg, ...) sits behind the fill, and comes from
         ///        ResourceManager, which keeps it until ResourceManager::Free. An SVG sits over the fill as an SvgTexture of the
@@ -171,19 +234,34 @@ namespace RetroFuturaGUI
         /// @brief Sets how far the background image stays clear of the widget's edges
         void SetImagePadding(const f32 padding);
 
+        /// @brief Returns how far the background image stays clear of the widget's edges
+        f32 GetImagePadding() const;
+
         /// @brief Sets how the background image is laid over the widget: stretched (default), cropped or fitting into it.
         void SetImageFit(const ImageFit fit);
+
+        /// @brief Returns how the background image is laid over the widget
+        ImageFit GetImageFit() const;
 
         /// @brief Sets a grayscale mask laid over the background, its red channel the gray: as transparency or as shading
         ///        (SetMaskMode). 0 shows no mask
         /// @bechaml internal
         void SetMaskTextureID(const u32 textureID);
 
+        /// @brief Returns the background's mask, 0 for none
+        u32 GetMaskTextureID() const;
+
         /// @brief Sets what the background mask does: make the background transparent/Alpha (default) or shade it (Shade).
         void SetMaskMode(const MaskMode mode);
 
+        /// @brief Returns what the background mask does: make the background transparent (Alpha) or shade it (Shade)
+        MaskMode GetMaskMode() const;
+
         /// @brief Sets how the background mask is laid over the widget: stretched (default) or keeping its proportions.
         void SetMaskFit(const ImageFit fit);
+
+        /// @brief Returns how the background mask is laid over the widget
+        ImageFit GetMaskFit() const;
 
         /// @brief Sets or replaces the color override of a named path in an SVG background image. Does nothing for a picture.
         void SetImagePathFill(std::string_view name, const SvgPathFill& fill);
@@ -197,8 +275,14 @@ namespace RetroFuturaGUI
         /// @brief Sets the background fill type (solid, linear/radial/huestar gradient).
         void SetFillType(const FillType fillType);
 
+        /// @brief Returns the background's fill type that shows, whether it's its own, a flavor's, or Solid
+        FillType GetFillType() const;
+
         /// @brief Sets sections of the background to skip drawing; see Plane::SetBackgroundGaps.
         void SetGaps(const BackgroundGap& gap);
+
+        /// @brief Returns the sections of the background skipped in drawing
+        const BackgroundGap& GetGaps() const;
 
     private:
         /// @brief Draws the inner glow over the element as it draws now, if it is shown

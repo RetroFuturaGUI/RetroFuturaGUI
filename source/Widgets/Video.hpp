@@ -45,6 +45,9 @@ namespace RetroFuturaGUI
         /// @brief Sets how many bands GetFrequencyBands reports - see AudioPlayback::SetFrequencyBandCount.
         void SetFrequencyBandCount(const uSize bandCount);
 
+        /// @brief Returns how many bands GetFrequencyBands reports, 0 without a sound
+        uSize GetFrequencyBandCount() const;
+
     protected:
         void applySize(const glm::vec3& size) override;
 

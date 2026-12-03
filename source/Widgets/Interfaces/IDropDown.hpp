@@ -61,11 +61,17 @@ namespace RetroFuturaGUI
         /// @brief Opens or closes the list without simulating a pointer click. It opens scrolled so the selected item shows
         void SetDropDownOpen(const bool open);
 
+        /// @brief Returns whether the list is open
+        bool IsDropDownOpen() const;
+
         /// @brief Sets how many rows the open list shows at most (8 by default, at least 1). The wheel scrolls through the rest
         void SetMaxVisibleItemCount(const uSize count);
 
         uSize GetMaxVisibleItemCount() const;
         void SetLabelHiddenWhenOpen(const bool hide);
+
+        /// @brief Returns whether the box's label hides while the list is open
+        bool IsLabelHiddenWhenOpen() const;
         virtual bool IsPointInsideOpenDropDown(const glm::vec2& point) const;
         /// @brief Returns the arrow at the box's end, turned toward where the list opens
         Icon& GetArrow();
@@ -84,13 +90,34 @@ namespace RetroFuturaGUI
         Border& GetBorder();
         const Border& GetBorder() const;
         virtual void SetFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight) = 0;
+
+        /// @brief Returns the font family of the item texts, empty until one is set
+        const std::string& GetFontFamily() const;
+
+        /// @brief Returns the font slant of the item texts
+        PlatformBridge::Fonts::Slant GetFontSlant() const;
+
+        /// @brief Returns the font weight of the item texts
+        PlatformBridge::Fonts::Weight GetFontWeight() const;
         f32 GetFontSize(const FontSizeUnit sizeUnit) const;
         virtual void SetTextAlignment(const TextAlignment alignment) = 0;
+
+        /// @brief Returns the alignment of the item texts
+        TextAlignment GetTextAlignment() const;
         virtual void SetTextPadding(const f32 padding) = 0;
+
+        /// @brief Returns the padding of the item texts
+        f32 GetTextPadding() const;
         virtual void SetDropDownPosition(const DropDownPosition position) = 0;
+
+        /// @brief Returns which side of the box the list opens on
+        DropDownPosition GetDropDownPosition() const;
 
         /// @brief Sets the open list's width, 0 for the box's own. A wider list keeps its near edge on the box's: the left edge below or above the box, so a narrow menu title can open a list of long entries.
         void SetDropDownWidth(const f32 width);
+
+        /// @brief Returns the open list's width as set, 0 for the box's own
+        f32 GetDropDownWidth() const;
 
     protected:
         /// @brief The open list's width: the one set, or the box's.

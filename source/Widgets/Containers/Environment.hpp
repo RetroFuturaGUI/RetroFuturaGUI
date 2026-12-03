@@ -133,6 +133,9 @@ namespace RetroFuturaGUI
         /// @bechaml name Clipping
         void EnableClipping(const bool enable);
 
+        /// @brief Returns whether drawing is cut off at the Environment's rectangle
+        bool IsClippingEnabled() const;
+
         /// @brief Shows the Environment in a perspective of its own. Whatever its window shows, the eye viewingDistance pixels in
         ///        front of the Environment's center. So what ever lies further back in the room shrinks toward it
         ///        With it, the Environment clears the depth buffer before and after drawing its widgets, so models reaching behind
@@ -149,6 +152,9 @@ namespace RetroFuturaGUI
 
         /// @brief Sets whether the box's outline is drawn over the contents, which shows where the fit put it.
         void ShowDebugBox(const bool show);
+
+        /// @brief Returns whether the box's outline is drawn over the contents
+        bool IsDebugBoxShown() const;
 
         /// @brief Draws every shown widget in attachment order.
         void Draw() override;

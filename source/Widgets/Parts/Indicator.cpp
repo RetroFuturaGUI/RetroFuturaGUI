@@ -44,6 +44,16 @@ void RetroFuturaGUI::Indicator::SetSize(const glm::vec2& size, const ElementSizi
     notifyLayoutChange();
 }
 
+glm::vec2 RetroFuturaGUI::Indicator::GetSize() const
+{
+    return _size;
+}
+
+RetroFuturaGUI::ElementSizing RetroFuturaGUI::Indicator::GetSizingMode() const
+{
+    return _sizingMode;
+}
+
 RetroFuturaGUI::Background& RetroFuturaGUI::Indicator::GetBackground()
 {
     return _background;

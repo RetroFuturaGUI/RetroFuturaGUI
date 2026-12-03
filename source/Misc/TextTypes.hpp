@@ -147,21 +147,31 @@ namespace RetroFuturaGUI
             refreshValueText();
         }
 
+        //What a value renders with until SetNumericBase and SetDecimalPrecision
+        static constexpr u32 DefaultNumericBase { 10 };
+        static constexpr i32 DefaultDecimalPrecision { 4 };
+
         void SetNumericBase(const u32 base);
         void SetDecimalPrecision(const i32 precision);
+
+        /// @brief Returns the numeric base the value renders in, 10 until set
+        u32 GetNumericBase() const;
+
+        /// @brief Returns how many decimal digits floats render with, negative for full precision
+        i32 GetDecimalPrecision() const;
 
     protected:
         /// @brief Re-renders the stored value into _valueText using the current numeric base. A no-op for DataTypeID::Text.
         void refreshValueText();
 
-        u32 _numericBase { 10 };
+        u32 _numericBase { DefaultNumericBase };
         DataTypeID
             _currentDataType { DataTypeID::Text },
             _expectedDataType { DataTypeID::Text };
         std::string _valueText {};
 
     private:
-        i32 _precision { 4 };
+        i32 _precision { DefaultDecimalPrecision };
 
         template<NumericValueType T>
         T getValueAsT(const DataTypeID id) const

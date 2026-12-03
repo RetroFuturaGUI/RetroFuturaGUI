@@ -46,6 +46,8 @@ namespace RetroFuturaGUI
         void SetGradientRotationSpeed(const f32 rotationSpeed);
         using FillStyle::GetGradientOffset;
         using FillStyle::GetGradientDegree;
+        using FillStyle::GetGradientAnimationSpeed;
+        using FillStyle::GetGradientRotationSpeed;
 
         /// @brief Leaves a setting to the part's flavors and the effect's default (colors: set none instead)
         void ResetSetting(const EffectSetting setting);

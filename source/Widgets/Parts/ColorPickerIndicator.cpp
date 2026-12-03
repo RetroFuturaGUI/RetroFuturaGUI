@@ -22,6 +22,11 @@ void RetroFuturaGUI::ColorPickerIndicator::SetColor(const glm::vec4& color)
     _dotColors[0] = glm::vec4(glm::vec3(color), 1.0f);
 }
 
+glm::vec4 RetroFuturaGUI::ColorPickerIndicator::GetColor() const
+{
+    return _dotColors[0];
+}
+
 void RetroFuturaGUI::ColorPickerIndicator::SetDiameter(const f32 diameter)
 {
     _dot.SetSize(glm::vec2(diameter));

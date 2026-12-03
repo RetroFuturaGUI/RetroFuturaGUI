@@ -44,6 +44,9 @@ namespace RetroFuturaGUI
         /// @brief Sets how much of the button's shorter side the icon takes, its aspect ratio kept. 0.5 by default
         void SetIconScale(const f32 scale);
 
+        /// @brief Returns how much of the button's shorter side the icon takes
+        f32 GetIconScale() const;
+
         /// @brief Returns the icon SetIconPath shows: its colors per state and their fill
         Icon& GetIcon();
         const Icon& GetIcon() const;

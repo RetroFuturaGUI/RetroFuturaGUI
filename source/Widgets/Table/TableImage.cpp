@@ -13,9 +13,19 @@ void RetroFuturaGUI::TableImage::SetTexture(const ITexture* texture)
     _texture = texture;
 }
 
+const RetroFuturaGUI::ITexture* RetroFuturaGUI::TableImage::GetTexture() const
+{
+    return _texture;
+}
+
 void RetroFuturaGUI::TableImage::SetPadding(const f32 padding)
 {
     _padding = std::max(0.0f, padding);
+}
+
+f32 RetroFuturaGUI::TableImage::GetPadding() const
+{
+    return _padding;
 }
 
 void RetroFuturaGUI::TableImage::Draw()

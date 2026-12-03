@@ -53,15 +53,35 @@ void RetroFuturaGUI::ITab::SetStripHeight(const f32 height)
     contentAreaChanged(); //the content area changed with it.
 }
 
+f32 RetroFuturaGUI::ITab::GetStripHeight() const
+{
+    return _stripHeight;
+}
+
 void RetroFuturaGUI::ITab::SetFieldWidthRange(const f32 minimumWidth, const f32 maximumWidth)
 {
     _minimumFieldWidth = std::max(minimumWidth, 1.0f);
     _maximumFieldWidth = std::max(maximumWidth, _minimumFieldWidth);
 }
 
+f32 RetroFuturaGUI::ITab::GetMinimumFieldWidth() const
+{
+    return _minimumFieldWidth;
+}
+
+f32 RetroFuturaGUI::ITab::GetMaximumFieldWidth() const
+{
+    return _maximumFieldWidth;
+}
+
 void RetroFuturaGUI::ITab::SetFieldSpacing(const f32 spacing)
 {
     _fieldSpacing = std::max(spacing, 0.0f);
+}
+
+f32 RetroFuturaGUI::ITab::GetFieldSpacing() const
+{
+    return _fieldSpacing;
 }
 
 void RetroFuturaGUI::ITab::SetTitleFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight weight)
@@ -77,6 +97,21 @@ void RetroFuturaGUI::ITab::SetTitleFontFamily(std::string_view fontFamily, const
     titleFontChanged();
 }
 
+const std::string& RetroFuturaGUI::ITab::GetTitleFontFamily() const
+{
+    return _titleFontFamily;
+}
+
+PlatformBridge::Fonts::Slant RetroFuturaGUI::ITab::GetTitleFontSlant() const
+{
+    return _titleFontSlant;
+}
+
+PlatformBridge::Fonts::Weight RetroFuturaGUI::ITab::GetTitleFontWeight() const
+{
+    return _titleFontWeight;
+}
+
 f32 RetroFuturaGUI::ITab::GetTitleFontSize(const FontSizeUnit sizeUnit) const
 {
     return FontManager::FromPixels(_titleFontSize, sizeUnit);
@@ -90,9 +125,19 @@ void RetroFuturaGUI::ITab::SetTitleColors(std::span<const glm::vec4> colors, con
     colorOf(_titleColors, state).assign(colors.begin(), colors.end());
 }
 
+const std::vector<glm::vec4>& RetroFuturaGUI::ITab::GetTitleColors(const ColorState state) const
+{
+    return colorFor(_titleColors, state, false);
+}
+
 void RetroFuturaGUI::ITab::SetTitlePadding(const f32 padding)
 {
     _titlePadding = std::max(padding, 0.0f);
+}
+
+f32 RetroFuturaGUI::ITab::GetTitlePadding() const
+{
+    return _titlePadding;
 }
 
 void RetroFuturaGUI::ITab::SetCloseButtonSize(const f32 size)
@@ -105,6 +150,11 @@ void RetroFuturaGUI::ITab::SetCloseButtonSize(const f32 size)
     _closeButton.GetBackground().SetBuiltInCornerRadii(styleKey(), glm::vec4(_closeButtonSize * 0.25f));
     _scrollButton.GetIcon().Rasterize(glm::i32vec2(resolution)); //the arrows are as large as the close buttons.
     _scrollButton.GetBackground().SetBuiltInCornerRadii(styleKey(), glm::vec4(_closeButtonSize * 0.25f));
+}
+
+f32 RetroFuturaGUI::ITab::GetCloseButtonSize() const
+{
+    return _closeButtonSize;
 }
 
 RetroFuturaGUI::IconButton& RetroFuturaGUI::ITab::GetCloseButton()

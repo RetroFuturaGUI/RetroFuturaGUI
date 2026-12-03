@@ -169,6 +169,11 @@ void RetroFuturaGUI::Video::SetFrequencyBandCount(const uSize bandCount)
     _audioPlayback->SetFrequencyBandCount(bandCount);
 }
 
+uSize RetroFuturaGUI::Video::GetFrequencyBandCount() const
+{
+    return GetFrequencyBands().size();
+}
+
 bool RetroFuturaGUI::Video::Seek(const i64 milliseconds)
 {
     if(!_videoPlayback)

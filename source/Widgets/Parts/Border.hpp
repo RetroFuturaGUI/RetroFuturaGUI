@@ -93,49 +93,91 @@ namespace RetroFuturaGUI
         /// @brief Sets the offset applied to the border gradient's start position.
         void SetGradientOffset(const f32 gradientOffset);
 
+        /// @brief Returns the offset applied to the border gradient's start position
+        f32 GetGradientOffset() const;
+
         /// @brief Sets the speed at which the border gradient animates over time.
         void SetGradientAnimationSpeed(const f32 animationSpeed);
+
+        /// @brief Returns the speed at which the border gradient animates over time
+        f32 GetGradientAnimationSpeed() const;
 
         /// @brief Sets the angle of the border's linear gradient, in degrees.
         void SetGradientDegree(const f32 degree);
 
+        /// @brief Returns the angle of the border's linear gradient, in degrees
+        f32 GetGradientDegree() const;
+
         /// @brief Sets the speed at which the border gradient rotates over time.
         void SetGradientRotationSpeed(const f32 rotationSpeed);
+
+        /// @brief Returns the speed at which the border gradient rotates over time
+        f32 GetGradientRotationSpeed() const;
 
         /// @brief Sets the texture ID sampled for the border's glass-effect-with-image shader feature.
         /// @bechaml internal
         void SetWindowImageTextureID(const u32 textureID);
 
+        /// @brief Returns the texture ID sampled for the border's glass, 0 while the glass is off
+        u32 GetWindowImageTextureID() const;
+
         /// @brief Sets the noise the glass is made of. How big its cells are, how far it shifts the window behind, its smoothing and seed
         void SetGlassNoise(const GlassNoise& noise);
 
+        /// @brief Returns the noise the glass is made of
+        const GlassNoise& GetGlassNoise() const;
+
         /// @brief Sets which pattern the border's raster draws. Dotted (the default), Checkered, Striped or Grid
         void SetRasterPattern(const RasterPattern rasterPattern);
+
+        /// @brief Returns which pattern the border's raster draws
+        RasterPattern GetRasterPattern() const;
 
         /// @brief Sets the border's raster's primary color. The dots, one of the two square colors, every other stripe, or the grid's
         ///        lines across the raster degree
         void SetPrimaryRasterColor(const glm::vec4& color);
 
+        /// @brief Returns the border's raster's primary color
+        const glm::vec4& GetPrimaryRasterColor() const;
+
         /// @brief Sets the border's raster's secondary color. The other square color, the stripes between the primary ones, or the
         ///        grid's lines along the raster degree
         void SetSecondaryRasterColor(const glm::vec4& color);
+
+        /// @brief Returns the border's raster's secondary color
+        const glm::vec4& GetSecondaryRasterColor() const;
 
         /// @brief Sets the gap, in pixels, between the widest raster elements: each element sits centered in a grid cell as large as
         ///        the largest width plus this gap, so 0 lets the widest elements touch while narrower ones keep more room. The
         ///        elements keep their size; a larger largest width spreads the grid with it
         void SetRasterSpacing(const f32 spacing);
 
+        /// @brief Returns the gap, in pixels, between the widest raster elements
+        f32 GetRasterSpacing() const;
+
         /// @brief Sets the direction, in degrees, along which the border's raster widths/animation transfer.
         void SetRasterDegree(const f32 degree);
+
+        /// @brief Returns the direction, in degrees, along which the border's raster widths/animation transfer
+        f32 GetRasterDegree() const;
 
         /// @brief Sets the per-position dot width curve, in pixels (each value is a dot's full width across), for the border's Dotted raster pattern. Enables the Raster shader feature when non-empty.
         void SetPrimaryRasterWidthTransfer(std::span<const f32> widthTransfer);
 
+        /// @brief Returns the per-position dot width curve, in pixels, of the border's Dotted raster pattern
+        std::span<const f32> GetPrimaryRasterWidthTransfer() const;
+
         /// @brief Sets how far each border dot's opacity reaches from its center before fading to transparent.
         void SetDotTransparencyTransfer(const f32 transparencyTransfer);
 
+        /// @brief Returns how far each border dot's opacity reaches from its center before fading to transparent
+        f32 GetDotTransparencyTransfer() const;
+
         /// @brief Sets the speed at which the border's raster pattern animates.
         void SetRasterAnimationSpeed(const f32 animationSpeed);
+
+        /// @brief Returns the speed at which the border's raster pattern animates in every state. A state's own speed isn't included
+        f32 GetRasterAnimationSpeed() const;
 
         /// @brief Sets the raster's speed in one color state, which wins over the speed for every state: SetRasterAnimationSpeed(-6.0f,
         ///        ColorState::Hover) moves the dots only while the widget is hovered. When the state ends, they go back to where they started.
@@ -147,6 +189,9 @@ namespace RetroFuturaGUI
         /// @brief Sets the border fill type (solid, linear/radial/huestar gradient).
         void SetFillType(const FillType fillType);
 
+        /// @brief Returns the border's fill type that shows, whether it's its own, a flavor's, or Solid
+        FillType GetFillType() const;
+
         /// @brief Sets the border width.
         void SetWidth(const f32 borderWidth);
 
@@ -156,11 +201,20 @@ namespace RetroFuturaGUI
         /// @brief Sets sections of the border to skip drawing; see Frame::SetBorderGaps.
         void SetGaps(std::span<const BorderGap> gaps);
 
+        /// @brief Returns the gaps cut into the border
+        const std::vector<BorderGap>& GetGaps() const;
+
         /// @brief Shows a picture file (UTF-8: png, jpg, ...) on the border, laid over the whole widget so the outline shows its edge
         void SetImage(std::string_view imagePath);
 
+        /// @brief Returns the picture texture ID, or 0 when the border has no picture
+        u32 GetImageTextureID() const;
+
         /// @brief Sets how the border's picture is laid over the widget: stretched (default), cropped, fitting into it or repeated
         void SetImageFit(const ImageFit fit);
+
+        /// @brief Returns how the border image is laid over the widget
+        ImageFit GetImageFit() const;
 
     private:
         /// @brief Draws the inner glow over the element as it draws now, if it is shown.

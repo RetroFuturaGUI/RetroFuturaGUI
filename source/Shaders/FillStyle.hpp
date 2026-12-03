@@ -81,6 +81,12 @@ namespace RetroFuturaGUI
         /// @brief Returns the angle of the gradient, in degrees.
         f32 GetGradientDegree() const;
 
+        /// @brief Returns how fast the gradient's colors move on, in runs through all its colors per second
+        f32 GetGradientAnimationSpeed() const;
+
+        /// @brief Returns how fast the gradient turns, in degrees per second
+        f32 GetGradientRotationSpeed() const;
+
         /// @brief Sets the window-wide backdrop the glass shows, which turns the glass on. 0 turns it off.
         void SetWindowBackgroundImageTextureID(const u32 textureID);
 

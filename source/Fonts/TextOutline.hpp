@@ -23,6 +23,8 @@ namespace RetroFuturaGUI
         using FillStyle::SetGradientRotationSpeed;
         using FillStyle::GetGradientOffset;
         using FillStyle::GetGradientDegree;
+        using FillStyle::GetGradientAnimationSpeed;
+        using FillStyle::GetGradientRotationSpeed;
         using FillStyle::SetBackgroundImageTextureID;
         using FillStyle::SetBackgroundImagePadding;
         using FillStyle::SetBackgroundImageFit;

@@ -163,6 +163,9 @@ namespace RetroFuturaGUI
         /// @brief Holds the widget's motions from the start, as if StopMotions ran once they were set, until StartMotions. False resumes them
         void SetMotionsStopped(const bool stopped);
 
+        /// @brief Returns whether the widget's motions are held (StopMotions, SetMotionsStopped)
+        bool AreMotionsStopped() const;
+
         /// @brief Returns the widget's motions, which its container applies to its placement each frame
         const Motions& GetMotions() const;
 
@@ -235,7 +238,13 @@ namespace RetroFuturaGUI
         }
 
         void SetTooltipText(std::string_view text);
+
+        /// @brief Returns the tooltip's text, empty until SetTooltipText
+        std::string_view GetTooltipText() const;
         void ShowTooltip(const bool show);
+
+        /// @brief Returns whether the tooltip shows while the widget is hovered
+        bool IsTooltipShown() const;
 
         /// @brief Returns the widget's tooltip for styling (font, colors, corner radii), or nullptr until SetTooltipText created it
         Tooltip* GetTooltip() const;

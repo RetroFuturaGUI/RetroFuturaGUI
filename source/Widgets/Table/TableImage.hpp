@@ -23,8 +23,14 @@ namespace RetroFuturaGUI
         /// @brief The texture the next Draw shows
         void SetTexture(const ITexture* texture);
 
+        /// @brief Returns the texture the next Draw shows, nullptr for none
+        const ITexture* GetTexture() const;
+
         /// @brief The empty space between the picture and the cell's edges.
         void SetPadding(const f32 padding);
+
+        /// @brief Returns the empty space between the picture and the cell's edges
+        f32 GetPadding() const;
         void Draw() override;
 
     private:

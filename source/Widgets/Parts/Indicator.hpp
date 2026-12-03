@@ -59,6 +59,12 @@ namespace RetroFuturaGUI
         /// @brief Sets the size: x along the track's length, y across it. In pixels, or in percent of the track inside its border
         void SetSize(const glm::vec2& size, const ElementSizing sizingMode);
 
+        /// @brief Returns the size as set. x along the track's length, y across it. GetSizingMode tells its unit
+        glm::vec2 GetSize() const;
+
+        /// @brief Returns whether the size is in pixels or in percent of the track inside its border
+        ElementSizing GetSizingMode() const;
+
         /// @brief Returns the indicator's background
         Background& GetBackground();
 

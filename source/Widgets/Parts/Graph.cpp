@@ -39,14 +39,29 @@ void RetroFuturaGUI::Graph::SetWaveThickness(const f32 thickness)
     _wavePlane.SetWaveThickness(thickness);
 }
 
+f32 RetroFuturaGUI::Graph::GetWaveThickness() const
+{
+    return _wavePlane.GetWaveThickness();
+}
+
 void RetroFuturaGUI::Graph::SetWaveHeight(const f32 height)
 {
     _wavePlane.SetWaveHeight(height);
 }
 
+f32 RetroFuturaGUI::Graph::GetWaveHeight() const
+{
+    return _wavePlane.GetWaveHeight();
+}
+
 void RetroFuturaGUI::Graph::SetWaveLength(const f32 length)
 {
     _wavePlane.SetWaveLength(length);
+}
+
+f32 RetroFuturaGUI::Graph::GetWaveLength() const
+{
+    return _wavePlane.GetWaveLength();
 }
 
 void RetroFuturaGUI::Graph::SetWidth(const f32 width)
@@ -71,10 +86,20 @@ void RetroFuturaGUI::Graph::SetFillType(const FillType fillType)
     setShader();
 }
 
+RetroFuturaGUI::FillType RetroFuturaGUI::Graph::GetFillType() const
+{
+    return _shader._FillType.GetShownOr(ShaderLayers::DefaultFillType);
+}
+
 void RetroFuturaGUI::Graph::SetGradientOffset(const f32 gradientOffset)
 {
     _shader._GradientOffset.Set(gradientOffset);
     setShader();
+}
+
+f32 RetroFuturaGUI::Graph::GetGradientOffset() const
+{
+    return _shader._GradientOffset.GetShownOr(ShaderLayers::DefaultGradientOffset);
 }
 
 void RetroFuturaGUI::Graph::SetGradientAnimationSpeed(const f32 animationSpeed)
@@ -83,10 +108,20 @@ void RetroFuturaGUI::Graph::SetGradientAnimationSpeed(const f32 animationSpeed)
     setShader();
 }
 
+f32 RetroFuturaGUI::Graph::GetGradientAnimationSpeed() const
+{
+    return _shader._GradientAnimationSpeed.GetShownOr(ShaderLayers::DefaultGradientAnimationSpeed);
+}
+
 void RetroFuturaGUI::Graph::SetGradientDegree(const f32 degree)
 {
     _shader._GradientDegree.Set(degree);
     setShader();
+}
+
+f32 RetroFuturaGUI::Graph::GetGradientDegree() const
+{
+    return _shader._GradientDegree.GetShownOr(ShaderLayers::DefaultGradientDegree);
 }
 
 void RetroFuturaGUI::Graph::SetGradientRotationSpeed(const f32 rotationSpeed)
@@ -95,10 +130,20 @@ void RetroFuturaGUI::Graph::SetGradientRotationSpeed(const f32 rotationSpeed)
     setShader();
 }
 
+f32 RetroFuturaGUI::Graph::GetGradientRotationSpeed() const
+{
+    return _shader._GradientRotationSpeed.GetShownOr(ShaderLayers::DefaultGradientRotationSpeed);
+}
+
 void RetroFuturaGUI::Graph::SetWindowImageTextureID(const u32 textureID)
 {
     _shader._WindowImageTextureID.Set(textureID);
     setShader();
+}
+
+u32 RetroFuturaGUI::Graph::GetWindowImageTextureID() const
+{
+    return _shader._WindowImageTextureID.GetShownOr(ShaderLayers::DefaultWindowImageTextureID);
 }
 
 void RetroFuturaGUI::Graph::SetRasterPattern(const RasterPattern rasterPattern)
@@ -107,10 +152,20 @@ void RetroFuturaGUI::Graph::SetRasterPattern(const RasterPattern rasterPattern)
     setShader();
 }
 
+RetroFuturaGUI::RasterPattern RetroFuturaGUI::Graph::GetRasterPattern() const
+{
+    return _shader._RasterPattern.GetShownOr(ShaderLayers::DefaultRasterPattern);
+}
+
 void RetroFuturaGUI::Graph::SetPrimaryRasterColor(const glm::vec4& color)
 {
     _shader._PrimaryRasterColor.Set(color);
     setShader();
+}
+
+const glm::vec4& RetroFuturaGUI::Graph::GetPrimaryRasterColor() const
+{
+    return _shader._PrimaryRasterColor.GetShownOr(ShaderLayers::DefaultPrimaryRasterColor);
 }
 
 void RetroFuturaGUI::Graph::SetSecondaryRasterColor(const glm::vec4& color)
@@ -119,10 +174,20 @@ void RetroFuturaGUI::Graph::SetSecondaryRasterColor(const glm::vec4& color)
     setShader();
 }
 
+const glm::vec4& RetroFuturaGUI::Graph::GetSecondaryRasterColor() const
+{
+    return _shader._SecondaryRasterColor.GetShownOr(ShaderLayers::DefaultSecondaryRasterColor);
+}
+
 void RetroFuturaGUI::Graph::SetRasterSpacing(const f32 spacing)
 {
     _shader._RasterSpacing.Set(spacing);
     setShader();
+}
+
+f32 RetroFuturaGUI::Graph::GetRasterSpacing() const
+{
+    return _shader._RasterSpacing.GetShownOr(ShaderLayers::DefaultRasterSpacing);
 }
 
 void RetroFuturaGUI::Graph::SetRasterDegree(const f32 degree)
@@ -131,10 +196,20 @@ void RetroFuturaGUI::Graph::SetRasterDegree(const f32 degree)
     setShader();
 }
 
+f32 RetroFuturaGUI::Graph::GetRasterDegree() const
+{
+    return _shader._RasterDegree.GetShownOr(ShaderLayers::DefaultRasterDegree);
+}
+
 void RetroFuturaGUI::Graph::SetPrimaryRasterWidthTransfer(std::span<const f32> widthTransfer)
 {
     _shader._PrimaryRasterWidthTransfer.Set(std::vector(widthTransfer.begin(), widthTransfer.end()));
     setShader();
+}
+
+std::span<const f32> RetroFuturaGUI::Graph::GetPrimaryRasterWidthTransfer() const
+{
+    return _shader._PrimaryRasterWidthTransfer.GetShownOr(ShaderLayers::DefaultPrimaryRasterWidthTransfer);
 }
 
 void RetroFuturaGUI::Graph::SetDotTransparencyTransfer(const f32 transparencyTransfer)
@@ -143,10 +218,20 @@ void RetroFuturaGUI::Graph::SetDotTransparencyTransfer(const f32 transparencyTra
     setShader();
 }
 
+f32 RetroFuturaGUI::Graph::GetDotTransparencyTransfer() const
+{
+    return _shader._DotTransparencyTransfer.GetShownOr(ShaderLayers::DefaultDotTransparencyTransfer);
+}
+
 void RetroFuturaGUI::Graph::SetRasterAnimationSpeed(const f32 animationSpeed)
 {
     _shader._RasterAnimationSpeed.Set(animationSpeed);
     setShader();
+}
+
+f32 RetroFuturaGUI::Graph::GetRasterAnimationSpeed() const
+{
+    return _shader._RasterAnimationSpeed.GetShownOr(ShaderLayers::DefaultRasterAnimationSpeed);
 }
 
 void RetroFuturaGUI::Graph::SetRasterAnimationSpeed(const f32 animationSpeed, const ColorState state)
@@ -170,10 +255,20 @@ void RetroFuturaGUI::Graph::SetFogAlpha(const f32 alpha)
     setShader();
 }
 
+f32 RetroFuturaGUI::Graph::GetFogAlpha() const
+{
+    return _shader._FogAlpha.GetShownOr(ShaderLayers::DefaultFogAlpha);
+}
+
 void RetroFuturaGUI::Graph::SetFogSpeed(const f32 speed)
 {
     _shader._FogSpeed.Set(speed);
     setShader();
+}
+
+f32 RetroFuturaGUI::Graph::GetFogSpeed() const
+{
+    return _shader._FogSpeed.GetShownOr(ShaderLayers::DefaultFogSpeed);
 }
 
 void RetroFuturaGUI::Graph::SetFogDensity(std::span<const f32> density)
@@ -182,10 +277,20 @@ void RetroFuturaGUI::Graph::SetFogDensity(std::span<const f32> density)
     setShader();
 }
 
+std::span<const f32> RetroFuturaGUI::Graph::GetFogDensity() const
+{
+    return _shader._FogDensity.GetShownOr(ShaderLayers::DefaultFogDensity);
+}
+
 void RetroFuturaGUI::Graph::SetFogClearing(const f32 clearing)
 {
     _shader._FogClearing.Set(clearing);
     setShader();
+}
+
+f32 RetroFuturaGUI::Graph::GetFogClearing() const
+{
+    return _shader._FogClearing.GetShownOr(ShaderLayers::DefaultFogClearing);
 }
 
 void RetroFuturaGUI::Graph::Draw()
@@ -299,10 +404,20 @@ void RetroFuturaGUI::Graph::SetGlassNoise(const GlassNoise& noise)
     setShader();
 }
 
+const RetroFuturaGUI::GlassNoise& RetroFuturaGUI::Graph::GetGlassNoise() const
+{
+    return _shader._GlassNoise.GetShownOr(ShaderLayers::DefaultGlassNoise);
+}
+
 void RetroFuturaGUI::Graph::SetFogNoise(const FogNoise& noise)
 {
     _shader._FogNoise.Set(noise);
     setShader();
+}
+
+const RetroFuturaGUI::FogNoise& RetroFuturaGUI::Graph::GetFogNoise() const
+{
+    return _shader._FogNoise.GetShownOr(ShaderLayers::DefaultFogNoise);
 }
 
 void RetroFuturaGUI::Graph::SetPixelateBlockSize(const f32 blockSize)
@@ -311,10 +426,20 @@ void RetroFuturaGUI::Graph::SetPixelateBlockSize(const f32 blockSize)
     setShader();
 }
 
+f32 RetroFuturaGUI::Graph::GetPixelateBlockSize() const
+{
+    return _shader._PixelateBlockSize.GetShownOr(ShaderLayers::DefaultPixelateBlockSize);
+}
+
 void RetroFuturaGUI::Graph::SetCrtEffect(const CrtEffect& crtEffect)
 {
     _shader._CrtEffect.Set(crtEffect);
     setShader();
+}
+
+const RetroFuturaGUI::CrtEffect& RetroFuturaGUI::Graph::GetCrtEffect() const
+{
+    return _shader._CrtEffect.GetShownOr(ShaderLayers::DefaultCrtEffect);
 }
 
 void RetroFuturaGUI::Graph::setShader()

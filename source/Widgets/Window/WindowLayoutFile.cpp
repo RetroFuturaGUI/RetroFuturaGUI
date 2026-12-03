@@ -16,6 +16,11 @@ void RetroFuturaGUI::Window::SetLayoutFile(std::string_view path)
     _layoutFile = path;
 }
 
+const std::string& RetroFuturaGUI::Window::GetLayoutFile()
+{
+    return _layoutFile;
+}
+
 void RetroFuturaGUI::Window::SaveLayout()
 {
     _isLayoutChanged = false;

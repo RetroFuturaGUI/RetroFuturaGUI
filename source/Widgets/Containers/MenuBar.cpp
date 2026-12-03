@@ -56,16 +56,31 @@ void RetroFuturaGUI::MenuBar::SetMargin(const f32 margin)
     updateLayout();
 }
 
+f32 RetroFuturaGUI::MenuBar::GetMargin() const
+{
+    return _margin;
+}
+
 void RetroFuturaGUI::MenuBar::SetDockingEdge(const DockingEdge dockingEdge)
 {
     _dockingEdge = dockingEdge;
     updateLayout();
 }
 
+RetroFuturaGUI::MenuBar::DockingEdge RetroFuturaGUI::MenuBar::GetDockingEdge() const
+{
+    return _dockingEdge;
+}
+
 void RetroFuturaGUI::MenuBar::SetEdgeAlignment(const EdgeAlignment edgeAlignment)
 {
     _edgeAlignment = edgeAlignment;
     updateLayout();
+}
+
+RetroFuturaGUI::MenuBar::EdgeAlignment RetroFuturaGUI::MenuBar::GetEdgeAlignment() const
+{
+    return _edgeAlignment;
 }
 
 void RetroFuturaGUI::MenuBar::SetFlexCount(const uSize count)
@@ -80,6 +95,11 @@ void RetroFuturaGUI::MenuBar::SetFlexCount(const uSize count)
         _hoveredItemIndex = _kNoItem;
 
     placeItems();
+}
+
+uSize RetroFuturaGUI::MenuBar::GetFlexCount() const
+{
+    return _itemFlex.size();
 }
 
 void RetroFuturaGUI::MenuBar::SetFlexDefinition(std::span<FlexDefinition> flexDefinitions)
@@ -143,9 +163,19 @@ void RetroFuturaGUI::MenuBar::ShowSeparatorLines(const bool show)
     _useSeparatorLines = show;
 }
 
+bool RetroFuturaGUI::MenuBar::AreSeparatorLinesShown() const
+{
+    return _useSeparatorLines;
+}
+
 void RetroFuturaGUI::MenuBar::SetSeparatorLinesThickness(const f32 thickness)
 {
     _separatorLinesThickness = thickness;
+}
+
+f32 RetroFuturaGUI::MenuBar::GetSeparatorLinesThickness() const
+{
+    return _separatorLinesThickness;
 }
 
 //Item border

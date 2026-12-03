@@ -30,6 +30,9 @@ namespace RetroFuturaGUI
 
         void SetValue(const bool value, const bool emitSignal);
         void SetInheritValueReference(bool* ref);
+
+        /// @brief Returns the bool the CheckBox mirrors while EnableInheritedValue is on, nullptr for none
+        bool* GetInheritValueReference() const;
         bool GetValue() const;
 
         /// @brief Connects a slot to be called when the box was checked or unchecked, by a click or by SetValue, after the
@@ -43,25 +46,47 @@ namespace RetroFuturaGUI
         /// @brief Sets multiple inherit state fill colors (e.g. gradient stops) for the given color state.
         void SetInheritColors(std::span<const glm::vec4> colors, const ColorState state);
 
+        /// @brief Returns the inherit state fill colors shown in the given color state. Selected and Invalid keep none of their own and
+        ///        show the Disabled ones
+        const std::vector<glm::vec4>& GetInheritColors(const ColorState state) const;
+
         /// @brief Sets the offset applied to the inherit state fill gradient's start position.
         void SetInheritGradientOffset(const f32 gradientOffset);
+
+        /// @brief Returns the offset applied to the inherit state fill gradient's start position
+        f32 GetInheritGradientOffset() const;
 
         /// @brief Sets the speed at which the inherit state fill gradient animates over time.
         void SetInheritGradientAnimationSpeed(const f32 animationSpeed);
 
+        /// @brief Returns the speed at which the inherit state fill gradient animates over time
+        f32 GetInheritGradientAnimationSpeed() const;
+
         /// @brief Sets the angle of the inherit state fill's linear gradient, in degrees.
         void SetInheritGradientDegree(const f32 degree);
 
+        /// @brief Returns the angle of the inherit state fill's linear gradient, in degrees
+        f32 GetInheritGradientDegree() const;
+
         /// @brief Sets the speed at which the inherit state fill gradient rotates over time.
         void SetInheritGradientRotationSpeed(const f32 rotationSpeed);
+
+        /// @brief Returns the speed at which the inherit state fill gradient rotates over time
+        f32 GetInheritGradientRotationSpeed() const;
 
         /// @brief Sets whether the CheckBox mirrors the bool given to SetInheritValueReference instead of keeping a value of its own.
         ///        Mirroring without a reference, it is invalid (IWidget::SetInvalid), with a red border by default
         void EnableInheritedValue(const bool enable);
 
+        /// @brief Returns whether the CheckBox mirrors the bool given to SetInheritValueReference
+        bool IsInheritedValueEnabled() const;
+
         /// @brief Sets the distance between the border and checkmark in pixels
         /// @param a float extressing the distance in pixels
         void SetInnerPadding(const f32 pixels);
+
+        /// @brief Returns the distance between the border and checkmark in pixels
+        f32 GetInnerPadding() const;
 
         /// @brief Returns the CheckBox's background
         /// @brief Returns the checkmark drawn while the box is checked

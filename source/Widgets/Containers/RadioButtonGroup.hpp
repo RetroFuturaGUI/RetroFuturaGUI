@@ -64,16 +64,31 @@ namespace RetroFuturaGUI
         /// @bechaml default columnDefinitions=1
         void SetAxisDefinitions(std::span<const f32> rowDefinitions, std::span<const f32> columnDefinitions);
 
+        /// @brief Returns the row tracks, each a share of the group's height
+        const std::vector<f32>& GetRowDefinitions() const;
+
+        /// @brief Returns the column tracks, each a share of the group's width
+        const std::vector<f32>& GetColumnDefinitions() const;
+
         /// @brief Sets how each cell's radio button + label pair is aligned within the cell's width.
         void SetGridContentAlignment(const TextAlignment alignment);
+
+        /// @brief Returns how each cell's radio button + label pair is aligned within the cell's width
+        TextAlignment GetGridContentAlignment() const;
 
         /// @brief Sets how much each cell's RadioButton + Label should be away from the border's inner edge
         /// @param pixels (const f32): Distance in pixels
         void SetGridContentPadding(const f32 pixels);
 
+        /// @brief Returns how far each cell's RadioButton + Label stays from the border's inner edge, in pixels
+        f32 GetGridContentPadding() const;
+
         /// @brief Sets the label's horizontal offset from the left edge of the group's border gap.
         /// @param pixels Distance in pixels.
         void SetLabelLeftPadding(const f32 pixels);
+
+        /// @brief Returns the label's horizontal offset from the left edge of the group's border gap, in pixels
+        f32 GetLabelLeftPadding() const;
 
         /// @brief Returns the button group's background, drawn inside its border and laid out with it, so a caption lowers
         ///        both. Transparent until styled.

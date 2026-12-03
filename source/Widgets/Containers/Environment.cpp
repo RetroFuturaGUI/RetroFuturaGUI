@@ -130,6 +130,11 @@ void RetroFuturaGUI::Environment::EnableClipping(const bool enable)
     _clippingOn = enable;
 }
 
+bool RetroFuturaGUI::Environment::IsClippingEnabled() const
+{
+    return _clippingOn;
+}
+
 void RetroFuturaGUI::Environment::SetPerspective(const f32 viewingDistance)
 {
     _hasOwnPerspective = true;
@@ -153,6 +158,11 @@ void RetroFuturaGUI::Environment::FollowWindowProjection()
 void RetroFuturaGUI::Environment::ShowDebugBox(const bool show)
 {
     _drawDebugBox = show;
+}
+
+bool RetroFuturaGUI::Environment::IsDebugBoxShown() const
+{
+    return _drawDebugBox;
 }
 
 void RetroFuturaGUI::Environment::Draw()

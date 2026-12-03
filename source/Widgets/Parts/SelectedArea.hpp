@@ -32,23 +32,44 @@ namespace RetroFuturaGUI
         /// @brief Sets the highlight color(s), over every flavor. None leave them to the widget's flavors and the built-in ones
         void SetColors(std::span<const glm::vec4> colors);
 
+        /// @brief Returns the highlight color(s) set on the highlight itself, empty when unset
+        const std::vector<glm::vec4>& GetColors() const;
+
         /// @brief Sets the fill type (solid, linear/radial/huestar gradient)
         void SetFillType(const FillType fillType);
+
+        /// @brief Returns the fill type that shows, whether it's its own, a flavor's, or Solid
+        FillType GetFillType() const;
 
         /// @brief Sets the speed at which the gradient animates over time
         void SetGradientAnimationSpeed(const f32 speed);
 
+        /// @brief Returns the speed at which the gradient animates over time
+        f32 GetGradientAnimationSpeed() const;
+
         /// @brief Sets the offset applied to the gradient's start position
         void SetGradientOffset(const f32 gradientOffset);
+
+        /// @brief Returns the offset applied to the gradient's start position
+        f32 GetGradientOffset() const;
 
         /// @brief Sets the angle of the linear gradient, in degrees
         void SetGradientDegree(const f32 degree);
 
+        /// @brief Returns the angle of the linear gradient, in degrees
+        f32 GetGradientDegree() const;
+
         /// @brief Sets the speed at which the gradient rotates over time
         void SetGradientRotationSpeed(const f32 rotationSpeed);
 
+        /// @brief Returns the speed at which the gradient rotates over time
+        f32 GetGradientRotationSpeed() const;
+
         /// @brief Sets the corner rounding radii
         void SetCornerRadii(const glm::vec4& radii);
+
+        /// @brief Returns the corner rounding radii that show
+        glm::vec4 GetCornerRadii() const;
 
         /// @brief Leaves a fill setting to the widget's flavors and the built-in look (colors: set none instead)
         void ResetSetting(const StyleSetting setting);

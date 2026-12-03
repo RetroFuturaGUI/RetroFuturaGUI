@@ -21,6 +21,9 @@ namespace RetroFuturaGUI
             void SetText(std::string_view text) override;
             void SetTextColors(std::span<const glm::vec4> colors, const ColorState colorState);
 
+            /// @brief Returns the text colors of the given state, empty when unset. Invalid keeps none of its own and returns the Enabled ones
+            std::span<const glm::vec4> GetTextColors(const ColorState colorState) const;
+
             /// @brief Builds the Text that draws the cell, unless it has one. Draw builds it; editing needs it before.
             void ensureText();
 

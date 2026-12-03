@@ -110,6 +110,16 @@ f32 RetroFuturaGUI::FillStyle::GetGradientDegree() const
     return _gradientDegree;
 }
 
+f32 RetroFuturaGUI::FillStyle::GetGradientAnimationSpeed() const
+{
+    return _gradientAnimationSpeed;
+}
+
+f32 RetroFuturaGUI::FillStyle::GetGradientRotationSpeed() const
+{
+    return _gradientRotationSpeed;
+}
+
 void RetroFuturaGUI::FillStyle::SetWindowBackgroundImageTextureID(const u32 textureID)
 {
     _windowBackgroundTextureID = textureID;

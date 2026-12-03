@@ -38,8 +38,14 @@ namespace RetroFuturaGUI
         /// color fully opaque, so its transparency and its plain hue read side by side
         void EnableDualPreview(const bool enable);
 
+        /// @brief Returns whether the dual preview is on
+        bool IsDualPreviewEnabled() const;
+
         /// @brief Sets which way the dual preview is split: Horizontal puts the halves side by side, Vertical stacks them.
         void SetDualPreviewAlignment(const DualPreviewAlignment alignment);
+
+        /// @brief Returns which way the dual preview is split
+        DualPreviewAlignment GetDualPreviewAlignment() const;
 
         /// @brief Returns the ColorPreviews's border
         Border& GetBorder();

@@ -35,6 +35,11 @@ void RetroFuturaGUI::Window::SetLasagna(Lasagna* lasagna)
     UpdateLayout();
 }
 
+RetroFuturaGUI::Lasagna* RetroFuturaGUI::Window::GetLasagna() const
+{
+    return _lasagna;
+}
+
 void RetroFuturaGUI::Window::AddScene(Scene* scene)
 {
     InsertScene(scene, _scenes.size());

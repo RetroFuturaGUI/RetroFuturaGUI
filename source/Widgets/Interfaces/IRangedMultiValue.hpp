@@ -43,9 +43,15 @@ namespace RetroFuturaGUI
         /// @brief Sets whether a set shorter than the longest holds its last value up to the end of the track, instead of ending where its data does.
         void EnableClampToLastValue(const bool enable);
 
+        /// @brief Returns whether a set shorter than the longest holds its last value up to the end of the track
+        bool IsClampToLastValueEnabled() const;
+
         /// @brief Sets whether values are shown in hexadecimal: an integer as its value (17 is 0x11, -1 in an i8 is 0xFF),
         /// a float as its bits in full (1.0f is 0x3F800000, 1.0 is 0x3FF0000000000000).
         void ShowHexNumbers(const bool showHex);
+
+        /// @brief Returns whether values show as hexadecimal numbers
+        bool AreHexNumbersShown() const;
 
     protected:
         /// @brief Nothing to clamp: the values belong to the caller and are mapped into the range when drawn.

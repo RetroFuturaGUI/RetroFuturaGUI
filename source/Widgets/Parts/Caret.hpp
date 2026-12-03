@@ -25,11 +25,20 @@ namespace RetroFuturaGUI
         /// @brief Sets the caret color(s), over every flavor. None leave them to the widget's flavors and the built-in ones
         void SetColors(std::span<const glm::vec4> colors);
 
+        /// @brief Returns the caret color(s) set on the caret itself, empty when unset
+        const std::vector<glm::vec4>& GetColors() const;
+
         /// @brief Sets the fill type (solid, linear/radial/huestar gradient)
         void SetFillType(const FillType fillType);
 
+        /// @brief Returns the fill type that shows, whether it's its own, a flavor's, or Solid
+        FillType GetFillType() const;
+
         /// @brief Sets the speed at which the gradient animates over time
         void SetGradientAnimationSpeed(const f32 speed);
+
+        /// @brief Returns the speed at which the gradient animates over time
+        f32 GetGradientAnimationSpeed() const;
 
         /// @brief Sets how long, in milliseconds, the caret stays visible/hidden per blink cycle. At or below one frame it stays solid, since a blink couldn't be seen
         void SetBlinkTime(const f64 milliseconds);
@@ -57,8 +66,14 @@ namespace RetroFuturaGUI
         /// @brief Sizes the caret to the text it edits
         void SetSize(const glm::vec2& size);
 
+        /// @brief Returns the caret's size, the one it glides to while it moves
+        glm::vec2 GetSize() const;
+
         /// @brief Places the caret in the text at once, as when the widget moves
         void SetPosition(const glm::vec3& position);
+
+        /// @brief Returns the caret's place, the one it glides to while it moves
+        glm::vec3 GetPosition() const;
 
         /// @brief Moves the caret to a new place and size in the text, gliding over the move transition. The first move jumps
         void MoveTo(const glm::vec3& position, const glm::vec2& size);

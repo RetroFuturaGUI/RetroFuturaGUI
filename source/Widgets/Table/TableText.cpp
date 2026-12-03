@@ -104,3 +104,20 @@ void RetroFuturaGUI::TableText::SetTextColors(std::span<const glm::vec4> colors,
 
     setTextColors();
 }
+
+std::span<const glm::vec4> RetroFuturaGUI::TableText::GetTextColors(const ColorState colorState) const
+{
+    switch(colorState)
+    {
+        case ColorState::Disabled:
+            return _textColorDisabled;
+        case ColorState::Clicked:
+            return _textColorClicked;
+        case ColorState::Hover:
+            return _textColorHover;
+        case ColorState::Selected:
+            return _textColorSelected;
+        default: //Enabled
+            return _textColorEnabled;
+    }
+}

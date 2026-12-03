@@ -107,6 +107,21 @@ void RetroFuturaGUI::RadioButton::SetIndicatorColors(std::span<const glm::vec4> 
 
     setIndicatorColors();
 }
+
+const std::vector<glm::vec4>& RetroFuturaGUI::RadioButton::GetIndicatorColors(const ColorState state) const
+{
+    switch(state)
+    {
+        case ColorState::Enabled:
+            return _indicatorColorsEnabled;
+        case ColorState::Clicked:
+            return _indicatorColorsClicked;
+        case ColorState::Hover:
+            return _indicatorColorsHover;
+        default: //Disabled
+            return _indicatorColorsDisabled;
+    }
+}
         
 void RetroFuturaGUI::RadioButton::updateIndicatorShape()
 {
@@ -125,12 +140,28 @@ void RetroFuturaGUI::RadioButton::SetIndicatorGradientOffset(const f32 gradientO
     _indicator->SetGradientOffset(gradientOffset);
 }
 
+f32 RetroFuturaGUI::RadioButton::GetIndicatorGradientOffset() const
+{
+    if(!_indicator)
+        return ShaderLayers::DefaultGradientOffset;
+
+    return _indicator->GetGradientOffset();
+}
+
 void RetroFuturaGUI::RadioButton::SetIndicatorGradientAnimationSpeed(const f32 animationSpeed)
 {
     if(!_indicator)
         return;
 
     _indicator->SetRasterAnimationSpeed(animationSpeed);
+}
+
+f32 RetroFuturaGUI::RadioButton::GetIndicatorGradientAnimationSpeed() const
+{
+    if(!_indicator)
+        return ShaderLayers::DefaultGradientAnimationSpeed;
+
+    return _indicator->GetGradientAnimationSpeed();
 }
 
 void RetroFuturaGUI::RadioButton::SetIndicatorGradientDegree(const f32 degree)
@@ -141,12 +172,28 @@ void RetroFuturaGUI::RadioButton::SetIndicatorGradientDegree(const f32 degree)
     _indicator->SetGradientDegree(degree);
 }
 
+f32 RetroFuturaGUI::RadioButton::GetIndicatorGradientDegree() const
+{
+    if(!_indicator)
+        return ShaderLayers::DefaultGradientDegree;
+
+    return _indicator->GetGradientDegree();
+}
+
 void RetroFuturaGUI::RadioButton::SetIndicatorGradientRotationSpeed(const f32 rotationSpeed)
 {
     if(!_indicator)
         return;
 
     _indicator->SetGradientRotationSpeed(rotationSpeed);
+}
+
+f32 RetroFuturaGUI::RadioButton::GetIndicatorGradientRotationSpeed() const
+{
+    if(!_indicator)
+        return ShaderLayers::DefaultGradientRotationSpeed;
+
+    return _indicator->GetGradientRotationSpeed();
 }
 
 void RetroFuturaGUI::RadioButton::applyColors(const ColorState state)
@@ -257,9 +304,19 @@ void RetroFuturaGUI::RadioButton::SetIndicatorPadding(const f32 pixels)
     updateIndicatorShape();
 }
 
+f32 RetroFuturaGUI::RadioButton::GetIndicatorPadding() const
+{
+    return _indicatorPadding;
+}
+
 void RetroFuturaGUI::RadioButton::SetParentGroup(RadioButtonGroup* parentGroup)
 {
     _parentGroup = parentGroup;
+}
+
+RetroFuturaGUI::RadioButtonGroup* RetroFuturaGUI::RadioButton::GetParentGroup() const
+{
+    return _parentGroup;
 }
 
 RetroFuturaGUI::Background& RetroFuturaGUI::RadioButton::GetBackground()

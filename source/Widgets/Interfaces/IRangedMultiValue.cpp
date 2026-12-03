@@ -30,9 +30,19 @@ void RetroFuturaGUI::IRangedMultiValue::EnableClampToLastValue(const bool enable
     _clampToLastValue = enable;
 }
 
+bool RetroFuturaGUI::IRangedMultiValue::IsClampToLastValueEnabled() const
+{
+    return _clampToLastValue;
+}
+
 void RetroFuturaGUI::IRangedMultiValue::ShowHexNumbers(const bool show)
 {
     _hexNumbers = show;
+}
+
+bool RetroFuturaGUI::IRangedMultiValue::AreHexNumbersShown() const
+{
+    return _hexNumbers;
 }
 
 bool RetroFuturaGUI::IRangedMultiValue::setData(const uSize nthSet, const void* data, const uSize count, const PrimitiveTypeID type)

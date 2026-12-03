@@ -45,10 +45,20 @@ void RetroFuturaGUI::SeparatorLine::SetTextEdgePadding(const f32 padding)
     updateLayout();
 }
 
+f32 RetroFuturaGUI::SeparatorLine::GetTextEdgePadding() const
+{
+    return _textEdgePadding;
+}
+
 void RetroFuturaGUI::SeparatorLine::ShowText(const bool enable)
 {
     _showText = enable;
     updateLayout();
+}
+
+bool RetroFuturaGUI::SeparatorLine::IsTextShown() const
+{
+    return _showText;
 }
 
 void RetroFuturaGUI::SeparatorLine::updateLayout()

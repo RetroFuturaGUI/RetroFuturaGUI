@@ -34,9 +34,19 @@ void RetroFuturaGUI::Window::SetDockingPadding(const f32 padding)
     getDockRoot()->layoutDockedWindows();
 }
 
+f32 RetroFuturaGUI::Window::GetDockingPadding() const
+{
+    return _dockingPadding;
+}
+
 void RetroFuturaGUI::Window::EnableSquaredCornersWhenDocked(const bool enable)
 {
     _noCornerRadiiWhenDocked = enable;
+}
+
+bool RetroFuturaGUI::Window::AreCornersSquaredWhenDocked()
+{
+    return _noCornerRadiiWhenDocked;
 }
 
 std::list<RetroFuturaGUI::Window*>& RetroFuturaGUI::Window::dockedWindows(const DockEdge edge)

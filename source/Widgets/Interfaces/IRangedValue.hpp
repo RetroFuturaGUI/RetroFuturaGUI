@@ -51,8 +51,14 @@ namespace RetroFuturaGUI
         /// @brief Sets whether the track runs horizontally or vertically at 0° rotation.
         void SetOrientation(const Orientation orientation);
 
+        /// @brief Returns whether the track runs horizontally or vertically at 0° rotation
+        Orientation GetOrientation() const;
+
         /// @brief Sets which end of the track holds the minimum value
         void SetTrackDirection(const TrackDirection direction);
+
+        /// @brief Returns which end of the track holds the minimum value
+        TrackDirection GetTrackDirection() const;
 
         /// @brief Sets the room, in pixels, between the border's inner edge and what the widget draws inside it. Its graph, bars,
         ///        lines and indicator, on every side. 0 (the default) lets them reach the border. A negative value counts as 0.
@@ -92,6 +98,12 @@ namespace RetroFuturaGUI
             alignValueToRange();
         }
 
+        /// @brief Returns the range's lower bound converted to T. Saturates where T can't hold it, as GetValue does
+        template <NumericValueType T> const T GetMinValue() const
+        {
+            return readAs<T>(_minValue);
+        }
+
         /// @brief Sets the range's upper bound, stored in the type resolveValueType picks: T on a single-value widget (converting the value and step to T
         /// as well, see setValueType), the data's type on a multi-value widget that has data (so 0.5f becomes 0 for u8 data).
         template <NumericValueType T> void SetMaxValue(T value)
@@ -99,6 +111,12 @@ namespace RetroFuturaGUI
             setValueType(resolveValueType(GetPrimitiveTypeID<T>()));
             _maxValue = convertPrimitiveTo(value, _valueType);
             alignValueToRange();
+        }
+
+        /// @brief Returns the range's upper bound converted to T. Saturates where T can't hold it, as GetValue does
+        template <NumericValueType T> const T GetMaxValue() const
+        {
+            return readAs<T>(_maxValue);
         }
 
     protected:
@@ -144,6 +162,37 @@ namespace RetroFuturaGUI
 
         /// @brief Reads a value stored in the range's type (_valueType) as f32.
         f32 toF32(const PrimitiveUnion value) const;
+
+        /// @brief Reads a value stored in the range's type (_valueType) converted to T. Saturates where T can't hold it (a negative
+        ///        value as unsigned gives 0) instead of the undefined behavior of a plain cast
+        template <NumericValueType T> T readAs(const PrimitiveUnion value) const
+        {
+            switch(_valueType)
+            {
+                case PrimitiveTypeID::Int8:
+                    return saturatingCast<T>(value.Int8);
+                case PrimitiveTypeID::Int16:
+                    return saturatingCast<T>(value.Int16);
+                case PrimitiveTypeID::Int32:
+                    return saturatingCast<T>(value.Int32);
+                case PrimitiveTypeID::Int64:
+                    return saturatingCast<T>(value.Int64);
+                case PrimitiveTypeID::UInt8:
+                    return saturatingCast<T>(value.UInt8);
+                case PrimitiveTypeID::UInt16:
+                    return saturatingCast<T>(value.UInt16);
+                case PrimitiveTypeID::UInt32:
+                    return saturatingCast<T>(value.UInt32);
+                case PrimitiveTypeID::UInt64:
+                    return saturatingCast<T>(value.UInt64);
+                case PrimitiveTypeID::Float32:
+                    return saturatingCast<T>(value.Float32);
+                case PrimitiveTypeID::Float64:
+                    return saturatingCast<T>(value.Float64);
+                default: // Bool
+                    return saturatingCast<T>(value.Bool);
+            }
+        }
 
         /// @brief Where value sits in the range: 0 at the minimum, 1 at the maximum. Not clamped - a value outside the range maps outside 0..1.
         f32 getRangeFraction(const f64 value) const;

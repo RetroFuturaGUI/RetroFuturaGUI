@@ -34,10 +34,20 @@ void RetroFuturaGUI::Icon::SetFillType(const FillType fillType)
     applyFill();
 }
 
+RetroFuturaGUI::FillType RetroFuturaGUI::Icon::GetFillType() const
+{
+    return _fillTypeLayer.GetShownOr(_builtInFill._FillType);
+}
+
 void RetroFuturaGUI::Icon::SetGradientDegree(const f32 degree)
 {
     _gradientDegreeLayer.Set(degree);
     applyFill();
+}
+
+f32 RetroFuturaGUI::Icon::GetGradientDegree() const
+{
+    return _gradientDegreeLayer.GetShownOr(_builtInFill._GradientDegree);
 }
 
 void RetroFuturaGUI::Icon::SetGradientOffset(const f32 gradientOffset)
@@ -46,16 +56,31 @@ void RetroFuturaGUI::Icon::SetGradientOffset(const f32 gradientOffset)
     applyFill();
 }
 
+f32 RetroFuturaGUI::Icon::GetGradientOffset() const
+{
+    return _gradientOffsetLayer.GetShownOr(_builtInFill._GradientOffset);
+}
+
 void RetroFuturaGUI::Icon::SetGradientAnimationSpeed(const f32 animationSpeed)
 {
     _gradientAnimationSpeedLayer.Set(animationSpeed);
     applyFill();
 }
 
+f32 RetroFuturaGUI::Icon::GetGradientAnimationSpeed() const
+{
+    return _gradientAnimationSpeedLayer.GetShownOr(_builtInFill._GradientAnimationSpeed);
+}
+
 void RetroFuturaGUI::Icon::SetGradientRotationSpeed(const f32 rotationSpeed)
 {
     _gradientRotationSpeedLayer.Set(rotationSpeed);
     applyFill();
+}
+
+f32 RetroFuturaGUI::Icon::GetGradientRotationSpeed() const
+{
+    return _gradientRotationSpeedLayer.GetShownOr(_builtInFill._GradientRotationSpeed);
 }
 
 void RetroFuturaGUI::Icon::ResetSetting(const StyleSetting setting)

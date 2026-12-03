@@ -32,9 +32,15 @@ namespace RetroFuturaGUI
         ///        and never more than the line leaves beside the gap
         void SetTextEdgePadding(const f32 padding);
 
+        /// @brief Returns how far the gap stays from the end of the line the text is aligned to
+        f32 GetTextEdgePadding() const;
+
         /// @brief Sets whether the text overlay is drawn. While it is, the line carries a gap sized
         /// to hold it, so the background gap is driven from here rather than set directly
         void ShowText(const bool enable);
+
+        /// @brief Returns whether the text shows in a gap in the line
+        bool IsTextShown() const;
 
         /// @brief Returns the line's background
         Background& GetBackground();

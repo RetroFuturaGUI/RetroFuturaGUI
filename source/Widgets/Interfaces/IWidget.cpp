@@ -399,6 +399,11 @@ void RetroFuturaGUI::IWidget::SetMotionsStopped(const bool stopped)
     _motions.Resume();
 }
 
+bool RetroFuturaGUI::IWidget::AreMotionsStopped() const
+{
+    return _motions.IsPaused();
+}
+
 const RetroFuturaGUI::Motions& RetroFuturaGUI::IWidget::GetMotions() const
 {
     return _motions;
@@ -690,9 +695,22 @@ void RetroFuturaGUI::IWidget::SetTooltipText(std::string_view text)
     _tooltip->GetText().SetString(text, false);
 }
 
+std::string_view RetroFuturaGUI::IWidget::GetTooltipText() const
+{
+    if(!_tooltip)
+        return {};
+
+    return _tooltip->GetText().GetString();
+}
+
 void RetroFuturaGUI::IWidget::ShowTooltip(const bool show)
 {
     _enableTooltip = show;
+}
+
+bool RetroFuturaGUI::IWidget::IsTooltipShown() const
+{
+    return _enableTooltip;
 }
 
 RetroFuturaGUI::Tooltip* RetroFuturaGUI::IWidget::GetTooltip() const

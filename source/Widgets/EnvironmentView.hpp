@@ -51,8 +51,14 @@ namespace RetroFuturaGUI
         /// @brief Shows the world in perspective, fieldOfView degrees from the bottom of the view to its top (60 by default)
         void SetPerspective(const f32 fieldOfView);
 
+        /// @brief Returns the perspective's field of view, degrees from the bottom of the view to its top. Kept while the view is orthographic
+        f32 GetFieldOfView() const;
+
         /// @brief Shows the world without perspective, height world units from the bottom of the view to its top
         void SetOrthographic(const f32 height);
+
+        /// @brief Returns how many world units the orthographic view shows from its bottom to its top. Kept while the view is in perspective
+        f32 GetOrthographicHeight() const;
 
         CameraMode GetCameraMode() const;
 

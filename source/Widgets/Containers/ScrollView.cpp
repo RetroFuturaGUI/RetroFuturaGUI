@@ -135,6 +135,11 @@ void RetroFuturaGUI::ScrollView::SetAlignmentDirection(const ScrollAxis directio
     layoutCells();
 }
 
+RetroFuturaGUI::ScrollView::ScrollAxis RetroFuturaGUI::ScrollView::GetAlignmentDirection() const
+{
+    return _alignmentDirection;
+}
+
 void RetroFuturaGUI::ScrollView::update()
 {
     bool isResized { false };
@@ -159,6 +164,11 @@ void RetroFuturaGUI::ScrollView::update()
 void RetroFuturaGUI::ScrollView::SetWheelScrollStep(const f32 step)
 {
     _wheelScrollStep = step;
+}
+
+f32 RetroFuturaGUI::ScrollView::GetWheelScrollStep() const
+{
+    return _wheelScrollStep;
 }
 
 void RetroFuturaGUI::ScrollView::scrollByWheel()
@@ -291,6 +301,11 @@ void RetroFuturaGUI::ScrollView::applyPosition(const glm::vec3& position)
 void RetroFuturaGUI::ScrollView::EnableScrolling(const ScrollEnable enableMask)
 {
     _enableMask = enableMask;
+}
+
+RetroFuturaGUI::ScrollView::ScrollEnable RetroFuturaGUI::ScrollView::GetEnabledScrolling() const
+{
+    return _enableMask;
 }
 
 f32 RetroFuturaGUI::ScrollView::GetScrollPosition(const ScrollAxis axis) const
@@ -602,10 +617,20 @@ void RetroFuturaGUI::ScrollView::EnableBackground(const bool enable)
     _showBackground = enable;
 }
 
+bool RetroFuturaGUI::ScrollView::IsBackgroundEnabled() const
+{
+    return _showBackground;
+}
+
 void RetroFuturaGUI::ScrollView::EnableBorder(const bool enable)
 {
     _showBorder = enable;
     layoutCells();
+}
+
+bool RetroFuturaGUI::ScrollView::IsBorderEnabled() const
+{
+    return _showBorder;
 }
 
 void RetroFuturaGUI::ScrollView::layoutCells()

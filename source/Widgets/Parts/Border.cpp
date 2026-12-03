@@ -111,10 +111,20 @@ void RetroFuturaGUI::Border::SetFillType(const FillType fillType)
     setShader();
 }
 
+RetroFuturaGUI::FillType RetroFuturaGUI::Border::GetFillType() const
+{
+    return _shader._FillType.GetShownOr(ShaderLayers::DefaultFillType);
+}
+
 void RetroFuturaGUI::Border::SetGradientOffset(const f32 gradientOffset)
 {
     _shader._GradientOffset.Set(gradientOffset);
     setShader();
+}
+
+f32 RetroFuturaGUI::Border::GetGradientOffset() const
+{
+    return _shader._GradientOffset.GetShownOr(ShaderLayers::DefaultGradientOffset);
 }
 
 void RetroFuturaGUI::Border::SetGradientAnimationSpeed(const f32 animationSpeed)
@@ -123,10 +133,20 @@ void RetroFuturaGUI::Border::SetGradientAnimationSpeed(const f32 animationSpeed)
     setShader();
 }
 
+f32 RetroFuturaGUI::Border::GetGradientAnimationSpeed() const
+{
+    return _shader._GradientAnimationSpeed.GetShownOr(ShaderLayers::DefaultGradientAnimationSpeed);
+}
+
 void RetroFuturaGUI::Border::SetGradientDegree(const f32 degree)
 {
     _shader._GradientDegree.Set(degree);
     setShader();
+}
+
+f32 RetroFuturaGUI::Border::GetGradientDegree() const
+{
+    return _shader._GradientDegree.GetShownOr(ShaderLayers::DefaultGradientDegree);
 }
 
 void RetroFuturaGUI::Border::SetGradientRotationSpeed(const f32 rotationSpeed)
@@ -135,10 +155,20 @@ void RetroFuturaGUI::Border::SetGradientRotationSpeed(const f32 rotationSpeed)
     setShader();
 }
 
+f32 RetroFuturaGUI::Border::GetGradientRotationSpeed() const
+{
+    return _shader._GradientRotationSpeed.GetShownOr(ShaderLayers::DefaultGradientRotationSpeed);
+}
+
 void RetroFuturaGUI::Border::SetWindowImageTextureID(const u32 textureID)
 {
     _shader._WindowImageTextureID.Set(textureID);
     setShader();
+}
+
+u32 RetroFuturaGUI::Border::GetWindowImageTextureID() const
+{
+    return _shader._WindowImageTextureID.GetShownOr(ShaderLayers::DefaultWindowImageTextureID);
 }
 
 void RetroFuturaGUI::Border::SetRasterPattern(const RasterPattern rasterPattern)
@@ -147,10 +177,20 @@ void RetroFuturaGUI::Border::SetRasterPattern(const RasterPattern rasterPattern)
     setShader();
 }
 
+RetroFuturaGUI::RasterPattern RetroFuturaGUI::Border::GetRasterPattern() const
+{
+    return _shader._RasterPattern.GetShownOr(ShaderLayers::DefaultRasterPattern);
+}
+
 void RetroFuturaGUI::Border::SetPrimaryRasterColor(const glm::vec4& color)
 {
     _shader._PrimaryRasterColor.Set(color);
     setShader();
+}
+
+const glm::vec4& RetroFuturaGUI::Border::GetPrimaryRasterColor() const
+{
+    return _shader._PrimaryRasterColor.GetShownOr(ShaderLayers::DefaultPrimaryRasterColor);
 }
 
 void RetroFuturaGUI::Border::SetSecondaryRasterColor(const glm::vec4& color)
@@ -159,10 +199,20 @@ void RetroFuturaGUI::Border::SetSecondaryRasterColor(const glm::vec4& color)
     setShader();
 }
 
+const glm::vec4& RetroFuturaGUI::Border::GetSecondaryRasterColor() const
+{
+    return _shader._SecondaryRasterColor.GetShownOr(ShaderLayers::DefaultSecondaryRasterColor);
+}
+
 void RetroFuturaGUI::Border::SetRasterSpacing(const f32 spacing)
 {
     _shader._RasterSpacing.Set(spacing);
     setShader();
+}
+
+f32 RetroFuturaGUI::Border::GetRasterSpacing() const
+{
+    return _shader._RasterSpacing.GetShownOr(ShaderLayers::DefaultRasterSpacing);
 }
 
 void RetroFuturaGUI::Border::SetRasterDegree(const f32 degree)
@@ -171,10 +221,20 @@ void RetroFuturaGUI::Border::SetRasterDegree(const f32 degree)
     setShader();
 }
 
+f32 RetroFuturaGUI::Border::GetRasterDegree() const
+{
+    return _shader._RasterDegree.GetShownOr(ShaderLayers::DefaultRasterDegree);
+}
+
 void RetroFuturaGUI::Border::SetPrimaryRasterWidthTransfer(std::span<const f32> widthTransfer)
 {
     _shader._PrimaryRasterWidthTransfer.Set(std::vector(widthTransfer.begin(), widthTransfer.end()));
     setShader();
+}
+
+std::span<const f32> RetroFuturaGUI::Border::GetPrimaryRasterWidthTransfer() const
+{
+    return _shader._PrimaryRasterWidthTransfer.GetShownOr(ShaderLayers::DefaultPrimaryRasterWidthTransfer);
 }
 
 void RetroFuturaGUI::Border::SetDotTransparencyTransfer(const f32 transparencyTransfer)
@@ -183,10 +243,20 @@ void RetroFuturaGUI::Border::SetDotTransparencyTransfer(const f32 transparencyTr
     setShader();
 }
 
+f32 RetroFuturaGUI::Border::GetDotTransparencyTransfer() const
+{
+    return _shader._DotTransparencyTransfer.GetShownOr(ShaderLayers::DefaultDotTransparencyTransfer);
+}
+
 void RetroFuturaGUI::Border::SetRasterAnimationSpeed(const f32 animationSpeed)
 {
     _shader._RasterAnimationSpeed.Set(animationSpeed);
     setShader();
+}
+
+f32 RetroFuturaGUI::Border::GetRasterAnimationSpeed() const
+{
+    return _shader._RasterAnimationSpeed.GetShownOr(ShaderLayers::DefaultRasterAnimationSpeed);
 }
 
 void RetroFuturaGUI::Border::SetRasterAnimationSpeed(const f32 animationSpeed, const ColorState state)
@@ -252,10 +322,23 @@ void RetroFuturaGUI::Border::SetImage(std::string_view imagePath)
     setShader();
 }
 
+u32 RetroFuturaGUI::Border::GetImageTextureID() const
+{
+    if(!_borderImage)
+        return 0;
+
+    return _borderImage->GetID();
+}
+
 void RetroFuturaGUI::Border::SetImageFit(const ImageFit fit)
 {
     _shader._ImageFit.Set(fit);
     setShader();
+}
+
+RetroFuturaGUI::ImageFit RetroFuturaGUI::Border::GetImageFit() const
+{
+    return _shader._ImageFit.GetShownOr(ShaderLayers::DefaultImageFit);
 }
 
 void RetroFuturaGUI::Border::loadImage(std::string_view imagePath)
@@ -312,6 +395,11 @@ void RetroFuturaGUI::Border::SetGaps(std::span<const BorderGap> gaps)
 {
     _shader._BorderGaps.Set(std::vector(gaps.begin(), gaps.end()));
     setShader();
+}
+
+const std::vector<RetroFuturaGUI::BorderGap>& RetroFuturaGUI::Border::GetGaps() const
+{
+    return _shader._BorderGaps.GetShownOr(ShaderLayers::DefaultBorderGaps);
 }
 
 f32 RetroFuturaGUI::Border::GetWidth() const
@@ -477,6 +565,11 @@ void RetroFuturaGUI::Border::SetGlassNoise(const GlassNoise& noise)
 {
     _shader._GlassNoise.Set(noise);
     setShader();
+}
+
+const RetroFuturaGUI::GlassNoise& RetroFuturaGUI::Border::GetGlassNoise() const
+{
+    return _shader._GlassNoise.GetShownOr(ShaderLayers::DefaultGlassNoise);
 }
 
 void RetroFuturaGUI::Border::setShader()

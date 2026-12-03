@@ -56,6 +56,8 @@ namespace RetroFuturaGUI
         using IRectangle::SetGradientRotationSpeed;
         using IRectangle::GetGradientOffset;
         using IRectangle::GetGradientDegree;
+        using IRectangle::GetGradientAnimationSpeed;
+        using IRectangle::GetGradientRotationSpeed;
         using IRectangle::SetWindowBackgroundImageTextureID;
         using IRectangle::SetGlassNoise;
         using IRectangle::SetRasterPattern;

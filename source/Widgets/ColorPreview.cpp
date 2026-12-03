@@ -91,10 +91,20 @@ void RetroFuturaGUI::ColorPreview::EnableDualPreview(const bool enable)
     alignColorPreview();
 }
 
+bool RetroFuturaGUI::ColorPreview::IsDualPreviewEnabled() const
+{
+    return _isDualPreviewEnabled;
+}
+
 void RetroFuturaGUI::ColorPreview::SetDualPreviewAlignment(const DualPreviewAlignment alignment)
 {
     _previewAlignment = alignment;
     alignColorPreview();
+}
+
+RetroFuturaGUI::ColorPreview::DualPreviewAlignment RetroFuturaGUI::ColorPreview::GetDualPreviewAlignment() const
+{
+    return _previewAlignment;
 }
 
 void RetroFuturaGUI::ColorPreview::alignColorPreview()

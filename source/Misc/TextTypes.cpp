@@ -72,6 +72,16 @@ void RetroFuturaGUI::TextTypes::SetDecimalPrecision(const i32 precision)
     refreshValueText();
 }
 
+u32 RetroFuturaGUI::TextTypes::GetNumericBase() const
+{
+    return _numericBase;
+}
+
+i32 RetroFuturaGUI::TextTypes::GetDecimalPrecision() const
+{
+    return _precision;
+}
+
 void RetroFuturaGUI::TextTypes::refreshValueText()
 {
     switch(_currentDataType)

@@ -36,17 +36,38 @@ namespace RetroFuturaGUI
         /// @brief Sets the height of the strip the fields sit in
         void SetStripHeight(const f32 height);
 
+        /// @brief Returns the height of the strip the fields sit in
+        f32 GetStripHeight() const;
+
         /// @brief Sets how narrow and how wide a field may get. Fields share the strip evenly within that range. Once they no
         ///        longer fit at the minimum width, the strip scrolls. By the wheel over it, by the arrows at its ends, and to
         ///        a field as it is selected or dragged past an end
         void SetFieldWidthRange(const f32 minimumWidth, const f32 maximumWidth);
 
+        /// @brief Returns how narrow a field may get
+        f32 GetMinimumFieldWidth() const;
+
+        /// @brief Returns how wide a field may get
+        f32 GetMaximumFieldWidth() const;
+
         /// @brief Sets the gap between fields, and above them
         void SetFieldSpacing(const f32 spacing);
+
+        /// @brief Returns the gap between fields, and above them
+        f32 GetFieldSpacing() const;
 
     //Titles
         /// @brief Sets the font of the titles. Without one they don't show
         void SetTitleFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight weight);
+
+        /// @brief Returns the font family of the titles, empty until set
+        const std::string& GetTitleFontFamily() const;
+
+        /// @brief Returns the font slant of the titles
+        PlatformBridge::Fonts::Slant GetTitleFontSlant() const;
+
+        /// @brief Returns the font weight of the titles
+        PlatformBridge::Fonts::Weight GetTitleFontWeight() const;
 
         /// @brief Returns the title font size in the given unit
         f32 GetTitleFontSize(const FontSizeUnit sizeUnit) const;
@@ -55,12 +76,22 @@ namespace RetroFuturaGUI
         ///        the others, so Selected is ignored
         void SetTitleColors(std::span<const glm::vec4> colors, const ColorState state);
 
+        /// @brief Returns a title's colors for Enabled, Disabled, Hover or Clicked. Selected shows the Enabled ones, as the selected field's
+        ///        title does
+        const std::vector<glm::vec4>& GetTitleColors(const ColorState state) const;
+
         /// @brief Sets the space between a field's left edge and its title
         void SetTitlePadding(const f32 padding);
+
+        /// @brief Returns the space between a field's left edge and its title
+        f32 GetTitlePadding() const;
 
     //Close buttons
         /// @brief Sets the width and height of the close buttons
         void SetCloseButtonSize(const f32 size);
+
+        /// @brief Returns the width and height of the close buttons
+        f32 GetCloseButtonSize() const;
 
         /// @brief Returns the close button every field draws. Its background, transparent until hovered by default, and its
         ///        cross. Each field's button shows that field's state. Its corners round with a quarter of SetCloseButtonSize

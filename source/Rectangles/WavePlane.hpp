@@ -20,11 +20,20 @@ namespace RetroFuturaGUI
         /// @brief Sets the thickness of the wave line, in pixels.
         void SetWaveThickness(const f32 thickness);
 
+        /// @brief Returns the thickness of the wave line, in pixels
+        f32 GetWaveThickness() const;
+
         /// @brief Sets the amplitude (peak-to-center height) of the wave, in pixels.
         void SetWaveHeight(const f32 height);
 
+        /// @brief Returns the amplitude (peak-to-center height) of the wave, in pixels
+        f32 GetWaveHeight() const;
+
         /// @brief Sets the horizontal distance between wave peaks, in pixels.
         void SetWaveLength(const f32 length);
+
+        /// @brief Returns the horizontal distance between wave peaks, in pixels
+        f32 GetWaveLength() const;
 
     private:
         f32

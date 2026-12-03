@@ -65,9 +65,19 @@ void RetroFuturaGUI::TableCheckBox::SetPadding(const f32 padding)
     _padding = 0.0f < padding ? padding : 0.0f;
 }
 
+f32 RetroFuturaGUI::TableCheckBox::GetPadding() const
+{
+    return _padding;
+}
+
 void RetroFuturaGUI::TableCheckBox::SetInnerPadding(const f32 padding)
 {
     _innerPadding = 0.0f < padding ? padding : 0.0f;
+}
+
+f32 RetroFuturaGUI::TableCheckBox::GetInnerPadding() const
+{
+    return _innerPadding;
 }
 
 void RetroFuturaGUI::TableCheckBox::SetValue(const bool value)

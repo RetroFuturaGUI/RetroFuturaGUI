@@ -263,6 +263,11 @@ void RetroFuturaGUI::Lasagna::ShowDebugLines(const bool show)
     _drawDebugLines = show;
 }
 
+bool RetroFuturaGUI::Lasagna::AreDebugLinesShown() const
+{
+    return _drawDebugLines;
+}
+
 void RetroFuturaGUI::Lasagna::applySize(const glm::vec3& size)
 {
     _size = size;

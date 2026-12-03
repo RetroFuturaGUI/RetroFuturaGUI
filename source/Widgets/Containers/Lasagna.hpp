@@ -159,6 +159,9 @@ namespace RetroFuturaGUI
         /// @brief Sets whether the cell debug borders
         void ShowDebugLines(const bool show);
 
+        /// @brief Returns whether the cell debug borders are drawn
+        bool AreDebugLinesShown() const;
+
         /// @brief Replaces the rows, columns and layers, and lays every widget out again in the cell and span it had. Tracks may be
         ///        added or taken away. A widget whose cell or span reaches past the new last track is removed, and destroyed at
         ///        the start of the next Interact, as by RemoveWidget. An invalid definition (AxisDefinition::IsValid) changes nothing

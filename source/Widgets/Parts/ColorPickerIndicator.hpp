@@ -30,6 +30,9 @@ namespace RetroFuturaGUI
         /// @brief Shows the picked color in the dot, opaque so the field doesn't show through it
         void SetColor(const glm::vec4& color);
 
+        /// @brief Returns the color shown in the dot, opaque
+        glm::vec4 GetColor() const;
+
         /// @brief Sizes the dot and its border, fully round
         void SetDiameter(const f32 diameter);
 

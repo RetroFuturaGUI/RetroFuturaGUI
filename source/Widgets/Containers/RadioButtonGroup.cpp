@@ -267,10 +267,25 @@ void RetroFuturaGUI::RadioButtonGroup::SetAxisDefinitions(std::span<const f32> r
     updateGridLayout();
 }
 
+const std::vector<f32>& RetroFuturaGUI::RadioButtonGroup::GetRowDefinitions() const
+{
+    return _rowDefinitions;
+}
+
+const std::vector<f32>& RetroFuturaGUI::RadioButtonGroup::GetColumnDefinitions() const
+{
+    return _columnDefinitions;
+}
+
 void RetroFuturaGUI::RadioButtonGroup::SetGridContentAlignment(const TextAlignment alignment)
 {
     _gridContentAlignment = alignment;
     updateGridLayout();
+}
+
+RetroFuturaGUI::TextAlignment RetroFuturaGUI::RadioButtonGroup::GetGridContentAlignment() const
+{
+    return _gridContentAlignment;
 }
 
 void RetroFuturaGUI::RadioButtonGroup::updateGridLayout()
@@ -336,10 +351,20 @@ void RetroFuturaGUI::RadioButtonGroup::SetGridContentPadding(const f32 pixels)
     updateGridLayout();
 }
 
+f32 RetroFuturaGUI::RadioButtonGroup::GetGridContentPadding() const
+{
+    return _borderPadding;
+}
+
 void RetroFuturaGUI::RadioButtonGroup::SetLabelLeftPadding(const f32 pixels)
 {
     _textLeftPadding = pixels;
     updateLabelLayout();
+}
+
+f32 RetroFuturaGUI::RadioButtonGroup::GetLabelLeftPadding() const
+{
+    return _textLeftPadding;
 }
 
 RetroFuturaGUI::Background& RetroFuturaGUI::RadioButtonGroup::GetBackground()

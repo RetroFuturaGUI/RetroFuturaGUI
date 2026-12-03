@@ -13,6 +13,14 @@ void RetroFuturaGUI::ITypedText::SetNumericBase(const u32 base, const bool emitS
     reportValueFit(); //typed text that read as a number in one base may not in another
 }
 
+u32 RetroFuturaGUI::ITypedText::GetNumericBase() const
+{
+    if(!_valueStore)
+        return TextTypes::DefaultNumericBase;
+
+    return _valueStore->GetNumericBase();
+}
+
 void RetroFuturaGUI::ITypedText::SetDecimalPrecision(const i32 precision, const bool emitSignal)
 {
     ensureValueStore();
@@ -22,6 +30,14 @@ void RetroFuturaGUI::ITypedText::SetDecimalPrecision(const i32 precision, const 
 
     if(dataType == TextTypes::DataTypeID::Float32 || dataType == TextTypes::DataTypeID::Float64) //only floats have decimals
         renderValueText(_valueStore->GetValueText(), emitSignal);
+}
+
+i32 RetroFuturaGUI::ITypedText::GetDecimalPrecision() const
+{
+    if(!_valueStore)
+        return TextTypes::DefaultDecimalPrecision;
+
+    return _valueStore->GetDecimalPrecision();
 }
 
 void RetroFuturaGUI::ITypedText::ChangeType(const TextTypes::DataTypeID id, const bool emitSignal)
@@ -149,6 +165,16 @@ void RetroFuturaGUI::ITypedText::ClearMaxValue()
 {
     _maxValue.reset();
     reportValueFit();
+}
+
+bool RetroFuturaGUI::ITypedText::HasMinValue() const
+{
+    return _minValue != nullptr;
+}
+
+bool RetroFuturaGUI::ITypedText::HasMaxValue() const
+{
+    return _maxValue != nullptr;
 }
 
 void RetroFuturaGUI::ITypedText::StepValue(const bool increase, const bool emitSignal)

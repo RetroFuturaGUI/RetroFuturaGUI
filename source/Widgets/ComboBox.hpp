@@ -29,6 +29,9 @@ namespace RetroFuturaGUI
         /// @brief Replaces every item with the given ones, each enabled, and selects the first. emitSignal fires OnIndexChanged
         void SetItems(std::span<const std::string_view> items, const bool emitSignal);
 
+        /// @brief Returns the item's text at index, empty past the last item
+        std::string_view GetItem(const uSize index) const;
+
         /// @brief Changes an item's text in place, keeping its index, state and the selection
         void SetItemText(const uSize index, std::string_view text);
 
@@ -42,6 +45,9 @@ namespace RetroFuturaGUI
         /// @brief Shows a caption in the closed box instead of the selected item, so the box reads like a menu's title: "File".
         ///        Picking an item still selects it and fires OnItemClicked, which a menu acts on. Empty shows the selection again.
         void SetCaption(std::string_view caption);
+
+        /// @brief Returns the caption shown in the closed box, empty while it shows the selected item
+        std::string_view GetCaption() const;
 
         /// @brief Enables or disables an item. A disabled one is drawn in the disabled item color and can't be picked.
         void SetItemEnabled(const uSize index, const bool enable);

@@ -148,10 +148,20 @@ void RetroFuturaGUI::EnvironmentView::SetPerspective(const f32 fieldOfView)
     _fieldOfView = std::clamp(fieldOfView, 1.0f, 179.0f);
 }
 
+f32 RetroFuturaGUI::EnvironmentView::GetFieldOfView() const
+{
+    return _fieldOfView;
+}
+
 void RetroFuturaGUI::EnvironmentView::SetOrthographic(const f32 height)
 {
     _cameraMode = CameraMode::Orthographic;
     _orthographicHeight = 0.0f < height ? height : _orthographicHeight;
+}
+
+f32 RetroFuturaGUI::EnvironmentView::GetOrthographicHeight() const
+{
+    return _orthographicHeight;
 }
 
 RetroFuturaGUI::CameraMode RetroFuturaGUI::EnvironmentView::GetCameraMode() const

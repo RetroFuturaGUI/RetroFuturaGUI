@@ -52,6 +52,17 @@ void RetroFuturaGUI::LineDiagram::SetLabel(const uSize index, std::string_view l
     fitClipBox(*_labels[index]);
 }
 
+std::string_view RetroFuturaGUI::LineDiagram::GetLabel(const uSize index) const
+{
+    if(index >= _labels.size())
+        return {};
+
+    if(!_labels[index])
+        return {};
+
+    return _labels[index]->GetTextUTF8();
+}
+
 void RetroFuturaGUI::LineDiagram::SetLineColor(const uSize lineIndex, const glm::vec4 color)
 {
     growLinesTo(lineIndex + 1);
@@ -66,10 +77,26 @@ void RetroFuturaGUI::LineDiagram::SetLineColor(const uSize lineIndex, const glm:
     _lines[lineIndex]->SetColor(color);
 }
 
+glm::vec4 RetroFuturaGUI::LineDiagram::GetLineColor(const uSize lineIndex) const
+{
+    if(lineIndex >= _lines.size())
+        return glm::vec4(0.0f);
+
+    if(!_lines[lineIndex])
+        return glm::vec4(0.0f);
+
+    return _lines[lineIndex]->GetColor();
+}
+
 void RetroFuturaGUI::LineDiagram::SetLineThickness(const f32 thickness)
 {
     _lineThickness = thickness;
     alignElementsToTrack();
+}
+
+f32 RetroFuturaGUI::LineDiagram::GetLineThickness() const
+{
+    return _lineThickness;
 }
 
 void RetroFuturaGUI::LineDiagram::SetLabelFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight)
@@ -85,6 +112,21 @@ void RetroFuturaGUI::LineDiagram::SetLabelFontFamily(std::string_view fontFamily
     applyLabelFont(&_hoverText.GetText().GetElement());
 }
 
+const std::string& RetroFuturaGUI::LineDiagram::GetLabelFontFamily() const
+{
+    return _labelFontFamily;
+}
+
+PlatformBridge::Fonts::Slant RetroFuturaGUI::LineDiagram::GetLabelFontSlant() const
+{
+    return _labelFontSlant;
+}
+
+PlatformBridge::Fonts::Weight RetroFuturaGUI::LineDiagram::GetLabelFontWeight() const
+{
+    return _labelFontWeight;
+}
+
 f32 RetroFuturaGUI::LineDiagram::GetLabelFontSize(const FontSizeUnit sizeUnit) const
 {
     return FontManager::FromPixels(_labelFontSize, sizeUnit);
@@ -95,14 +137,29 @@ void RetroFuturaGUI::LineDiagram::ShowLineLabels(const bool show)
     _showLineLabels = show;
 }
 
+bool RetroFuturaGUI::LineDiagram::AreLineLabelsShown() const
+{
+    return _showLineLabels;
+}
+
 void RetroFuturaGUI::LineDiagram::EnableHoverLineLabel(const bool enable)
 {
     _showHoverLineLabel = enable;
 }
 
+bool RetroFuturaGUI::LineDiagram::IsHoverLineLabelEnabled() const
+{
+    return _showHoverLineLabel;
+}
+
 void RetroFuturaGUI::LineDiagram::EnableHoverValue(const bool enable)
 {
     _showHoverValue = enable;
+}
+
+bool RetroFuturaGUI::LineDiagram::IsHoverValueEnabled() const
+{
+    return _showHoverValue;
 }
 
 RetroFuturaGUI::HoverText& RetroFuturaGUI::LineDiagram::GetHoverText()
@@ -595,6 +652,11 @@ const RetroFuturaGUI::Glow& RetroFuturaGUI::LineDiagram::GetLineGlow() const
 void RetroFuturaGUI::LineDiagram::EnableGlowLineColor(const bool enable)
 {
     _isGlowLineColorEnabled = enable;
+}
+
+bool RetroFuturaGUI::LineDiagram::IsGlowLineColorEnabled() const
+{
+    return _isGlowLineColorEnabled;
 }
 
 void RetroFuturaGUI::LineDiagram::followGlowFlavors()

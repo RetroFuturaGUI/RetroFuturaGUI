@@ -20,6 +20,9 @@ namespace RetroFuturaGUI
         void Draw() override;
         void SetBarInterstice(const f32 interstice);
 
+        /// @brief Returns the gap between neighboring bars, in pixels
+        f32 GetBarInterstice() const;
+
         template<NumericValueType T> bool SetData(std::span<const T> data, const bool emitSignal)
         {
             return IRangedMultiValue::SetData<T>(0, data, emitSignal);

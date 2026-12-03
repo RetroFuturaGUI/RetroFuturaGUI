@@ -15,6 +15,11 @@ void RetroFuturaGUI::SelectedArea::SetColors(std::span<const glm::vec4> colors)
     applyStyle();
 }
 
+const std::vector<glm::vec4>& RetroFuturaGUI::SelectedArea::GetColors() const
+{
+    return _colors.GetOwn(ColorState::Enabled);
+}
+
 void RetroFuturaGUI::SelectedArea::SetBuiltInColors(const StyleKey&, std::span<const glm::vec4> colors)
 {
     _colors.SetBuiltIn(colors, ColorState::Enabled);
@@ -27,10 +32,20 @@ void RetroFuturaGUI::SelectedArea::SetFillType(const FillType fillType)
     applyStyle();
 }
 
+RetroFuturaGUI::FillType RetroFuturaGUI::SelectedArea::GetFillType() const
+{
+    return _fillTypeLayer.GetShownOr(ShaderLayers::DefaultFillType);
+}
+
 void RetroFuturaGUI::SelectedArea::SetGradientAnimationSpeed(const f32 speed)
 {
     _gradientAnimationSpeedLayer.Set(speed);
     applyStyle();
+}
+
+f32 RetroFuturaGUI::SelectedArea::GetGradientAnimationSpeed() const
+{
+    return _gradientAnimationSpeedLayer.GetShownOr(ShaderLayers::DefaultGradientAnimationSpeed);
 }
 
 void RetroFuturaGUI::SelectedArea::SetGradientOffset(const f32 gradientOffset)
@@ -39,10 +54,20 @@ void RetroFuturaGUI::SelectedArea::SetGradientOffset(const f32 gradientOffset)
     applyStyle();
 }
 
+f32 RetroFuturaGUI::SelectedArea::GetGradientOffset() const
+{
+    return _gradientOffsetLayer.GetShownOr(ShaderLayers::DefaultGradientOffset);
+}
+
 void RetroFuturaGUI::SelectedArea::SetGradientDegree(const f32 degree)
 {
     _gradientDegreeLayer.Set(degree);
     applyStyle();
+}
+
+f32 RetroFuturaGUI::SelectedArea::GetGradientDegree() const
+{
+    return _gradientDegreeLayer.GetShownOr(ShaderLayers::DefaultGradientDegree);
 }
 
 void RetroFuturaGUI::SelectedArea::SetGradientRotationSpeed(const f32 rotationSpeed)
@@ -51,10 +76,20 @@ void RetroFuturaGUI::SelectedArea::SetGradientRotationSpeed(const f32 rotationSp
     applyStyle();
 }
 
+f32 RetroFuturaGUI::SelectedArea::GetGradientRotationSpeed() const
+{
+    return _gradientRotationSpeedLayer.GetShownOr(ShaderLayers::DefaultGradientRotationSpeed);
+}
+
 void RetroFuturaGUI::SelectedArea::SetCornerRadii(const glm::vec4& radii)
 {
     _cornerRadiiLayer.Set(radii);
     applyStyle();
+}
+
+glm::vec4 RetroFuturaGUI::SelectedArea::GetCornerRadii() const
+{
+    return _cornerRadiiLayer.GetShownOr(glm::vec4(0.0f));
 }
 
 void RetroFuturaGUI::SelectedArea::Draw(std::span<const LineArea> areas)

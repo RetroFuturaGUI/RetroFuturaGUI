@@ -76,11 +76,20 @@ namespace RetroFuturaGUI
         /// @brief Sets the window's width and height.
         void SetWindowSize(i32 width, i32 height);
 
+        /// @brief Returns the window's width and height. While in a tab, the ones it takes again once out of it
+        glm::ivec2 GetWindowSize() const;
+
         /// @brief Sets the window's width.
         void SetWidth(i32 width);
 
+        /// @brief Returns the window's width. While in a tab, the one it takes again once out of it
+        i32 GetWidth() const;
+
         /// @brief Sets the window's height.
         void SetHeight(i32 height);
+
+        /// @brief Returns the window's height. While in a tab, the one it takes again once out of it
+        i32 GetHeight() const;
 
         /// @brief Sets the window's native title, the one the taskbar and the window switcher show. A title drawn inside the window belongs to whichever scene draws it.
         /// @bechaml name Title
@@ -177,6 +186,9 @@ namespace RetroFuturaGUI
         /// @bechaml internal
         void SetLasagna(Lasagna* lasagna);
 
+        /// @brief Returns the Lasagna laying out the window's content, nullptr for none
+        Lasagna* GetLasagna() const;
+
         /// @brief Adds a scene to the window's draw order, after the ones already added. Docked scenes reserve space in this order, so the first one to claim an edge also owns the corner where two claims meet.
         void AddScene(Scene* scene);
 
@@ -257,8 +269,14 @@ namespace RetroFuturaGUI
         ///        edge it is, all keep the largest padding among them, so it doesn't matter which window was docked onto which.
         void SetDockingPadding(const f32 padding);
 
+        /// @brief Returns the gap this window asks to keep to the windows it is docked with
+        f32 GetDockingPadding() const;
+
         /// @brief Sets, for every window, whether the corners where docked windows meet are squared.
         static void EnableSquaredCornersWhenDocked(const bool enable);
+
+        /// @brief Returns whether the corners where docked windows meet are squared, for every window
+        static bool AreCornersSquaredWhenDocked();
 
         /// @brief Sets the gap between the window's frame and its scenes in pixels
         void SetBorderGap(const f32 gap);
@@ -326,6 +344,9 @@ namespace RetroFuturaGUI
     //Layout file
         /// @brief Sets the file the windows' layout is kept in
         static void SetLayoutFile(std::string_view path);
+
+        /// @brief Returns the file the windows' layout is kept in
+        static const std::string& GetLayoutFile();
 
         /// @brief Writes the layout file 
         static void SaveLayout();

@@ -38,14 +38,32 @@ namespace RetroFuturaGUI
         /// @brief Sets the label of the line drawn for set index - shown at the start of the line (ShowLineLabels) and next to the pointer while it is hovered (EnableHoverLineLabel).
         void SetLabel(const uSize index, std::string_view labelText);
 
+        /// @brief Returns the label of the line drawn for set index, empty for a line that doesn't exist yet
+        std::string_view GetLabel(const uSize index) const;
+
         /// @brief Sets the color of the line drawn for set lineIndex, and of its label. It may be set before the set is bound.
         void SetLineColor(const uSize lineIndex, const glm::vec4 color);
+
+        /// @brief Returns the color of the line drawn for set lineIndex, transparent for a line that doesn't exist yet
+        glm::vec4 GetLineColor(const uSize lineIndex) const;
 
         /// @brief Sets the width of every line, in pixels. The line under the cursor is drawn _hoverThicknessIncrease wider.
         void SetLineThickness(const f32 thickness);
 
+        /// @brief Returns the width of every line, in pixels
+        f32 GetLineThickness() const;
+
         /// @brief Sets the font of the line labels and of the text next to the pointer. Text draws nothing until it has a font.
         void SetLabelFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight);
+
+        /// @brief Returns the label font family, empty until set
+        const std::string& GetLabelFontFamily() const;
+
+        /// @brief Returns the label font slant
+        PlatformBridge::Fonts::Slant GetLabelFontSlant() const;
+
+        /// @brief Returns the label font weight
+        PlatformBridge::Fonts::Weight GetLabelFontWeight() const;
 
         /// @brief Returns the label font size in the given unit.
         f32 GetLabelFontSize(const FontSizeUnit sizeUnit) const;
@@ -53,11 +71,20 @@ namespace RetroFuturaGUI
         /// @brief Shows every line's label at the start of the line. Labels of lines that start close together overlap.
         void ShowLineLabels(const bool show);
 
+        /// @brief Returns whether every line's label shows at the start of the line
+        bool AreLineLabelsShown() const;
+
         /// @brief Shows the hovered line's label next to the pointer.
         void EnableHoverLineLabel(const bool enable);
 
+        /// @brief Returns whether the hovered line's label shows next to the pointer
+        bool IsHoverLineLabelEnabled() const;
+
         /// @brief Shows the value at the pointer next to it - "Label: value" together with EnableHoverLineLabel. Hexadecimal while ShowHexNumbers is on.
         void EnableHoverValue(const bool enable);
+
+        /// @brief Returns whether the value at the pointer shows next to it
+        bool IsHoverValueEnabled() const;
 
         /// @brief Returns the glow around the lines, drawn under them and hidden until GetLineGlow().Show(true): full at a line's
         ///        edge and fading out over its width. Each line's glow has its line's color unless EnableGlowLineColor(false) gives
@@ -69,6 +96,9 @@ namespace RetroFuturaGUI
 
         /// @brief Has each line's glow take its line's color (the default), or, with false, the glow's own colors
         void EnableGlowLineColor(const bool enable);
+
+        /// @brief Returns whether each line's glow takes its line's color rather than the glow's own
+        bool IsGlowLineColorEnabled() const;
 
         /// @brief Returns the line and the data point under the pointer, the point nearest it along the line
         /// @return false when the pointer is on no line, leaving both as they were

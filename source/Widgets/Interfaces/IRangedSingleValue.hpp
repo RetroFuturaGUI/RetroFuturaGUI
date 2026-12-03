@@ -71,31 +71,7 @@ namespace RetroFuturaGUI
         /// @brief Returns the value converted to T. Saturates where T can't hold it (a negative value as unsigned gives 0) instead of the undefined behavior of a plain cast.
         template <NumericValueType T> const T GetValue() const
         {
-            switch(_valueType)
-            {
-                case PrimitiveTypeID::Int8:
-                    return saturatingCast<T>(_value.Int8);
-                case PrimitiveTypeID::Int16:
-                    return saturatingCast<T>(_value.Int16);
-                case PrimitiveTypeID::Int32:
-                    return saturatingCast<T>(_value.Int32);
-                case PrimitiveTypeID::Int64:
-                    return saturatingCast<T>(_value.Int64);
-                case PrimitiveTypeID::UInt8:
-                    return saturatingCast<T>(_value.UInt8);
-                case PrimitiveTypeID::UInt16:
-                    return saturatingCast<T>(_value.UInt16);
-                case PrimitiveTypeID::UInt32:
-                    return saturatingCast<T>(_value.UInt32);
-                case PrimitiveTypeID::UInt64:
-                    return saturatingCast<T>(_value.UInt64);
-                case PrimitiveTypeID::Float32:
-                    return saturatingCast<T>(_value.Float32);
-                case PrimitiveTypeID::Float64:
-                    return saturatingCast<T>(_value.Float64);
-                default: // Bool
-                    return saturatingCast<T>(_value.Bool);
-            }
+            return readAs<T>(_value);
         }
 
         /// @brief Sets the amount StepValue moves the value by - zero or positive, in the T the range was set with (see SetValue).
@@ -125,6 +101,12 @@ namespace RetroFuturaGUI
                 _stepSize.Float64 = value;
             else
                 _stepSize.Bool = value;
+        }
+
+        /// @brief Returns the amount StepValue moves the value by, converted to T. Saturates where T can't hold it, as GetValue does
+        template <NumericValueType T> const T GetStepSize() const
+        {
+            return readAs<T>(_stepSize);
         }
 
         

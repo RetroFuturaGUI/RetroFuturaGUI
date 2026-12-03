@@ -105,6 +105,11 @@ void RetroFuturaGUI::Table::SetCheckBoxPadding(const f32 padding)
     _sharedCheckBox->SetPadding(padding); //each box is fitted to its cell right before it draws, so the new padding applies from the next frame
 }
 
+f32 RetroFuturaGUI::Table::GetCheckBoxPadding() const
+{
+    return _checkBoxPadding;
+}
+
 void RetroFuturaGUI::Table::SetCheckBoxInnerPadding(const f32 padding)
 {
     _checkBoxInnerPadding = padding;
@@ -113,6 +118,11 @@ void RetroFuturaGUI::Table::SetCheckBoxInnerPadding(const f32 padding)
         return;
 
     _sharedCheckBox->SetInnerPadding(padding);
+}
+
+f32 RetroFuturaGUI::Table::GetCheckBoxInnerPadding() const
+{
+    return _checkBoxInnerPadding;
 }
 
 void RetroFuturaGUI::Table::Draw()
@@ -469,6 +479,11 @@ void RetroFuturaGUI::Table::SetWheelScrollStep(const f32 step)
     _wheelScrollStep = step;
 }
 
+f32 RetroFuturaGUI::Table::GetWheelScrollStep() const
+{
+    return _wheelScrollStep;
+}
+
 void RetroFuturaGUI::Table::scrollByWheel(const PointerState& pointer, const MouseState& mouse)
 {
     if(!_isEnabledFlag)
@@ -780,10 +795,20 @@ void RetroFuturaGUI::Table::ShowHorizontalHeader(const bool show)
     layoutCells(); // the band changes the viewport, so everything downstream has to be re-resolved
 }
 
+bool RetroFuturaGUI::Table::IsHorizontalHeaderShown() const
+{
+    return _displayHorizontalHeader;
+}
+
 void RetroFuturaGUI::Table::ShowVerticalHeader(const bool show)
 {
     _displayVerticalHeader = show;
     layoutCells();
+}
+
+bool RetroFuturaGUI::Table::IsVerticalHeaderShown() const
+{
+    return _displayVerticalHeader;
 }
 
 void RetroFuturaGUI::Table::SetHorizontalHeaderPosition(const HeaderPosition position)
@@ -801,6 +826,11 @@ void RetroFuturaGUI::Table::SetHorizontalHeaderPosition(const HeaderPosition pos
     layoutCells();
 }
 
+RetroFuturaGUI::Table::HeaderPosition RetroFuturaGUI::Table::GetHorizontalHeaderPosition() const
+{
+    return _horizontalHeaderPosition;
+}
+
 void RetroFuturaGUI::Table::SetVerticalHeaderPosition(const HeaderPosition position)
 {
     if(position == HeaderPosition::Top || position == HeaderPosition::Bottom)
@@ -814,6 +844,11 @@ void RetroFuturaGUI::Table::SetVerticalHeaderPosition(const HeaderPosition posit
 
     _verticalHeaderPosition = position;
     layoutCells();
+}
+
+RetroFuturaGUI::Table::HeaderPosition RetroFuturaGUI::Table::GetVerticalHeaderPosition() const
+{
+    return _verticalHeaderPosition;
 }
 
 void RetroFuturaGUI::Table::SetHorizontalHeaderTexts(const std::vector<std::string>& texts)
@@ -833,6 +868,22 @@ void RetroFuturaGUI::Table::SetHorizontalHeaderText(std::string_view text, const
     static_cast<TableText*>(cell._TableWidget.get())->SetText(text);
 }
 
+std::string_view RetroFuturaGUI::Table::GetHorizontalHeaderText(const uSize columnIndex) const
+{
+    if(columnIndex >= _horizontalHeaderCells.size())
+        return {};
+
+    const TableCell& cell { _horizontalHeaderCells[columnIndex] };
+
+    if(!cell._TableWidget)
+        return {};
+
+    if(ITableWidget::TableWidgetTypeID::TableText != cell._TableWidgetTypeID)
+        return {};
+
+    return static_cast<const TableText*>(cell._TableWidget.get())->GetText();
+}
+
 void RetroFuturaGUI::Table::SetVerticalHeaderTexts(const std::vector<std::string>& texts)
 {
     for(uSize row = 0; row < texts.size(); ++row)
@@ -850,16 +901,42 @@ void RetroFuturaGUI::Table::SetVerticalHeaderText(std::string_view text, const u
     static_cast<TableText*>(cell._TableWidget.get())->SetText(text);
 }
 
+std::string_view RetroFuturaGUI::Table::GetVerticalHeaderText(const uSize rowIndex) const
+{
+    if(rowIndex >= _verticalHeaderCells.size())
+        return {};
+
+    const TableCell& cell { _verticalHeaderCells[rowIndex] };
+
+    if(!cell._TableWidget)
+        return {};
+
+    if(ITableWidget::TableWidgetTypeID::TableText != cell._TableWidgetTypeID)
+        return {};
+
+    return static_cast<const TableText*>(cell._TableWidget.get())->GetText();
+}
+
 void RetroFuturaGUI::Table::SetHorizontalHeaderSize(const f32 size)
 {
     _horizontalHeaderHeight = 0.0f < size ? size : 0.0f;
     layoutCells();
 }
 
+f32 RetroFuturaGUI::Table::GetHorizontalHeaderSize() const
+{
+    return _horizontalHeaderHeight;
+}
+
 void RetroFuturaGUI::Table::SetVerticalHeaderSize(const f32 size)
 {
     _verticalHeaderWidth = 0.0f < size ? size : 0.0f;
     layoutCells();
+}
+
+f32 RetroFuturaGUI::Table::GetVerticalHeaderSize() const
+{
+    return _verticalHeaderWidth;
 }
 
 void RetroFuturaGUI::Table::SetTrackReadOnly(const uSize trackIndex, const bool readOnly)
@@ -1002,10 +1079,20 @@ void RetroFuturaGUI::Table::SetTableOrientation(const TableOrientation orientati
     resetSelection(); //selected rows become columns, or the other way round
 }
 
+RetroFuturaGUI::Table::TableOrientation RetroFuturaGUI::Table::GetTableOrientation() const
+{
+    return _tableOrientation;
+}
+
 void RetroFuturaGUI::Table::SetTrackAlternatingColorCount(const uSize variantCount)
 {
     _trackStyles.resize(std::max<uSize>(variantCount, 1)); //at least one, so every track has a look
     followTrackFlavors();
+}
+
+uSize RetroFuturaGUI::Table::GetTrackAlternatingColorCount() const
+{
+    return _trackStyles.size();
 }
 
 void RetroFuturaGUI::Table::followTrackFlavors()
@@ -1017,6 +1104,11 @@ void RetroFuturaGUI::Table::followTrackFlavors()
 void RetroFuturaGUI::Table::SetRowWidgetTypes(const std::vector<ITableWidget::TableWidgetTypeID>& rowWidgetTypes)
 {
     _rowWidgetTypes = rowWidgetTypes;
+}
+
+const std::vector<RetroFuturaGUI::ITableWidget::TableWidgetTypeID>& RetroFuturaGUI::Table::GetRowWidgetTypes() const
+{
+    return _rowWidgetTypes;
 }
 
 RetroFuturaGUI::TableText* RetroFuturaGUI::Table::getActiveTableText() const
@@ -1827,6 +1919,19 @@ void  RetroFuturaGUI::Table::SetTableWidget(const glm::vec4 color, const TrackIn
     _onColorChange.Emit();
 }
 
+glm::vec4 RetroFuturaGUI::Table::GetColor(const TrackIndex& index) const
+{
+    const BodyCell* cell { cellAt(index._Row, index._Column) };
+
+    if(!cell)
+        return glm::vec4(0.0f);
+
+    if(cell->_Type != ITableWidget::TableWidgetTypeID::TableColor)
+        return glm::vec4(0.0f);
+
+    return cell->_Color;
+}
+
 void RetroFuturaGUI::Table::SetValue(const ITexture* texture, const TrackIndex& index)
 {
     BodyCell* cell { cellOfType(index, ITableWidget::TableWidgetTypeID::TableImage) }; //a cell of another type turns into an image
@@ -1845,6 +1950,11 @@ void RetroFuturaGUI::Table::SetImagePadding(const f32 padding)
         return;
 
     _sharedImage->SetPadding(padding);
+}
+
+f32 RetroFuturaGUI::Table::GetImagePadding() const
+{
+    return _imagePadding;
 }
 
 void RetroFuturaGUI::Table::GetDisplayedRows(uSize& firstOut, uSize& endOut) const
@@ -1929,6 +2039,16 @@ void RetroFuturaGUI::Table::SetDropTargetRow(const uSize row)
     _hasDropTargetRow = true;
 }
 
+bool RetroFuturaGUI::Table::HasDropTargetRow() const
+{
+    return _hasDropTargetRow;
+}
+
+uSize RetroFuturaGUI::Table::GetDropTargetRow() const
+{
+    return _dropTargetRow;
+}
+
 void RetroFuturaGUI::Table::ClearDropTargetRow()
 {
     _hasDropTargetRow = false;
@@ -1980,6 +2100,16 @@ void RetroFuturaGUI::Table::SetSlowDoubleClickTime(const std::chrono::millisecon
 {
     _slowDoubleClickEarliest = earliest;
     _slowDoubleClickLatest = latest < earliest ? earliest : latest;
+}
+
+std::chrono::milliseconds RetroFuturaGUI::Table::GetSlowDoubleClickEarliestTime() const
+{
+    return _slowDoubleClickEarliest;
+}
+
+std::chrono::milliseconds RetroFuturaGUI::Table::GetSlowDoubleClickLatestTime() const
+{
+    return _slowDoubleClickLatest;
 }
 
 uSize RetroFuturaGUI::Table::getSelectableRowCount() const

@@ -144,10 +144,22 @@ namespace RetroFuturaGUI
         /// @brief Sets the gap/padding between a cell's edge and the checkbox drawn in it, in pixels. The box stays the largest centered square that fits.
         void SetCheckBoxPadding(const f32 padding);
 
+        /// @brief Returns the gap/padding between a cell's edge and the checkbox drawn in it, in pixels
+        f32 GetCheckBoxPadding() const;
+
         /// @brief Sets the gap/padding between a checkbox's border and its checkmark in pixels.
         void SetCheckBoxInnerPadding(const f32 padding);
+
+        /// @brief Returns the gap/padding between a checkbox's border and its checkmark in pixels
+        f32 GetCheckBoxInnerPadding() const;
         void SetTableOrientation(const TableOrientation orientation);
+
+        /// @brief Returns whether a row or a column is what gets selected, picked and dropped on
+        TableOrientation GetTableOrientation() const;
         void SetTrackAlternatingColorCount(const uSize variantCount);
+
+        /// @brief Returns how many track looks alternate, at least 1
+        uSize GetTrackAlternatingColorCount() const;
 
         struct TableCell
         {
@@ -212,12 +224,18 @@ namespace RetroFuturaGUI
         /// @brief Sets the TableWidget contents in color.
         void SetTableWidget(const glm::vec4 color, const TrackIndex& index, const bool emitSignal);
 
+        /// @brief Returns the color of a color cell, transparent for a cell holding something else
+        glm::vec4 GetColor(const TrackIndex& index) const;
+
         /// @brief Makes the cell an image cell showing the texture, fitted inside it; nullptr shows nothing. The table doesn't
         ///        own the texture, which has to outlive the cell's value: set another before destroying it.
         void SetValue(const ITexture* texture, const TrackIndex& index);
 
         /// @brief The empty space between an image cell's picture and the cell's edges.
         void SetImagePadding(const f32 padding);
+
+        /// @brief Returns the empty space between an image cell's picture and the cell's edges
+        f32 GetImagePadding() const;
 
         /// @brief The rows in view, from first up to end, which a caller filling image cells lazily fills first.
         void GetDisplayedRows(uSize& firstOut, uSize& endOut) const;
@@ -281,6 +299,9 @@ namespace RetroFuturaGUI
         /// @brief Sets how far one line of the mouse wheel scrolls, in pixels (20 by default)
         void SetWheelScrollStep(const f32 step);
 
+        /// @brief Returns how far one line of the mouse wheel scrolls, in pixels
+        f32 GetWheelScrollStep() const;
+
         /// @brief Returns the value of the cell at the given index, converted to T.
         template<NumericValueType T>
         T GetValue(const TrackIndex& index) const
@@ -312,27 +333,54 @@ namespace RetroFuturaGUI
 
         void SetRowWidgetTypes(const std::vector<ITableWidget::TableWidgetTypeID>& rowWidgetTypes);
 
+        /// @brief Returns the widget type each row was set to hold
+        const std::vector<ITableWidget::TableWidgetTypeID>& GetRowWidgetTypes() const;
+
         void ShowHorizontalHeader(const bool show);
+
+        /// @brief Returns whether the column header band shows
+        bool IsHorizontalHeaderShown() const;
 
         void ShowVerticalHeader(const bool show);
 
+        /// @brief Returns whether the row header band shows
+        bool IsVerticalHeaderShown() const;
+
         void SetHorizontalHeaderPosition(const HeaderPosition position);
 
+        /// @brief Returns whether the column header band sits at the top or the bottom
+        HeaderPosition GetHorizontalHeaderPosition() const;
+
         void SetVerticalHeaderPosition(const HeaderPosition position);
+
+        /// @brief Returns whether the row header band sits at the left or the right
+        HeaderPosition GetVerticalHeaderPosition() const;
 
         void SetHorizontalHeaderTexts(const std::vector<std::string>& texts);
 
         void SetHorizontalHeaderText(std::string_view text, const uSize columnIndex);
 
+        /// @brief Returns the column header's text, empty past the last column or until set
+        std::string_view GetHorizontalHeaderText(const uSize columnIndex) const;
+
         void SetVerticalHeaderTexts(const std::vector<std::string>& texts);
 
         void SetVerticalHeaderText(std::string_view text, const uSize rowIndex);
 
+        /// @brief Returns the row header's text, empty past the last row or until set
+        std::string_view GetVerticalHeaderText(const uSize rowIndex) const;
+
         /// @brief Sets the height of the column header band, in pixels. Taken out of the content viewport.
         void SetHorizontalHeaderSize(const f32 size);
 
+        /// @brief Returns the height of the column header band, in pixels
+        f32 GetHorizontalHeaderSize() const;
+
         /// @brief Sets the width of the row header band, in pixels. Taken out of the content viewport.
         void SetVerticalHeaderSize(const f32 size);
+
+        /// @brief Returns the width of the row header band, in pixels
+        f32 GetVerticalHeaderSize() const;
 
     //Text interaction
         void SetTrackReadOnly(const uSize trackIndex, const bool readOnly);
@@ -431,6 +479,12 @@ namespace RetroFuturaGUI
         ///        drop target colors, over its own and the selection's. One row at a time; redefining the tracks takes it away.
         void SetDropTargetRow(const uSize row);
 
+        /// @brief Returns whether a row is marked as the drop target
+        bool HasDropTargetRow() const;
+
+        /// @brief Returns the row, or the column in Column orientation, a drag would drop on. Meaningful while HasDropTargetRow
+        uSize GetDropTargetRow() const;
+
         void ClearDropTargetRow();
 
         void Connect_OnSelectionChanged(const typename Signal<>::Slot& slot, const bool async);
@@ -452,6 +506,12 @@ namespace RetroFuturaGUI
         /// @brief Sets how long after the first press the second one makes a slow double-click: 500 to 1000 ms by default. It
         ///        never starts before the system's double-click time is over, so one pair of presses is never both.
         void SetSlowDoubleClickTime(const std::chrono::milliseconds earliest, const std::chrono::milliseconds latest);
+
+        /// @brief Returns how long after the first press the second one makes a slow double-click at the earliest
+        std::chrono::milliseconds GetSlowDoubleClickEarliestTime() const;
+
+        /// @brief Returns how long after the first press the second one still makes a slow double-click
+        std::chrono::milliseconds GetSlowDoubleClickLatestTime() const;
 
         /// @brief Connects a slot to the drag of the selected rows: a press on a selected row, or on any row in Single selection,
         ///        that moves past the drag threshold. The slot gets the phase and the pointer in window coordinates.

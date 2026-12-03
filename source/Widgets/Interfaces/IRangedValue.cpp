@@ -94,10 +94,20 @@ void RetroFuturaGUI::IRangedValue::SetOrientation(const Orientation orientation)
     orientTrack();
 }
 
+RetroFuturaGUI::IRangedValue::Orientation RetroFuturaGUI::IRangedValue::GetOrientation() const
+{
+    return _orientation;
+}
+
 void RetroFuturaGUI::IRangedValue::SetTrackDirection(const TrackDirection direction)
 {
     _trackDirection = direction;
     alignElementsToTrack();
+}
+
+RetroFuturaGUI::IRangedValue::TrackDirection RetroFuturaGUI::IRangedValue::GetTrackDirection() const
+{
+    return _trackDirection;
 }
 
 void RetroFuturaGUI::IRangedValue::SetInnerPadding(const f32 padding)

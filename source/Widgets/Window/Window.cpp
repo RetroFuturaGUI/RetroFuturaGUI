@@ -249,6 +249,11 @@ void RetroFuturaGUI::Window::SetWindowSize(i32 width, i32 height)
     SetHeight(height);
 }
 
+glm::ivec2 RetroFuturaGUI::Window::GetWindowSize() const
+{
+    return glm::ivec2(GetWidth(), GetHeight());
+}
+
 void RetroFuturaGUI::Window::SetWidth(i32 width)
 {
     if(!_window)
@@ -264,6 +269,14 @@ void RetroFuturaGUI::Window::SetWidth(i32 width)
     _window->SetSize(_width, _height);
 }
 
+i32 RetroFuturaGUI::Window::GetWidth() const
+{
+    if(IsInTab())
+        return _untabbedSize.x;
+
+    return _width;
+}
+
 void RetroFuturaGUI::Window::SetHeight(i32 height)
 {
     if(!_window)
@@ -277,6 +290,14 @@ void RetroFuturaGUI::Window::SetHeight(i32 height)
 
     _height = height;
     _window->SetSize(_width, _height);
+}
+
+i32 RetroFuturaGUI::Window::GetHeight() const
+{
+    if(IsInTab())
+        return _untabbedSize.y;
+
+    return _height;
 }
 
 void RetroFuturaGUI::Window::SetWindowTitle(std::string_view title)

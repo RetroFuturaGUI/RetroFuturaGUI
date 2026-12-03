@@ -21,6 +21,21 @@ void RetroFuturaGUI::ITableTextProperties::SetFontFamily(std::string_view fontFa
     _text->SetFontFamily(fontFamily, fontSize, sizeUnit, slant, fontWeight);
 }
 
+const std::string& RetroFuturaGUI::ITableTextProperties::GetFontFamily() const
+{
+    return _fontFamily;
+}
+
+PlatformBridge::Fonts::Slant RetroFuturaGUI::ITableTextProperties::GetFontSlant() const
+{
+    return _slant;
+}
+
+PlatformBridge::Fonts::Weight RetroFuturaGUI::ITableTextProperties::GetFontWeight() const
+{
+    return _fontWeight;
+}
+
 f32 RetroFuturaGUI::ITableTextProperties::GetFontSize(const FontSizeUnit sizeUnit) const
 {
     return FontManager::FromPixels(_fontSize, sizeUnit);
@@ -36,6 +51,11 @@ void RetroFuturaGUI::ITableTextProperties::SetTextAlignment(const TextAlignment 
     _text->SetTextAlignment(alignment);
 }
 
+RetroFuturaGUI::TextAlignment RetroFuturaGUI::ITableTextProperties::GetTextAlignment() const
+{
+    return _textAlignment;
+}
+
 void RetroFuturaGUI::ITableTextProperties::SetTextPadding(const f32 padding)
 {
     _textPadding = padding;
@@ -44,6 +64,11 @@ void RetroFuturaGUI::ITableTextProperties::SetTextPadding(const f32 padding)
         return;
 
     _text->SetTextPadding(padding);
+}
+
+f32 RetroFuturaGUI::ITableTextProperties::GetTextPadding() const
+{
+    return _textPadding;
 }
 
 f32 RetroFuturaGUI::ITableTextProperties::GetTextWidth() const

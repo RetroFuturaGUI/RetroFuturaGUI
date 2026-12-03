@@ -79,9 +79,21 @@ namespace RetroFuturaGUI
 
         void Draw() override;
         void SetMargin(const f32 margin);
+
+        /// @brief Returns the margin from the window's edge
+        f32 GetMargin() const;
         void SetDockingEdge(const DockingEdge dockingEdge);
+
+        /// @brief Returns the window edge the bar is docked to
+        DockingEdge GetDockingEdge() const;
         void SetEdgeAlignment(const EdgeAlignment edgeAlignment);
+
+        /// @brief Returns where along its edge the bar sits
+        EdgeAlignment GetEdgeAlignment() const;
         void SetFlexCount(const uSize count);
+
+        /// @brief Returns how many cells the bar has
+        uSize GetFlexCount() const;
 
         /// @brief Builds a widget of type T in the given flex cell and owns it. The bar is its parent, and passes its projection
         ///        and window on to it.
@@ -133,7 +145,13 @@ namespace RetroFuturaGUI
         /// @return false when the cell is out of range or empty.
         bool RemoveWidget(const uSize index);
         void ShowSeparatorLines(const bool show);
+
+        /// @brief Returns whether separator lines show between the items
+        bool AreSeparatorLinesShown() const;
         void SetSeparatorLinesThickness(const f32 thickness);
+
+        /// @brief Returns the thickness of the separator lines
+        f32 GetSeparatorLinesThickness() const;
         /// @brief Sets one sizing policy per flex cell, and resizes the flex to match.
         /// @note Cells beyond the definitions given are dropped, along with the widgets in them, which are destroyed at the start
         ///       of the next Interact. Cells

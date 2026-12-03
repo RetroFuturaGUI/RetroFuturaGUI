@@ -22,8 +22,14 @@ namespace RetroFuturaGUI
             /// @brief Sets the gap/padding between the cell's edge and the box, in pixels. Takes effect on the parent table's next layout pass.
             void SetPadding(const f32 padding);
 
+            /// @brief Returns the gap/padding between the cell's edge and the box, in pixels
+            f32 GetPadding() const;
+
             /// @brief Sets the gap/padding between the box's border and the checkmark in pixels.
             void SetInnerPadding(const f32 padding);
+
+            /// @brief Returns the gap/padding between the box's border and the checkmark in pixels
+            f32 GetInnerPadding() const;
 
             /// @brief Sets the checked state.
             void SetValue(const bool value);

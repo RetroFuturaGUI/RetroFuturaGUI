@@ -62,6 +62,11 @@ void RetroFuturaGUI::Button::SetIconScale(const f32 scale)
     placeIcon();
 }
 
+f32 RetroFuturaGUI::Button::GetIconScale() const
+{
+    return _iconScale;
+}
+
 RetroFuturaGUI::Icon& RetroFuturaGUI::Button::GetIcon()
 {
     return _icon;

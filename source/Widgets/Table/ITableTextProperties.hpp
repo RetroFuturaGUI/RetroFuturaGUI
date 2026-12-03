@@ -21,14 +21,29 @@ namespace RetroFuturaGUI
         /// @brief Sets the font family, size and style used to render the text, loading it if necessary.
         void SetFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight);
 
+        /// @brief Returns the font family, empty for Text's own default
+        const std::string& GetFontFamily() const;
+
+        /// @brief Returns the font slant
+        PlatformBridge::Fonts::Slant GetFontSlant() const;
+
+        /// @brief Returns the font weight
+        PlatformBridge::Fonts::Weight GetFontWeight() const;
+
         /// @brief Returns the font size in the given unit.
         f32 GetFontSize(const FontSizeUnit sizeUnit) const;
 
         /// @brief Sets the horizontal alignment of the text.
         void SetTextAlignment(const TextAlignment alignment);
 
+        /// @brief Returns the horizontal alignment of the text
+        TextAlignment GetTextAlignment() const;
+
         /// @brief Sets the padding applied around the text.
         void SetTextPadding(const f32 padding);
+
+        /// @brief Returns the padding applied around the text
+        f32 GetTextPadding() const;
 
         /// @brief Returns the rendered width of the text content, in pixels.
         f32 GetTextWidth() const;

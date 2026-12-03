@@ -31,6 +31,19 @@ namespace RetroFuturaGUI
             applyCaps(emitSignal);
         }
 
+        /// @brief Returns whether the value has a lowest number of its own (SetMinValue)
+        bool HasMinValue() const;
+
+        /// @brief Returns the lowest number the value takes, converted to T, or a value-initialized T without one (HasMinValue)
+        template<NumericValueType T>
+        T GetMinValue() const
+        {
+            if(!_minValue)
+                return T {};
+
+            return _minValue->GetValue<T>();
+        }
+
         /// @brief Sets the highest number the value takes. SetValue and the steps stop there, and typed text above it marks the
         ///        widget invalid. Without one, only the value's type limits it. A value above it now is lowered to it
         template<NumericValueType T>
@@ -39,6 +52,19 @@ namespace RetroFuturaGUI
             _maxValue = std::make_unique<TextTypes>();
             _maxValue->SetValue(value);
             applyCaps(emitSignal);
+        }
+
+        /// @brief Returns whether the value has a highest number of its own (SetMaxValue)
+        bool HasMaxValue() const;
+
+        /// @brief Returns the highest number the value takes, converted to T, or a value-initialized T without one (HasMaxValue)
+        template<NumericValueType T>
+        T GetMaxValue() const
+        {
+            if(!_maxValue)
+                return T {};
+
+            return _maxValue->GetValue<T>();
         }
 
         /// @brief Leaves the value without a lowest number of its own. Only its type limits it again
@@ -53,6 +79,16 @@ namespace RetroFuturaGUI
         {
             _stepSize = std::make_unique<TextTypes>();
             _stepSize->SetValue(value);
+        }
+
+        /// @brief Returns how far StepValue, StepUp and StepDown move the number, converted to T. 1 until set
+        template<NumericValueType T>
+        T GetStepSize() const
+        {
+            if(!_stepSize)
+                return static_cast<T>(1);
+
+            return _stepSize->GetValue<T>();
         }
 
         /// @brief Moves the number one step toward the highest (increase) or the lowest, within the caps. The type it moves in is
@@ -92,8 +128,14 @@ namespace RetroFuturaGUI
         /// @brief Sets the numeric base used to render the value and re-renders the text.
         void SetNumericBase(const u32 base, const bool emitSignal);
 
+        /// @brief Returns the numeric base the value renders in, 10 until set
+        u32 GetNumericBase() const;
+
         /// @brief Sets how many decimal digits floats render with, negative for full precision, and re-renders the text.
         void SetDecimalPrecision(const i32 precision, const bool emitSignal);
+
+        /// @brief Returns how many decimal digits floats render with, negative for full precision
+        i32 GetDecimalPrecision() const;
 
         /// @brief Converts the stored value to another data type and re-renders the text.
         void ChangeType(const TextTypes::DataTypeID id, const bool emitSignal);
