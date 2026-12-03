@@ -26,6 +26,9 @@ namespace RetroFuturaGUI
         using FillStyle::SetBackgroundImageTextureID;
         using FillStyle::SetBackgroundImagePadding;
         using FillStyle::SetBackgroundImageFit;
+        using FillStyle::GetBackgroundImageTextureID;
+        using FillStyle::GetBackgroundImagePadding;
+        using FillStyle::GetBackgroundImageFit;
         using FillStyle::SetMaskTextureID;
         using FillStyle::SetMaskMode;
         using FillStyle::SetMaskFit;
