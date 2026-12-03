@@ -36,10 +36,20 @@ void RetroFuturaGUI::Outline::SetFillType(const FillType fillType)
     resolveSettings();
 }
 
+RetroFuturaGUI::FillType RetroFuturaGUI::Outline::GetFillType() const
+{
+    return _fillTypeLayer.GetShownOr(ShaderLayers::DefaultFillType);
+}
+
 void RetroFuturaGUI::Outline::SetGradientOffset(const f32 gradientOffset)
 {
     _gradientOffsetLayer.Set(gradientOffset);
     resolveSettings();
+}
+
+f32 RetroFuturaGUI::Outline::GetGradientOffset() const
+{
+    return _gradientOffsetLayer.GetShownOr(ShaderLayers::DefaultGradientOffset);
 }
 
 void RetroFuturaGUI::Outline::SetGradientAnimationSpeed(const f32 animationSpeed)
@@ -48,16 +58,31 @@ void RetroFuturaGUI::Outline::SetGradientAnimationSpeed(const f32 animationSpeed
     resolveSettings();
 }
 
+f32 RetroFuturaGUI::Outline::GetGradientAnimationSpeed() const
+{
+    return _gradientAnimationSpeedLayer.GetShownOr(ShaderLayers::DefaultGradientAnimationSpeed);
+}
+
 void RetroFuturaGUI::Outline::SetGradientDegree(const f32 degree)
 {
     _gradientDegreeLayer.Set(degree);
     resolveSettings();
 }
 
+f32 RetroFuturaGUI::Outline::GetGradientDegree() const
+{
+    return _gradientDegreeLayer.GetShownOr(ShaderLayers::DefaultGradientDegree);
+}
+
 void RetroFuturaGUI::Outline::SetGradientRotationSpeed(const f32 rotationSpeed)
 {
     _gradientRotationSpeedLayer.Set(rotationSpeed);
     resolveSettings();
+}
+
+f32 RetroFuturaGUI::Outline::GetGradientRotationSpeed() const
+{
+    return _gradientRotationSpeedLayer.GetShownOr(ShaderLayers::DefaultGradientRotationSpeed);
 }
 
 void RetroFuturaGUI::Outline::ResetSetting(const EffectSetting setting)
@@ -94,6 +119,11 @@ void RetroFuturaGUI::Outline::SetImageTextureID(const u32 textureID)
     _text.GetOutline().SetBackgroundImageTextureID(textureID);
 }
 
+u32 RetroFuturaGUI::Outline::GetImageTextureID() const
+{
+    return _text.GetOutline().GetBackgroundImageTextureID();
+}
+
 void RetroFuturaGUI::Outline::SetImage(std::string_view path)
 {
     SetImageTextureID(ResourceManager::GetTextureID(path));
@@ -104,9 +134,19 @@ void RetroFuturaGUI::Outline::SetImagePadding(const f32 padding)
     _text.GetOutline().SetBackgroundImagePadding(padding);
 }
 
+f32 RetroFuturaGUI::Outline::GetImagePadding() const
+{
+    return _text.GetOutline().GetBackgroundImagePadding();
+}
+
 void RetroFuturaGUI::Outline::SetImageFit(const ImageFit fit)
 {
     _text.GetOutline().SetBackgroundImageFit(fit);
+}
+
+RetroFuturaGUI::ImageFit RetroFuturaGUI::Outline::GetImageFit() const
+{
+    return _text.GetOutline().GetBackgroundImageFit();
 }
 
 void RetroFuturaGUI::Outline::SetColorState(const ColorState state)
@@ -160,19 +200,19 @@ void RetroFuturaGUI::Outline::resolveSettings()
     if(const f32* width { _widthLayer.Resolve(flavors, isStyled, _stylePart, 0.0f, [](const FlavorPart& part) -> const std::optional<f32>& { return part.GetOutline().GetWidth(); }) })
         _text.SetOutlineWidth(*width);
 
-    if(const FillType* fillType { _fillTypeLayer.Resolve(flavors, isStyled, _stylePart, FillType::Solid, [](const FlavorPart& part) -> const std::optional<FillType>& { return part.GetOutline().GetFillType(); }) })
+    if(const FillType* fillType { _fillTypeLayer.Resolve(flavors, isStyled, _stylePart, ShaderLayers::DefaultFillType, [](const FlavorPart& part) -> const std::optional<FillType>& { return part.GetOutline().GetFillType(); }) })
         _text.GetOutline().SetFillType(*fillType);
 
-    if(const f32* degree { _gradientDegreeLayer.Resolve(flavors, isStyled, _stylePart, 45.0f, [](const FlavorPart& part) -> const std::optional<f32>& { return part.GetOutline().GetGradientDegree(); }) })
+    if(const f32* degree { _gradientDegreeLayer.Resolve(flavors, isStyled, _stylePart, ShaderLayers::DefaultGradientDegree, [](const FlavorPart& part) -> const std::optional<f32>& { return part.GetOutline().GetGradientDegree(); }) })
         _text.GetOutline().SetGradientDegree(*degree);
 
-    if(const f32* offset { _gradientOffsetLayer.Resolve(flavors, isStyled, _stylePart, 0.0f, [](const FlavorPart& part) -> const std::optional<f32>& { return part.GetOutline().GetGradientOffset(); }) })
+    if(const f32* offset { _gradientOffsetLayer.Resolve(flavors, isStyled, _stylePart, ShaderLayers::DefaultGradientOffset, [](const FlavorPart& part) -> const std::optional<f32>& { return part.GetOutline().GetGradientOffset(); }) })
         _text.GetOutline().SetGradientOffset(*offset);
 
-    if(const f32* speed { _gradientAnimationSpeedLayer.Resolve(flavors, isStyled, _stylePart, 0.018f, [](const FlavorPart& part) -> const std::optional<f32>& { return part.GetOutline().GetGradientAnimationSpeed(); }) })
+    if(const f32* speed { _gradientAnimationSpeedLayer.Resolve(flavors, isStyled, _stylePart, ShaderLayers::DefaultGradientAnimationSpeed, [](const FlavorPart& part) -> const std::optional<f32>& { return part.GetOutline().GetGradientAnimationSpeed(); }) })
         _text.GetOutline().SetGradientAnimationSpeed(*speed);
 
-    if(const f32* speed { _gradientRotationSpeedLayer.Resolve(flavors, isStyled, _stylePart, 1.2f, [](const FlavorPart& part) -> const std::optional<f32>& { return part.GetOutline().GetGradientRotationSpeed(); }) })
+    if(const f32* speed { _gradientRotationSpeedLayer.Resolve(flavors, isStyled, _stylePart, ShaderLayers::DefaultGradientRotationSpeed, [](const FlavorPart& part) -> const std::optional<f32>& { return part.GetOutline().GetGradientRotationSpeed(); }) })
         _text.GetOutline().SetGradientRotationSpeed(*speed);
 }
 
