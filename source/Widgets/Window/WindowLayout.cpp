@@ -180,6 +180,11 @@ glm::vec4 RetroFuturaGUI::Window::GetDrawnCornerRadii() const
     return drawnCornerRadii(_backgroundCornerRadii);
 }
 
+RetroFuturaGUI::CutShape RetroFuturaGUI::Window::GetBackgroundShape() const
+{
+    return getBackgroundCutShape();
+}
+
 glm::vec4 RetroFuturaGUI::Window::drawnCornerRadii(const glm::vec4& asked) const
 {
     //The whole screen (Android) has the device's corners, none of its own

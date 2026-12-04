@@ -217,6 +217,10 @@ namespace RetroFuturaGUI
         ///        squared. A widget lining the window's edge, such as a window bar, can match its own corners to them
         glm::vec4 GetDrawnCornerRadii() const;
 
+        /// @brief Returns the shape the background is drawn in, in window pixels: its center, size, the radii it shows now (squared
+        ///        where docked windows meet, mid-transition included) and its cut corners. What the window's content is cut to
+        CutShape GetBackgroundShape() const;
+
         /// @brief Sets how the background's and the border's colors or corner radii move to new values, squaring when docked included, in place of the window's flavors' and the global default (Transitions::SetDefault)
         void SetTransition(const TransitionProperty properties, const Transition& transition);
 

@@ -152,6 +152,7 @@ namespace RetroFuturaGUI
     private:
         friend class IWidget; //makes it one of its styled parts
         friend class Window; //styles its parts like a widget, and squares their corners while docked
+        friend class MenuBar; //rounds its corners lying in the window's like the window's
 
         /// @brief Has the part take unset values from the widget's flavors, as the given part of them
         void setStyleSource(const std::vector<u32>* flavors, const StylePart part);
