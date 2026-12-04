@@ -89,6 +89,9 @@ namespace RetroFuturaGUI
         void SetSkew(const f32 degrees);
         f32 GetSkew() const;
 
+        /// @brief Returns the lowest alpha among the colors it draws with, 0 without colors. What a glow under its faded edge counts on it hiding
+        f32 GetLowestAlpha() const;
+
         /// @brief Leaves out the stretches of the edges a border lying over the rectangle has gaps in, as deep as the border is
         ///        wide, so what lies behind shows through the gaps as it does through the border. Takes the gaps as a Frame packs
         ///        them (Frame::GetPackedBorderGaps), the first 8 of them; none, or a depth of 0, cut nothing. Public on Plane and

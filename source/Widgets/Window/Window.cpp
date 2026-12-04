@@ -491,6 +491,10 @@ void RetroFuturaGUI::Window::createWindow()
     _border->SetRotation(glm::vec3(0.0f));
     //No frame until one is asked for, since a Frame starts with a 5 px border
     _border->SetBuiltInWidth(StyleKey {}, 0.0f);
+
+    //Linked as a widget's are, so the frame's inward glow and the fill's glow over the frame draw around each other
+    _background->_linkedBorder = &*_border;
+    _border->_linkedBackground = &*_background;
     _background->SetBuiltInColors(StyleKey {}, std::array { glm::vec4(0.086f, 0.086f, 0.1137f, 1.0f) }, ColorState::Enabled);
 }
 

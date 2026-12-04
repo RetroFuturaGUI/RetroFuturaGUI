@@ -312,8 +312,8 @@ namespace RetroFuturaGUI
         /// @brief Draws the drop shadow of the element as it draws now, if the shadow is shown.
         void drawShadow();
 
-        /// @brief Draws the glow outward from the fill's edge, at the given depth
-        void drawGlow(const f32 depth);
+        /// @brief Draws the glow outward from the fill's edge, at the given depth. Under the fill, drawn next, it fills under its faded edge as far as the fill hides it
+        void drawGlow(const f32 depth, const bool isUnderFill);
 
         /// @brief Draws the linked border's inward glow under the fill or over it, whichever the border allows, when isOver says so
         void drawBorderGlow(const bool isOver);

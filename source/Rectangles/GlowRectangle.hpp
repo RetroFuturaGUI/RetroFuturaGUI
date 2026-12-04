@@ -33,6 +33,7 @@ namespace RetroFuturaGUI
         glm::vec2 _shapeSize { 0.0f };
         f32
             _width { 0.0f },
-            _ringWidth { 0.0f };
+            _ringWidth { 0.0f },
+            _casterOpacity { 0.0f };
     };
 }

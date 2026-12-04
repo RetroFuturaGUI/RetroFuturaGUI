@@ -482,6 +482,23 @@ namespace RetroFuturaGUI
         ///        UpdateLayout gives it the frame's width and the gap while there is a gap, else none
         void insetBackground(const glm::vec2& shrink);
 
+        /// @brief Sizes the background to the whole window and the frame to it less the glow's margin on each side, and tells
+        ///        the frame whether there is a gap for its inward glow. Called by UpdateLayout
+        void placeParts(const f32 glowMargin);
+
+        /// @brief The frame's width the layout leaves room for. None when it isn't drawn or the window fills the screen
+        f32 getLaidOutFrameWidth() const;
+
+        /// @brief How far the frame moves in so its outer glow stays inside the window. The glow's width while the frame and
+        ///        its glow show, else none
+        f32 getFrameGlowMargin() const;
+
+        /// @brief Whether the frame's width or glow changed since UpdateLayout last laid the window out
+        bool isFrameLayoutStale() const;
+
+        /// @brief Draws the frame's inward glow again in the gap the cut to the background erased, while there is one
+        void drawGapGlow();
+
         /// @brief Erases what the scenes and their lists drew outside the background's fill. In the rounded corners, and in a
         ///        gap between the fill and the frame. Before the frame, which lies outside the fill when there is a gap
         void cutToBackground();
@@ -858,6 +875,7 @@ namespace RetroFuturaGUI
         f32
             _dockingPadding { 0.0f },
             _borderGap { 0.0f };
+        glm::vec2 _laidOutFrame { -1.0f }; //the glow's margin and the frame's width UpdateLayout last laid out for
         static inline bool _noCornerRadiiWhenDocked { true };
         Window* _dockHost { nullptr };
         DockEdge _dockHostEdge { DockEdge::Top };

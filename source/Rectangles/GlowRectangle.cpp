@@ -16,6 +16,7 @@ void RetroFuturaGUI::GlowRectangle::SetCaster(const ShadowCaster& caster, const 
     _width = _glow->getDrawnWidth();
     _shapeSize = caster._Size;
     _ringWidth = caster._RingWidth;
+    _casterOpacity = caster._Opacity;
     SetSize(GlowEdge::Outer == edge ? _shapeSize + glm::vec2(_width * 2.0f + 2.0f) : _shapeSize);
     SetPosition(caster._Position);
     SetCornerRadii(caster._CornerRadii);
@@ -42,5 +43,6 @@ void RetroFuturaGUI::GlowRectangle::Draw()
     shader.SetUniformFloat("uGlowWidth", _width);
     shader.SetUniformFloat("uRingWidth", _ringWidth);
     shader.SetUniformInt("uGlowInward", GlowEdge::Inner == _edge ? 1 : 0);
+    shader.SetUniformFloat("uCasterOpacity", _casterOpacity);
     drawEffectQuad();
 }

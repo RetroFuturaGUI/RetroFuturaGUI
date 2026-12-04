@@ -13,6 +13,7 @@ namespace RetroFuturaGUI
         CutCorners _CutCorners { CutCorners::None };
         f32 _Skew { 0.0f };
         f32 _RingWidth { 0.0f }; //a border's width, casting the shadow of its outline only. 0 casts the whole shape
+        f32 _Opacity { 0.0f }; //how opaque the caster is where it's drawn over a glow, which fills under its faded edge by it. 0 when it isn't drawn over the glow
     };
 
     /// @brief The drop shadow of a Plane or a Frame: their shape, rounded or cut like it, moved, scaled and blurred as the

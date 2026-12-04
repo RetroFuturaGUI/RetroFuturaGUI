@@ -49,6 +49,7 @@ namespace RetroFuturaGUI
         using IRectangle::GetCutCorners;
         using IRectangle::SetSkew;
         using IRectangle::GetSkew;
+        using IRectangle::GetLowestAlpha;
         using IRectangle::GetShownCornerRadii;
         using IRectangle::SetGradientOffset;
         using IRectangle::SetGradientAnimationSpeed;

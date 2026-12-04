@@ -83,18 +83,22 @@ void RetroFuturaGUI::Window::UpdateLayout()
     const Transitions::InstantScope instant { true }; //the window lays its scenes out at once, whatever transitions their widgets have
     ScreenRect client { ._Origin = glm::vec2(0.0f), ._Extent = glm::vec2((f32)_width, (f32)_height) };
 
+    const f32
+        glowMargin { getFrameGlowMargin() },
+        frameWidth { getLaidOutFrameWidth() };
+    _laidOutFrame = glm::vec2(glowMargin, frameWidth);
+    placeParts(glowMargin);
+
     glm::vec2 backgroundShrink { 0.0f };
 
-    //Inside the frame and the gap to it, unless the window fills the screen and has neither. A tab shows no frame either
+    //Inside the frame's glow, the frame and the gap to it, unless the window fills the screen and has neither. A tab shows no frame either
     if(!fillsScreen() && !IsInTab())
     {
-        const f32 inset { (isFrameDrawn() ? _border->GetWidth() : 0.0f) + _borderGap };
-        const glm::vec2 shrink { (glm::min)(glm::vec2(inset), client._Extent * 0.5f) };
+        const glm::vec2 limit { client._Extent * 0.5f };
+        const glm::vec2 shrink { (glm::min)(glm::vec2(glowMargin + frameWidth + _borderGap), limit) };
         client._Origin += shrink;
         client._Extent -= shrink * 2.0f;
-
-        if(0.0f < _borderGap)
-            backgroundShrink = shrink;
+        backgroundShrink = 0.0f < _borderGap ? shrink : (glm::min)(glm::vec2(glowMargin), limit); //without a gap the fill reaches under the frame
     }
 
     insetBackground(backgroundShrink);
@@ -261,25 +265,71 @@ bool RetroFuturaGUI::Window::updateSize()
     _window->GetSize(_width, _height);
 
     if (_lastSize == glm::ivec2(_width, _height))
+    {
+        //The frame's width or its glow changed, through a setter or the flavors, so the content moves in or out with them
+        if(isFrameLayoutStale())
+            UpdateLayout();
+
         return false;
+    }
 
     _projection->UpdateProjectionMatrix((f32)_width, (f32)_height);
-    UpdateLayout();
+    UpdateLayout(); //sizes the background and the frame to the window too
     _lastSize = { _width, _height };
     _windowSizeChanged = false;
+    return true;
+}
 
+void RetroFuturaGUI::Window::placeParts(const f32 glowMargin)
+{
     if(!_background)
-        return true;
+        return;
 
     if(!_border)
-        return true;
+        return;
 
-    _background->SetSize(glm::vec2((f32)_width, (f32)_height));
-    _background->SetPosition(glm::vec3((f32)_width * 0.5f, (f32)_height * 0.5f, -1.0f));
+    const glm::vec2 windowSize { (f32)_width, (f32)_height };
+    _background->SetSize(windowSize);
+    _background->SetPosition(glm::vec3(windowSize * 0.5f, -1.0f));
 
-    _border->SetSize(glm::vec2((f32)_width, (f32)_height));
-    _border->SetPosition(glm::vec3((f32)_width * 0.5f, (f32)_height * 0.5f, 0.0f));
-    return true;
+    //The frame keeps its width and moves in by the glow's, so the glow around it stays inside the window
+    _border->SetSize((glm::max)(windowSize - glm::vec2(glowMargin * 2.0f), glm::vec2(0.0f)));
+    _border->SetPosition(glm::vec3(windowSize * 0.5f, 0.0f));
+
+    //The glow shines from the frame's inner edge into the gap too, as around a widget's border
+    _border->_hasBackgroundGap = 0.0f < _borderGap && 0.0f < getLaidOutFrameWidth();
+}
+
+f32 RetroFuturaGUI::Window::getLaidOutFrameWidth() const
+{
+    if(!_border)
+        return 0.0f;
+
+    if(fillsScreen() || !isFrameDrawn())
+        return 0.0f;
+
+    return _border->GetWidth();
+}
+
+f32 RetroFuturaGUI::Window::getFrameGlowMargin() const
+{
+    if(!_border)
+        return 0.0f;
+
+    if(0.0f == getLaidOutFrameWidth())
+        return 0.0f; //no frame, no glow
+
+    const Glow& glow { _border->GetGlow() };
+
+    if(!glow.IsShown())
+        return 0.0f;
+
+    return (std::max)(0.0f, glow.GetWidth());
+}
+
+bool RetroFuturaGUI::Window::isFrameLayoutStale() const
+{
+    return glm::vec2(getFrameGlowMargin(), getLaidOutFrameWidth()) != _laidOutFrame;
 }
 
 void RetroFuturaGUI::Window::drawContent()
@@ -366,6 +416,48 @@ void RetroFuturaGUI::Window::cutToBackground()
 {
     const std::array shapes { getBackgroundCutShape() };
     cutToShapes(shapes);
+    drawGapGlow();
+}
+
+void RetroFuturaGUI::Window::drawGapGlow()
+{
+    if(!_border)
+        return;
+
+    if(!_background)
+        return;
+
+    if(!_background->_backgroundPlane)
+        return;
+
+    if(!_border->_borderFrame)
+        return;
+
+    if(!_border->_hasBackgroundGap || !_border->GetGlow().IsShown())
+        return;
+
+    //The cut took the frame's inward glow out of the gap along with what the scenes drew there. Drawn again where the
+    //fill left no mark in the stencil, it shows in the gap only, as the background left it. At the frame's own depth, so
+    //under the window's perspective its edge lands on the frame's. One drawn deeper would come out smaller
+    Plane& fill { *_background->_backgroundPlane };
+    std::array<GLboolean, 4> colorMask { GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE };
+    glGetBooleanv(GL_COLOR_WRITEMASK, colorMask.data());
+
+    glEnable(GL_STENCIL_TEST);
+    glStencilMask(0xFF);
+    glClear(GL_STENCIL_BUFFER_BIT);
+    glStencilFunc(GL_ALWAYS, 1, 0xFF);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+    glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+    Shader::ClearDepth();
+    fill.Draw(); //marks the fill alone
+    glColorMask(colorMask[0], colorMask[1], colorMask[2], colorMask[3]);
+
+    glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+    Shader::ClearDepth(); //the fill's depth would hide the glow, which lies in front of it now
+    _border->drawInwardGlow(_border->_borderFrame->GetPosition().z - Border::_glowDepthOffset); //where the frame draws its outward one
+    glDisable(GL_STENCIL_TEST);
 }
 
 void RetroFuturaGUI::Window::cutToOutline()
@@ -376,7 +468,13 @@ void RetroFuturaGUI::Window::cutToOutline()
         return;
     }
 
-    const std::array shapes { getBackgroundCutShape(), getFrameCutShape() };
+    //The frame's shape grown by its glow, which lies around it
+    const f32 glowMargin { getFrameGlowMargin() };
+    CutShape outline { getFrameCutShape() };
+    outline._Size += glm::vec2(glowMargin * 2.0f);
+    outline._CornerRadii += glm::vec4(glowMargin);
+
+    const std::array shapes { getBackgroundCutShape(), outline };
     cutToShapes(shapes);
 }
 

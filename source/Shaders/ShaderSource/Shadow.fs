@@ -33,12 +33,18 @@ uniform vec2 uInnerOffset; // how far the edges the inner glow is measured from 
 
 #ifdef GLOW
 uniform int uGlowInward; // 1 glows inward from the ring's inner edge, 0 outward from the shape's outer edge
+uniform float uCasterOpacity = 0.0; // how much the shape, drawn over the glow next, hides of what lies under it. 0 when it isn't
 
 // How much of the glow covers a pixel this far beyond its edge: full at the edge, nothing past the width, none on the shape.
-// Under the shape's faded edge it fills what the shape leaves uncovered, so no seam shows between them.
+// Under the shape's faded edge it fills what the shape leaves uncovered. The shape is drawn over it, which lets only the
+// part it doesn't hide through, so the glow is raised by that: shape and glow then add up to their areas of the pixel, and
+// no darker seam shows between them. Fully under an opaque shape's edge, by what the edge leaves uncovered under a clear one
 float glowCoverage(float distance)
 {
-    return (1.0 - edgeCoverage(distance)) * (1.0 - smoothstep(0.0, uGlowWidth, max(distance, 0.0)));
+    float shapeCoverage = edgeCoverage(distance);
+    float hidden = shapeCoverage * uCasterOpacity * uOpacity;
+    float uncovered = shapeCoverage >= 1.0 ? 0.0 : (1.0 - shapeCoverage) / (1.0 - hidden);
+    return uncovered * (1.0 - smoothstep(0.0, uGlowWidth, max(distance, 0.0)));
 }
 #endif
 

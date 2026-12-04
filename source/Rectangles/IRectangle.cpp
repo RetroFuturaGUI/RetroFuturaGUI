@@ -112,6 +112,19 @@ f32 RetroFuturaGUI::IRectangle::GetSkew() const
     return _skew;
 }
 
+f32 RetroFuturaGUI::IRectangle::GetLowestAlpha() const
+{
+    if(_colors.empty())
+        return 0.0f;
+
+    f32 lowest { 1.0f };
+
+    for(const glm::vec4& color : _colors)
+        lowest = (std::min)(lowest, color.a);
+
+    return (std::max)(0.0f, lowest);
+}
+
 const glm::vec4& RetroFuturaGUI::IRectangle::GetShownCornerRadii() const
 {
     return _shownCornerRadii;

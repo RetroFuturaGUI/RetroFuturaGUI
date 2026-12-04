@@ -29,7 +29,7 @@ void RetroFuturaGUI::Background::Draw()
     drawBorderGlow(false); //under the fill, showing in the gap
 
     if(!isGlowDrawnByBorder())
-        drawGlow(_backgroundPlane->GetPosition().z - _glowDepthOffset);
+        drawGlow(_backgroundPlane->GetPosition().z - _glowDepthOffset, true);
 
     _backgroundPlane->Draw();
     drawSvg();
@@ -585,7 +585,7 @@ bool RetroFuturaGUI::Background::IsGlowOverBorderEnabled() const
     return _isGlowOverBorder;
 }
 
-void RetroFuturaGUI::Background::drawGlow(const f32 depth)
+void RetroFuturaGUI::Background::drawGlow(const f32 depth, const bool isUnderFill)
 {
     if(!_backgroundPlane)
         return;
@@ -604,7 +604,8 @@ void RetroFuturaGUI::Background::drawGlow(const f32 depth)
         ._CornerRadii = _backgroundPlane->GetShownCornerRadii(),
         ._CutCorners = _backgroundPlane->GetCutCorners(),
         ._Skew = _backgroundPlane->GetSkew(),
-        ._RingWidth = 0.0f
+        ._RingWidth = 0.0f,
+        ._Opacity = isUnderFill ? _backgroundPlane->GetLowestAlpha() : 0.0f
     }, GlowEdge::Outer);
     _glowRectangle->Draw();
 }

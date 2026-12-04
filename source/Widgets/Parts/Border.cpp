@@ -482,7 +482,8 @@ void RetroFuturaGUI::Border::drawGlow()
         ._CornerRadii = _borderFrame->GetShownCornerRadii(),
         ._CutCorners = _borderFrame->GetCutCorners(),
         ._Skew = _borderFrame->GetSkew(),
-        ._RingWidth = _borderFrame->GetBorderWidth()
+        ._RingWidth = _borderFrame->GetBorderWidth(),
+        ._Opacity = _borderFrame->GetLowestAlpha()
     }, GlowEdge::Outer);
     _glowRectangle->Draw();
 }
@@ -509,7 +510,8 @@ void RetroFuturaGUI::Border::drawInwardGlow(const f32 depth)
         ._CornerRadii = _borderFrame->GetShownCornerRadii(),
         ._CutCorners = _borderFrame->GetCutCorners(),
         ._Skew = _borderFrame->GetSkew(),
-        ._RingWidth = _borderFrame->GetBorderWidth()
+        ._RingWidth = _borderFrame->GetBorderWidth(),
+        ._Opacity = _borderFrame->GetLowestAlpha() //the background draws it before the frame, as the window does in its gap
     }, GlowEdge::Inner);
     _glowRectangle->Draw();
 }
@@ -525,7 +527,7 @@ void RetroFuturaGUI::Border::drawBackgroundGlow()
     if(!_linkedBackground->_isGlowOverBorder)
         return;
 
-    _linkedBackground->drawGlow(_borderFrame->GetPosition().z + _coverDepthOffset);
+    _linkedBackground->drawGlow(_borderFrame->GetPosition().z + _coverDepthOffset, false); //the fill is drawn already
 }
 
 RetroFuturaGUI::InnerGlow& RetroFuturaGUI::Border::GetInnerGlow()
