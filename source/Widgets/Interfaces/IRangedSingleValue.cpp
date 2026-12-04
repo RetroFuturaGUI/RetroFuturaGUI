@@ -1,5 +1,6 @@
 #include "IRangedSingleValue.hpp"
 #include "Surface.hpp"
+#include <algorithm>
 
 RetroFuturaGUI::IRangedSingleValue::IRangedSingleValue(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IRangedValue(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
@@ -171,9 +172,15 @@ void RetroFuturaGUI::IRangedSingleValue::setValueFromMousePosition(const glm::ve
         trackNearEdge { -trackLength * 0.5f },
         mouseOffsetOnAxis { localMouse.x - trackNearEdge - indicatorLength * 0.5f },
         clampedOffset { 0.0f > mouseOffsetOnAxis ? 0.0f : (mouseOffsetOnAxis > travelRange ? travelRange : mouseOffsetOnAxis) },
-        trackFraction { 0.0f != travelRange ? clampedOffset / travelRange : 0.0f },
-        // Back from a position along the track to a position in the value's range - toTrackFraction is its own inverse
-        fraction { toTrackFraction(trackFraction) };
+        trackFraction { 0.0f != travelRange ? clampedOffset / travelRange : 0.0f };
+
+    setValueFromTrackFraction(trackFraction);
+}
+
+void RetroFuturaGUI::IRangedSingleValue::setValueFromTrackFraction(const f32 trackFraction)
+{
+    // Back from a position along the track to a position in the value's range - toTrackFraction is its own inverse
+    const f32 fraction { toTrackFraction(std::clamp(trackFraction, 0.0f, 1.0f)) };
 
     switch(_valueType)
     {

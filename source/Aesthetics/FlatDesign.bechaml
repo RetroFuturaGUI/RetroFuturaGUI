@@ -82,6 +82,17 @@
         </Indicator>
     </Slider>
 
+    <Knob> <!-- A dark disc in the gray ring that lights up in the hue star, its dot lighter while hovered and turned -->
+        <Background Colors=#333333 FillType="Solid"/>
+        <Border Colors:Enabled=#808080 Colors:Hover={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF }
+                Colors:Clicked={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } Colors:Disabled=#4D4D4D
+                FillType="ConicShift" GradientRotationSpeed=300.0 Width=2.0/>
+        <Indicator>
+            <Background Colors:Enabled=#B3B3B3 Colors:Hover=#D9D9D9 Colors:Clicked=#FFFFFF Colors:Disabled=#4D4D4D FillType="Solid"/>
+            <Border Width=0.0/>
+        </Indicator>
+    </Knob>
+
     <ProgressBar> <!-- The progress drifts in the hue star -->
         <Background Colors=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
         <Border Colors:Enabled=#808080 Colors:Hover={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF }

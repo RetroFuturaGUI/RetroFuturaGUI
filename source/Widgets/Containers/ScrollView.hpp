@@ -24,7 +24,7 @@ namespace RetroFuturaGUI
     concept ScrollViewWidgetTypes =
            std::same_as<T, Label>  || std::same_as<T, Button> || std::same_as<T, Lasagna> || std::same_as<T, TextBox>
         || std::same_as<T, Model> || std::same_as<T, Image> || std::same_as<T, SvgImage> || std::same_as<T, CheckBox> 
-        || std::same_as<T, RadioButtonGroup> || std::same_as<T, Slider> || std::same_as<T, ProgressBar> || std::same_as<T, Table>
+        || std::same_as<T, RadioButtonGroup> || std::same_as<T, Slider> || std::same_as<T, Knob> || std::same_as<T, ProgressBar> || std::same_as<T, Table>
         || std::same_as<T, Prefab> || std::same_as<T, Environment> || std::same_as<T, ScrollView>
         || std::same_as<T, SeparatorLine> || std::same_as<T, ColorPreview> || std::same_as<T, Video> || std::same_as<T, Histogram>
         || std::same_as<T, MultilineTextBox> || std::same_as<T, LineDiagram> || std::same_as<T, ColorPicker>;

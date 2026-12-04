@@ -132,11 +132,17 @@ namespace RetroFuturaGUI
         /// @brief Converts the value and the step from previousType to the new type. A fractional step becomes 0 as an integer type, so StepValue then stays put until SetStepSize.
         void convertValuesToType(const PrimitiveTypeID previousType) final override;
 
-        /// @brief Places the indicator and graph at the value.
-        void alignElementsToTrack() final override;
+        /// @brief Places the indicator and graph at the value, along a straight track. A Knob places them along its arc instead
+        void alignElementsToTrack() override;
 
         /// @brief Sets the value to where mousePos falls along the track - the inverse of how the indicator is placed.
         void setValueFromMousePosition(const glm::vec2& mousePos);
+
+        /// @brief Sets the value to a place along the track, 0 at the track's start and 1 at its end, and places the elements
+        void setValueFromTrackFraction(const f32 trackFraction);
+
+        /// @brief Where along the track the value is drawn, 0 at the track's start. Positioning uses this; nothing else should.
+        f32 getTrackFraction() const;
 
         Signal<>
             _onValueChanged,
@@ -147,9 +153,6 @@ namespace RetroFuturaGUI
     private:
         /// @brief Where the value sits in its range, 0 at the minimum. Independent of how the track is drawn.
         f32 getValueFraction() const;
-
-        /// @brief Where along the track the value is drawn, 0 at the track's start. Positioning uses this; nothing else should.
-        f32 getTrackFraction() const;
 
         /// @brief Clamps value into minValue..maxValue.
         /// @return Whether that changed the value.
