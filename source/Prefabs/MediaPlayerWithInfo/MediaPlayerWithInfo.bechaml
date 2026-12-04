@@ -1,0 +1,22 @@
+<!-- A MediaPlayer, and beside it what the file it plays says about itself: its cover art, its title, scrolling when it doesn't
+     fit, and below them every field the file has, one a row: its tags, its format, and every other tag it carries. A file
+     without a title shows its file's name, a video or a song without cover art no picture. Its code, MediaPlayerWithInfoCode,
+     reads the file each time the player opens another. The player's own widgets are reached through it:
+     <@Player><@OpenButton …/></@Player> -->
+<Prefab Name="MediaPlayerWithInfo" OnBuild=Slots.Initialize>
+    <Slot>void Initialize()</Slot>
+
+    <Lasagna Name="Root" Rows={ 1.0 } Columns={ 0.64, 0.03, 0.33 } Layers=1>
+        <Prefab:MediaPlayer Name="Player" Row=0 Column=0 Padding=4.0/>
+
+        <Lasagna Name="Info" Row=0 Column=2 Rows={ 0.4, 0.08, 0.52 } Columns={ 1.0 } Layers=1>
+            <Image Name="CoverArt" Row=0 Column=0 Padding=8.0/>
+            <Label Name="TrackTitle" Row=1 Column=0 ScrollSpeed=24.0 ScrollRepeat ScrollRepeatGap=32.0 ScrollWhenCut>
+                <Text String="Nothing open" FontSize=15.0 FontUnit="Points" FontWeight="Bold" Alignment="Left" Padding=6.0/>
+            </Label>
+            <Table Name="Details" Row=2 Column=0 Padding=4.0 RowSelection="None">
+                <CellStyle FontFamily={ "Arial", 10.0, "Points", "Roman", "Normal" } TextAlignment="Left" TextPadding=6.0/>
+            </Table>
+        </Lasagna>
+    </Lasagna>
+</Prefab>
