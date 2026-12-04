@@ -44,8 +44,9 @@ void RetroFuturaGUI::Slider::interact()
         isMouseButtonPressed { pointer._LeftButtonPressed },
         isMouseInside { pointer._HasPosition && isPointInsideRect(mousePos, _size, _position, glm::vec3(0.0f)) },
         isMouseInsideIndicator { isPointInsideRect(mousePos, glm::vec3(_indicator.GetDrawnSize(), 0.0f), _indicator.GetPosition(), _indicator.GetRotation()) };
+    const bool isDragHeld { _isEnabledFlag && _isDraggingIndicator && pointer._HasPosition };
 
-    if(!_isEnabledFlag || !isMouseInside) //no action and mouse leave
+    if(!isDragHeld && (!_isEnabledFlag || !isMouseInside)) //no action and mouse leave
     {
         if(_mouseEnteredFlag)
         {
@@ -54,6 +55,15 @@ void RetroFuturaGUI::Slider::interact()
             _onMouseLeave.Emit();
             setColors(getRestingColorState());
             setIndicatorColors(ColorState::Enabled);
+        }
+
+        //The release still belongs to this slider when the mouse button is pressed and the course left the scrollbar
+        if(_wasClicked && !isMouseButtonPressed)
+        {
+            _wasClicked = false;
+            _isDraggingIndicator = false;
+            _onReleaseAsync.EmitAsync();
+            _onRelease.Emit();
         }
 
         return;
