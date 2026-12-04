@@ -69,3 +69,10 @@ void RetroFuturaGUI::IClickable::Disconnect_OnMouseLeave(const typename Signal<>
     _onMouseLeave.Disconnect(slot);
     _onMouseLeaveAsync.Disconnect(slot);
 }
+
+RetroFuturaGUI::IClickable::PressEdges RetroFuturaGUI::IClickable::followPress(const bool isDown)
+{
+    const PressEdges edges { ._IsStart = isDown && !_wasClicked, ._IsRelease = !isDown && _wasClicked };
+    _wasClicked = isDown;
+    return edges;
+}

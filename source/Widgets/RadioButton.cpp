@@ -237,8 +237,14 @@ void RetroFuturaGUI::RadioButton::interact()
         isMouseButtonPressed { pointer._LeftButtonPressed },
         isMouseInside { pointer._HasPosition && isPointInside(mousePos) };
 
+    //Followed before the pointer is checked, so a press carried in from elsewhere is no click here!
+    const PressEdges press { followPress(isMouseButtonPressed) };
+
     if(!_isEnabledFlag || !isMouseInside) //no action and mouse leave
     {
+        if(press._IsRelease)
+            _pressStartedInside = false; //let go elsewhere, so there is no release here
+
         if(_mouseEnteredFlag)
         {
             _mouseEnteredFlag = false;
@@ -267,8 +273,9 @@ void RetroFuturaGUI::RadioButton::interact()
         setColors(ColorState::Hover);
     }
 
-    if (isMouseButtonPressed && !_wasClicked) //click
+    if (press._IsStart) //click
     {
+        _pressStartedInside = true;
         _onClickAsync.EmitAsync();
         _onClick.Emit();
 
@@ -277,8 +284,9 @@ void RetroFuturaGUI::RadioButton::interact()
 
         setColors(ColorState::Clicked);
     }
-    else if(!isMouseButtonPressed && _wasClicked) //release
+    else if(press._IsRelease && _pressStartedInside) //release
     {
+        _pressStartedInside = false;
         _onReleaseAsync.EmitAsync();
         _onRelease.Emit();
 
@@ -288,7 +296,6 @@ void RetroFuturaGUI::RadioButton::interact()
             setColors(getRestingColorState());
     }
 
-    _wasClicked = isMouseButtonPressed;
 }
 
 void RetroFuturaGUI::RadioButton::SetIndicatorPadding(const f32 pixels)

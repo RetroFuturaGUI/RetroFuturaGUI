@@ -36,6 +36,11 @@ void RetroFuturaGUI::Slider::interact()
 {
     const PointerState pointer { readPointer() };
 
+    //Only a press that starts over the slider takes hold of it. One carried in, a drag of another slider's for instance, belongs
+    //to where it started. Followed every frame, so it is known wherever the pointer was
+    const bool isPressStart { pointer._LeftButtonPressed && !_wasButtonDown };
+    _wasButtonDown = pointer._LeftButtonPressed;
+
     if(pointer._IsCaptured)
         return; //ScrollView above has taken the pointer
 
@@ -88,7 +93,7 @@ void RetroFuturaGUI::Slider::interact()
             setIndicatorColors(ColorState::Hover);
     }
 
-    if (isMouseButtonPressed && !_wasClicked) //click
+    if (isPressStart && !_wasClicked) //click
     {
         _onClickAsync.EmitAsync();
         _onClick.Emit();
@@ -143,5 +148,5 @@ void RetroFuturaGUI::Slider::interact()
         }
     }
 
-    _wasClicked = isMouseButtonPressed;
+    _wasClicked = isMouseButtonPressed && (_wasClicked || isPressStart); //held since a press of its own
 }

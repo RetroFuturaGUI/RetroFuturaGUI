@@ -44,6 +44,18 @@ namespace RetroFuturaGUI
         void Disconnect_OnMouseLeave(const typename Signal<>::Slot& slot);
 
     protected:
+        /// @brief This frame's changes of the left button. Pressed down, or let go
+        struct PressEdges
+        {
+            bool
+                _IsStart { false },
+                _IsRelease { false };
+        };
+
+        /// @brief Follows the left button and returns how it changed since last frame. Called every frame, wherever the pointer
+        ///        is, so a press that started elsewhere and is carried over the widget, by a drag for instance, is no press of its own
+        PressEdges followPress(const bool isDown);
+
         //logic
         Signal<> 
             _onClick,

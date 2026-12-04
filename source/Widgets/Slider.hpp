@@ -29,6 +29,8 @@ namespace RetroFuturaGUI
         void applyColors(const ColorState state) override;
 
     // Settings
-        bool _isDraggingIndicator { false };
+        bool
+            _isDraggingIndicator { false },
+            _wasButtonDown { false };
     };
 }

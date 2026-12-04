@@ -125,8 +125,14 @@ void RetroFuturaGUI::ITextBox::interact()
         }
     }
 
+    //Followed before the pointer is checked, so a press carried in from elsewhere is no click here!
+    const PressEdges press { followPress(isMouseTextBoxPressed) };
+
     if(!_isEnabledFlag || !isMouseInside) //no action and mouse leave
     {
+        if(press._IsRelease)
+            _pressStartedInside = false; //let go elsewhere, so there is no release here
+
         if(_mouseEnteredFlag)
         {
             _mouseEnteredFlag = false;
@@ -157,16 +163,18 @@ void RetroFuturaGUI::ITextBox::interact()
         setColors(ColorState::Hover);
     }
 
-    if (isMouseTextBoxPressed && !_wasClicked) //click
+    if (press._IsStart) //click
     {
+        _pressStartedInside = true;
         _onClickAsync.EmitAsync();
         _onClick.Emit();
         setColors(ColorState::Clicked);
         _editor.BeginEditing();
         _editor.StartMarking(_text.GetElement().GetBoundaryAtPosition(glm::vec2(_editor.ClampToTextBounds(mousePos.x), mousePos.y)));
     }
-    else if(!isMouseTextBoxPressed && _wasClicked) //release
+    else if(press._IsRelease && _pressStartedInside) //release
     {
+        _pressStartedInside = false;
         _onReleaseAsync.EmitAsync();
         _onRelease.Emit();
 
@@ -176,7 +184,6 @@ void RetroFuturaGUI::ITextBox::interact()
             setColors(getRestingColorState());
     }
 
-    _wasClicked = isMouseTextBoxPressed;
 }
 
 void RetroFuturaGUI::ITextBox::scrollText(const PointerState& pointer, const bool isPointerInside)
