@@ -1,0 +1,379 @@
+#define GLM_ENABLE_EXPERIMENTAL
+#include "Carousel.hpp"
+#include "Surface.hpp"
+#include <algorithm>
+#include <cmath>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtx/euler_angles.hpp>
+#include <numbers>
+
+RetroFuturaGUI::Carousel::Carousel(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
+    : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
+{
+    _widgetTypeID = WidgetTypeID::Carousel;
+    _turn.Jump(0.0f);
+}
+
+bool RetroFuturaGUI::Carousel::RemoveWidget(std::string_view name)
+{
+    EnvironmentEntry* entry { findEntry(name) };
+
+    if(!entry)
+        return false;
+
+    //Kept alive until the next Interact, which closes the ring up
+    _removedWidgets.push_back(std::move(entry->_Widget));
+    return true;
+}
+
+RetroFuturaGUI::IWidget* RetroFuturaGUI::Carousel::GetWidget(std::string_view name) const
+{
+    const EnvironmentEntry* entry { findEntry(name) };
+
+    if(!entry)
+        return nullptr;
+
+    return entry->_Widget.get();
+}
+
+RetroFuturaGUI::IWidget* RetroFuturaGUI::Carousel::GetWidget(const uSize index) const
+{
+    if(_entries.size() <= index)
+        return nullptr;
+
+    return _entries[index]._Widget.get();
+}
+
+uSize RetroFuturaGUI::Carousel::GetWidgetCount() const
+{
+    return _entries.size();
+}
+
+bool RetroFuturaGUI::Carousel::SetPlacement(std::string_view name, const EnvironmentPlacement& placement)
+{
+    EnvironmentEntry* entry { findEntry(name) };
+
+    if(!entry)
+        return false;
+
+    entry->_Placement = placement;
+    placeWidgets();
+    return true;
+}
+
+const RetroFuturaGUI::EnvironmentPlacement* RetroFuturaGUI::Carousel::GetPlacement(std::string_view name) const
+{
+    const EnvironmentEntry* entry { findEntry(name) };
+
+    if(!entry)
+        return nullptr;
+
+    return &entry->_Placement;
+}
+
+void RetroFuturaGUI::Carousel::ShowWidget(std::string_view name, const bool show)
+{
+    EnvironmentEntry* entry { findEntry(name) };
+
+    if(!entry)
+        return;
+
+    entry->_Show = show;
+}
+
+bool RetroFuturaGUI::Carousel::IsWidgetShown(std::string_view name) const
+{
+    const EnvironmentEntry* entry { findEntry(name) };
+
+    if(!entry)
+        return false;
+
+    return entry->_Show;
+}
+
+void RetroFuturaGUI::Carousel::SetAxis(const Axis axis)
+{
+    _axis = axis;
+    placeWidgets();
+}
+
+RetroFuturaGUI::Carousel::Axis RetroFuturaGUI::Carousel::GetAxis() const
+{
+    return _axis;
+}
+
+void RetroFuturaGUI::Carousel::SetFrontIndex(const uSize index, const bool emitSignal)
+{
+    const i32 count { static_cast<i32>(_entries.size()) };
+
+    if(static_cast<uSize>(count) <= index)
+        return;
+
+    //The shorter way round
+    i32 places { static_cast<i32>(index) - static_cast<i32>(GetFrontIndex()) };
+
+    if(count / 2 < places)
+        places -= count;
+    else if(-count / 2 > places)
+        places += count;
+
+    turnBy(places, emitSignal);
+}
+
+uSize RetroFuturaGUI::Carousel::GetFrontIndex() const
+{
+    const i32 count { static_cast<i32>(_entries.size()) };
+
+    if(0 == count)
+        return 0;
+
+    const i32 turned { static_cast<i32>(std::lround(_turn.GetTarget())) % count };
+    return static_cast<uSize>(0 > turned ? turned + count : turned);
+}
+
+void RetroFuturaGUI::Carousel::SetTurnTransition(const Transition& transition)
+{
+    _turnTransition = transition;
+}
+
+const RetroFuturaGUI::Transition& RetroFuturaGUI::Carousel::GetTurnTransition() const
+{
+    return _turnTransition;
+}
+
+void RetroFuturaGUI::Carousel::Next(const bool emitSignal)
+{
+    turnBy(1, emitSignal);
+}
+
+void RetroFuturaGUI::Carousel::Previous(const bool emitSignal)
+{
+    turnBy(-1, emitSignal);
+}
+
+void RetroFuturaGUI::Carousel::Connect_OnFrontChanged(const typename Signal<>::Slot& slot, const bool async)
+{
+    if(async)
+        _onFrontChangedAsync.Connect(slot);
+    else
+        _onFrontChanged.Connect(slot);
+}
+
+void RetroFuturaGUI::Carousel::Disconnect_OnFrontChanged(const typename Signal<>::Slot& slot)
+{
+    _onFrontChanged.Disconnect(slot);
+    _onFrontChangedAsync.Disconnect(slot);
+}
+
+void RetroFuturaGUI::Carousel::Draw()
+{
+    for(const uSize index : _drawOrder)
+    {
+        if(_entries.size() <= index)
+            continue;
+
+        IWidget* widget { _entries[index]._Widget.get() };
+
+        if(!widget || !_entries[index]._Show)
+            continue;
+
+        widget->DrawAtOpacity();
+    }
+}
+
+void RetroFuturaGUI::Carousel::applySize(const glm::vec3& size)
+{
+    IWidget::applySize(size);
+    placeWidgets();
+}
+
+void RetroFuturaGUI::Carousel::applyPosition(const glm::vec3& position)
+{
+    IWidget::applyPosition(position);
+    placeWidgets();
+}
+
+void RetroFuturaGUI::Carousel::interact()
+{
+    _removedWidgets.clear(); //No slot of the removed widgets runs between frames!
+
+    if(std::erase_if(_entries, [](const EnvironmentEntry& entry) { return !entry._Widget; }))
+        placeWidgets();
+
+    //Only the near half takes the pointer, so a click on a widget at the front never reaches one behind it
+    for(uSize index = 0; index < _entries.size(); ++index)
+    {
+        IWidget* widget { _entries[index]._Widget.get() };
+
+        if(!widget || !_entries[index]._Show)
+            continue;
+
+        if(_nearHalf.size() <= index || !_nearHalf[index])
+            continue;
+
+        widget->Interact();
+    }
+}
+
+void RetroFuturaGUI::Carousel::update()
+{
+    placeWidgets();
+
+    for(uSize index = 0; index < _entries.size(); ++index)
+    {
+        IWidget* widget { _entries[index]._Widget.get() };
+
+        if(!widget)
+            continue;
+
+        widget->Update();
+    }
+}
+
+RetroFuturaGUI::EnvironmentEntry* RetroFuturaGUI::Carousel::findEntry(std::string_view name)
+{
+    return const_cast<EnvironmentEntry*>(std::as_const(*this).findEntry(name));
+}
+
+const RetroFuturaGUI::EnvironmentEntry* RetroFuturaGUI::Carousel::findEntry(std::string_view name) const
+{
+    const auto entryIterator { std::ranges::find_if(_entries, [name](const EnvironmentEntry& entry) { return entry._Widget && name == entry._Widget->GetName(); }) };
+
+    if(entryIterator == _entries.end())
+        return nullptr;
+
+    return &*entryIterator;
+}
+
+void RetroFuturaGUI::Carousel::placeWidgets()
+{
+    //Read before the InstantScope, inside which the turn would show its target at once
+    const f32 turn { _turn.Get() };
+    const Transitions::InstantScope instant { true };
+    std::vector<f32> eyeDistances(_entries.size(), 0.0f);
+    _nearHalf.assign(_entries.size(), false);
+    _drawOrder.clear();
+
+    for(uSize index = 0; index < _entries.size(); ++index)
+    {
+        const EnvironmentEntry& entry { _entries[index] };
+
+        if(!entry._Widget)
+            continue;
+
+        //Size goes first, because some widgets lay out their parts from their size when they are moved
+        const auto [ringOffset, towardFront] { getRingOffset(index, turn) };
+        const EnvironmentPlacement shown { getShownPlacement(entry) };
+        const glm::vec3 position { _position + ringOffset + shown._Position * _size.y };
+        entry._Widget->SetSize(shown._Size * _size.y);
+        entry._Widget->SetRotation(getFacingRotation(position, shown._Rotation));
+        entry._Widget->SetPosition(position);
+
+        _nearHalf[index] = Axis::Z == _axis || -0.01f <= towardFront;
+        eyeDistances[index] = getEyeDistance(position);
+        _drawOrder.push_back(index);
+    }
+
+    std::ranges::stable_sort(_drawOrder, [&eyeDistances](const uSize first, const uSize second) { return eyeDistances[first] > eyeDistances[second]; });
+}
+
+std::pair<glm::vec3, f32> RetroFuturaGUI::Carousel::getRingOffset(const uSize index, const f32 turn) const
+{
+    if(_entries.empty())
+        return { glm::vec3(0.0f), 1.0f };
+
+    //The place at the front sits at angle 0. Turning on by one brings the place to its right (above for X) there
+    const f32 angle { 2.0f * std::numbers::pi_v<f32> * (static_cast<f32>(index) - turn) / static_cast<f32>(_entries.size()) };
+    const glm::vec3 radius { _size * 0.5f };
+    const f32 sine { std::sin(angle) };
+    const f32 cosine { std::cos(angle) };
+
+    switch(_axis)
+    {
+        case Axis::X:
+            return { glm::vec3(0.0f, sine * radius.y, cosine * radius.z), cosine };
+        case Axis::Z:
+            return { glm::vec3(sine * radius.x, -cosine * radius.y, 0.0f), cosine };
+        case Axis::Y:
+        default:
+            return { glm::vec3(sine * radius.x, 0.0f, cosine * radius.z), cosine };
+    }
+}
+
+glm::vec3 RetroFuturaGUI::Carousel::getFacingRotation(const glm::vec3& position, const glm::vec3& ownRotation) const
+{
+    //The eye is known where the Carousel last drew, so the direction to it is brought back into the Carousel's own frame, in
+    //which its widgets are placed. A widget's front faces +z, and its top stays as upright on the screen as it can
+    const glm::mat3 toCarousel { glm::inverse(glm::mat3(getFrame())) };
+    const glm::vec3 inLayout { getFrame() * glm::vec4(position, 1.0f) };
+    const glm::vec3 towardEye { toCarousel * _projection.GetTowardEye(inLayout) };
+
+    if(1e-6f >= glm::length(towardEye))
+        return ownRotation;
+
+    const glm::vec3 forward { glm::normalize(towardEye) };
+    glm::vec3 right { glm::cross(toCarousel * glm::vec3(0.0f, 1.0f, 0.0f), forward) };
+
+    if(1e-6f >= glm::length(right))
+        right = toCarousel * glm::vec3(1.0f, 0.0f, 0.0f); //seen straight from above or below
+
+    right = glm::normalize(right);
+    const glm::vec3 up { glm::cross(forward, right) };
+
+    //Its own rotation on top, in the same Z * Y * X order IWidget::getTilt turns it in, and read back the same way
+    const glm::vec3 radians { glm::radians(ownRotation) };
+    const glm::mat4 own { glm::rotate(glm::mat4(1.0f), radians.z, glm::vec3(0.0f, 0.0f, 1.0f))
+        * glm::rotate(glm::mat4(1.0f), radians.y, glm::vec3(0.0f, 1.0f, 0.0f))
+        * glm::rotate(glm::mat4(1.0f), radians.x, glm::vec3(1.0f, 0.0f, 0.0f)) };
+    f32 angleZ { 0.0f }, angleY { 0.0f }, angleX { 0.0f };
+    glm::extractEulerAngleZYX(glm::mat4(glm::mat3(right, up, forward)) * own, angleZ, angleY, angleX);
+    return glm::degrees(glm::vec3(angleX, angleY, angleZ));
+}
+
+f32 RetroFuturaGUI::Carousel::getEyeDistance(const glm::vec3& position) const
+{
+    const glm::vec3 inLayout { getFrame() * glm::vec4(position, 1.0f) };
+    const glm::vec3 towardEye { _projection.GetTowardEye(inLayout) };
+
+    //Under perspective the direction reaches the eye itself. Orthographic, it only points where the eye looks from
+    if(_projection.GetEyePosition())
+        return glm::length(towardEye);
+
+    if(1e-6f >= glm::length(towardEye))
+        return 0.0f;
+
+    return -glm::dot(inLayout, glm::normalize(towardEye));
+}
+
+void RetroFuturaGUI::Carousel::turnBy(const i32 places, const bool emitSignal)
+{
+    if(_entries.empty() || 0 == places)
+        return;
+
+    const uSize formerFront { GetFrontIndex() };
+    _turn.Set(_turn.GetTarget() + static_cast<f32>(places), _turnTransition);
+
+    if(!emitSignal || formerFront == GetFrontIndex())
+        return;
+
+    _onFrontChanged.Emit();
+    _onFrontChangedAsync.EmitAsync();
+}
+
+RetroFuturaGUI::EnvironmentPlacement RetroFuturaGUI::Carousel::getShownPlacement(const EnvironmentEntry& entry)
+{
+    EnvironmentPlacement shown { entry._Placement };
+
+    if(!entry._Widget)
+        return shown;
+
+    const Motions& motions { entry._Widget->GetMotions() };
+
+    if(motions.IsEmpty())
+        return shown;
+
+    shown._Size = motions.Apply(MotionKind::Scale, shown._Size, false);
+    shown._Rotation = motions.ApplyRotation(shown._Rotation);
+    shown._Position = motions.Apply(MotionKind::Move, shown._Position, false);
+    return shown;
+}

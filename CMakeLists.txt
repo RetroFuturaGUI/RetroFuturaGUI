@@ -121,6 +121,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Video.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/WindowTab.cpp"
 
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/Carousel.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/Environment.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/ExtendedComboBox.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/Lasagna.cpp"

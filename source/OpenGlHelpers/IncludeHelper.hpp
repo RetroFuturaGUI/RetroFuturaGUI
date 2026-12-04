@@ -97,6 +97,7 @@ namespace RetroFuturaGUI
         Tab,
         EnvironmentView,
         Node,
+        Carousel,
         Unknown = -1
     };   
 
