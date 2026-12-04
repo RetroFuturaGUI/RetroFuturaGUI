@@ -478,6 +478,10 @@ namespace RetroFuturaGUI
         /// @brief Whether drawFrame draws the border. It has a width and the window isn't in a tab
         bool isFrameDrawn() const;
 
+        /// @brief Draws the background's fill this far inside the window on each side, x left and right, y top and bottom.
+        ///        UpdateLayout gives it the frame's width and the gap while there is a gap, else none
+        void insetBackground(const glm::vec2& shrink);
+
         /// @brief Erases what the scenes and their lists drew outside the background's fill. In the rounded corners, and in a
         ///        gap between the fill and the frame. Before the frame, which lies outside the fill when there is a gap
         void cutToBackground();
