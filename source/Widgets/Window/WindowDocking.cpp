@@ -28,10 +28,98 @@ bool RetroFuturaGUI::Window::IsDocked() const
         || !_leftDockedWindows.empty();
 }
 
+namespace
+{
+    constexpr std::array GapEdges { RetroFuturaGUI::DockEdge::Top, RetroFuturaGUI::DockEdge::Right, RetroFuturaGUI::DockEdge::Bottom, RetroFuturaGUI::DockEdge::Left };
+}
+
 void RetroFuturaGUI::Window::SetDockingPadding(const f32 padding)
 {
+    Window* root { getDockRoot() };
+    std::vector<EdgeGaps> before {};
+    root->collectEdgeGaps(before);
     _dockingPadding = std::max(padding, 0.0f);
-    getDockRoot()->layoutDockedWindows();
+
+    for(const EdgeGaps& gaps : before)
+        gaps._Window->shareGapChanges(gaps._Gaps);
+
+    root->layoutDockedWindows();
+}
+
+void RetroFuturaGUI::Window::collectEdgeGaps(std::vector<EdgeGaps>& gaps)
+{
+    EdgeGaps own { ._Window = this };
+
+    for(uSize edge = 0; edge < GapEdges.size(); ++edge)
+        own._Gaps[edge] = edgeGap(GapEdges[edge], nullptr);
+
+    gaps.push_back(own);
+
+    for(const DockEdge edge : GapEdges)
+        for(Window* window : dockedWindows(edge))
+            if(window)
+                window->collectEdgeGaps(gaps);
+}
+
+void RetroFuturaGUI::Window::shareGapChanges(const std::array<i32, 4>& before)
+{
+    for(uSize index = 0; index < GapEdges.size(); ++index)
+    {
+        const DockEdge edge { GapEdges[index] };
+        const std::list<Window*>& docked { dockedWindows(edge) };
+
+        if(docked.empty())
+            continue;
+
+        const i32 change { edgeGap(edge, nullptr) - before[index] };
+
+        if(0 == change)
+            continue;
+
+        //This window's half, the docked windows' the rest, so an odd change still adds up to it
+        const i32 ownShare { change / 2 };
+        giveUpSpan(edge, ownShare, true);
+
+        for(Window* window : docked)
+            if(window)
+                window->giveUpSpan(oppositeEdge(edge), change - ownShare, false);
+    }
+}
+
+void RetroFuturaGUI::Window::giveUpSpan(const DockEdge edge, const i32 amount, const bool keepsOpposite)
+{
+    if(!_window)
+        return;
+
+    if(0 == amount)
+        return;
+
+    if(isMinimizedOrMaximized())
+        return; //its size can't change now
+
+    const DockRect rect { getDockingRect() };
+    const bool acrossWidth { DockEdge::Left == edge || DockEdge::Right == edge };
+    const i32
+        span { acrossWidth ? rect._Size.x : rect._Size.y },
+        given { span - std::max(span - amount, _minWindowSpan) }; //a gap that shrinks gives space back the same way
+
+    glm::ivec2
+        position { rect._Position },
+        size { rect._Size };
+
+    if(acrossWidth)
+        size.x -= given;
+    else
+        size.y -= given;
+
+    //The left or top edge moves in toward the gap, the right or bottom one stays
+    if(keepsOpposite && DockEdge::Left == edge)
+        position.x += given;
+
+    if(keepsOpposite && DockEdge::Top == edge)
+        position.y += given;
+
+    requestGeometry(position, size);
 }
 
 f32 RetroFuturaGUI::Window::GetDockingPadding() const

@@ -267,6 +267,8 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the gap this window keeps to the windows it is docked with. The windows on one edge, and the window whose
         ///        edge it is, all keep the largest padding among them, so it doesn't matter which window was docked onto which.
+        ///        A gap that changes is shared by the windows on both sides of it. Each gives up half of the change on that axis,
+        ///        so the group's outer edges stay where they are.
         void SetDockingPadding(const f32 padding);
 
         /// @brief Returns the gap this window asks to keep to the windows it is docked with
@@ -386,6 +388,13 @@ namespace RetroFuturaGUI
             glm::ivec2
                 _Position { 0 },
                 _Size { 0 };
+        };
+
+        /// @brief A window of a docking group and the gaps on its edges, Top, Right, Bottom, Left, as SetDockingPadding found them
+        struct EdgeGaps
+        {
+            Window* _Window { nullptr };
+            std::array<i32, 4> _Gaps {};
         };
 
         /// @brief Where a dragged window docks when it is let go, if anywhere.
@@ -580,6 +589,17 @@ namespace RetroFuturaGUI
 
         /// @brief Moves and resizes the window for the docking layout, and remembers where it put it.
         void setDockedGeometry(const glm::ivec2& position, const glm::ivec2& size);
+
+        /// @brief Adds this window's edge gaps, then those of the windows docked to it and so on, to gaps
+        void collectEdgeGaps(std::vector<EdgeGaps>& gaps);
+
+        /// @brief Shares each change of a gap on this window's edges since before: this window gives up half of it on that
+        ///        edge, the windows docked there the other half of their depth. The layout then places them
+        void shareGapChanges(const std::array<i32, 4>& before);
+
+        /// @brief Takes amount off the window's size on the axis across the edge. From the edge's side, so the opposite edge
+        ///        stays, when keepsOpposite, else the docking layout places it afterwards. Never below _minWindowSpan
+        void giveUpSpan(const DockEdge edge, const i32 amount, const bool keepsOpposite);
 
         /// @brief Asks the system to move and size the native window, which it does a little later, and waits for it to report
         ///        that before followDocking takes a reported geometry for a move from elsewhere. Nothing when it is there already
