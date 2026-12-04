@@ -28,7 +28,7 @@ RetroFuturaGUI::FileExplorer::FilePreview::FilePreview(ViewHost& host, Lasagna& 
     shareStillSide();
     _picture = host.Attach<Image>("PreviewPicture", *_pane, pictureCell);
     _message = host.Attach<Label>("PreviewMessage", *_pane, messageCell);
-    _detailsArea = host.Attach<Lasagna>("PreviewDetailsArea", *_pane, detailsCell, AxisDefinition { ._RowDefinition = { 1.0f }, ._ColumnDefinition = { 1.0f, 0.0f }, ._LayerDefinition = { 1.0f } });
+    _detailsArea = host.Attach<Lasagna>("PreviewDetailsArea", *_pane, detailsCell, AxisDefinition { ._RowDefinition = { 1.0f }, ._ColumnDefinition = { 1.0f - _collapsedShare, _collapsedShare }, ._LayerDefinition = { 1.0f } });
 
     if(!_picture || !_message || !_detailsArea)
         return;
@@ -51,10 +51,9 @@ RetroFuturaGUI::FileExplorer::FilePreview::FilePreview(ViewHost& host, Lasagna& 
     const glm::vec3 detailsSize { cellSize(_axis, paneSize, detailsCell) };
     _detailsArea->SetSize(detailsSize);
     _scrollBarShare = std::min(windowSize.x / static_cast<f32>(_viewColumnCount) / std::max(detailsSize.x, 1.0f), 0.5f);
+    _detailsScrollBars = std::make_unique<TableScrollBars>(*_details, _detailsScroll, nullptr);
     styleScrollBar(*_detailsScroll, rowHeight(_shownFont));
-    _detailsScroll->Connect_OnValueChanged([this]() { on_detailsScroll_valueChanged(); }, false);
     _detailsArea->ShowWidget("PreviewDetailsScroll", false);
-    _details->Connect_OnScrolled([this]() { syncDetailsScroll(); }, false);
 
     _details->GetBorder().SetBuiltInWidth(styleKey(), 1.0f);
     _details->GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.35f, 0.35f, 0.45f, 1.0f) }, ColorState::Enabled);
@@ -159,6 +158,8 @@ void RetroFuturaGUI::FileExplorer::FilePreview::Show(const std::vector<Entry>& s
 
 void RetroFuturaGUI::FileExplorer::FilePreview::Update()
 {
+    followDetailsScroll();
+
     if(!_work)
         return;
 
@@ -347,6 +348,14 @@ void RetroFuturaGUI::FileExplorer::FilePreview::setDetails(const std::vector<std
     followDetailsOverflow();
 }
 
+void RetroFuturaGUI::FileExplorer::FilePreview::followDetailsScroll()
+{
+    if(!_detailsScrollBars)
+        return;
+
+    _detailsScrollBars->Follow();
+}
+
 void RetroFuturaGUI::FileExplorer::FilePreview::followDetailsOverflow()
 {
     if(!_detailsArea)
@@ -363,37 +372,11 @@ void RetroFuturaGUI::FileExplorer::FilePreview::followDetailsOverflow()
 
     if(isOverflowing != _detailsArea->IsWidgetShown("PreviewDetailsScroll"))
     {
-        _detailsArea->SetColumnDefinition(isOverflowing ? std::vector<f32> { 1.0f - _scrollBarShare, _scrollBarShare } : std::vector<f32> { 1.0f, 0.0f });
+        _detailsArea->SetColumnDefinition(isOverflowing ? std::vector<f32> { 1.0f - _scrollBarShare, _scrollBarShare } : std::vector<f32> { 1.0f - _collapsedShare, _collapsedShare });
         _detailsArea->ShowWidget("PreviewDetailsScroll", isOverflowing);
     }
 
-    //Back to the top first. A smaller range would clamp the value, and that clamp would scroll the table again
-    const f32 maxScroll { _details->GetMaxScroll().y };
-    _detailsScroll->SetValue<f32>(0.0f, false);
-    _detailsScroll->SetMaxValue<f32>(isOverflowing ? maxScroll : 1.0f);
     _detailsScroll->SetStepSize<f32>(rowHeight(_shownFont));
-}
-
-void RetroFuturaGUI::FileExplorer::FilePreview::syncDetailsScroll()
-{
-    if(!_details)
-        return;
-
-    if(!_detailsScroll)
-        return;
-
-    _detailsScroll->SetValue<f32>(_details->GetVerticalScrollPosition(), false);
-}
-
-void RetroFuturaGUI::FileExplorer::FilePreview::on_detailsScroll_valueChanged()
-{
-    if(!_details)
-        return;
-
-    if(!_detailsScroll)
-        return;
-
-    _details->SetVerticalScrollPosition(_detailsScroll->GetValue<f32>());
 }
 
 void RetroFuturaGUI::FileExplorer::FilePreview::closeVideo()

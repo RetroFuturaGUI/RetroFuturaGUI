@@ -315,7 +315,6 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
     built._Files->Connect_OnSelectionChanged([this]() { on_filesTable_selectionChanged(); }, false);
     built._Files->Connect_OnRowDoubleClicked([this](const uSize row) { on_filesTable_rowDoubleClicked(row); }, false);
     built._Files->Connect_OnHorizontalHeaderClicked([this](const uSize column) { on_filesTable_headerClicked(column); }, false);
-    built._Files->Connect_OnScrolled([this]() { syncScrollSlider(); }, false);
 
     if(HasFlag(_flags, FileExplorerFlags::DragAndDrop))
     {
@@ -335,8 +334,8 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
     if(!built._Scroll)
         return false;
 
+    _filesScrollBars = std::make_unique<TableScrollBars>(*built._Files, built._Scroll, nullptr);
     styleScrollBar(*built._Scroll, rowHeight(_cellFont));
-    built._Scroll->Connect_OnValueChanged([this]() { on_scrollSlider_valueChanged(); }, false);
 
     if(showsPreview)
     {
@@ -451,21 +450,16 @@ void RetroFuturaGUI::FileExplorer::styleMenu(ComboBox& menu, std::string_view ca
 
 void RetroFuturaGUI::FileExplorer::styleScrollBar(Slider& slider, const f32 step)
 {
+    //Its orientation, range and indicator length come from the TableScrollBars it was linked to
     std::vector<glm::vec4>
         indicatorColors {{ 0.45f, 0.45f, 0.6f, 1.0f }},
         indicatorBorderColors {{ 0.6f, 0.6f, 0.8f, 1.0f }};
-    slider.SetOrientation(IRangedValue::Orientation::Vertical);
-    slider.SetTrackDirection(IRangedValue::TrackDirection::Inverted); //unscrolled at the top
     slider.GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.12f, 0.12f, 0.15f, 1.0f) }, ColorState::Enabled);
     slider.GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.35f, 0.35f, 0.45f, 1.0f) }, ColorState::Enabled);
     slider.GetBorder().SetBuiltInWidth(styleKey(), 1.0f);
     slider.GetIndicator().GetBackground().SetBuiltInColors(styleKey(), indicatorColors, ColorState::Enabled);
     slider.GetIndicator().GetBorder().SetBuiltInColors(styleKey(), indicatorBorderColors, ColorState::Enabled);
-    slider.GetIndicator().SetSize(glm::vec2(15.0f, 100.0f), RetroFuturaGUI::ElementSizing::Percent);
-    slider.SetMinValue<f32>(0.0f);
-    slider.SetMaxValue<f32>(1.0f);
     slider.SetStepSize<f32>(step);
-    slider.SetValue<f32>(0.0f, false); //sets the value type too, so it comes after the range
 }
 
 void RetroFuturaGUI::FileExplorer::styleToggle(Button& toggle, const bool isOn)
@@ -1104,10 +1098,7 @@ void RetroFuturaGUI::FileExplorer::showListing(Listing&& listing)
     updateNavigationButtons();
 
     if(keepsView && _widgets._Files)
-    {
         _widgets._Files->SetVerticalScrollPosition(scroll); //before the selection, which scrolls only when its row is out of view
-        syncScrollSlider();
-    }
 
     if(!pending._Intent._Select.empty())
     {
@@ -1157,6 +1148,7 @@ void RetroFuturaGUI::FileExplorer::update()
     showThumbnails(); //after the listing, so a list filled anew gets its thumbnails before it draws
     watchChanges();
     showProgress();
+    followScrollSlider(); //after the listing and the input, however the list scrolled
 
     if(!_preview)
         return;
@@ -1295,7 +1287,6 @@ void RetroFuturaGUI::FileExplorer::selectPaths(const std::vector<std::filesystem
     _widgets._Files->SelectRows(rows, emitSignal);
     _isSelectingByCode = false;
     _widgets._Files->ScrollRowIntoView(rows.front(), false);
-    syncScrollSlider();
 }
 
 void RetroFuturaGUI::FileExplorer::fillTable()
@@ -1394,33 +1385,20 @@ void RetroFuturaGUI::FileExplorer::showThumbnails()
     _thumbnails->Update(*_widgets._Files, _shownEntries, 0);
 }
 
+void RetroFuturaGUI::FileExplorer::followScrollSlider()
+{
+    if(!_filesScrollBars)
+        return;
+
+    _filesScrollBars->Follow();
+}
+
 void RetroFuturaGUI::FileExplorer::updateScrollSlider()
 {
     if(!_widgets._Scroll)
         return;
 
-    if(!_widgets._Files)
-        return;
-
-    const f32 maxScroll { _widgets._Files->GetMaxScroll().y };
-
-    //Back to the top first: a smaller range would clamp the value, and that clamp would scroll the table again.
-    //A range of zero would leave the indicator nowhere to go, so a list that fits keeps one and disables the slider.
-    _widgets._Scroll->SetValue<f32>(0.0f, false);
-    _widgets._Scroll->SetMaxValue<f32>(0.0f < maxScroll ? maxScroll : 1.0f);
-    _widgets._Scroll->SetEnabled(0.0f < maxScroll, false);
     _widgets._Scroll->SetStepSize<f32>(getListRowHeight()); //a row, which thumbnails make taller
-}
-
-void RetroFuturaGUI::FileExplorer::syncScrollSlider()
-{
-    if(!_widgets._Scroll)
-        return;
-
-    if(!_widgets._Files)
-        return;
-
-    _widgets._Scroll->SetValue<f32>(_widgets._Files->GetVerticalScrollPosition(), false);
 }
 
 void RetroFuturaGUI::FileExplorer::updateNavigationButtons()
@@ -3410,7 +3388,6 @@ void RetroFuturaGUI::FileExplorer::selectTypedName()
         const std::array rows { row };
         _widgets._Files->SelectRows(rows, true);
         _widgets._Files->ScrollRowIntoView(row, false);
-        syncScrollSlider();
         return;
     }
 }
@@ -3529,17 +3506,6 @@ void RetroFuturaGUI::FileExplorer::syncKeys()
         key->_PressCountSeen = PlatformBridge::Input::GetKeyPressCount(key->_Key);
 }
 
-void RetroFuturaGUI::FileExplorer::on_scrollSlider_valueChanged()
-{
-    if(!_widgets._Scroll)
-        return;
-
-    if(!_widgets._Files)
-        return;
-
-    _widgets._Files->SetVerticalScrollPosition(_widgets._Scroll->GetValue<f32>());
-}
-
 void RetroFuturaGUI::FileExplorer::on_filterComboBox_indexChanged()
 {
     disarmReplace();
@@ -3580,7 +3546,6 @@ void RetroFuturaGUI::FileExplorer::switchThumbnails()
     updateViewMenu();
     fillTable();
     _widgets._Files->SetVerticalScrollPosition(static_cast<f32>(firstRow) * getListRowHeight());
-    syncScrollSlider();
     selectPaths(selected, false); //the same rows, so a slot needn't hear of them again
     showThumbnails();
 }

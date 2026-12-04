@@ -126,10 +126,8 @@ namespace RetroFuturaGUI
         ///        once they do, the table then as wide as the pane
         void followDetailsOverflow();
 
-        /// @brief Moves the details' scrollbar to where the table is scrolled, by the wheel say
-        void syncDetailsScroll();
-
-        void on_detailsScroll_valueChanged();
+        /// @brief Keeps the details and their slider in step, once a frame
+        void followDetailsScroll();
 
         /// @brief Lets go of the open video, so nothing holds the file.
         void closeVideo();
@@ -154,7 +152,9 @@ namespace RetroFuturaGUI
         Lasagna* _detailsArea { nullptr };
         Table* _details { nullptr };
         Slider* _detailsScroll { nullptr };
+        std::unique_ptr<TableScrollBars> _detailsScrollBars;
         f32 _scrollBarShare { 0.0f };
+        static constexpr f32 _collapsedShare { 0.0001f };
         ViewFont
             _font {}, //built-in font which scopes and flavors override
             _shownFont {}; //what the details' cells show, measured from

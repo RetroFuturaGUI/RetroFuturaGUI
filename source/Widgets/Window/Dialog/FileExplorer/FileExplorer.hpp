@@ -10,6 +10,7 @@
 #include "Lasagna.hpp"
 #include "Popup.hpp"
 #include "Table.hpp"
+#include "TableScrollBars.hpp"
 #include <array>
 #include <chrono>
 #include <filesystem>
@@ -511,10 +512,12 @@ namespace RetroFuturaGUI
 
         /// @brief Gives the rows in view their thumbnails, made on the first use.
         void showThumbnails();
+
+        /// @brief Has the slider step a row, which thumbnails make taller. _filesScrollBars moves it with the list
         void updateScrollSlider();
 
-        /// @brief Moves the slider to where the list is scrolled, without scrolling it again.
-        void syncScrollSlider();
+        /// @brief Keeps the list and its slider in step, once a frame
+        void followScrollSlider();
         void updateNavigationButtons();
 
         /// @brief Shows a message in the status line: an error, an outcome or a question. It stays until the next one, until
@@ -768,7 +771,6 @@ namespace RetroFuturaGUI
         void on_viewMenu_itemClicked();
         void on_filesTable_rowSlowDoubleClicked(const uSize row);
         void on_filesTable_cellEditEnded(const TrackIndex& index, const Table::EditEnd end, std::string_view text);
-        void on_scrollSlider_valueChanged();
         void on_filterComboBox_indexChanged();
         void on_nameTextBox_textChanged();
         void on_okButton_click();
@@ -822,6 +824,7 @@ namespace RetroFuturaGUI
     //State
         ViewHost* _viewHost { nullptr }; //owned by the popup, through AddScene
         std::unique_ptr<FilePreview> _preview; //with ImagePreview or MediaPreview; its widgets are the view host's. No {}, which MSVC takes to need the whole type
+        std::unique_ptr<TableScrollBars> _filesScrollBars; //the list and its slider, made with them
         std::unique_ptr<ThumbnailCache> _thumbnails; //made once thumbnails first show, since it runs a thread of its own
         std::shared_ptr<StillCache> _stills; //video stills the preview pane and the thumbnails share, with a preview pane only.
         std::unique_ptr<BackgroundWork> _listingWork { std::make_unique<BackgroundWork>(BackgroundWork::WhenDestroyed::CancelJob) }; //its jobs use only copies, so a stuck one is let go, its blocked listing call ended
