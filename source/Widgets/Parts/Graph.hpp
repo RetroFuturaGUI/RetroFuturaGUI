@@ -44,7 +44,8 @@ namespace RetroFuturaGUI
         /// @brief Returns whether the graph is shown
         bool IsShown() const;
 
-        /// @brief Sets whether the graph is drawn as a solid fill (Bar) or as a wave (Wave)
+        /// @brief Sets whether the graph is drawn as a solid fill (Bar) or as a wave (Wave). A Histogram's graph is drawn as
+        ///        bars only, and stays Bar
         void SetMode(const GraphMode mode);
 
         /// @brief Returns how the graph is drawn
@@ -251,6 +252,11 @@ namespace RetroFuturaGUI
         const Glow& GetGlow() const;
 
     private:
+        friend class Histogram; //draws one bar per bin, where a wave means nothing
+
+        /// @brief Keeps the graph drawn as bars, whatever SetMode asks for
+        void restrictToBars();
+
         /// @brief Takes the glow's values from the widget's flavors too
         void restyle() override;
 
@@ -273,6 +279,7 @@ namespace RetroFuturaGUI
         static constexpr f32 _glowDepthOffset { 0.0015f }; //behind the fill, as a background's glow
         std::function<void()> _onLayoutChange {};
         GraphMode _mode { GraphMode::Bar };
+        bool _isBarOnly { false }; //a Histogram's: SetMode leaves it at Bar
         f32 _width { 0.0f };
         bool _isShown { false };
     };

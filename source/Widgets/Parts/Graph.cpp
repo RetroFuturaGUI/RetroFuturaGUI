@@ -25,8 +25,17 @@ bool RetroFuturaGUI::Graph::IsShown() const
 
 void RetroFuturaGUI::Graph::SetMode(const GraphMode mode)
 {
+    if(_isBarOnly && GraphMode::Bar != mode)
+        return;
+
     _mode = mode;
     _wavePlane.ShowWave(GraphMode::Wave == _mode);
+}
+
+void RetroFuturaGUI::Graph::restrictToBars()
+{
+    _isBarOnly = true;
+    SetMode(GraphMode::Bar);
 }
 
 RetroFuturaGUI::GraphMode RetroFuturaGUI::Graph::GetMode() const

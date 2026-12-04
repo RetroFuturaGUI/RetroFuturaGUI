@@ -6,6 +6,7 @@ RetroFuturaGUI::Histogram::Histogram(std::string_view name, Projection* projecti
     : IRangedMultiValue(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::Histogram;
+    _graph.restrictToBars();
     _data.resize(1);
     _dataCount.resize(1);
 }
