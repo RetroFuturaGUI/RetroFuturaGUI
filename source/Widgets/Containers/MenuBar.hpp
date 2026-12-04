@@ -82,6 +82,12 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the margin from the window's edge
         f32 GetMargin() const;
+
+        /// @brief Sets the room between the bar's edges and its cells in pixels (top, right, bottom, left)
+        void SetInnerPadding(const glm::vec4& padding);
+
+        /// @brief Returns the room between the bar's edges and its cells: top, right, bottom, left
+        const glm::vec4& GetInnerPadding() const;
         void SetDockingEdge(const DockingEdge dockingEdge);
 
         /// @brief Returns the window edge the bar is docked to
@@ -255,9 +261,20 @@ namespace RetroFuturaGUI
         /// @brief Whether the bar runs along the X axis, i.e. is docked to the top or the bottom edge.
         bool isHorizontal() const;
 
+        /// @brief Rounds the bar's corners that lie in a rounded corner of its window like the window's, so the bar's background and
+        ///        border follow the window's edge. The window's radius less how far the bar's corner lies inside it. Its other corners
+        ///        keep their own radii. Each draw, as docking squares the window's corners and transitions move them any time
+        void followWindowCorners();
+
         /// @brief Resolves every cell to a size along the bar's length. Fixed, Auto and Square take
         ///        their own extent first, then the Star cells divide whatever the bar has left.
         void resolveCellSizes();
+
+        /// @brief Returns the size of the room the cells share. The bar's less its inner padding
+        glm::vec2 contentSize() const;
+
+        /// @brief Returns the center of the room the cells share, moved off the bar's by the inner padding
+        glm::vec2 contentCenter() const;
 
         /// @brief Returns the size of the given flex cell. Zero on both axes when the index is out of range.
         glm::vec2 cellSize(const uSize index) const;
@@ -288,6 +305,7 @@ namespace RetroFuturaGUI
 
     //Design
         f32 _margin { 0.0f }; //margin from window edge
+        glm::vec4 _innerPadding { 0.0f }; //top, right, bottom, left
         DockingEdge _dockingEdge { DockingEdge::Top };
         EdgeAlignment _edgeAlignment { EdgeAlignment::Center };
         f32 _separatorLinesThickness { 1.0f };
