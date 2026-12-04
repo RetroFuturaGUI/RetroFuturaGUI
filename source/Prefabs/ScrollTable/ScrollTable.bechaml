@@ -1,0 +1,16 @@
+<!-- A Table with the Sliders that scroll it: one down its right side, one along its bottom -->
+<Prefab Name="ScrollTable" OnBuild=Slots.Initialize OnUpdate=Slots.FollowTable>
+    <Slot>void Initialize()</Slot>
+    <Slot>void FollowTable()</Slot>
+
+    <!-- The code sizes the sliders' tracks in pixels, and all but closes a slider's while its axis fits -->
+    <Lasagna Name="Root" Rows={ 0.97, 0.03 } Columns={ 0.97, 0.03 } Layers=1>
+        <Table Name="Content" Row=0 Column=0/>
+        <Slider Name="VerticalScroll" Row=0 Column=1>
+            <Graph Shown=False/>
+        </Slider>
+        <Slider Name="HorizontalScroll" Row=1 Column=0>
+            <Graph Shown=False/>
+        </Slider>
+    </Lasagna>
+</Prefab>

@@ -538,6 +538,11 @@ void RetroFuturaGUI::Table::scrollByWheel(const PointerState& pointer, const Mou
     _onScrolled.Emit();
 }
 
+glm::vec2 RetroFuturaGUI::Table::GetContentExtent() const
+{
+    return _contentExtent;
+}
+
 glm::vec2 RetroFuturaGUI::Table::GetMaxScroll() const
 {
     // Measured against the viewport left over after the headers, not the table's full size
