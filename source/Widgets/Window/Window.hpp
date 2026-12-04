@@ -581,6 +581,17 @@ namespace RetroFuturaGUI
         /// @brief Moves and resizes the window for the docking layout, and remembers where it put it.
         void setDockedGeometry(const glm::ivec2& position, const glm::ivec2& size);
 
+        /// @brief Asks the system to move and size the native window, which it does a little later, and waits for it to report
+        ///        that before followDocking takes a reported geometry for a move from elsewhere. Nothing when it is there already
+        void requestGeometry(const glm::ivec2& position, const glm::ivec2& size);
+
+        /// @brief Whether the geometry requestGeometry asked for is still on its way, the reported one being older. Gives up
+        ///        after _maxAwaitedFrames, so a geometry the system never grants is taken as it is. Counts one frame per call
+        bool isAwaitingGeometry(const DockRect& reported);
+
+        /// @brief Where the docking lays out from: the geometry it asked for while that is on its way, else the reported one
+        DockRect getDockingRect() const;
+
         /// @brief Called after each draw: when the window was moved or resized since the docking layout last placed it, the
         ///        rest of its group follows.
         void followDocking();
@@ -883,6 +894,11 @@ namespace RetroFuturaGUI
         glm::ivec2 //Where the docking layout last saw or put the window, so a move or resize from anywhere else stands out
             _dockedPosition { 0 },
             _dockedSize { 0 };
+        glm::ivec2 //What requestGeometry last asked the system for. Until it reports it, it still reports where the window was
+            _awaitedPosition { 0 },
+            _awaitedSize { 0 };
+        u32 _awaitedFrames { 0 }; //how many more frames the docking waits for it, 0 when it awaits nothing
+        static constexpr u32 _maxAwaitedFrames { 30 };
         bool _dockingLayoutPending { false }; //The layout had to skip this window while it was minimized or maximized, so it lays out its group once it is restored
         bool
             _isUndockedLengthPending { false },

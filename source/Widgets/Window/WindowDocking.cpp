@@ -206,7 +206,7 @@ void RetroFuturaGUI::Window::layoutDockedWindows()
         return;
     }
 
-    const DockRect host { getScreenRect() };
+    const DockRect host { getDockingRect() };
     _dockedPosition = host._Position;
     _dockedSize = host._Size;
 
@@ -229,7 +229,16 @@ void RetroFuturaGUI::Window::layoutDockedWindows()
                 continue;
 
             const DockRect placed { dockSlot(host, edge, slot, count, window->dockDepth(edge), gap) };
-            window->setDockedGeometry(placed._Position, placed._Size);
+
+            //A window being dragged is moved by its drag, which carried the group here
+            if(window->_isDragged)
+            {
+                window->_dockedPosition = placed._Position;
+                window->_dockedSize = placed._Size;
+            }
+            else
+                window->setDockedGeometry(placed._Position, placed._Size);
+
             window->layoutDockedWindows();
         }
     }
@@ -246,20 +255,56 @@ void RetroFuturaGUI::Window::setDockedGeometry(const glm::ivec2& position, const
         return;
     }
 
-    glm::ivec2
-        currentPosition { 0 },
-        currentSize { 0 };
-    _window->GetPosition(currentPosition.x, currentPosition.y);
-    _window->GetSize(currentSize.x, currentSize.y);
-
-    if(size != currentSize)
-        _window->SetSize(size.x, size.y);
-
-    if(position != currentPosition)
-        _window->SetPosition(position.x, position.y);
-
+    requestGeometry(position, size);
     _dockedPosition = position;
     _dockedSize = size;
+}
+
+void RetroFuturaGUI::Window::requestGeometry(const glm::ivec2& position, const glm::ivec2& size)
+{
+    if(!_window)
+        return;
+
+    const DockRect current { getScreenRect() };
+
+    if(position == current._Position && size == current._Size)
+    {
+        _awaitedFrames = 0; //there already
+        return;
+    }
+
+    if(size != current._Size)
+        _window->SetSize(size.x, size.y);
+
+    if(position != current._Position)
+        _window->SetPosition(position.x, position.y);
+
+    _awaitedPosition = position;
+    _awaitedSize = size;
+    _awaitedFrames = _maxAwaitedFrames;
+}
+
+bool RetroFuturaGUI::Window::isAwaitingGeometry(const DockRect& reported)
+{
+    if(0 == _awaitedFrames)
+        return false;
+
+    if(reported._Position == _awaitedPosition && reported._Size == _awaitedSize)
+    {
+        _awaitedFrames = 0;
+        return false;
+    }
+
+    --_awaitedFrames;
+    return 0 < _awaitedFrames;
+}
+
+RetroFuturaGUI::Window::DockRect RetroFuturaGUI::Window::getDockingRect() const
+{
+    if(0 == _awaitedFrames)
+        return getScreenRect();
+
+    return DockRect { ._Position = _awaitedPosition, ._Size = _awaitedSize };
 }
 
 void RetroFuturaGUI::Window::followDocking()
@@ -282,11 +327,14 @@ void RetroFuturaGUI::Window::followDocking()
         return;
     }
 
-    glm::ivec2
-        position { 0 },
-        size { 0 };
-    _window->GetPosition(position.x, position.y);
-    _window->GetSize(size.x, size.y);
+    const DockRect reported { getScreenRect() };
+    const glm::ivec2
+        position { reported._Position },
+        size { reported._Size };
+
+    //The system hasn't yet moved it where the docking asked, so the old place it still reports is no one's move
+    if(isAwaitingGeometry(reported))
+        return;
 
     if(position == _dockedPosition && size == _dockedSize)
         return;
@@ -307,10 +355,10 @@ void RetroFuturaGUI::Window::followDocking()
         if(!root->_window)
             return;
 
+        //From where the root is going, which the system may not report yet while an earlier shift is on its way
         const glm::ivec2 shift { position - _dockedPosition };
-        glm::ivec2 rootPosition { 0 };
-        root->_window->GetPosition(rootPosition.x, rootPosition.y);
-        root->_window->SetPosition(rootPosition.x + shift.x, rootPosition.y + shift.y);
+        const DockRect rootRect { root->getDockingRect() };
+        root->requestGeometry(rootRect._Position + shift, rootRect._Size);
     }
 
     root->layoutDockedWindows();
@@ -356,7 +404,7 @@ i32 RetroFuturaGUI::Window::edgeGap(const DockEdge edge, const Window* joining) 
 
 i32 RetroFuturaGUI::Window::dockDepth(const DockEdge edge) const
 {
-    const DockRect rect { getScreenRect() };
+    const DockRect rect { getDockingRect() };
     return DockEdge::Left == edge || DockEdge::Right == edge ? rect._Size.x : rect._Size.y;
 }
 
