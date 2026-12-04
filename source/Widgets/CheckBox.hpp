@@ -35,6 +35,13 @@ namespace RetroFuturaGUI
         bool* GetInheritValueReference() const;
         bool GetValue() const;
 
+        /// @brief Checks the box if it is unchecked and the other way round, as a click on it does, while it is enabled. A
+        ///        label beside it toggles it so (a LabeledCheckBox's)
+        /// @note Seems obsolete next to SetValue(!GetValue(), emitSignal), but the markup needs it! A function called from
+        ///       markup (OnClick=@Box.Toggle) can't take arguments yet, and Roux passes true for emitSignal there
+        /// @bechaml slot
+        void Toggle(const bool emitSignal);
+
         /// @brief Connects a slot to be called when the box was checked or unchecked, by a click or by SetValue, after the
         ///        value changed (OnClick fires before it does)
         /// @param async If true, the slot is invoked asynchronously

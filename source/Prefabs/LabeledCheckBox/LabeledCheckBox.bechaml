@@ -1,0 +1,15 @@
+<!-- A CheckBox with its text beside it. The text is a flat Button, so a click on it toggles the box as one on the box does,
+     it takes the Aesthetic's text, with nothing behind it and no frame. An instance sets its own text and value:
+     <@Caption><Text String="Show grid"/></@Caption> <@Box Value=True/>. -->
+<Prefab Name="LabeledCheckBox">
+    <!-- The box keeps its square size, however wide the prefab is -->
+    <Lasagna Name="Root" Rows={ 1.0 } Columns={ 0.12, 0.88 } Layers=1>
+        <CheckBox Name="Box" Row=0 Column=0 SizingMode="FIXED" Size={ 26.0, 26.0, 0.01 } Value=False/>
+        <Button Name="Caption" Row=0 Column=1 OnClick=@Box.Toggle>
+            <Background Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover={ 0.0, 0.0, 0.0, 0.0 } Colors:Clicked={ 0.0, 0.0, 0.0, 0.0 }
+                        Colors:Disabled={ 0.0, 0.0, 0.0, 0.0 } FillType="Solid"/>
+            <Border Width=0.0/>
+            <Text String="Check box" Alignment="Left" Padding=4.0/>
+        </Button>
+    </Lasagna>
+</Prefab>

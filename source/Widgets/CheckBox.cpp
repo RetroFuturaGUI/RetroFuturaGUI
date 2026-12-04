@@ -58,6 +58,14 @@ void RetroFuturaGUI::CheckBox::applyPosition(const glm::vec3& position)
     _checkmark.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.03f));
 }
 
+void RetroFuturaGUI::CheckBox::Toggle(const bool emitSignal)
+{
+    if(!_isEnabledFlag)
+        return;
+
+    SetValue(!GetValue(), emitSignal);
+}
+
 void RetroFuturaGUI::CheckBox::SetValue(const bool value, const bool emitSignal)
 {
     bool valueCahnged { false };
