@@ -17,10 +17,16 @@ namespace RetroFuturaGUI
         Video
     };
 
+    struct AudioMetadata;
+    struct VideoMetadata;
+
+    /// @brief A file's fields and their values, in the order they are listed
+    using MediaDetails = std::vector<std::pair<std::string, std::string>>;
+
     /// @brief What a file's preview shows: the details only this kind of file has, a picture, or a message in its place
     struct MediaPreviewResult
     {
-        std::vector<std::pair<std::string, std::string>> _Details {};
+        MediaDetails _Details {};
         std::optional<DecodedImage> _Picture {};
         std::string _Message {}; //no cover art. A codec that isn't royalty-free is a file that can't be read if non-royality-free codecs are rejected
         bool _CanShowFrame { false }; //a video whose frame was decoded here, so the program may open it to play it
@@ -44,6 +50,11 @@ namespace RetroFuturaGUI
 
         /// @brief The thumbnail: an image scaled down, a song's cover art, a video's frame from 10% in for royalty-free (if non-royality-free is rejected) codecs
         static std::optional<DecodedImage> ReadThumbnail(const MediaKind kind, std::string_view path, const i32 pictureSide);
+
+        /// @brief Everything a song or a video says about itself, one field a row: its tags, then what the sound or the video is
+        ///        like, then every other tag the file carries. A file read as both lists the video's details instead of the
+        ///        sound's. Empty when neither was read
+        static MediaDetails GetFullDetails(const std::optional<AudioMetadata>& audio, const std::optional<VideoMetadata>& video);
 
         /// @brief "MM:SS", or "HH:MM:SS" past an hour.
         static std::string FormatDuration(const f64 seconds);
@@ -70,8 +81,28 @@ namespace RetroFuturaGUI
         /// @brief A song's cover art scaled down. None without one
         static std::optional<DecodedImage> readCoverArt(std::string_view path, const i32 pictureSide);
 
-        /// @brief One row of details. An empty value adds none
-        static void addDetail(MediaPreviewResult& result, std::string_view key, std::string value);
+        /// @brief Title, artist, album artist, album, composer, genre, date, track, disc and comment
+        static void addTagDetails(MediaDetails& details, const AudioMetadata& audio);
 
+        /// @brief Length, format, codec, sample rate, bit depth, channels, bit rate, cover art, chapters and loop
+        static void addAudioDetails(MediaDetails& details, const AudioMetadata& audio);
+
+        /// @brief Length, pixels, frame rate, video and audio codecs, bit rate and format. The preview's and the full details'
+        static void addVideoDetails(MediaDetails& details, const VideoMetadata& video);
+
+        /// @brief The tags addTagDetails doesn't show, under the names the file gives them
+        static void addOtherTags(MediaDetails& details, const AudioMetadata& audio);
+
+        /// @brief A tracker module by its tracker's name ("Impulse Tracker 2.14"), else the file format, else the codec
+        static std::string formatAudioFormat(const AudioMetadata& audio);
+
+        /// @brief "44.1 kHz", empty for 0
+        static std::string formatSampleRate(const u32 sampleRate);
+
+        /// @brief "320 kbps", empty for 0
+        static std::string formatBitRate(const i64 bitRate);
+
+        /// @brief One row of details. An empty value adds none
+        static void addDetail(MediaDetails& details, std::string_view key, std::string value);
     };
 }

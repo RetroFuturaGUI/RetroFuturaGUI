@@ -4,6 +4,7 @@
 #include "VideoStill.hpp"
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cmath>
 #include <filesystem>
 #include <format>
@@ -33,7 +34,7 @@ RetroFuturaGUI::MediaPreviewResult RetroFuturaGUI::MediaPreview::readPreview(con
                 break;
             }
 
-            addDetail(result, "Pixels", std::format("{} x {}", result._Picture->_SourceResolution.x, result._Picture->_SourceResolution.y));
+            addDetail(result._Details, "Pixels", std::format("{} x {}", result._Picture->_SourceResolution.x, result._Picture->_SourceResolution.y));
         break;
         case MediaKind::Audio:
             if(!readAudio(path, pictureSide, result))
@@ -53,13 +54,8 @@ RetroFuturaGUI::MediaPreviewResult RetroFuturaGUI::MediaPreview::readPreview(con
                 break;
             }
 
-            addDetail(result, "Title", video->_Title);
-            addDetail(result, "Length", 0.0 < video->_Seconds ? FormatDuration(video->_Seconds) : std::string {});
-            addDetail(result, "Pixels", std::format("{} x {}", video->_Width, video->_Height));
-            addDetail(result, "Frames", 0.0 < video->_FramesPerSecond ? std::format("{:g} fps", std::round(video->_FramesPerSecond * 1000.0) / 1000.0) : std::string {});
-            addDetail(result, "Video", CodecName(video->_VideoCodec));
-            addDetail(result, "Audio", video->_HasAudio ? std::format("{}, {:g} kHz, {} channels", CodecName(video->_AudioCodec), video->_SampleRate / 1000.0, video->_Channels) : std::string("None"));
-            addDetail(result, "Format", video->_Container);
+            addDetail(result._Details, "Title", video->_Title);
+            addVideoDetails(result._Details, *video);
 
             //The same check decides the frame now and playing later
             if(!video->_VideoCodecIsAllowed)
@@ -118,24 +114,18 @@ bool RetroFuturaGUI::MediaPreview::readAudio(std::string_view path, const i32 pi
     if(!audio)
         return false;
 
-    // A tracker module's format by its tracker's name, "Impulse Tracker 2.14" rather than "Tracker module"
-    const ModuleMetadata* module { std::get_if<ModuleMetadata>(&audio->_Details) };
-    std::string format { AudioFileFormat::Unknown == audio->_Format ? CodecName(audio->_Codec) : std::string(GetAudioFileFormatName(audio->_Format)) };
-
-    if(module && !module->_TypeName.empty())
-        format = module->_TypeName;
-
-    addDetail(result, "Title", audio->_Title);
-    addDetail(result, "Artist", audio->_Artist);
-    addDetail(result, "Album", audio->_Album);
-    addDetail(result, "Length", 0.0 < audio->_Seconds ? FormatDuration(audio->_Seconds) : std::string {});
-    addDetail(result, "Year", audio->_Date);
-    addDetail(result, "Genre", audio->_Genre);
-    addDetail(result, "Track", audio->_Track);
-    addDetail(result, "Format", std::move(format));
-    addDetail(result, "Rate", 0 < audio->_SampleRate ? std::format("{:g} kHz", audio->_SampleRate / 1000.0) : std::string {});
-    addDetail(result, "Channels", 0 < audio->_Channels ? std::to_string(audio->_Channels) : std::string {});
-    addDetail(result, "Bit rate", 0 < audio->_BitRate ? std::format("{} kbps", (audio->_BitRate + 500) / 1000) : std::string {});
+    MediaDetails& details { result._Details };
+    addDetail(details, "Title", audio->_Title);
+    addDetail(details, "Artist", audio->_Artist);
+    addDetail(details, "Album", audio->_Album);
+    addDetail(details, "Length", 0.0 < audio->_Seconds ? FormatDuration(audio->_Seconds) : std::string {});
+    addDetail(details, "Date", audio->_Date);
+    addDetail(details, "Genre", audio->_Genre);
+    addDetail(details, "Track", audio->_Track);
+    addDetail(details, "Format", formatAudioFormat(*audio));
+    addDetail(details, "Sample rate", formatSampleRate(audio->_SampleRate));
+    addDetail(details, "Channels", 0 < audio->_Channels ? std::to_string(audio->_Channels) : std::string {});
+    addDetail(details, "Bit rate", formatBitRate(audio->_BitRate));
 
     if(!audio->_CoverArt.empty())
         result._Picture = DecodeCoverArt(audio->_CoverArt, audio->_CoverArtCodec, pictureSide, true);
@@ -156,12 +146,132 @@ std::optional<RetroFuturaGUI::DecodedImage> RetroFuturaGUI::MediaPreview::readCo
     return DecodeCoverArt(audio->_CoverArt, audio->_CoverArtCodec, pictureSide, true);
 }
 
-void RetroFuturaGUI::MediaPreview::addDetail(MediaPreviewResult& result, std::string_view key, std::string value)
+RetroFuturaGUI::MediaDetails RetroFuturaGUI::MediaPreview::GetFullDetails(const std::optional<AudioMetadata>& audio, const std::optional<VideoMetadata>& video)
+{
+    MediaDetails details {};
+
+    if(audio)
+        addTagDetails(details, *audio);
+    else if(video)
+        addDetail(details, "Title", video->_Title);
+
+    if(video)
+        addVideoDetails(details, *video);
+    else if(audio)
+        addAudioDetails(details, *audio);
+
+    if(audio)
+        addOtherTags(details, *audio);
+
+    return details;
+}
+
+void RetroFuturaGUI::MediaPreview::addTagDetails(MediaDetails& details, const AudioMetadata& audio)
+{
+    addDetail(details, "Title", audio._Title);
+    addDetail(details, "Artist", audio._Artist);
+    addDetail(details, "Album artist", audio._AlbumArtist);
+    addDetail(details, "Album", audio._Album);
+    addDetail(details, "Composer", audio._Composer);
+    addDetail(details, "Genre", audio._Genre);
+    addDetail(details, "Date", audio._Date);
+    addDetail(details, "Track", audio._Track);
+    addDetail(details, "Disc", audio._Disc);
+    addDetail(details, "Comment", audio._Comment);
+}
+
+void RetroFuturaGUI::MediaPreview::addAudioDetails(MediaDetails& details, const AudioMetadata& audio)
+{
+    std::string channels { 0 < audio._Channels ? std::to_string(audio._Channels) : std::string {} };
+
+    if(!channels.empty() && !audio._ChannelLayout.empty())
+        channels += std::format(" ({})", audio._ChannelLayout);
+
+    std::string length { 0.0 < audio._Seconds ? FormatDuration(audio._Seconds) : std::string {} };
+
+    if(!length.empty() && audio._DurationIsEstimate)
+        length = "about " + length;
+
+    addDetail(details, "Length", std::move(length));
+    addDetail(details, "Format", formatAudioFormat(audio));
+    addDetail(details, "Codec", CodecName(audio._Codec));
+    addDetail(details, "Sample rate", formatSampleRate(audio._SampleRate));
+    addDetail(details, "Bit depth", 0 < audio._BitsPerSample ? std::format("{} bit", audio._BitsPerSample) : std::string {});
+    addDetail(details, "Channels", std::move(channels));
+    addDetail(details, "Bit rate", formatBitRate(audio._BitRate));
+
+    if(CoverArtCodec::None != audio._CoverArtCodec)
+        addDetail(details, "Cover art", std::format("{}, {} x {}", GetCoverArtCodecName(audio._CoverArtCodec), audio._CoverArtWidth, audio._CoverArtHeight));
+
+    addDetail(details, "Chapters", audio._Chapters.empty() ? std::string {} : std::to_string(audio._Chapters.size()));
+
+    if(audio._Loop)
+        addDetail(details, "Loop", std::format("samples {} to {}", audio._Loop->_StartSample, audio._Loop->_EndSample));
+}
+
+void RetroFuturaGUI::MediaPreview::addVideoDetails(MediaDetails& details, const VideoMetadata& video)
+{
+    addDetail(details, "Length", 0.0 < video._Seconds ? FormatDuration(video._Seconds) : std::string {});
+    addDetail(details, "Pixels", std::format("{} x {}", video._Width, video._Height));
+    addDetail(details, "Frame rate", 0.0 < video._FramesPerSecond ? std::format("{:g} fps", std::round(video._FramesPerSecond * 1000.0) / 1000.0) : std::string {});
+    addDetail(details, "Video", CodecName(video._VideoCodec));
+    addDetail(details, "Audio", video._HasAudio ? std::format("{}, {:g} kHz, {} channels", CodecName(video._AudioCodec), video._SampleRate / 1000.0, video._Channels) : std::string("None"));
+    addDetail(details, "Bit rate", formatBitRate(video._BitRate));
+    addDetail(details, "Format", video._Container);
+}
+
+void RetroFuturaGUI::MediaPreview::addOtherTags(MediaDetails& details, const AudioMetadata& audio)
+{
+    //These are the fields addTagDetails shows already
+    constexpr std::array<std::string_view, 10> shownKeys { "title", "artist", "album_artist", "album", "composer", "genre", "date", "track", "disc", "comment" };
+
+    for(const auto& [key, value] : audio._Tags)
+    {
+        std::string lowerKey { key };
+        std::ranges::transform(lowerKey, lowerKey.begin(), [](const unsigned char letter) { return static_cast<char>(std::tolower(letter)); });
+
+        if(std::ranges::contains(shownKeys, lowerKey))
+            continue;
+
+        addDetail(details, key, value);
+    }
+}
+
+std::string RetroFuturaGUI::MediaPreview::formatAudioFormat(const AudioMetadata& audio)
+{
+    const ModuleMetadata* module { std::get_if<ModuleMetadata>(&audio._Details) };
+
+    if(module && !module->_TypeName.empty())
+        return module->_TypeName;
+
+    if(AudioFileFormat::Unknown == audio._Format)
+        return CodecName(audio._Codec);
+
+    return std::string(GetAudioFileFormatName(audio._Format));
+}
+
+std::string RetroFuturaGUI::MediaPreview::formatSampleRate(const u32 sampleRate)
+{
+    if(0 == sampleRate)
+        return {};
+
+    return std::format("{:g} kHz", sampleRate / 1000.0);
+}
+
+std::string RetroFuturaGUI::MediaPreview::formatBitRate(const i64 bitRate)
+{
+    if(0 >= bitRate)
+        return {};
+
+    return std::format("{} kbps", (bitRate + 500) / 1000);
+}
+
+void RetroFuturaGUI::MediaPreview::addDetail(MediaDetails& details, std::string_view key, std::string value)
 {
     if(value.empty())
-        return;
+        return; //a field the file leaves empty isn't listed
 
-    result._Details.emplace_back(std::string(key), std::move(value));
+    details.emplace_back(std::string(key), std::move(value));
 }
 
 std::string RetroFuturaGUI::MediaPreview::FormatDuration(const f64 seconds)

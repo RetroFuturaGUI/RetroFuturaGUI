@@ -33,7 +33,7 @@ RetroFuturaGUI aims to break these barriers!
 | 4 | More Widgets, Scene, SceneLoader, AudioPlayback, Popups, Tooltip, FileExplorer, Big Refactor | 1 | ✅ | 
 | 5 | .bechaml markup language for GUI design 🥣 (**B**eautifully **E**xtended **C**ascading but **H**airbally **A**pplication **M**arkup **L**anguage), StylingManager with flavors, DropShadow, InnerShade | 4 | ✅ |
 | 6 | VS Code extension and Jetbrains Plugin with project generator/manager | 5 | ✅ | 
-| 7 | Pre-built Prefabs (StepperSlider ✅, SpinBox ✅, Table with Sliders (ScrollTable) ✅, Carousel ✅, Extended Color Pickers ✅, MediaPlayer ✅, LabeledCheckBox ✅) | 6 |
+| 7 | Pre-built Prefabs (StepperSlider, SpinBox, Table with Sliders (ScrollTable), Carousel,  Extended Color Pickers, MediaPlayer, LabeledCheckBox) | 6 | ✅ |
 | 8 | Interoperability API Exporter | 7 | ✅ |
 | 9 | Aesthetics: Flat Design ✅, Frutiger Aero (Win Vista/7, 2000s video game platforms and games), Frutiger Metro, Y2K Futurism ✅, Vaporwave, Outrun/Synthwave ✅, Neumorphism, Glassmorphism/Liquid Glass, Constructivism, Comic/Anime/LoFi, Bauhaus, ... | 8 | | 
 | 10 | Android (without Android Studio) ✅, MacOS, iOS support | 8 | | 
