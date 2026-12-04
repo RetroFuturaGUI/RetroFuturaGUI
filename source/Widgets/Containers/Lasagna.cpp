@@ -456,6 +456,16 @@ f32 RetroFuturaGUI::Lasagna::getLayerDepth(const uSize layer) const
 
 void RetroFuturaGUI::Lasagna::resizeCells()
 {
+    //Layers that need more depth than the Lasagna has (each takes a pixel at least) reach forward by what's missing, rather
+    //than back past it: nested in a flat cell, a back layer would otherwise lie behind what holds the Lasagna, such as a
+    //Tab's background, and the depth test would hide it
+    f32 layersDepth { 0.0f };
+
+    for(uSize layer = 0; layer < _axisDefinition._LayerDefinition.size(); ++layer)
+        layersDepth += getLayerDepth(layer);
+
+    const f32 forward { std::max(layersDepth - _size.z, 0.0f) };
+
     for(uSize row = 0; row < _axisDefinition._RowDefinition.size(); ++row)
     {
         for(uSize column = 0; column < _axisDefinition._ColumnDefinition.size(); ++column)
@@ -476,7 +486,7 @@ void RetroFuturaGUI::Lasagna::resizeCells()
                 for(uSize i = 0; i < layer; ++i)
                     posZ += getLayerDepth(i);
 
-                posZ = -posZ; // Higher layer indices sit further from the camera (behind lower layers),
+                posZ = forward - posZ; // Higher layer indices sit further from the camera (behind lower layers),
 
                 _lasagna[row][column][layer]._PositionPixels = glm::vec3(posX, posY, posZ);
                 _lasagna[row][column][layer]._PositionNormalized = glm::vec3(posX / _size.x, posY / _size.y, posZ / _size.z);

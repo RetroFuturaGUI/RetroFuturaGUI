@@ -27,6 +27,10 @@ namespace RetroFuturaGUI
         /// @brief Closes the file, so nothing holds it open, until OpenVideoFile opens one again.
         void Close();
         bool IsOpen() const;
+
+        /// @brief Returns whether the open file is playing. false while paused, stopped, at its end or with none open
+        bool IsPlaying() const;
+
         void Play();
         void Pause();
         void Stop();

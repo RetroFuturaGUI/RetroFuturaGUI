@@ -23,7 +23,8 @@ bool RetroFuturaGUI::VideoPlayback::Open(std::string_view path)
     if(!_mediaSource.Open(path))
         return false;
 
-    _videoIndex = _mediaSource.FindBestStream(AVMEDIA_TYPE_VIDEO);
+    //An audio file's cover art is a video stream too, a single picture, which doesn't make it a video
+    _videoIndex = _mediaSource.FindVideoStream();
 
     if(-1 == _videoIndex)
     {

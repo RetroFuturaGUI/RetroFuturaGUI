@@ -2,6 +2,7 @@
 #include "IWidget.hpp"
 #include "IContainer.hpp"
 #include "IPrefabCode.hpp"
+#include "Signal.hpp"
 #include <string_view>
 #include "IncludeHelper.hpp"
 #include "Lasagna.hpp"
@@ -125,6 +126,13 @@ namespace RetroFuturaGUI
         /// @return false when no child has that name, or the root container isn't a Lasagna
         bool RemoveChildWidget(std::string_view name);
 
+        /// @brief Connects a slot that runs once a frame, before the prefab's widgets update. A prefab's code follows what
+        ///        changes by itself through it (OnUpdate=Slots.X in the prefab's markup), such as a playback that ended
+        void Connect_OnUpdate(const typename Signal<>::Slot& slot, const bool async);
+
+        /// @brief Disconnects a previously connected OnUpdate slot
+        void Disconnect_OnUpdate(const typename Signal<>::Slot& slot);
+
     protected:
         void applySize(const glm::vec3& size) override;
 
@@ -145,5 +153,8 @@ namespace RetroFuturaGUI
         Projection* _rootProjection { nullptr }; //the projection the root container draws with, as the prefab was given it
         std::unique_ptr<IWidget> _rootContainer { nullptr };
         std::unique_ptr<IPrefabCode> _code { nullptr }; //after the root container, so it goes before the widgets it reaches
+        Signal<>
+            _onUpdate,
+            _onUpdateAsync;
     };
 }

@@ -971,10 +971,13 @@ void RetroFuturaGUI::ITab::applyTitleFont(Text* title) const
 
     title->SetTextAlignment(TextAlignment::Left);
 
-    if(_titleFontFamily.empty())
+    //Until SetTitleFontFamily gives one, FontManager's default font, as a tooltip takes it, so a title never goes unseen
+    const std::string& fontFamily { _titleFontFamily.empty() ? FontManager::GetDefaultFontFamily() : _titleFontFamily };
+
+    if(fontFamily.empty())
         return;
 
-    title->SetFontFamily(_titleFontFamily, _titleFontSize, FontSizeUnit::Pixels, _titleFontSlant, _titleFontWeight);
+    title->SetFontFamily(fontFamily, _titleFontSize, FontSizeUnit::Pixels, _titleFontSlant, _titleFontWeight);
 }
 
 RetroFuturaGUI::ColorState RetroFuturaGUI::ITab::fieldStyleState(const ColorState state, const bool selected)

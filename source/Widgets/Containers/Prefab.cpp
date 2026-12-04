@@ -47,10 +47,27 @@ void RetroFuturaGUI::Prefab::interact()
 
 void RetroFuturaGUI::Prefab::update()
 {
+    _onUpdate.Emit();
+    _onUpdateAsync.EmitAsync();
+
     if(!_rootContainer)
         return;
 
     _rootContainer->Update();
+}
+
+void RetroFuturaGUI::Prefab::Connect_OnUpdate(const typename Signal<>::Slot& slot, const bool async)
+{
+    if(async)
+        _onUpdateAsync.Connect(slot);
+    else
+        _onUpdate.Connect(slot);
+}
+
+void RetroFuturaGUI::Prefab::Disconnect_OnUpdate(const typename Signal<>::Slot& slot)
+{
+    _onUpdate.Disconnect(slot);
+    _onUpdateAsync.Disconnect(slot);
 }
 
 void RetroFuturaGUI::Prefab::applySize(const glm::vec3& size)

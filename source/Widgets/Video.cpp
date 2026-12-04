@@ -198,6 +198,14 @@ bool RetroFuturaGUI::Video::IsOpen() const
     return _videoPlayback->IsOpen();
 }
 
+bool RetroFuturaGUI::Video::IsPlaying() const
+{
+    if(!_videoPlayback)
+        return false;
+
+    return _videoPlayback->IsPlaying();
+}
+
 i64 RetroFuturaGUI::Video::GetDuration() const
 {
     if(!_videoPlayback)

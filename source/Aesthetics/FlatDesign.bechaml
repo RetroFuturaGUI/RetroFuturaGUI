@@ -145,10 +145,9 @@
         </List>
     </ExtendedComboBox>
 
-    <Table> <!-- Framed in the turning hue star -->
+    <Table>
         <Background Colors=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Border Colors={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } FillType="ConicShift"
-                GradientRotationSpeed=300.0 Width=2.0/>
+        <Border Colors=#808080 FillType="Solid" Width=2.0/>
         <CellStyle BackgroundColors:Enabled=#333333 BackgroundColors:Hover=#4D4D4D BackgroundColors:Selected=#595959
                    TextColors:Enabled=#FFFFFF TextColors:Selected=#FFBFBF InnerBorderWidth=1.0 FontFamily="Arial"/>
         <HeaderStyle BackgroundColors:Enabled=#595959 BackgroundColors:Hover=#666666 TextColors=#FFFFFF InnerBorderWidth=1.0

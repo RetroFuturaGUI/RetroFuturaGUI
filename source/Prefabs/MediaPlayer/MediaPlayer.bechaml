@@ -1,0 +1,37 @@
+<!-- Plays video and audio files. A screen, the playing file's name, and Previous, Play/Pause, Stop, Next and Open below them.
+     A video shows on the screen. An audio file shows its sound's frequency bands there instead, unless the instance turns the
+     spectrum off. <@Spectrum Enabled=False/>, which leaves the screen empty while audio plays. Open picks one or more files,
+     which the player remembers in the order they were picked, and plays the first of them. Previous and Next play the
+     remembered file before and after the one playing, going round at either end. Its code, MediaPlayerCode, plays the files
+     and keeps the Play/Pause icon showing what a click does, also once a file has ended by itself -->
+<Prefab Name="MediaPlayer" OnBuild=Slots.Initialize OnUpdate=Slots.FollowPlayback>
+    <Slot>void Initialize()</Slot>
+    <Slot>void FollowPlayback()</Slot>
+    <Slot>void OpenFiles()</Slot>
+    <Slot>void PlayOrPause()</Slot>
+    <Slot>void Stop()</Slot>
+    <Slot>void Next()</Slot>
+    <Slot>void Previous()</Slot>
+
+    <!-- The screen above, the file's name, then the buttons. The video and the spectrum share the screen's cell, one layer
+         each. The code shows the one that fits the file -->
+    <Lasagna Name="Root" Rows={ 0.78, 0.08, 0.14 } Columns={ 1.0 } Layers=2>
+        <Video Name="Screen" Row=0 Column=0 Layer=0 Padding=4.0/>
+        <Histogram Name="Spectrum" Row=0 Column=0 Layer=1 Padding=4.0 Type="F32" MinValue=0.0 MaxValue=1.0 BarInterstice=3.0 InnerPadding=8.0>
+            <Indicator Shown=False/>
+            <Graph Shown/>
+        </Histogram>
+
+        <Label Name="Title" Row=1 Column=0>
+            <Text String="No file open" FontFamily="Arial" FontSize=14.0 Alignment="Left" Padding=6.0 Colors=#FFFFFF/>
+        </Label>
+
+        <Lasagna Name="Transport" Row=2 Column=0 Rows={ 1.0 } Columns={ 0.2, 0.2, 0.2, 0.2, 0.2 } Layers=1>
+            <Button Name="PreviousButton" Row=0 Column=0 Padding=4.0 IconPath=RetroFuturaGUI.Images.MediaPrevious.svg TooltipText="Previous file" OnClick=Slots.Previous/>
+            <Button Name="PlayPauseButton" Row=0 Column=1 Padding=4.0 IconPath=RetroFuturaGUI.Images.MediaPlay.svg TooltipText="Play" OnClick=Slots.PlayOrPause/>
+            <Button Name="StopButton" Row=0 Column=2 Padding=4.0 IconPath=RetroFuturaGUI.Images.MediaStop.svg TooltipText="Stop" OnClick=Slots.Stop/>
+            <Button Name="NextButton" Row=0 Column=3 Padding=4.0 IconPath=RetroFuturaGUI.Images.MediaNext.svg TooltipText="Next file" OnClick=Slots.Next/>
+            <Button Name="OpenButton" Row=0 Column=4 Padding=4.0 IconPath=RetroFuturaGUI.Images.MediaOpen.svg TooltipText="Open files" OnClick=Slots.OpenFiles/>
+        </Lasagna>
+    </Lasagna>
+</Prefab>
