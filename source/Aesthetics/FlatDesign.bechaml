@@ -1,151 +1,182 @@
-<!-- Classic flat design: solid fills from a small palette with one blue accent, no borders, shadows, gradients or glows,
-     small radii and clean sans text. Hover and pressed only shift a fill's shade -->
+<!-- The old test builds' look: dark gray fills that lighten while hovered and pressed, mid-gray frames that turn into a
+     spinning hue star (a conic gradient of blue, pink and cyan) while hovered and pressed, white text, and carets and
+     selections in drifting gradients, on an eigengrau window.
+     The hue star: #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF -->
 <Aesthetic Name="FlatDesign">
     <Window>
-        <Background Colors=#22313F FillType="Solid" CornerRadii={ 12.0, 12.0, 12.0, 12.0 }/>
+        <Background Colors=#16161D FillType="Solid" CornerRadii={ 12.0, 12.0, 12.0, 12.0 }/>
         <Border Width=0.0 CornerRadii={ 12.0, 12.0, 12.0, 12.0 }/>
     </Window>
 
     <AnyWidget> <!-- Every widget's text, after its type's entry -->
-        <Text FontFamily="Arial" Colors=#ECF0F1/>
+        <Text FontFamily="Arial" Colors=#FFFFFF/>
     </AnyWidget>
 
     <Label>
-        <Text Colors=#ECF0F1/>
+        <Text Colors=#FFFFFF/>
     </Label>
 
     <Button>
-        <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 Colors:Disabled=#2C3E50 FillType="Solid"
-                    CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Border Width=0.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Text FontSize=18.0 Colors:Enabled=#ECF0F1 Colors:Hover=#FFFFFF Colors:Clicked=#ECF0F1 Colors:Disabled=#95A5A6 Alignment="Center"/>
-        <Icon Colors=#ECF0F1/>
+        <Background Colors:Enabled=#333333 Colors:Hover=#4D4D4D Colors:Clicked=#666666 Colors:Disabled=#1A1A1A FillType="Solid"
+                    CornerRadii={ 10.0, 10.0, 10.0, 10.0 }/>
+        <Border Colors:Enabled=#808080 Colors:Hover={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF }
+                Colors:Clicked={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } Colors:Disabled=#4D4D4D
+                FillType="ConicShift" GradientRotationSpeed=300.0 Width=2.0 CornerRadii={ 10.0, 10.0, 10.0, 10.0 }/>
+        <Text FontSize=18.0 Colors:Enabled=#FFFFFF Colors:Hover=#FFFFFF Colors:Clicked=#FFFFFF Colors:Disabled=#808080 Alignment="Center"/>
+        <Icon Colors=#FFFFFF/>
     </Button>
 
     <TextBox>
-        <Background Colors:Enabled=#1A252F Colors:Hover=#1F2D3A Colors:Clicked=#1F2D3A Colors:Disabled=#22313F FillType="Solid"
-                    CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Border Width=0.0 Colors:Invalid=#E74C3C CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Text Colors=#ECF0F1 Padding=6.0/>
-        <Placeholder Colors=#95A5A6/>
-        <Caret Colors=#3498DB/>
-        <SelectedArea Colors={ 0.2, 0.6, 0.86, 0.45 }/>
+        <Background Colors:Enabled=#333333 Colors:Hover=#4D4D4D Colors:Clicked=#333333 Colors:Disabled=#1A1A1A FillType="Solid"
+                    CornerRadii={ 15.0, 15.0, 15.0, 15.0 }/>
+        <Border Colors:Enabled=#808080 Colors:Hover={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF }
+                Colors:Clicked={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } Colors:Disabled=#4D4D4D
+                Colors:Invalid=#E74C3C FillType="ConicShift" GradientRotationSpeed=300.0 Width=2.0 CornerRadii={ 15.0, 15.0, 15.0, 15.0 }/>
+        <Text Colors=#FFFFFF Padding=5.0/>
+        <Placeholder Colors=#808080/>
+        <Caret Colors={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } FillType="LinearShift"
+               GradientAnimationSpeed=0.63/>
+        <SelectedArea Colors={ #001A99, #994D4D, #808080, #994D4D } FillType="LinearShift" GradientAnimationSpeed=0.63 GradientRotationSpeed=60.0
+                      CornerRadii={ 10.0, 10.0, 10.0, 10.0 }/>
     </TextBox>
 
     <MultilineTextBox>
-        <Background Colors:Enabled=#1A252F Colors:Hover=#1F2D3A Colors:Clicked=#1F2D3A Colors:Disabled=#22313F FillType="Solid"
-                    CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Border Width=0.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Text Colors=#ECF0F1 Padding=8.0/>
-        <Placeholder Colors=#95A5A6/>
-        <Caret Colors=#3498DB/>
-        <SelectedArea Colors={ 0.2, 0.6, 0.86, 0.45 }/>
+        <Background Colors:Enabled=#333333 Colors:Hover=#4D4D4D Colors:Clicked=#333333 Colors:Disabled=#1A1A1A FillType="Solid"
+                    CornerRadii={ 15.0, 15.0, 15.0, 15.0 }/>
+        <Border Colors:Enabled=#808080 Colors:Hover={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF }
+                Colors:Clicked={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } Colors:Disabled=#4D4D4D
+                FillType="ConicShift" GradientRotationSpeed=300.0 Width=2.0 CornerRadii={ 15.0, 15.0, 15.0, 15.0 }/>
+        <Text Colors=#FFFFFF Padding=5.0/>
+        <Placeholder Colors=#808080/>
+        <Caret Colors={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } FillType="LinearShift"
+               GradientAnimationSpeed=0.63/>
+        <SelectedArea Colors={ #001A99, #994D4D, #808080, #994D4D } FillType="LinearShift" GradientAnimationSpeed=0.63 GradientRotationSpeed=60.0
+                      CornerRadii={ 10.0, 10.0, 10.0, 10.0 }/>
     </MultilineTextBox>
 
-    <CheckBox>
-        <Background Colors:Enabled=#1A252F Colors:Hover=#34495E Colors:Clicked=#2C3E50 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Border Width=0.0 Colors:Invalid=#E74C3C CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Checkmark Colors=#3498DB/>
+    <CheckBox> <!-- A gray box whose frame lights up in the hue star while hovered -->
+        <Background Colors=#808080 FillType="Solid" CornerRadii={ 10.0, 10.0, 10.0, 10.0 }/>
+        <Border Colors:Enabled=#B3B3B3 Colors:Hover={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF }
+                Colors:Clicked=#D9D9D9 Colors:Disabled=#4D4D4D Colors:Invalid=#E74C3C FillType="ConicShift" GradientRotationSpeed=300.0 Width=2.0
+                CornerRadii={ 10.0, 10.0, 10.0, 10.0 }/>
+        <Checkmark Colors:Enabled=#D9D9D9 Colors:Hover=#FFFFFF Colors:Clicked=#EBEBEB Colors:Disabled=#4D4D4D/>
     </CheckBox>
 
     <RadioButton>
-        <Background Colors:Enabled=#1A252F Colors:Hover=#34495E Colors:Clicked=#2C3E50 FillType="Solid"/>
-        <Border Width=0.0/>
+        <Background Colors=#808080 FillType="Solid"/>
+        <Border Colors:Enabled=#B3B3B3 Colors:Hover={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF }
+                Colors:Clicked=#D9D9D9 Colors:Disabled=#4D4D4D FillType="ConicShift" GradientRotationSpeed=300.0 Width=2.0/>
     </RadioButton>
 
-    <Slider> <!-- Ranged values: a dark track, the accent growing along it, and a light marker riding it -->
-        <Background Colors=#1A252F FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Border Width=0.0/>
-        <Graph Colors=#3498DB/>
+    <!-- Ranged values: a dark track in the gray frame that lights up in the hue star, a lighter fill along it, and a gray
+         marker riding it -->
+    <Slider>
+        <Background Colors=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Colors:Enabled=#808080 Colors:Hover={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF }
+                Colors:Clicked={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } Colors:Disabled=#4D4D4D
+                FillType="ConicShift" GradientRotationSpeed=300.0 Width=2.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Graph Colors=#666666/>
         <Indicator>
-            <Background Colors:Enabled=#ECF0F1 Colors:Hover=#FFFFFF Colors:Clicked=#5DADE2 FillType="Solid"/>
-            <Border Width=0.0/>
+            <Background Colors:Enabled=#808080 Colors:Hover=#999999 Colors:Clicked=#B3B3B3 FillType="Solid"/>
+            <Border Colors=#B3B3B3 Width=1.0/>
         </Indicator>
     </Slider>
 
-    <ProgressBar>
-        <Background Colors=#1A252F FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Border Width=0.0/>
-        <Graph Colors=#3498DB/>
+    <ProgressBar> <!-- The progress drifts in the hue star -->
+        <Background Colors=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Colors:Enabled=#808080 Colors:Hover={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF }
+                Colors:Clicked={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } Colors:Disabled=#4D4D4D
+                FillType="ConicShift" GradientRotationSpeed=300.0 Width=2.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Graph Colors={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } FillType="LinearShift"
+               GradientAnimationSpeed=0.1/>
         <Indicator>
-            <Background Colors=#ECF0F1 FillType="Solid"/>
-            <Border Width=0.0/>
+            <Background Colors=#808080 FillType="Solid" CornerRadii={ 5.0, 5.0, 5.0, 5.0 }/>
+            <Border Colors=#B3B3B3 Width=1.0 CornerRadii={ 5.0, 5.0, 5.0, 5.0 }/>
         </Indicator>
     </ProgressBar>
 
     <Histogram>
-        <Background Colors=#1A252F FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Border Width=0.0/>
-        <Graph Colors=#3498DB/>
+        <Background Colors=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Colors=#808080 Width=2.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Graph Colors={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } FillType="LinearShift"/>
     </Histogram>
 
     <LineDiagram>
-        <Background Colors=#1A252F FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Border Width=0.0/>
-        <Graph Colors=#3498DB/>
+        <Background Colors=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Colors=#808080 Width=2.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Graph Colors=#067AF6/>
         <Indicator>
-            <Background Colors=#ECF0F1 FillType="Solid"/>
+            <Background Colors=#FFFFFF FillType="Solid"/>
             <Border Width=0.0/>
         </Indicator>
         <HoverText>
-            <Background Colors=#34495E FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-            <Text Colors=#ECF0F1/>
+            <Background Colors=#4D4D4D FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+            <Text Colors=#FFFFFF/>
         </HoverText>
     </LineDiagram>
 
-    <!-- Drop-downs: a neutral box, its list a shade lighter, the hovered row in the accent. -->
+    <!-- Drop-downs: an eigengrau box in the gray frame that lights up in the hue star, its list a shade lighter, the hovered
+         row in the old blue. -->
     <ComboBox>
-        <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Border Width=0.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Arrow Colors=#ECF0F1/>
-        <ItemText Colors:Enabled=#ECF0F1 Colors:Hover=#FFFFFF Colors:Clicked=#ECF0F1 Colors:Disabled=#95A5A6/>
+        <Background Colors:Enabled=#16161D Colors:Hover=#26262F Colors:Clicked=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Colors:Enabled=#808080 Colors:Hover={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF }
+                Colors:Clicked={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } Colors:Disabled=#4D4D4D
+                FillType="ConicShift" GradientRotationSpeed=300.0 Width=2.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Arrow Colors=#FFFFFF/>
+        <ItemText Colors:Enabled=#FFFFFF Colors:Hover=#FFFFFF Colors:Clicked=#FFFFFF Colors:Disabled=#808080/>
         <List>
-            <Background Colors=#34495E FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-            <Border Width=0.0/>
-            <Highlight Colors=#3498DB/>
+            <Background Colors=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+            <Border Colors=#808080 Width=1.0/>
+            <Highlight Colors=#4D4DE6/>
         </List>
     </ComboBox>
 
     <ExtendedComboBox>
-        <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Border Width=0.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Arrow Colors=#ECF0F1/>
-        <Preview Colors=#ECF0F1/>
+        <Background Colors:Enabled=#16161D Colors:Hover=#26262F Colors:Clicked=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Colors:Enabled=#808080 Colors:Hover={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF }
+                Colors:Clicked={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } Colors:Disabled=#4D4D4D
+                FillType="ConicShift" GradientRotationSpeed=300.0 Width=2.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Arrow Colors=#FFFFFF/>
+        <Preview Colors=#FFFFFF/>
         <List>
-            <Background Colors=#34495E FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-            <Border Width=0.0/>
-            <Highlight Colors=#3498DB/>
+            <Background Colors=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+            <Border Colors=#808080 Width=1.0/>
+            <Highlight Colors=#4D4DE6/>
         </List>
     </ExtendedComboBox>
 
-    <Table>
-        <Background Colors=#1A252F FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-        <Border Width=0.0/>
-        <CellStyle BackgroundColors:Enabled=#1A252F BackgroundColors:Hover=#2C3E50 BackgroundColors:Selected=#3498DB
-                   TextColors:Enabled=#ECF0F1 TextColors:Selected=#FFFFFF InnerBorderWidth=0.0 FontFamily="Arial"/>
-        <HeaderStyle BackgroundColors:Enabled=#34495E BackgroundColors:Hover=#415B76 TextColors=#ECF0F1 InnerBorderWidth=0.0
+    <Table> <!-- Framed in the turning hue star -->
+        <Background Colors=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+        <Border Colors={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } FillType="ConicShift"
+                GradientRotationSpeed=300.0 Width=2.0/>
+        <CellStyle BackgroundColors:Enabled=#333333 BackgroundColors:Hover=#4D4D4D BackgroundColors:Selected=#595959
+                   TextColors:Enabled=#FFFFFF TextColors:Selected=#FFBFBF InnerBorderWidth=1.0 FontFamily="Arial"/>
+        <HeaderStyle BackgroundColors:Enabled=#595959 BackgroundColors:Hover=#666666 TextColors=#FFFFFF InnerBorderWidth=1.0
                      OuterBorderWidth=0.0 FontFamily="Arial"/>
         <SelectionBand>
-            <Background Colors={ 0.2, 0.6, 0.86, 0.25 } FillType="Solid"/>
-            <Border Colors=#3498DB Width=1.0/>
+            <Background Colors={ 0.3, 0.3, 0.9, 0.25 } FillType="Solid"/>
+            <Border Colors=#4D4DE6 Width=1.0/>
         </SelectionBand>
         <CellCheckBox>
-            <Background Colors=#34495E FillType="Solid" CornerRadii={ 3.0, 3.0, 3.0, 3.0 }/>
-            <Border Width=0.0/>
-            <Checkmark Colors=#3498DB/>
+            <Background Colors=#333333 FillType="Solid" CornerRadii={ 3.0, 3.0, 3.0, 3.0 }/>
+            <Border Colors=#808080 Width=1.0/>
+            <Checkmark Colors=#D9D9D9/>
         </CellCheckBox>
-        <Caret Colors=#3498DB/>
-        <SelectedArea Colors={ 0.2, 0.6, 0.86, 0.45 }/>
+        <Caret Colors={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } FillType="LinearShift"
+               GradientAnimationSpeed=0.63/>
+        <SelectedArea Colors={ #001A99, #994D4D, #808080, #994D4D } FillType="LinearShift" GradientAnimationSpeed=0.63 GradientRotationSpeed=60.0/>
     </Table>
 
-    <MenuBar>
-        <Background Colors=#2C3E50 FillType="Solid"/>
-        <Border Width=0.0/>
+    <MenuBar> <!-- A translucent near-black bar whose items light up in a pale violet -->
+        <Background Colors={ 0.08, 0.08, 0.12, 0.9 } FillType="Solid"/>
+        <Border Colors={ 0.35, 0.35, 0.45, 1.0 } Width=1.0/>
         <ItemStyle>
-            <Background Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover=#34495E Colors:Clicked=#415B76 FillType="Solid"/>
-            <Border Width=0.0/>
+            <Background Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover={ 0.25, 0.25, 0.35, 0.9 } Colors:Clicked={ 0.35, 0.35, 0.5, 0.95 }
+                        Colors:Disabled={ 0.1, 0.1, 0.1, 0.6 } FillType="Solid"/>
+            <Border Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover={ 0.5, 0.5, 0.65, 1.0 } Colors:Clicked={ 0.6, 0.6, 0.8, 1.0 }
+                    Colors:Disabled={ 0.0, 0.0, 0.0, 0.0 } Width=1.0/>
         </ItemStyle>
-        <SeparatorLine Colors=#34495E/>
+        <SeparatorLine Colors:Enabled={ 0.4, 0.4, 0.5, 0.8 } Colors:Disabled={ 0.25, 0.25, 0.3, 0.8 }/>
     </MenuBar>
 
     <ScrollView>
@@ -153,61 +184,61 @@
         <Border Width=0.0/>
     </ScrollView>
 
-    <Tab> <!-- Tab strips: the fields neutral, the selected one in the accent -->
-        <Background Colors=#2C3E50 FillType="Solid"/>
+    <Tab> <!-- Tab strips: the fields gray, the selected one in the old blue -->
+        <Background Colors=#1A1A1A FillType="Solid"/>
         <Border Width=0.0/>
         <FieldStyle>
-            <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 Colors:Selected=#3498DB FillType="Solid"
+            <Background Colors:Enabled=#333333 Colors:Hover=#4D4D4D Colors:Clicked=#666666 Colors:Selected=#4D4DE6 FillType="Solid"
                         CornerRadii={ 4.0, 4.0, 0.0, 0.0 }/>
             <Border Width=0.0/>
         </FieldStyle>
         <CloseButton>
-            <Background Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover=#E74C3C Colors:Clicked=#C0392B FillType="Solid"/>
-            <Icon Colors=#ECF0F1/>
+            <Background Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover={ 1.0, 0.2, 0.2, 0.45 } Colors:Clicked={ 1.0, 0.3, 0.3, 0.6 } FillType="Solid"/>
+            <Icon Colors=#FFFFFF/>
         </CloseButton>
         <ScrollButton>
-            <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 FillType="Solid"/>
-            <Icon Colors=#ECF0F1/>
+            <Background Colors:Enabled=#333333 Colors:Hover=#4D4D4D Colors:Clicked=#666666 FillType="Solid"/>
+            <Icon Colors=#FFFFFF/>
         </ScrollButton>
     </Tab>
 
     <WindowTab>
-        <Background Colors=#2C3E50 FillType="Solid"/>
+        <Background Colors=#1A1A1A FillType="Solid"/>
         <Border Width=0.0/>
         <FieldStyle>
-            <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 Colors:Selected=#3498DB FillType="Solid"
+            <Background Colors:Enabled=#333333 Colors:Hover=#4D4D4D Colors:Clicked=#666666 Colors:Selected=#4D4DE6 FillType="Solid"
                         CornerRadii={ 4.0, 4.0, 0.0, 0.0 }/>
             <Border Width=0.0/>
         </FieldStyle>
         <CloseButton>
-            <Background Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover=#E74C3C Colors:Clicked=#C0392B FillType="Solid"/>
-            <Icon Colors=#ECF0F1/>
+            <Background Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover={ 1.0, 0.2, 0.2, 0.45 } Colors:Clicked={ 1.0, 0.3, 0.3, 0.6 } FillType="Solid"/>
+            <Icon Colors=#FFFFFF/>
         </CloseButton>
         <ScrollButton>
-            <Background Colors:Enabled=#34495E Colors:Hover=#415B76 Colors:Clicked=#2C3E50 FillType="Solid"/>
-            <Icon Colors=#ECF0F1/>
+            <Background Colors:Enabled=#333333 Colors:Hover=#4D4D4D Colors:Clicked=#666666 FillType="Solid"/>
+            <Icon Colors=#FFFFFF/>
         </ScrollButton>
     </WindowTab>
 
     <ColorPicker>
         <Border Width=0.0/>
         <Indicator>
-            <Border Colors=#ECF0F1 Width=2.0/>
+            <Border Colors=#FFFFFF Width=2.0/>
         </Indicator>
     </ColorPicker>
 
     <ColorPreview>
-        <Border Width=0.0/>
+        <Border Colors=#808080 Width=1.0/>
     </ColorPreview>
 
     <SeparatorLine>
-        <Background Colors=#34495E FillType="Solid"/>
-        <Text Colors=#95A5A6/>
+        <Background Colors=#808080 FillType="Solid"/>
+        <Text Colors=#B3B3B3/>
     </SeparatorLine>
 
     <Popup> <!-- Every popup: its bar's title, and the widgets inside take the entries above -->
         <Title>
-            <Text Colors=#ECF0F1/>
+            <Text Colors=#FFFFFF/>
         </Title>
     </Popup>
 </Aesthetic>

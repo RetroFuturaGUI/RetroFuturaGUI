@@ -2,7 +2,17 @@
 <Flavors>
     <!-- The accent in place of the neutral fill. A primary button, or one that is on, as a toggle or the picked one of several -->
     <Flavor Name="FlatDesignAccent">
-        <Background Colors:Enabled=#3498DB Colors:Hover=#5DADE2 Colors:Clicked=#2980B9/>
+        <Background Colors:Enabled=#4040CC Colors:Hover=#6666FF Colors:Clicked=#4D4DE6/>
         <Text Colors=#FFFFFF/>
+    </Flavor>
+
+    <!-- A menu bar's button, such as a title bar's minimize and maximize: a step lighter than the bar and in its blue-gray,
+         lighting up in the bar's item violet while hovered and pressed. Square, as it sits flush in the bar -->
+    <Flavor Name="FlatDesignMenuBarButton">
+        <Background Colors:Enabled=#26262F Colors:Hover=#404059 Colors:Clicked=#595980 Colors:Disabled=#1A1A1F FillType="Solid"
+                    CornerRadii={ 0.0, 0.0, 0.0, 0.0 }/>
+        <Border Width=0.0 CornerRadii={ 0.0, 0.0, 0.0, 0.0 }/>
+        <Text FontSize=18.0 Alignment="Center" Colors=#FFFFFF/>
+        <Icon Colors=#FFFFFF/>
     </Flavor>
 </Flavors>
