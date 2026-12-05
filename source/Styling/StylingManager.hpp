@@ -21,6 +21,7 @@ namespace RetroFuturaGUI
         friend class DropDownList;
         friend class IconButton;
         friend class HoverText;
+        friend class DiagramAxis;
         friend class ColorPickerIndicator;
         friend class CellCheckBox;
         friend class Window;

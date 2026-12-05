@@ -167,6 +167,8 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/ColorPickerIndicator.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/IconButton.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/HoverText.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/DiagramAxis.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/PointMarker.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table/TableStyles.cpp"
     
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table/ITableTextProperties.cpp"

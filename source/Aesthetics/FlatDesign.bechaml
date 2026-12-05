@@ -106,10 +106,23 @@
         </Indicator>
     </ProgressBar>
 
+    <!-- The diagrams' axes: white titles, light gray numbers, the frame's gray axis lines and faint white lines across the plot -->
     <Histogram>
         <Background Colors=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
         <Border Colors=#808080 Width=2.0 CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
         <Graph Colors={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF } FillType="LinearShift"/>
+        <HorizontalAxis>
+            <Title FontFamily="Arial" FontSize=14.0 Colors=#FFFFFF/>
+            <RangeNumbers FontFamily="Arial" FontSize=12.0 Colors=#B3B3B3/>
+            <RangeLines Colors=#FFFFFF1F FillType="Solid"/>
+            <AxisLine Colors=#808080 FillType="Solid"/>
+        </HorizontalAxis>
+        <VerticalAxis>
+            <Title FontFamily="Arial" FontSize=14.0 Colors=#FFFFFF/>
+            <RangeNumbers FontFamily="Arial" FontSize=12.0 Colors=#B3B3B3/>
+            <RangeLines Colors=#FFFFFF1F FillType="Solid"/>
+            <AxisLine Colors=#808080 FillType="Solid"/>
+        </VerticalAxis>
     </Histogram>
 
     <LineDiagram>
@@ -124,6 +137,18 @@
             <Background Colors=#4D4D4D FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
             <Text Colors=#FFFFFF/>
         </HoverText>
+        <HorizontalAxis>
+            <Title FontFamily="Arial" FontSize=14.0 Colors=#FFFFFF/>
+            <RangeNumbers FontFamily="Arial" FontSize=12.0 Colors=#B3B3B3/>
+            <RangeLines Colors=#FFFFFF1F FillType="Solid"/>
+            <AxisLine Colors=#808080 FillType="Solid"/>
+        </HorizontalAxis>
+        <VerticalAxis>
+            <Title FontFamily="Arial" FontSize=14.0 Colors=#FFFFFF/>
+            <RangeNumbers FontFamily="Arial" FontSize=12.0 Colors=#B3B3B3/>
+            <RangeLines Colors=#FFFFFF1F FillType="Solid"/>
+            <AxisLine Colors=#808080 FillType="Solid"/>
+        </VerticalAxis>
     </LineDiagram>
 
     <!-- Drop-downs: an eigengrau box in the gray frame that lights up in the hue star, its list a shade lighter, the hovered

@@ -1,6 +1,18 @@
-# What RetroFuturaGUI's Android bindings are built with. Read by AndroidHost.cmake next to it, by Roux's Setup tab and by
-# Roux's install scripts, which take this file's path (Roux/packages/core/scripts/Install*.sh and .cmd): one KEY=VALUE a
-# line, nothing around the =, no quotes, lists with commas.
+# What RetroFuturaGUI's Android builds and bindings are built with. Read by AndroidHost.cmake next to it, by Roux's Setup
+# tab and by Roux's install scripts, which take this file's path (Roux/packages/core/scripts/Install*.sh and .cmd): one
+# KEY=VALUE a line, nothing around the =, no quotes, lists with commas.
+#
+# Android SDK (InstallAndroid): the command-line tools' build number and the SHA-1 of its downloads from
+# dl.google.com/android/repository, then the SDK packages they install. The build takes the newest build-tools and NDK
+# installed, so these are what a new computer gets, not the only ones that work.
+SDK_CMDLINE_TOOLS_BUILD=17093898
+SDK_CMDLINE_TOOLS_SHA1_win=967ec3b35648fec8bb5720e2745b04073767a1ce
+SDK_CMDLINE_TOOLS_SHA1_linux=004febf4fc1c08a429c3a8bb9811ce5b48c69652
+SDK_PLATFORM=36
+SDK_BUILD_TOOLS=36.1.0
+SDK_NDK=30.0.16248370
+SDK_SYSTEM_IMAGE_TAG=google_apis
+SDK_SYSTEM_IMAGE_ABI=x86_64
 #
 # Rust: the targets rustup adds, one for each Android ABI RetroFuturaGUI builds (arm64-v8a, x86_64)
 RUST_TARGETS=aarch64-linux-android,x86_64-linux-android

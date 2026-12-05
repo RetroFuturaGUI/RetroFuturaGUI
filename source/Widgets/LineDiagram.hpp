@@ -4,6 +4,7 @@
 #include "IncludeHelper.hpp"
 #include "config.hpp"
 #include "IRangedMultiValue.hpp"
+#include "PointMarker.hpp"
 #include "Text.hpp"
 #include <memory>
 #include <string>
@@ -132,8 +133,28 @@ namespace RetroFuturaGUI
         /// @brief Returns the text next to the pointer and the box behind it
         const HoverText& GetHoverText() const;
 
+        /// @brief Returns the mark drawn on every data point. Shown or hidden, its shape, size and colors. Hidden until
+        ///        GetPointMarker().Show(true). A point a shorter line only holds its last value at gets none
+        PointMarker& GetPointMarker();
+
+        /// @brief Returns the mark drawn on every data point
+        const PointMarker& GetPointMarker() const;
+
     private:
+        /// @brief Fits the plot between the axes, then the lines into it
         void alignElementsToTrack() override;
+
+        /// @brief Half the widest line on every side, so no line reaches past the axes or the border
+        glm::vec2 getPlotInset() const override;
+
+        /// @brief A point of a line, from -0.5 to 0.5 across the data area, in the plot's frame
+        glm::vec2 toPlotPoint(const glm::vec2& point) const;
+
+        /// @brief Draws a marker on every line's data points, the hovered line's last and larger, as its line
+        void drawPointMarkers();
+
+        /// @brief Draws a marker on the line's data points, growth pixels larger than set
+        void drawLineMarkers(const uSize lineIndex, const Background& track, const f32 growth);
         void drawGraph() override;
         void interact() override;
 
@@ -217,7 +238,7 @@ namespace RetroFuturaGUI
         std::vector<std::unique_ptr<Text>> _labels {};
         std::vector<std::unique_ptr<Polyline>> _lines {};
         std::vector<std::vector<glm::vec2>> _points {};
-        glm::vec2 _plotSize { 0.0f };
+        PointMarker _pointMarker { &_projection };
         uSize
             _hoveredLineIndex { 0 },
             _hoveredPointIndex { 0 };

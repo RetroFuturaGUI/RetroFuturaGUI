@@ -22,6 +22,7 @@ RetroFuturaGUI::LineDiagram::LineDiagram(std::string_view name, Projection* proj
     followGlowFlavors();
     useSubPartFlavors(_hoverText.GetBackground(), StylePart::HoverTextBackground);
     useSubPartFlavors(_hoverText.GetText(), StylePart::HoverTextText);
+    useSubPartFlavors(_pointMarker, StylePart::PointMarker);
     _indicator.SetSize(glm::vec2(10.0f), ElementSizing::Pixels);
     _indicator.SetType(IndicatorType::Circle);
     _indicator.GetBorder().SetBuiltInWidth(styleKey(), 2.0f);
@@ -30,9 +31,12 @@ RetroFuturaGUI::LineDiagram::LineDiagram(std::string_view name, Projection* proj
 void RetroFuturaGUI::LineDiagram::Draw()
 {
     updatePoints(); //again, since the Update loop may have handed over new data after Interact (just like a playback its frequency bands)
+    alignElementsToTrack(); //at every draw, since the data and the axes' fonts may change at any time
     _background.Draw();
     _border.Draw();
+    drawAxes();
     drawGraph();
+    drawPointMarkers();
     drawLineLabels();
     drawHoverPointer();
 }
@@ -172,6 +176,16 @@ const RetroFuturaGUI::HoverText& RetroFuturaGUI::LineDiagram::GetHoverText() con
     return _hoverText;
 }
 
+RetroFuturaGUI::PointMarker& RetroFuturaGUI::LineDiagram::GetPointMarker()
+{
+    return _pointMarker;
+}
+
+const RetroFuturaGUI::PointMarker& RetroFuturaGUI::LineDiagram::GetPointMarker() const
+{
+    return _pointMarker;
+}
+
 void RetroFuturaGUI::LineDiagram::alignElementsToTrack()
 {
     growLinesTo(_dataCount.size());
@@ -181,12 +195,20 @@ void RetroFuturaGUI::LineDiagram::alignElementsToTrack()
     if(!track)
         return;
 
-    //Inside the border and the inner padding, and half the thickest line further on every side, so no line reaches past them
-    const f32 lineInset { _lineThickness + _hoverThicknessIncrease };
-    _plotSize = (glm::max)(getContentSize() - glm::vec2(lineInset), glm::vec2(0.0f)); // parenthesized: windows.h, which PlatformBridge's headers can bring along, defines a max macro
+    layoutPlot();
 
     for(uSize lineIndex = 0; lineIndex < _lines.size(); ++lineIndex)
         alignLine(lineIndex, *track);
+}
+
+glm::vec2 RetroFuturaGUI::LineDiagram::getPlotInset() const
+{
+    return glm::vec2(_lineThickness + _hoverThicknessIncrease);
+}
+
+glm::vec2 RetroFuturaGUI::LineDiagram::toPlotPoint(const glm::vec2& point) const
+{
+    return _dataArea._Center + point * _dataArea._Size;
 }
 
 void RetroFuturaGUI::LineDiagram::growLinesTo(const uSize lineCount)
@@ -216,8 +238,8 @@ void RetroFuturaGUI::LineDiagram::alignLine(const uSize lineIndex, const Backgro
     if(!_lines[lineIndex])
         return;
 
-    _lines[lineIndex]->SetPosition(track.GetPosition() + glm::vec3(0.0f, 0.0f, 0.02f));
-    _lines[lineIndex]->SetSize(glm::vec3(_plotSize, 1.0f));
+    _lines[lineIndex]->SetPosition(toWorldSpace(_dataArea._Center, track, 0.02f));
+    _lines[lineIndex]->SetSize(glm::vec3(_dataArea._Size, 1.0f));
     _lines[lineIndex]->SetRotation(track.GetRotation());
 }
 
@@ -299,6 +321,40 @@ void RetroFuturaGUI::LineDiagram::drawLine(const uSize lineIndex, const f32 thic
     _lines[lineIndex]->Draw();
 }
 
+void RetroFuturaGUI::LineDiagram::drawPointMarkers()
+{
+    if(!_graph.IsShown() || !_pointMarker.IsShown())
+        return;
+
+    const Background* track { getTrack() };
+
+    if(!track)
+        return;
+
+    for(uSize lineIndex = 0; lineIndex < _points.size(); ++lineIndex)
+    {
+        if(_lineHovered && lineIndex == _hoveredLineIndex)
+            continue; //drawn last, as its line
+
+        drawLineMarkers(lineIndex, *track, 0.0f);
+    }
+
+    if(_lineHovered)
+        drawLineMarkers(_hoveredLineIndex, *track, _hoverThicknessIncrease);
+}
+
+void RetroFuturaGUI::LineDiagram::drawLineMarkers(const uSize lineIndex, const Background& track, const f32 growth)
+{
+    if(lineIndex >= _points.size() || lineIndex >= _dataCount.size())
+        return;
+
+    //A point past the end of a shorter set only holds its last value, so it gets no marker.
+    const uSize markedCount { std::min(_points[lineIndex].size(), _dataCount[lineIndex]) };
+
+    for(uSize pointIndex = 0; pointIndex < markedCount; ++pointIndex)
+        _pointMarker.drawAt(toWorldSpace(toPlotPoint(_points[lineIndex][pointIndex]), track, 0.022f), track.GetRotation().z, getLineColors(lineIndex), growth); //over the lines, under the labels
+}
+
 void RetroFuturaGUI::LineDiagram::drawLineLabels()
 {
     if(!_graph.IsShown() || !_showLineLabels)
@@ -333,7 +389,7 @@ void RetroFuturaGUI::LineDiagram::drawLineLabel(const uSize lineIndex, const Bac
         return;
 
     Text& label { *_labels[lineIndex] };
-    const glm::vec2 start { _points[lineIndex].front() * _plotSize };
+    const glm::vec2 start { toPlotPoint(_points[lineIndex].front()) };
     const glm::vec2 extents { getUprightExtents(glm::vec2(label.GetWidth() * 0.5f, label.GetGlyphSize() * 0.5f), track) };
     const f32
         gap { _lineThickness * 0.5f + _labelGap },
@@ -361,7 +417,7 @@ void RetroFuturaGUI::LineDiagram::drawHoverPointer()
     if(_hoveredLineIndex >= _points.size() || _hoveredPointIndex >= _points[_hoveredLineIndex].size())
         return;
 
-    const glm::vec2 pointerPosition { _points[_hoveredLineIndex][_hoveredPointIndex] * _plotSize };
+    const glm::vec2 pointerPosition { toPlotPoint(_points[_hoveredLineIndex][_hoveredPointIndex]) };
     drawHoverMarker(pointerPosition, *track);
     drawHoverText(pointerPosition, *track);
 }
@@ -560,8 +616,8 @@ bool RetroFuturaGUI::LineDiagram::isPointOnLine(const glm::vec2& point, const uS
     for(uSize i = 1; i < points.size(); ++i)
     {
         const glm::vec2
-            start { points[i - 1] * _plotSize },
-            segment { points[i] * _plotSize - start };
+            start { toPlotPoint(points[i - 1]) },
+            segment { toPlotPoint(points[i]) - start };
         const f32
             segmentLengthSquared { glm::dot(segment, segment) },
             along { 0.0f == segmentLengthSquared ? 0.0f : std::clamp(glm::dot(trackPoint - start, segment) / segmentLengthSquared, 0.0f, 1.0f) };
@@ -583,14 +639,14 @@ uSize RetroFuturaGUI::LineDiagram::nearestPointIndex(const glm::vec2& point, con
     if(lineIndex >= _points.size() || 2 > _points[lineIndex].size())
         return 0;
 
-    if(0.0f == _plotSize.x)
+    if(0.0f == _dataArea._Size.x)
         return 0;
 
     // The points sit 1 / (spacing count - 1) of the plot apart, from its left edge at -0.5 to its right at 0.5: the longest set's
     // count, or the line's own when stretched
     const uSize spacingCount { LineSpacing::Stretched == _lineSpacing ? _points[lineIndex].size() : _maxDataCount };
     const f32
-        plotFraction { toTrackSpace(point, *track).x / _plotSize.x + 0.5f },
+        plotFraction { (toTrackSpace(point, *track).x - _dataArea._Center.x) / _dataArea._Size.x + 0.5f },
         nearest { std::round(plotFraction * static_cast<f32>(spacingCount - 1)) };
 
     return std::min(static_cast<uSize>(std::max(nearest, 0.0f)), _points[lineIndex].size() - 1);

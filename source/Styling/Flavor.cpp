@@ -997,6 +997,24 @@ const RetroFuturaGUI::FlavorPart* RetroFuturaGUI::Flavor::FindPart(const StylePa
             return _cellCheckBox ? &_cellCheckBox->GetBorder() : nullptr;
         case StylePart::CellCheckBoxCheckmark:
             return _cellCheckBox ? &_cellCheckBox->GetCheckmark() : nullptr;
+        case StylePart::HorizontalAxisTitle:
+            return _horizontalAxis ? &_horizontalAxis->GetTitle() : nullptr;
+        case StylePart::HorizontalAxisRangeNumbers:
+            return _horizontalAxis ? &_horizontalAxis->GetRangeNumbers() : nullptr;
+        case StylePart::HorizontalAxisRangeLines:
+            return _horizontalAxis ? &_horizontalAxis->GetRangeLines() : nullptr;
+        case StylePart::HorizontalAxisLine:
+            return _horizontalAxis ? &_horizontalAxis->GetAxisLine() : nullptr;
+        case StylePart::VerticalAxisTitle:
+            return _verticalAxis ? &_verticalAxis->GetTitle() : nullptr;
+        case StylePart::VerticalAxisRangeNumbers:
+            return _verticalAxis ? &_verticalAxis->GetRangeNumbers() : nullptr;
+        case StylePart::VerticalAxisRangeLines:
+            return _verticalAxis ? &_verticalAxis->GetRangeLines() : nullptr;
+        case StylePart::VerticalAxisLine:
+            return _verticalAxis ? &_verticalAxis->GetAxisLine() : nullptr;
+        case StylePart::PointMarker:
+            return _pointMarker.get();
         default:
             return nullptr;
     }
@@ -1247,6 +1265,45 @@ RetroFuturaGUI::FlavorHoverText& RetroFuturaGUI::Flavor::GetHoverText()
 const RetroFuturaGUI::FlavorHoverText* RetroFuturaGUI::Flavor::FindHoverText() const
 {
     return _hoverText.get();
+}
+
+RetroFuturaGUI::FlavorDiagramAxis& RetroFuturaGUI::Flavor::GetHorizontalAxis()
+{
+    if(!_horizontalAxis)
+        _horizontalAxis = std::make_unique<FlavorDiagramAxis>();
+
+    return *_horizontalAxis;
+}
+
+const RetroFuturaGUI::FlavorDiagramAxis* RetroFuturaGUI::Flavor::FindHorizontalAxis() const
+{
+    return _horizontalAxis.get();
+}
+
+RetroFuturaGUI::FlavorDiagramAxis& RetroFuturaGUI::Flavor::GetVerticalAxis()
+{
+    if(!_verticalAxis)
+        _verticalAxis = std::make_unique<FlavorDiagramAxis>();
+
+    return *_verticalAxis;
+}
+
+const RetroFuturaGUI::FlavorDiagramAxis* RetroFuturaGUI::Flavor::FindVerticalAxis() const
+{
+    return _verticalAxis.get();
+}
+
+RetroFuturaGUI::FlavorPart& RetroFuturaGUI::Flavor::GetPointMarker()
+{
+    if(!_pointMarker)
+        _pointMarker = std::make_unique<FlavorPart>();
+
+    return *_pointMarker;
+}
+
+const RetroFuturaGUI::FlavorPart* RetroFuturaGUI::Flavor::FindPointMarker() const
+{
+    return _pointMarker.get();
 }
 
 RetroFuturaGUI::FlavorPart& RetroFuturaGUI::Flavor::GetPlaceholder()
@@ -1629,6 +1686,46 @@ RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorHoverText::GetText()
 const RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorHoverText::GetText() const
 {
     return _text;
+}
+
+RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorDiagramAxis::GetTitle()
+{
+    return _title;
+}
+
+const RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorDiagramAxis::GetTitle() const
+{
+    return _title;
+}
+
+RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorDiagramAxis::GetRangeNumbers()
+{
+    return _rangeNumbers;
+}
+
+const RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorDiagramAxis::GetRangeNumbers() const
+{
+    return _rangeNumbers;
+}
+
+RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorDiagramAxis::GetRangeLines()
+{
+    return _rangeLines;
+}
+
+const RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorDiagramAxis::GetRangeLines() const
+{
+    return _rangeLines;
+}
+
+RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorDiagramAxis::GetAxisLine()
+{
+    return _axisLine;
+}
+
+const RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorDiagramAxis::GetAxisLine() const
+{
+    return _axisLine;
 }
 
 RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorIconButton::GetIcon()

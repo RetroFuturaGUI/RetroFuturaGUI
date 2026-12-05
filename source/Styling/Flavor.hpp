@@ -65,7 +65,16 @@ namespace RetroFuturaGUI
         CellCheckBoxCheckmark,
         ScrollButtonBackground,
         ScrollButtonIcon,
-        Icon //a widget's own icon: a Button's (SetIconPath)
+        Icon, //a widget's own icon: a Button's (SetIconPath)
+        HorizontalAxisTitle,
+        HorizontalAxisRangeNumbers,
+        HorizontalAxisRangeLines,
+        HorizontalAxisLine,
+        VerticalAxisTitle,
+        VerticalAxisRangeNumbers,
+        VerticalAxisRangeLines,
+        VerticalAxisLine,
+        PointMarker
     };
 
     /// @brief One setting a part or a flavor can leave unset (ResetSetting, FlavorPart::Reset), so it comes from further
@@ -594,6 +603,37 @@ namespace RetroFuturaGUI
             _text {};
     };
 
+    /// @brief What a flavor sets for one axis of its diagrams (LineDiagram, Histogram). The title, the range numbers, the
+    ///        lines across the plot and the axis line
+    RFG_EXPORT class FlavorDiagramAxis final
+    {
+    public:
+        FlavorDiagramAxis() = default;
+        FlavorDiagramAxis(const FlavorDiagramAxis&) = delete;
+        FlavorDiagramAxis(FlavorDiagramAxis&&) = delete;
+        auto operator =(const FlavorDiagramAxis&) = delete;
+        auto operator =(FlavorDiagramAxis&&) = delete;
+
+        FlavorPart& GetTitle();
+        const FlavorPart& GetTitle() const;
+
+        FlavorPart& GetRangeNumbers();
+        const FlavorPart& GetRangeNumbers() const;
+
+        FlavorPart& GetRangeLines();
+        const FlavorPart& GetRangeLines() const;
+
+        FlavorPart& GetAxisLine();
+        const FlavorPart& GetAxisLine() const;
+
+    private:
+        FlavorPart
+            _title {},
+            _rangeNumbers {},
+            _rangeLines {},
+            _axisLine {};
+    };
+
     /// @brief The font, alignment and padding of a table's cell or header texts, each unset until set.
     RFG_EXPORT struct TableTextLayer
     {
@@ -872,6 +912,24 @@ namespace RetroFuturaGUI
         /// @brief Returns what the flavor sets for its line diagrams' hover text, nullptr when it sets none
         const FlavorHoverText* FindHoverText() const;
 
+        /// @brief Returns what the flavor sets for its diagrams' horizontal axis, made the first time
+        FlavorDiagramAxis& GetHorizontalAxis();
+
+        /// @brief Returns what the flavor sets for its diagrams' horizontal axis, nullptr when it sets none
+        const FlavorDiagramAxis* FindHorizontalAxis() const;
+
+        /// @brief Returns what the flavor sets for its diagrams' vertical axis, made the first time
+        FlavorDiagramAxis& GetVerticalAxis();
+
+        /// @brief Returns what the flavor sets for its diagrams' vertical axis, nullptr when it sets none
+        const FlavorDiagramAxis* FindVerticalAxis() const;
+
+        /// @brief Returns what the flavor sets for its line diagrams' point markers, made the first time
+        FlavorPart& GetPointMarker();
+
+        /// @brief Returns what the flavor sets for its line diagrams' point markers, nullptr when it sets none
+        const FlavorPart* FindPointMarker() const;
+
         /// @brief Returns what the flavor sets for its text boxes' placeholder text, made the first time
         FlavorPart& GetPlaceholder();
 
@@ -1107,7 +1165,11 @@ namespace RetroFuturaGUI
             _closeButton {},
             _scrollButton {};
         std::unique_ptr<FlavorHoverText> _hoverText {};
+        std::unique_ptr<FlavorDiagramAxis>
+            _horizontalAxis {},
+            _verticalAxis {};
         std::unique_ptr<FlavorPart>
+            _pointMarker {},
             _placeholder {},
             _separatorLine {},
             _graph {},

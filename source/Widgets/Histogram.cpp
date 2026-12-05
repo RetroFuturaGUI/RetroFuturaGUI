@@ -13,9 +13,10 @@ RetroFuturaGUI::Histogram::Histogram(std::string_view name, Projection* projecti
 
 void RetroFuturaGUI::Histogram::Draw()
 {
+    alignElementsToTrack(); //at every draw, since the data and the axes' fonts may change at any time
     _background.Draw();
     _border.Draw();
-
+    drawAxes();
     drawGraph();
     drawIndicator();
 }
@@ -42,9 +43,38 @@ void RetroFuturaGUI::Histogram::calculateBarWidth()
         return;
     }
 
-    //The bars and the gaps between them fill the content area along the track, with no gap before the first or after the last
+    _barWidth = barWidthFor(_dataArea._Size.x);
+}
+
+f32 RetroFuturaGUI::Histogram::barWidthFor(const f32 length) const
+{
+    if(_dataCount.empty() || 0 == _dataCount.front())
+        return 0.0f;
+
+    //The bars and the gaps between them fill the row, with no gap before the first or after the last
     const f32 barCount { static_cast<f32>(_dataCount.front()) };
-    _barWidth = glm::max((getContentSize().x - _barInterstice * (barCount - 1.0f)) / barCount, 0.0f);
+    return glm::max((length - _barInterstice * (barCount - 1.0f)) / barCount, 0.0f);
+}
+
+uSize RetroFuturaGUI::Histogram::getIndexCount() const
+{
+    return _dataCount.empty() ? 0 : _dataCount.front();
+}
+
+f32 RetroFuturaGUI::Histogram::getIndexFraction(const uSize index) const
+{
+    const f32 length { _dataArea._Size.x };
+
+    if(0.0f >= length)
+        return 0.0f;
+
+    const f32 barWidth { barWidthFor(length) };
+    return ((barWidth + _barInterstice) * static_cast<f32>(index) + barWidth * 0.5f) / length;
+}
+
+glm::vec2 RetroFuturaGUI::Histogram::plotToWorldOffset(const glm::vec2& plotPoint) const
+{
+    return _orientation == Orientation::Horizontal ? plotPoint : glm::vec2(plotPoint.y, plotPoint.x);
 }
 
 f32 RetroFuturaGUI::Histogram::calculateBarHeight(const uSize index) const
@@ -58,11 +88,12 @@ f32 RetroFuturaGUI::Histogram::calculateBarHeight(const uSize index) const
     const f32 height { getDataValueAsF32(0, index) };
     f32 fraction { 0.0f > getRangeFraction(height) ? 0.0f : 1.0f < getRangeFraction(height) ? 1.0f : getRangeFraction(height) };
 
-    return getContentSize().y * fraction; //across the track, inside the border and the inner padding
+    return _dataArea._Size.y * fraction; //across the track, inside the border, the inner padding and the axes
 }
 
 void RetroFuturaGUI::Histogram::alignElementsToTrack()
 {
+    layoutPlot();
     calculateBarWidth();
 }
 
@@ -74,21 +105,16 @@ glm::vec3 RetroFuturaGUI::Histogram::calculateBarPosition(const uSize index) con
     if(!_data.front())
         return glm::vec3(0.0f);
 
-    //The content area along the track's own axes. X along the bars' row, y the way they grow
-    const glm::vec2 contentSize { getContentSize() };
+    //The data area in the plot's frame. X along the bars' row, y the way they grow
+    const glm::vec2 dataMin { _dataArea._Center - _dataArea._Size * 0.5f };
     const f32
         barHeight { calculateBarHeight(index) },
         barOffset { (_barWidth + _barInterstice) * static_cast<f32>(index) + _barWidth * 0.5f },
-        alongRow { -contentSize.x * 0.5f + barOffset },
-        upward { -contentSize.y * 0.5f + barHeight * 0.5f };
-
-    //A vertical track lies along the widget's y-axis, and its bars grow along x
-    const glm::vec2 localOffset { _orientation == Orientation::Horizontal
-        ? glm::vec2(alongRow, upward)
-        : glm::vec2(upward, alongRow) };
+        alongRow { dataMin.x + barOffset },
+        upward { dataMin.y + barHeight * 0.5f };
 
     // Laid out untilted: the widget's frame turns the bars with it
-    return glm::vec3(_position.x + localOffset.x, _position.y + localOffset.y, _position.z + 0.02f);
+    return plotToWorld(glm::vec2(alongRow, upward), 0.02f);
 }
 
 glm::vec3 RetroFuturaGUI::Histogram::calculateBarRotation() const
@@ -103,8 +129,6 @@ void RetroFuturaGUI::Histogram::drawGraph()
 
     if(!_graph.IsShown())
         return;
-
-    calculateBarWidth(); //at every draw, since a flavor may change the border's width at any time
 
     for(uSize i = 0; i < _dataCount.front(); ++i)
     {
