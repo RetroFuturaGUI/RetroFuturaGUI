@@ -135,7 +135,7 @@
         </Indicator>
         <HoverText>
             <Background Colors=#4D4D4D FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
-            <Text Colors=#FFFFFF/>
+            <Text FontFamily="Arial" FontSize=13.0 Colors=#FFFFFF/>
         </HoverText>
         <HorizontalAxis>
             <Title FontFamily="Arial" FontSize=14.0 Colors=#FFFFFF/>
