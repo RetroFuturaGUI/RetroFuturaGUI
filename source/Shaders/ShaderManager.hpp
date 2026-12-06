@@ -48,6 +48,10 @@ namespace RetroFuturaGUI
         /// @return Reference to the 3D line Shader object
         static Shader& GetLine3dShader();
 
+        /// @brief Get the shader of a Surface3dGraph. Its mesh, colored by height
+        /// @return Reference to the 3D surface Shader object
+        static Shader& GetSurface3dShader();
+
         /// @brief Get the shader of a Text with the given fill
         /// @return Reference to the Text Shader object for that fill
         static Shader& GetTextShader(FillType fillType);
@@ -126,6 +130,7 @@ namespace RetroFuturaGUI
         static inline std::unique_ptr<Shader> _shapeCut;
         static inline std::unique_ptr<Shader> _lineFill;
         static inline std::unique_ptr<Shader> _line3d;
+        static inline std::unique_ptr<Shader> _surface3d;
         static inline std::unique_ptr<Shader> _textureFill;
         static inline std::unique_ptr<Shader> _svgMaskSolidFill;
         static inline std::unique_ptr<Shader> _svgMaskLinearShift;

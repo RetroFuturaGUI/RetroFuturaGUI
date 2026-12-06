@@ -88,7 +88,9 @@ namespace RetroFuturaGUI
         ZAxisTitle,
         ZAxisRangeNumbers,
         ZAxisRangeLines,
-        ZAxisLine
+        ZAxisLine,
+        ColorMap,
+        GridLines
     };
 
     /// @brief One setting a part or a flavor can leave unset (ResetSetting, FlavorPart::Reset), so it comes from further
@@ -991,6 +993,18 @@ namespace RetroFuturaGUI
         /// @brief Returns what the flavor sets for its graph holders' z axis, nullptr when it sets none
         const FlavorDiagramAxis* FindZAxis() const;
 
+        /// @brief Returns what the flavor sets for its surface graphs' color maps, made the first time
+        FlavorPart& GetColorMap();
+
+        /// @brief Returns what the flavor sets for its surface graphs' color maps, nullptr when it sets none
+        const FlavorPart* FindColorMap() const;
+
+        /// @brief Returns what the flavor sets for the lines along its surface graphs' grids, made the first time
+        FlavorPart& GetGridLines();
+
+        /// @brief Returns what the flavor sets for the lines along its surface graphs' grids, nullptr when it sets none
+        const FlavorPart* FindGridLines() const;
+
         /// @brief Returns what the flavor sets for its text boxes' placeholder text, made the first time
         FlavorPart& GetPlaceholder();
 
@@ -1235,6 +1249,8 @@ namespace RetroFuturaGUI
             _zAxis {};
         std::unique_ptr<FlavorPart>
             _boxFaces {},
+            _colorMap {},
+            _gridLines {},
             _pointMarker {},
             _placeholder {},
             _separatorLine {},

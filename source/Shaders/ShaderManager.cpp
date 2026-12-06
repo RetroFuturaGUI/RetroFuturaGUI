@@ -52,6 +52,11 @@ RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetLine3dShader()
     return *_line3d;
 }
 
+RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetSurface3dShader()
+{
+    return *_surface3d;
+}
+
 RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetTextShader(FillType fillType)
 {
     return *_textShaders[static_cast<uSize>(fillType)];
@@ -167,6 +172,11 @@ void RetroFuturaGUI::ShaderManager::compileShaders()
     _line3d = std::make_unique<Shader>(
         std::string(workingDir + "Line3d.vs").c_str(),
         std::string(workingDir + "Line.fs").c_str() //measures in screen pixels, which Line3d.vs hands it
+    );
+
+    _surface3d = std::make_unique<Shader>(
+        std::string(workingDir + "Surface3d.vs").c_str(),
+        std::string(workingDir + "Surface3d.fs").c_str()
     );
 
     _textureFill = std::make_unique<Shader>(

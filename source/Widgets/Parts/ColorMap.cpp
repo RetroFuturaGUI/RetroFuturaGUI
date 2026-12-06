@@ -1,0 +1,25 @@
+#include "ColorMap.hpp"
+
+void RetroFuturaGUI::ColorMap::SetColors(std::span<const glm::vec4> colors)
+{
+    _colors.SetOwn(colors, ColorState::Enabled);
+}
+
+const std::vector<glm::vec4>& RetroFuturaGUI::ColorMap::GetColors() const
+{
+    return _colors.GetOwn(ColorState::Enabled);
+}
+
+const std::vector<glm::vec4>& RetroFuturaGUI::ColorMap::GetShownColors() const
+{
+    return _colors.GetShown(ColorState::Enabled, getFlavors(), isStyled(), getStylePart());
+}
+
+void RetroFuturaGUI::ColorMap::SetBuiltInColors(const StyleKey&, std::span<const glm::vec4> colors)
+{
+    _colors.SetBuiltIn(colors, ColorState::Enabled);
+}
+
+void RetroFuturaGUI::ColorMap::restyle()
+{
+}

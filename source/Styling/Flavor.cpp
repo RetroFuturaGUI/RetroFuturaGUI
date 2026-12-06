@@ -1019,6 +1019,10 @@ const RetroFuturaGUI::FlavorPart* RetroFuturaGUI::Flavor::FindPart(const StylePa
             return _lineLabels ? &_lineLabels->GetText() : nullptr;
         case StylePart::BoxFaces:
             return _boxFaces.get();
+        case StylePart::ColorMap:
+            return _colorMap.get();
+        case StylePart::GridLines:
+            return _gridLines.get();
         case StylePart::XAxisTitle:
             return _xAxis ? &_xAxis->GetTitle() : nullptr;
         case StylePart::XAxisRangeNumbers:
@@ -1358,6 +1362,32 @@ RetroFuturaGUI::FlavorPart& RetroFuturaGUI::Flavor::GetBoxFaces()
 const RetroFuturaGUI::FlavorPart* RetroFuturaGUI::Flavor::FindBoxFaces() const
 {
     return _boxFaces.get();
+}
+
+RetroFuturaGUI::FlavorPart& RetroFuturaGUI::Flavor::GetColorMap()
+{
+    if(!_colorMap)
+        _colorMap = std::make_unique<FlavorPart>();
+
+    return *_colorMap;
+}
+
+const RetroFuturaGUI::FlavorPart* RetroFuturaGUI::Flavor::FindColorMap() const
+{
+    return _colorMap.get();
+}
+
+RetroFuturaGUI::FlavorPart& RetroFuturaGUI::Flavor::GetGridLines()
+{
+    if(!_gridLines)
+        _gridLines = std::make_unique<FlavorPart>();
+
+    return *_gridLines;
+}
+
+const RetroFuturaGUI::FlavorPart* RetroFuturaGUI::Flavor::FindGridLines() const
+{
+    return _gridLines.get();
 }
 
 RetroFuturaGUI::FlavorDiagramAxis& RetroFuturaGUI::Flavor::GetXAxis()

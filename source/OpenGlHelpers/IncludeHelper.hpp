@@ -41,6 +41,7 @@ namespace RetroFuturaGUI
     class Tab;
     class GraphHolder;
     class Line3dGraph;
+    class Surface3dGraph;
 
     RFG_EXPORT enum class FillType: u32
     {
@@ -104,6 +105,7 @@ namespace RetroFuturaGUI
         Knob,
         GraphHolder,
         Line3dGraph,
+        Surface3dGraph,
         Unknown = -1
     };   
 
