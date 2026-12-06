@@ -8,28 +8,25 @@ RetroFuturaGUI::I3dGraph::I3dGraph(std::string_view name, Projection* projection
     _hoverText.SetTransitionSettings(&_transitionSettings);
     useSubPartFlavors(_hoverText.GetBackground(), StylePart::HoverTextBackground);
     useSubPartFlavors(_hoverText.GetText(), StylePart::HoverTextText);
+    useLabelFont(_hoverText.GetText().GetElement());
 }
 
 void RetroFuturaGUI::I3dGraph::SetLabel(const uSize index, std::string_view labelText)
 {
     growLabelsTo(index + 1);
-    Text* label { getLabel(index) };
 
-    if(!label)
+    if(index >= _labels.size())
         return;
 
-    label->SetTextUTF8(labelText);
-    fitClipBox(*label);
+    _labels[index] = labelText;
 }
 
 std::string_view RetroFuturaGUI::I3dGraph::GetLabel(const uSize index) const
 {
-    const Text* label { getLabel(index) };
-
-    if(!label)
+    if(index >= _labels.size())
         return {};
 
-    return label->GetTextUTF8();
+    return _labels[index];
 }
 
 void RetroFuturaGUI::I3dGraph::SetLabelFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight)
@@ -39,10 +36,8 @@ void RetroFuturaGUI::I3dGraph::SetLabelFontFamily(std::string_view fontFamily, c
     _labelFontSlant = slant;
     _labelFontWeight = fontWeight;
 
-    for(const std::unique_ptr<Text>& label : _labels)
-        applyLabelFont(label.get());
-
-    applyLabelFont(&_hoverText.GetText().GetElement());
+    for(Text* text : _labelFontTexts)
+        applyLabelFont(text);
 }
 
 const std::string& RetroFuturaGUI::I3dGraph::GetLabelFontFamily() const
@@ -123,26 +118,16 @@ f32 RetroFuturaGUI::I3dGraph::getWindowScale(const glm::vec3& drawnPoint) const
 
 void RetroFuturaGUI::I3dGraph::growLabelsTo(const uSize count)
 {
-    while(_labels.size() < count)
-    {
-        std::unique_ptr<Text> label { std::make_unique<Text>(&_projection) };
-        label->SetTextAlignment(TextAlignment::Center);
-        applyLabelFont(label.get());
-        _labels.push_back(std::move(label));
-    }
+    if(_labels.size() >= count)
+        return;
+
+    _labels.resize(count);
 }
 
-RetroFuturaGUI::Text* RetroFuturaGUI::I3dGraph::getLabel(const uSize index) const
+void RetroFuturaGUI::I3dGraph::useLabelFont(Text& text)
 {
-    if(index >= _labels.size())
-        return nullptr;
-
-    return _labels[index].get();
-}
-
-uSize RetroFuturaGUI::I3dGraph::getLabelCount() const
-{
-    return _labels.size();
+    _labelFontTexts.push_back(&text);
+    applyLabelFont(&text);
 }
 
 void RetroFuturaGUI::I3dGraph::drawUpright(Text& text, const glm::vec3& drawnCenter)

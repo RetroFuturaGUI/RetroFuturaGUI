@@ -32,6 +32,8 @@ namespace RetroFuturaGUI
         const WidgetText& GetText() const;
 
         /// @brief Sets whether the text takes the hovered line's color (the default) or shows its own colors
+        /// @bechaml setter
+        /// @bechaml name LineColor
         void EnableLineColor(const bool enable);
 
         /// @brief Returns whether the text takes the hovered line's color

@@ -12,9 +12,23 @@ RetroFuturaGUI::GraphHolder::GraphHolder(std::string_view name, Projection* proj
     _widgetTypeID = WidgetTypeID::GraphHolder;
     _boxFaces.SetBuiltInColors(styleKey(), std::array { glm::vec4(1.0f, 1.0f, 1.0f, 0.04f) }, ColorState::Enabled);
     _boxFaces.SetTransitionSettings(&_transitionSettings);
+    useSubPartFlavors(_boxFaces, StylePart::BoxFaces);
 
     for(DiagramAxis* axis : { &_xAxis, &_yAxis, &_zAxis })
         axis->SetTransitionSettings(&_transitionSettings);
+
+    useSubPartFlavors(_xAxis.GetTitle(), StylePart::XAxisTitle);
+    useSubPartFlavors(_xAxis.GetRangeNumbers(), StylePart::XAxisRangeNumbers);
+    useSubPartFlavors(_xAxis.GetRangeLines(), StylePart::XAxisRangeLines);
+    useSubPartFlavors(_xAxis.GetAxisLine(), StylePart::XAxisLine);
+    useSubPartFlavors(_yAxis.GetTitle(), StylePart::YAxisTitle);
+    useSubPartFlavors(_yAxis.GetRangeNumbers(), StylePart::YAxisRangeNumbers);
+    useSubPartFlavors(_yAxis.GetRangeLines(), StylePart::YAxisRangeLines);
+    useSubPartFlavors(_yAxis.GetAxisLine(), StylePart::YAxisLine);
+    useSubPartFlavors(_zAxis.GetTitle(), StylePart::ZAxisTitle);
+    useSubPartFlavors(_zAxis.GetRangeNumbers(), StylePart::ZAxisRangeNumbers);
+    useSubPartFlavors(_zAxis.GetRangeLines(), StylePart::ZAxisRangeLines);
+    useSubPartFlavors(_zAxis.GetAxisLine(), StylePart::ZAxisLine);
 }
 
 bool RetroFuturaGUI::GraphHolder::RemoveWidget(std::string_view name)
@@ -95,30 +109,34 @@ f32 RetroFuturaGUI::GraphHolder::GetAxisMax(const GraphAxis axis) const
     return _ranges[indexOf(axis)].y;
 }
 
-RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::GetAxis(const GraphAxis axis)
+RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::GetXAxis()
 {
-    switch(axis)
-    {
-        case GraphAxis::Y:
-            return _yAxis;
-        case GraphAxis::Z:
-            return _zAxis;
-        default:
-            return _xAxis;
-    }
+    return _xAxis;
 }
 
-const RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::GetAxis(const GraphAxis axis) const
+const RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::GetXAxis() const
 {
-    switch(axis)
-    {
-        case GraphAxis::Y:
-            return _yAxis;
-        case GraphAxis::Z:
-            return _zAxis;
-        default:
-            return _xAxis;
-    }
+    return _xAxis;
+}
+
+RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::GetYAxis()
+{
+    return _yAxis;
+}
+
+const RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::GetYAxis() const
+{
+    return _yAxis;
+}
+
+RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::GetZAxis()
+{
+    return _zAxis;
+}
+
+const RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::GetZAxis() const
+{
+    return _zAxis;
 }
 
 RetroFuturaGUI::Background& RetroFuturaGUI::GraphHolder::GetBoxFaces()
@@ -317,6 +335,32 @@ f32 RetroFuturaGUI::GraphHolder::getAxisFraction(const glm::length_t axis, const
     return (value - range.x) / span;
 }
 
+RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::getAxis(const glm::length_t axis)
+{
+    switch(axis)
+    {
+        case 1:
+            return _yAxis;
+        case 2:
+            return _zAxis;
+        default:
+            return _xAxis;
+    }
+}
+
+const RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::getAxis(const glm::length_t axis) const
+{
+    switch(axis)
+    {
+        case 1:
+            return _yAxis;
+        case 2:
+            return _zAxis;
+        default:
+            return _xAxis;
+    }
+}
+
 glm::mat4 RetroFuturaGUI::GraphHolder::getViewTurn() const
 {
     //Around the box's own up axis first, then tilted toward or away from the viewer, both around its center
@@ -487,7 +531,7 @@ void RetroFuturaGUI::GraphHolder::layOutAxes()
         AxisLayout& layout { _axisLayouts[axis] };
         layout._Numbers.clear();
 
-        if(!GetAxis(static_cast<GraphAxis>(axis)).IsShown())
+        if(!getAxis(axis).IsShown())
             continue;
 
         pickAxisEdge(axis, layout);
@@ -555,7 +599,7 @@ void RetroFuturaGUI::GraphHolder::pickAxisEdge(const glm::length_t axis, AxisLay
 
 void RetroFuturaGUI::GraphHolder::pickAxisNumbers(const glm::length_t axis, AxisLayout& layout)
 {
-    DiagramAxis& diagramAxis { GetAxis(static_cast<GraphAxis>(axis)) };
+    DiagramAxis& diagramAxis { getAxis(axis) };
     const f64
         min { static_cast<f64>(_ranges[axis].x) },
         max { static_cast<f64>(_ranges[axis].y) },
@@ -608,7 +652,7 @@ void RetroFuturaGUI::GraphHolder::drawRangeLines()
 {
     for(glm::length_t axis { 0 }; 3 > axis; ++axis)
     {
-        const DiagramAxis& diagramAxis { GetAxis(static_cast<GraphAxis>(axis)) };
+        const DiagramAxis& diagramAxis { getAxis(axis) };
 
         if(!diagramAxis.IsShown() || !diagramAxis._areRangeLinesShown || 0.0f >= diagramAxis._rangeLineWidth)
             continue;
@@ -652,7 +696,7 @@ void RetroFuturaGUI::GraphHolder::drawAxisLines()
 {
     for(glm::length_t axis { 0 }; 3 > axis; ++axis)
     {
-        const DiagramAxis& diagramAxis { GetAxis(static_cast<GraphAxis>(axis)) };
+        const DiagramAxis& diagramAxis { getAxis(axis) };
 
         if(!diagramAxis.IsShown() || 0.0f >= diagramAxis._axisLineWidth)
             continue;
@@ -672,7 +716,7 @@ void RetroFuturaGUI::GraphHolder::drawAxisTexts()
 
     for(glm::length_t axis { 0 }; 3 > axis; ++axis)
     {
-        DiagramAxis& diagramAxis { GetAxis(static_cast<GraphAxis>(axis)) };
+        DiagramAxis& diagramAxis { getAxis(axis) };
 
         if(!diagramAxis.IsShown())
             continue;

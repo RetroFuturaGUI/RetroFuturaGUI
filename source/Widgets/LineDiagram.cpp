@@ -23,6 +23,8 @@ RetroFuturaGUI::LineDiagram::LineDiagram(std::string_view name, Projection* proj
     useSubPartFlavors(_hoverText.GetBackground(), StylePart::HoverTextBackground);
     useSubPartFlavors(_hoverText.GetText(), StylePart::HoverTextText);
     useSubPartFlavors(_pointMarker, StylePart::PointMarker);
+    _lineLabels.SetTransitionSettings(&_transitionSettings);
+    useSubPartFlavors(_lineLabels.GetText(), StylePart::LineLabelsText);
     _indicator.SetSize(glm::vec2(10.0f), ElementSizing::Pixels);
     _indicator.SetType(IndicatorType::Circle);
     _indicator.GetBorder().SetBuiltInWidth(styleKey(), 2.0f);
@@ -60,11 +62,7 @@ void RetroFuturaGUI::LineDiagram::SetLabel(const uSize index, std::string_view l
     if(index >= _labels.size())
         return;
 
-    if(!_labels[index])
-        return;
-
-    _labels[index]->SetTextUTF8(labelText);
-    fitClipBox(*_labels[index]);
+    _labels[index] = labelText;
 }
 
 std::string_view RetroFuturaGUI::LineDiagram::GetLabel(const uSize index) const
@@ -72,10 +70,7 @@ std::string_view RetroFuturaGUI::LineDiagram::GetLabel(const uSize index) const
     if(index >= _labels.size())
         return {};
 
-    if(!_labels[index])
-        return {};
-
-    return _labels[index]->GetTextUTF8();
+    return _labels[index];
 }
 
 void RetroFuturaGUI::LineDiagram::SetLineColor(const uSize lineIndex, const glm::vec4 color)
@@ -121,9 +116,7 @@ void RetroFuturaGUI::LineDiagram::SetLabelFontFamily(std::string_view fontFamily
     _labelFontSlant = slant;
     _labelFontWeight = fontWeight;
 
-    for(const std::unique_ptr<Text>& label : _labels)
-        applyLabelFont(label.get());
-
+    applyLabelFont(&_lineLabels.GetText().GetElement());
     applyLabelFont(&_hoverText.GetText().GetElement());
 }
 
@@ -147,24 +140,14 @@ f32 RetroFuturaGUI::LineDiagram::GetLabelFontSize(const FontSizeUnit sizeUnit) c
     return FontManager::FromPixels(_labelFontSize, sizeUnit);
 }
 
-void RetroFuturaGUI::LineDiagram::ShowLineLabels(const bool show)
+void RetroFuturaGUI::LineDiagram::SetLineLabelMask(const LineLabelMask mask)
 {
-    _showLineLabels = show;
+    _lineLabelMask = mask;
 }
 
-bool RetroFuturaGUI::LineDiagram::AreLineLabelsShown() const
+RetroFuturaGUI::LineLabelMask RetroFuturaGUI::LineDiagram::GetLineLabelMask() const
 {
-    return _showLineLabels;
-}
-
-void RetroFuturaGUI::LineDiagram::EnableHoverLineLabel(const bool enable)
-{
-    _showHoverLineLabel = enable;
-}
-
-bool RetroFuturaGUI::LineDiagram::IsHoverLineLabelEnabled() const
-{
-    return _showHoverLineLabel;
+    return _lineLabelMask;
 }
 
 void RetroFuturaGUI::LineDiagram::EnableHoverValue(const bool enable)
@@ -195,6 +178,16 @@ RetroFuturaGUI::PointMarker& RetroFuturaGUI::LineDiagram::GetPointMarker()
 const RetroFuturaGUI::PointMarker& RetroFuturaGUI::LineDiagram::GetPointMarker() const
 {
     return _pointMarker;
+}
+
+RetroFuturaGUI::LineLabels& RetroFuturaGUI::LineDiagram::GetLineLabels()
+{
+    return _lineLabels;
+}
+
+const RetroFuturaGUI::LineLabels& RetroFuturaGUI::LineDiagram::GetLineLabels() const
+{
+    return _lineLabels;
 }
 
 void RetroFuturaGUI::LineDiagram::alignElementsToTrack()
@@ -241,13 +234,8 @@ void RetroFuturaGUI::LineDiagram::growLinesTo(const uSize lineCount)
     while(_lines.size() < lineCount)
         _lines.push_back(std::make_unique<Polyline>(_elementProjection));
 
-    while(_labels.size() < _lines.size())
-    {
-        std::unique_ptr<Text> label { std::make_unique<Text>(_elementProjection) };
-        label->SetTextAlignment(TextAlignment::Center);
-        applyLabelFont(label.get());
-        _labels.push_back(std::move(label));
-    }
+    if(_labels.size() < _lines.size())
+        _labels.resize(_lines.size());
 
     _points.resize(_lines.size());
 }
@@ -377,7 +365,7 @@ void RetroFuturaGUI::LineDiagram::drawLineMarkers(const uSize lineIndex, const B
 
 void RetroFuturaGUI::LineDiagram::drawLineLabels()
 {
-    if(!_graph.IsShown() || !_showLineLabels)
+    if(!_graph.IsShown() || !HasLineLabelMode(_lineLabelMask, LineLabelMask::Always))
         return;
 
     const Background* track { getTrack() };
@@ -401,7 +389,7 @@ void RetroFuturaGUI::LineDiagram::drawLineLabel(const uSize lineIndex, const Bac
     if(lineIndex >= _labels.size() || lineIndex >= _points.size())
         return;
 
-    if(!_labels[lineIndex])
+    if(_labels[lineIndex].empty())
         return;
 
     // A line too short to draw has no start to label, unless its first point has a marker
@@ -410,7 +398,15 @@ void RetroFuturaGUI::LineDiagram::drawLineLabel(const uSize lineIndex, const Bac
     if(drawnPointCount > _points[lineIndex].size())
         return;
 
-    Text& label { *_labels[lineIndex] };
+    // One text styles every label, so each takes its string in turn
+    Text& label { _lineLabels.GetText().GetElement() };
+
+    if(_labels[lineIndex] != label.GetTextUTF8())
+    {
+        label.SetTextUTF8(_labels[lineIndex]);
+        fitClipBox(label);
+    }
+
     const glm::vec2 start { toPlotPoint(_points[lineIndex].front()) };
     const glm::vec2 extents { getUprightExtents(glm::vec2(label.GetWidth() * 0.5f, label.GetGlyphSize() * 0.5f), track) };
     const f32
@@ -418,9 +414,11 @@ void RetroFuturaGUI::LineDiagram::drawLineLabel(const uSize lineIndex, const Bac
         aboveY { start.y + gap + extents.y },
         centerY { aboveY + extents.y > track.GetSize().y * 0.5f ? start.y - gap - extents.y : aboveY }; // below the line where above would leave the track
 
+    if(_lineLabels.IsLineColorEnabled())
+        label.SetColors(getLineColors(lineIndex));
+
     // a label's left edge lines up with the line's first point and sits just above that point.
     // Text is centered and therefore offsetted by half of its width
-    label.SetColors(getLineColors(lineIndex));
     label.SetRotation(glm::vec3(0.0f)); //upright whichever way the track runs; the widget's own turn is in its frame
     label.SetPosition(toWorldSpace(glm::vec2(start.x + extents.x, centerY), track, 0.025f));
     label.Draw();
@@ -455,7 +453,7 @@ void RetroFuturaGUI::LineDiagram::drawHoverMarker(const glm::vec2& pointerPositi
 
 void RetroFuturaGUI::LineDiagram::drawHoverText(const glm::vec2& pointerPosition, const Background& track)
 {
-    if(!_showHoverLineLabel && !_showHoverValue)
+    if(!HasLineLabelMode(_lineLabelMask, LineLabelMask::OnHover) && !_showHoverValue)
         return;
 
     Text& hoverText { _hoverText.GetText().GetElement() };
@@ -508,7 +506,7 @@ std::string RetroFuturaGUI::LineDiagram::composeHoverText() const
     // A point past the end of a shorter set holds its last value
     const uSize dataIndex { std::min(_hoveredPointIndex, _dataCount[_hoveredLineIndex] - 1) };
     const std::string
-        label { _showHoverLineLabel ? getLineLabelText(_hoveredLineIndex) : std::string {} },
+        label { HasLineLabelMode(_lineLabelMask, LineLabelMask::OnHover) ? getLineLabelText(_hoveredLineIndex) : std::string {} },
         value { _showHoverValue ? getDataValueAsString(_hoveredLineIndex, dataIndex) : std::string {} };
 
     if(label.empty())
@@ -525,10 +523,7 @@ std::string RetroFuturaGUI::LineDiagram::getLineLabelText(const uSize lineIndex)
     if(lineIndex >= _labels.size())
         return {};
 
-    if(!_labels[lineIndex])
-        return {};
-
-    return _labels[lineIndex]->GetTextUTF8();
+    return _labels[lineIndex];
 }
 
 std::span<const glm::vec4> RetroFuturaGUI::LineDiagram::getLineColors(const uSize lineIndex) const

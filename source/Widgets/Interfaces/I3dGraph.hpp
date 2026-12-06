@@ -73,11 +73,9 @@ namespace RetroFuturaGUI
         /// @brief Creates labels until there are count of them
         void growLabelsTo(const uSize count);
 
-        /// @brief Returns the label of the set index, nullptr when there is none
-        Text* getLabel(const uSize index) const;
-
-        /// @brief How many labels there are, set or not
-        uSize getLabelCount() const;
+        /// @brief Has text take the label font (SetLabelFontFamily), now and whenever it changes. The text must live as long as
+        ///        the graph, as a part of it does
+        void useLabelFont(Text& text);
 
         /// @brief Draws text upright on the screen, its center at a point as the projection gets it, in its own colors
         void drawUpright(Text& text, const glm::vec3& drawnCenter);
@@ -97,8 +95,9 @@ namespace RetroFuturaGUI
         /// @brief Gives text the label font and lays its content out again in it. Nothing until SetLabelFontFamily
         void applyLabelFont(Text* text) const;
 
-        std::vector<std::unique_ptr<Text>> _labels {};
+        std::vector<std::string> _labels {};
         HoverText _hoverText { &_projection };
+        std::vector<Text*> _labelFontTexts {};
         std::string _labelFontFamily {};
         f32 _labelFontSize { FontManager::ToPixels(16.0f, FontSizeUnit::Points) };
         PlatformBridge::Fonts::Slant _labelFontSlant { PlatformBridge::Fonts::Slant::Roman };

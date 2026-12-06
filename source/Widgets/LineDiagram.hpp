@@ -4,6 +4,7 @@
 #include "IncludeHelper.hpp"
 #include "config.hpp"
 #include "IRangedMultiValue.hpp"
+#include "LineLabels.hpp"
 #include "PointMarker.hpp"
 #include "Text.hpp"
 #include <memory>
@@ -44,7 +45,7 @@ namespace RetroFuturaGUI
         /// @brief Returns what is drawn of every set
         LineGraphMask GetGraphMask() const;
 
-        /// @brief Sets the label of the line drawn for set index - shown at the start of the line (ShowLineLabels) and next to the pointer while it is hovered (EnableHoverLineLabel).
+        /// @brief Sets the label of the line drawn for set index - shown at the start of the line (LineLabelMask::Always) and next to the pointer while it is hovered (LineLabelMask::OnHover).
         void SetLabel(const uSize index, std::string_view labelText);
 
         /// @brief Returns the label of the line drawn for set index, empty for a line that doesn't exist yet
@@ -77,19 +78,15 @@ namespace RetroFuturaGUI
         /// @brief Returns the label font size in the given unit.
         f32 GetLabelFontSize(const FontSizeUnit sizeUnit) const;
 
-        /// @brief Shows every line's label at the start of the line. Labels of lines that start close together overlap.
-        void ShowLineLabels(const bool show);
+        /// @brief Sets where the lines' labels (SetLabel) show: at the start of every line (LineLabelMask::Always, styled by
+        ///        GetLineLabels(); labels of lines that start close together overlap), the hovered line's next to the pointer
+        ///        (LineLabelMask::OnHover), both, or nowhere (LineLabelMask::None, the default)
+        void SetLineLabelMask(const LineLabelMask mask);
 
-        /// @brief Returns whether every line's label shows at the start of the line
-        bool AreLineLabelsShown() const;
+        /// @brief Returns where the lines' labels show.
+        LineLabelMask GetLineLabelMask() const;
 
-        /// @brief Shows the hovered line's label next to the pointer.
-        void EnableHoverLineLabel(const bool enable);
-
-        /// @brief Returns whether the hovered line's label shows next to the pointer
-        bool IsHoverLineLabelEnabled() const;
-
-        /// @brief Shows the value at the pointer next to it - "Label: value" together with EnableHoverLineLabel. Hexadecimal while ShowHexNumbers is on.
+        /// @brief Shows the value at the pointer next to it - "Label: value" together with LineLabelMask::OnHover. Hexadecimal while ShowHexNumbers is on.
         void EnableHoverValue(const bool enable);
 
         /// @brief Returns whether the value at the pointer shows next to it
@@ -147,6 +144,13 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the mark drawn on every data point
         const PointMarker& GetPointMarker() const;
+
+        /// @brief Returns the labels at the start of the lines (LineLabelMask::Always). Their text, in each line's color unless
+        ///        GetLineLabels().EnableLineColor(false) gives them the text's own colors
+        LineLabels& GetLineLabels();
+
+        /// @brief Returns the labels at the start of the lines
+        const LineLabels& GetLineLabels() const;
 
     private:
         /// @brief Fits the plot between the axes, then the lines into it
@@ -251,7 +255,7 @@ namespace RetroFuturaGUI
         std::vector<u32> _glowFlavorHashes {}; //the flavors the glow last took, to notice when the widget's change
         u32 _glowStyleGeneration { 0 };
         bool _isGlowLineColorEnabled { true };
-        std::vector<std::unique_ptr<Text>> _labels {};
+        std::vector<std::string> _labels {};
         std::vector<std::unique_ptr<Polyline>> _lines {};
         std::vector<std::vector<glm::vec2>> _points {};
         PointMarker _pointMarker { &_projection };
@@ -272,13 +276,12 @@ namespace RetroFuturaGUI
 
     // Labels
         HoverText _hoverText { &_projection };
+        LineLabels _lineLabels { &_projection };
+        LineLabelMask _lineLabelMask { LineLabelMask::None };
         std::string _labelFontFamily {};
         f32 _labelFontSize { FontManager::ToPixels(16.0f, FontSizeUnit::Points) };
         PlatformBridge::Fonts::Slant _labelFontSlant { PlatformBridge::Fonts::Slant::Roman };
         PlatformBridge::Fonts::Weight _labelFontWeight { PlatformBridge::Fonts::Weight::Normal };
-        bool
-            _showLineLabels { false },
-            _showHoverLineLabel { false },
-            _showHoverValue { false };
+        bool _showHoverValue { false };
     };
 }

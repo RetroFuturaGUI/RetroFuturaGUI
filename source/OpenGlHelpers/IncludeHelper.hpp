@@ -150,4 +150,22 @@ namespace RetroFuturaGUI
     {
         return 0 != (static_cast<u32>(mask) & static_cast<u32>(mode));
     }
+
+    /// @brief Where a line graph shows its lines' labels (SetLabel), as a mask. SetLineLabelMask(LineLabelMask::Always | LineLabelMask::OnHover)
+    RFG_EXPORT enum class LineLabelMask : u32
+    {
+        None = 0,
+        Always = 1,      //at the start of every line, styled by GetLineLabels()
+        OnHover = 1 << 1 //the hovered line's, in the text next to the pointer, styled by GetHoverText()
+    };
+
+    RFG_EXPORT constexpr LineLabelMask operator |(const LineLabelMask left, const LineLabelMask right)
+    {
+        return static_cast<LineLabelMask>(static_cast<u32>(left) | static_cast<u32>(right));
+    }
+
+    RFG_EXPORT constexpr bool HasLineLabelMode(const LineLabelMask mask, const LineLabelMask mode)
+    {
+        return 0 != (static_cast<u32>(mask) & static_cast<u32>(mode));
+    }
 }

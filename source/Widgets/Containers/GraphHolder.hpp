@@ -45,6 +45,7 @@ namespace RetroFuturaGUI
         /// @return The new graph, or nullptr, building nothing, when the name is taken. It lives until it is removed or the
         ///         holder is destroyed
         /// @warning Call from the GUI thread only. A graph creates OpenGL objects, and those must stay on the context's thread
+        /// @bechaml items I3dGraph
         template<std::derived_from<I3dGraph> T, typename... Args>
         T* AddWidget(std::string_view name, Args&&... args)
         {
@@ -104,13 +105,25 @@ namespace RetroFuturaGUI
         /// @brief Returns the value at the axis' end
         f32 GetAxisMax(const GraphAxis axis) const;
 
-        /// @brief Returns an axis of the box: its title, the numbers along it, the lines across the back faces at every number and
-        ///        its line along the box's edge. Hidden until GetAxis(axis).Show(true). It is drawn along the edge of the box that
-        ///        lies lowest on the screen, or leftmost for an axis that runs up the screen, and its numbers and title stay upright
-        DiagramAxis& GetAxis(const GraphAxis axis);
+        /// @brief Returns the box's x axis. Its title, the numbers along it, the lines across the back faces at every number and
+        ///        its line along the box's edge. Hidden until GetXAxis().Show(true). Each axis is drawn along the edge of the box
+        ///        that lies lowest on the screen, or leftmost for an axis that runs up the screen, and its numbers and title stay  upright
+        DiagramAxis& GetXAxis();
 
-        /// @brief Returns an axis of the box
-        const DiagramAxis& GetAxis(const GraphAxis axis) const;
+        /// @brief Returns the box's x axis
+        const DiagramAxis& GetXAxis() const;
+
+        /// @brief Returns the box's y axis, as GetXAxis() the x axis
+        DiagramAxis& GetYAxis();
+
+        /// @brief Returns the box's y axis
+        const DiagramAxis& GetYAxis() const;
+
+        /// @brief Returns the box's z axis, as GetXAxis() the x axis
+        DiagramAxis& GetZAxis();
+
+        /// @brief Returns the box's z axis
+        const DiagramAxis& GetZAxis() const;
 
         /// @brief Returns the back faces of the box, the three it shows from inside however it is turned: their colors, fill
         ///        and effects. Faint white by default
@@ -209,6 +222,11 @@ namespace RetroFuturaGUI
 
         /// @brief Where a value lies along the axis, from 0 at its start to 1 at its end
         f32 getAxisFraction(const glm::length_t axis, const f32 value) const;
+
+        /// @brief The axis along x (0), y (1) or z (2), for the loops over all three
+        DiagramAxis& getAxis(const glm::length_t axis);
+        
+        const DiagramAxis& getAxis(const glm::length_t axis) const;
 
         /// @brief Turns the box around its center by the view rotation
         glm::mat4 getViewTurn() const;

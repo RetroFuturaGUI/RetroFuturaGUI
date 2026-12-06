@@ -1015,6 +1015,34 @@ const RetroFuturaGUI::FlavorPart* RetroFuturaGUI::Flavor::FindPart(const StylePa
             return _verticalAxis ? &_verticalAxis->GetAxisLine() : nullptr;
         case StylePart::PointMarker:
             return _pointMarker.get();
+        case StylePart::LineLabelsText:
+            return _lineLabels ? &_lineLabels->GetText() : nullptr;
+        case StylePart::BoxFaces:
+            return _boxFaces.get();
+        case StylePart::XAxisTitle:
+            return _xAxis ? &_xAxis->GetTitle() : nullptr;
+        case StylePart::XAxisRangeNumbers:
+            return _xAxis ? &_xAxis->GetRangeNumbers() : nullptr;
+        case StylePart::XAxisRangeLines:
+            return _xAxis ? &_xAxis->GetRangeLines() : nullptr;
+        case StylePart::XAxisLine:
+            return _xAxis ? &_xAxis->GetAxisLine() : nullptr;
+        case StylePart::YAxisTitle:
+            return _yAxis ? &_yAxis->GetTitle() : nullptr;
+        case StylePart::YAxisRangeNumbers:
+            return _yAxis ? &_yAxis->GetRangeNumbers() : nullptr;
+        case StylePart::YAxisRangeLines:
+            return _yAxis ? &_yAxis->GetRangeLines() : nullptr;
+        case StylePart::YAxisLine:
+            return _yAxis ? &_yAxis->GetAxisLine() : nullptr;
+        case StylePart::ZAxisTitle:
+            return _zAxis ? &_zAxis->GetTitle() : nullptr;
+        case StylePart::ZAxisRangeNumbers:
+            return _zAxis ? &_zAxis->GetRangeNumbers() : nullptr;
+        case StylePart::ZAxisRangeLines:
+            return _zAxis ? &_zAxis->GetRangeLines() : nullptr;
+        case StylePart::ZAxisLine:
+            return _zAxis ? &_zAxis->GetAxisLine() : nullptr;
         default:
             return nullptr;
     }
@@ -1304,6 +1332,71 @@ RetroFuturaGUI::FlavorPart& RetroFuturaGUI::Flavor::GetPointMarker()
 const RetroFuturaGUI::FlavorPart* RetroFuturaGUI::Flavor::FindPointMarker() const
 {
     return _pointMarker.get();
+}
+
+RetroFuturaGUI::FlavorLineLabels& RetroFuturaGUI::Flavor::GetLineLabels()
+{
+    if(!_lineLabels)
+        _lineLabels = std::make_unique<FlavorLineLabels>();
+
+    return *_lineLabels;
+}
+
+const RetroFuturaGUI::FlavorLineLabels* RetroFuturaGUI::Flavor::FindLineLabels() const
+{
+    return _lineLabels.get();
+}
+
+RetroFuturaGUI::FlavorPart& RetroFuturaGUI::Flavor::GetBoxFaces()
+{
+    if(!_boxFaces)
+        _boxFaces = std::make_unique<FlavorPart>();
+
+    return *_boxFaces;
+}
+
+const RetroFuturaGUI::FlavorPart* RetroFuturaGUI::Flavor::FindBoxFaces() const
+{
+    return _boxFaces.get();
+}
+
+RetroFuturaGUI::FlavorDiagramAxis& RetroFuturaGUI::Flavor::GetXAxis()
+{
+    if(!_xAxis)
+        _xAxis = std::make_unique<FlavorDiagramAxis>();
+
+    return *_xAxis;
+}
+
+const RetroFuturaGUI::FlavorDiagramAxis* RetroFuturaGUI::Flavor::FindXAxis() const
+{
+    return _xAxis.get();
+}
+
+RetroFuturaGUI::FlavorDiagramAxis& RetroFuturaGUI::Flavor::GetYAxis()
+{
+    if(!_yAxis)
+        _yAxis = std::make_unique<FlavorDiagramAxis>();
+
+    return *_yAxis;
+}
+
+const RetroFuturaGUI::FlavorDiagramAxis* RetroFuturaGUI::Flavor::FindYAxis() const
+{
+    return _yAxis.get();
+}
+
+RetroFuturaGUI::FlavorDiagramAxis& RetroFuturaGUI::Flavor::GetZAxis()
+{
+    if(!_zAxis)
+        _zAxis = std::make_unique<FlavorDiagramAxis>();
+
+    return *_zAxis;
+}
+
+const RetroFuturaGUI::FlavorDiagramAxis* RetroFuturaGUI::Flavor::FindZAxis() const
+{
+    return _zAxis.get();
 }
 
 RetroFuturaGUI::FlavorPart& RetroFuturaGUI::Flavor::GetPlaceholder()
@@ -1684,6 +1777,16 @@ RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorHoverText::GetText()
 }
 
 const RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorHoverText::GetText() const
+{
+    return _text;
+}
+
+RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorLineLabels::GetText()
+{
+    return _text;
+}
+
+const RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorLineLabels::GetText() const
 {
     return _text;
 }

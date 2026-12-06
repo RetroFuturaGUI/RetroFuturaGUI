@@ -137,6 +137,9 @@
             <Background Colors=#4D4D4D FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
             <Text FontFamily="Arial" FontSize=13.0 Colors=#FFFFFF/>
         </HoverText>
+        <LineLabels>
+            <Text FontFamily="Arial" FontSize=13.0 Colors=#FFFFFF/>
+        </LineLabels>
         <HorizontalAxis>
             <Title FontFamily="Arial" FontSize=14.0 Colors=#FFFFFF/>
             <RangeNumbers FontFamily="Arial" FontSize=12.0 Colors=#B3B3B3/>

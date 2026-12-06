@@ -2,6 +2,7 @@
 #include "IncludeHelper.hpp"
 #include "Glow.hpp"
 #include "I3dGraph.hpp"
+#include "LineLabels.hpp"
 #include "PointMarker.hpp"
 #include "Polyline3d.hpp"
 #include <memory>
@@ -56,19 +57,15 @@ namespace RetroFuturaGUI
         /// @brief Returns the width of every line, in screen pixels
         f32 GetLineThickness() const;
 
-        /// @brief Shows every line's label (SetLabel) beside its first point
-        void ShowLineLabels(const bool show);
+        /// @brief Sets where the lines' labels (SetLabel) show: beside every line's first point (LineLabelMask::Always, styled
+        ///        by GetLineLabels()), the hovered line's next to the pointer (LineLabelMask::OnHover), both, or nowhere
+        ///        (LineLabelMask::None, the default)
+        void SetLineLabelMask(const LineLabelMask mask);
 
-        /// @brief Returns whether every line's label shows beside its first point
-        bool AreLineLabelsShown() const;
+        /// @brief Returns where the lines' labels show.
+        LineLabelMask GetLineLabelMask() const;
 
-        /// @brief Shows the hovered line's label next to the pointer
-        void EnableHoverLineLabel(const bool enable);
-
-        /// @brief Returns whether the hovered line's label shows next to the pointer
-        bool IsHoverLineLabelEnabled() const;
-
-        /// @brief Shows the hovered point's values next to the pointer. "Label: (x, y, z)" together with EnableHoverLineLabel
+        /// @brief Shows the hovered point's values next to the pointer. "Label: (x, y, z)" together with LineLabelMask::OnHover
         void EnableHoverValue(const bool enable);
 
         /// @brief Returns whether the hovered point's values show next to the pointer
@@ -93,6 +90,13 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the mark drawn on every point
         const PointMarker& GetPointMarker() const;
+
+        /// @brief Returns the labels beside the lines' first points (LineLabelMask::Always): their text, in each line's color unless
+        ///        GetLineLabels().EnableLineColor(false) gives them the text's own colors
+        LineLabels& GetLineLabels();
+
+        /// @brief Returns the labels beside the lines' first points
+        const LineLabels& GetLineLabels() const;
 
         /// @brief Returns the line and the point under the pointer, the point of that line nearest it on the screen
         /// @return false when the pointer is on no line, leaving both as they were
@@ -165,7 +169,9 @@ namespace RetroFuturaGUI
         std::vector<std::vector<glm::vec3>> _points {}; //the data in the box's layout
         std::vector<std::unique_ptr<Polyline3d>> _lines {};
         PointMarker _pointMarker { &_projection };
+        LineLabels _lineLabels { &_projection };
         LineGraphMask _graphMask { LineGraphMask::Line };
+        LineLabelMask _lineLabelMask { LineLabelMask::None };
         f32 _lineThickness { 3.0f };
         Glow _lineGlow {};
         std::vector<u32> _glowFlavorHashes {}; //the flavors the glow last took, to notice when the widget's change
@@ -183,8 +189,6 @@ namespace RetroFuturaGUI
             _onHoverEndedAsync;
         bool
             _isGlowLineColorEnabled { true },
-            _showLineLabels { false },
-            _showHoverLineLabel { false },
             _showHoverValue { false },
             _lineHovered { false },
             _wasPressed { false };

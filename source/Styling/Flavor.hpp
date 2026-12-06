@@ -74,7 +74,21 @@ namespace RetroFuturaGUI
         VerticalAxisRangeNumbers,
         VerticalAxisRangeLines,
         VerticalAxisLine,
-        PointMarker
+        PointMarker,
+        LineLabelsText,
+        BoxFaces,
+        XAxisTitle,
+        XAxisRangeNumbers,
+        XAxisRangeLines,
+        XAxisLine,
+        YAxisTitle,
+        YAxisRangeNumbers,
+        YAxisRangeLines,
+        YAxisLine,
+        ZAxisTitle,
+        ZAxisRangeNumbers,
+        ZAxisRangeLines,
+        ZAxisLine
     };
 
     /// @brief One setting a part or a flavor can leave unset (ResetSetting, FlavorPart::Reset), so it comes from further
@@ -603,6 +617,23 @@ namespace RetroFuturaGUI
             _text {};
     };
 
+    /// @brief What a flavor sets for the labels at the start of a line graph's lines their text
+    RFG_EXPORT class FlavorLineLabels final
+    {
+    public:
+        FlavorLineLabels() = default;
+        FlavorLineLabels(const FlavorLineLabels&) = delete;
+        FlavorLineLabels(FlavorLineLabels&&) = delete;
+        auto operator =(const FlavorLineLabels&) = delete;
+        auto operator =(FlavorLineLabels&&) = delete;
+
+        FlavorPart& GetText();
+        const FlavorPart& GetText() const;
+
+    private:
+        FlavorPart _text {};
+    };
+
     /// @brief What a flavor sets for one axis of its diagrams (LineDiagram, Histogram). The title, the range numbers, the
     ///        lines across the plot and the axis line
     RFG_EXPORT class FlavorDiagramAxis final
@@ -930,6 +961,36 @@ namespace RetroFuturaGUI
         /// @brief Returns what the flavor sets for its line diagrams' point markers, nullptr when it sets none
         const FlavorPart* FindPointMarker() const;
 
+        /// @brief Returns what the flavor sets for the labels at the start of its line graphs' lines, made the first time
+        FlavorLineLabels& GetLineLabels();
+
+        /// @brief Returns what the flavor sets for the labels at the start of its line graphs' lines, nullptr when it sets none
+        const FlavorLineLabels* FindLineLabels() const;
+
+        /// @brief Returns what the flavor sets for its graph holders' box faces, made the first time
+        FlavorPart& GetBoxFaces();
+
+        /// @brief Returns what the flavor sets for its graph holders' box faces, nullptr when it sets none
+        const FlavorPart* FindBoxFaces() const;
+
+        /// @brief Returns what the flavor sets for its graph holders' x axis, made the first time
+        FlavorDiagramAxis& GetXAxis();
+
+        /// @brief Returns what the flavor sets for its graph holders' x axis, nullptr when it sets none
+        const FlavorDiagramAxis* FindXAxis() const;
+
+        /// @brief Returns what the flavor sets for its graph holders' y axis, made the first time
+        FlavorDiagramAxis& GetYAxis();
+
+        /// @brief Returns what the flavor sets for its graph holders' y axis, nullptr when it sets none
+        const FlavorDiagramAxis* FindYAxis() const;
+
+        /// @brief Returns what the flavor sets for its graph holders' z axis, made the first time
+        FlavorDiagramAxis& GetZAxis();
+
+        /// @brief Returns what the flavor sets for its graph holders' z axis, nullptr when it sets none
+        const FlavorDiagramAxis* FindZAxis() const;
+
         /// @brief Returns what the flavor sets for its text boxes' placeholder text, made the first time
         FlavorPart& GetPlaceholder();
 
@@ -1165,10 +1226,15 @@ namespace RetroFuturaGUI
             _closeButton {},
             _scrollButton {};
         std::unique_ptr<FlavorHoverText> _hoverText {};
+        std::unique_ptr<FlavorLineLabels> _lineLabels {};
         std::unique_ptr<FlavorDiagramAxis>
             _horizontalAxis {},
-            _verticalAxis {};
+            _verticalAxis {},
+            _xAxis {},
+            _yAxis {},
+            _zAxis {};
         std::unique_ptr<FlavorPart>
+            _boxFaces {},
             _pointMarker {},
             _placeholder {},
             _separatorLine {},
