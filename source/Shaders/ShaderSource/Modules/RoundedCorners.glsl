@@ -77,10 +77,29 @@ float edgeCoverage(float distance)
     return clamp(0.5 - distance / max(fwidth(distance), 1e-4), 0.0, 1.0);
 }
 
-// How much of the pixel the rectangle covers, with its corners rounded or cut.
+// The signed distance to the triangle with its tip at the middle of the box's top edge and its base along the bottom edge.
+// It's mirrored at x = 0, so only the right half's two edges are measured.
+float triangleSDF(vec2 p, vec2 halfSize)
+{
+    vec2 q = vec2(abs(p.x), p.y);
+    vec2 tip = vec2(0.0, halfSize.y);
+    vec2 side = vec2(halfSize.x, -2.0 * halfSize.y); // from the tip down to the base's right end
+    vec2 toQ = q - tip;
+    float sideDist = length(toQ - side * clamp(dot(toQ, side) / max(dot(side, side), 1e-6), 0.0, 1.0));
+    float baseDist = length(vec2(max(q.x - halfSize.x, 0.0), q.y + halfSize.y));
+    float dist = min(sideDist, baseDist);
+    bool inside = q.y > -halfSize.y && side.x * toQ.y - side.y * toQ.x < 0.0; // above the base and left of the side
+    return inside ? -dist : dist;
+}
+
+// How much of the pixel the rectangle covers, with its corners rounded or cut, or the triangle in its box.
 float shapeCoverage(vec2 localPos)
 {
     vec2 scaledPos = localPos * uScale;
+
+    if ((uDIP & TRIANGLE) != 0)
+        return edgeCoverage(triangleSDF(scaledPos, vec2(0.5) * uScale)); // the same branch for every pixel of the quad
+
     float cornerRadius = ((uDIP & ROUNDED_CORNERS) != 0) ? cornerRadiusAt(scaledPos) : 0.0;
     return edgeCoverage(cornerShapeSDF(scaledPos, vec2(0.5) * uScale, cornerRadius));
 }

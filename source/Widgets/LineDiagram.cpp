@@ -41,6 +41,17 @@ void RetroFuturaGUI::LineDiagram::Draw()
     drawHoverPointer();
 }
 
+void RetroFuturaGUI::LineDiagram::SetGraphMask(const LineGraphMask mask)
+{
+    _graphMask = mask;
+    alignElementsToTrack(); //the markers may reach further than the lines
+}
+
+RetroFuturaGUI::LineGraphMask RetroFuturaGUI::LineDiagram::GetGraphMask() const
+{
+    return _graphMask;
+}
+
 void RetroFuturaGUI::LineDiagram::SetLabel(const uSize index, std::string_view labelText)
 {
     growLinesTo(index + 1);
@@ -203,7 +214,18 @@ void RetroFuturaGUI::LineDiagram::alignElementsToTrack()
 
 glm::vec2 RetroFuturaGUI::LineDiagram::getPlotInset() const
 {
-    return glm::vec2(_lineThickness + _hoverThicknessIncrease);
+    f32 inset { 0.0f };
+
+    if(HasLineGraphMode(_graphMask, LineGraphMask::Line))
+        inset = _lineThickness + _hoverThicknessIncrease;
+
+    if(HasLineGraphMode(_graphMask, LineGraphMask::Scatter))
+    {
+        const glm::vec2 markerSize { _pointMarker.GetSize() };
+        inset = (glm::max)(inset, ((glm::max)(markerSize.x, markerSize.y) + _hoverThicknessIncrease) * 0.5f); //the hovered line's markers grow
+    }
+
+    return glm::vec2(inset);
 }
 
 glm::vec2 RetroFuturaGUI::LineDiagram::toPlotPoint(const glm::vec2& point) const
@@ -245,7 +267,7 @@ void RetroFuturaGUI::LineDiagram::alignLine(const uSize lineIndex, const Backgro
 
 void RetroFuturaGUI::LineDiagram::updatePoints()
 {
-    // A set that holds too few values draws no line, so every line starts out empty
+    // An empty set draws nothing, so every line starts out empty
     for(std::vector<glm::vec2>& points : _points)
         points.clear();
 
@@ -269,11 +291,9 @@ void RetroFuturaGUI::LineDiagram::updateLinePoints(const uSize lineIndex)
         pointCount { !isStretched && _clampToLastValue ? _maxDataCount : dataCount },
         spacingCount { isStretched ? dataCount : _maxDataCount };
 
-    if(2 > pointCount)
-        return;
-
+    // A single point draws no line, but a marker at the track's start
     std::vector<glm::vec2>& points { _points[lineIndex] };
-    const f32 xStep { 1.0f / static_cast<f32>(spacingCount - 1) };
+    const f32 xStep { 1 < spacingCount ? 1.0f / static_cast<f32>(spacingCount - 1) : 0.0f };
 
     for(uSize i = 0; i < pointCount; ++i)
     {
@@ -287,7 +307,7 @@ void RetroFuturaGUI::LineDiagram::drawGraph()
 {
     followGlowFlavors();
 
-    if(!_graph.IsShown())
+    if(!_graph.IsShown() || !HasLineGraphMode(_graphMask, LineGraphMask::Line))
         return;
 
     for(uSize lineIndex = 0; lineIndex < _lines.size(); ++lineIndex)
@@ -323,7 +343,7 @@ void RetroFuturaGUI::LineDiagram::drawLine(const uSize lineIndex, const f32 thic
 
 void RetroFuturaGUI::LineDiagram::drawPointMarkers()
 {
-    if(!_graph.IsShown() || !_pointMarker.IsShown())
+    if(!_graph.IsShown() || !HasLineGraphMode(_graphMask, LineGraphMask::Scatter))
         return;
 
     const Background* track { getTrack() };
@@ -384,8 +404,10 @@ void RetroFuturaGUI::LineDiagram::drawLineLabel(const uSize lineIndex, const Bac
     if(!_labels[lineIndex])
         return;
 
-    // A line too short to draw has no start to label
-    if(2 > _points[lineIndex].size())
+    // A line too short to draw has no start to label, unless its first point has a marker
+    const uSize drawnPointCount { HasLineGraphMode(_graphMask, LineGraphMask::Scatter) ? 1u : 2u };
+
+    if(drawnPointCount > _points[lineIndex].size())
         return;
 
     Text& label { *_labels[lineIndex] };
@@ -573,7 +595,7 @@ void RetroFuturaGUI::LineDiagram::followHover(const PointerState& pointer)
         return;
     }
 
-    if(!_lineHovered || !isPointOnLine(mousePos, _hoveredLineIndex, _lineThickness + _hoverThicknessIncrease))
+    if(!_lineHovered || !isPointOnGraph(mousePos, _hoveredLineIndex, _hoverThicknessIncrease))
         _lineHovered = findHoveredLine(mousePos, _hoveredLineIndex);
 
     if(_lineHovered)
@@ -584,11 +606,45 @@ bool RetroFuturaGUI::LineDiagram::findHoveredLine(const glm::vec2& point, uSize&
 {
     for(uSize i = _points.size(); 0 < i; --i)
     {
-        if(!isPointOnLine(point, i - 1, _lineThickness))
+        if(!isPointOnGraph(point, i - 1, 0.0f))
             continue;
 
         lineIndex = i - 1;
         return true;
+    }
+
+    return false;
+}
+
+bool RetroFuturaGUI::LineDiagram::isPointOnGraph(const glm::vec2& point, const uSize lineIndex, const f32 growth) const
+{
+    if(HasLineGraphMode(_graphMask, LineGraphMask::Line) && isPointOnLine(point, lineIndex, _lineThickness + growth))
+        return true;
+
+    return HasLineGraphMode(_graphMask, LineGraphMask::Scatter) && isPointOnMarker(point, lineIndex, growth);
+}
+
+bool RetroFuturaGUI::LineDiagram::isPointOnMarker(const glm::vec2& point, const uSize lineIndex, const f32 growth) const
+{
+    const Background* track { getTrack() };
+
+    if(!track)
+        return false;
+
+    if(lineIndex >= _points.size() || lineIndex >= _dataCount.size())
+        return false;
+
+    // Every shape fits the circle around the marker's box, which is close enough to point at
+    const glm::vec2
+        trackPoint { toTrackSpace(point, *track) },
+        markerSize { _pointMarker.GetSize() + glm::vec2(growth) };
+    const f32 radius { (glm::max)(markerSize.x, markerSize.y) * 0.5f };
+    const uSize markedCount { std::min(_points[lineIndex].size(), _dataCount[lineIndex]) }; //as drawLineMarkers
+
+    for(uSize i = 0; i < markedCount; ++i)
+    {
+        if(radius >= glm::distance(trackPoint, toPlotPoint(_points[lineIndex][i])))
+            return true;
     }
 
     return false;

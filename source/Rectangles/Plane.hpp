@@ -70,6 +70,11 @@ namespace RetroFuturaGUI
         /// @brief Sets sections of the fill to skip drawing.
         void SetBackgroundGaps(const BackgroundGap& gaps);
 
+    //Triangle
+        /// @brief Draws a triangle in the plane's box instead of the rectangle: its tip at the middle of the top edge, its base
+        ///        along the bottom edge. Turn the plane to point it another way. Its corners stay sharp
+        void ShowTriangle(const bool show);
+
     //Fog, from FogStyle
         using FogStyle::SetFogAlpha;
         using FogStyle::SetFogSpeed;

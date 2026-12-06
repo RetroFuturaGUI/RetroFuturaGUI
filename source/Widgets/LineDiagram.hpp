@@ -36,6 +36,14 @@ namespace RetroFuturaGUI
 
         void Draw() override;
 
+        /// @brief Sets what is drawn of every set: its line (LineGraphMask::Line, the default), a marker on each of its points
+        ///        (LineGraphMask::Scatter, shaped by GetPointMarker()), or both (LineGraphMask::Line | LineGraphMask::Scatter).
+        ///        A set of a single value shows only as a marker
+        void SetGraphMask(const LineGraphMask mask);
+
+        /// @brief Returns what is drawn of every set
+        LineGraphMask GetGraphMask() const;
+
         /// @brief Sets the label of the line drawn for set index - shown at the start of the line (ShowLineLabels) and next to the pointer while it is hovered (EnableHoverLineLabel).
         void SetLabel(const uSize index, std::string_view labelText);
 
@@ -133,8 +141,8 @@ namespace RetroFuturaGUI
         /// @brief Returns the text next to the pointer and the box behind it
         const HoverText& GetHoverText() const;
 
-        /// @brief Returns the mark drawn on every data point. Shown or hidden, its shape, size and colors. Hidden until
-        ///        GetPointMarker().Show(true). A point a shorter line only holds its last value at gets none
+        /// @brief Returns the mark drawn on every data point: its shape, size and colors. Drawn while the graph mask holds
+        ///        LineGraphMask::Scatter (SetGraphMask). A point a shorter line only holds its last value at gets none
         PointMarker& GetPointMarker();
 
         /// @brief Returns the mark drawn on every data point
@@ -184,8 +192,15 @@ namespace RetroFuturaGUI
         /// @brief Has the glow take the graph part of the widget's flavors again when they changed since it last did
         void followGlowFlavors();
 
+        /// @brief Whether point, in window pixels, lies on what the graph mask draws of the line: the line or its markers,
+        ///        growth pixels wider than set
+        bool isPointOnGraph(const glm::vec2& point, const uSize lineIndex, const f32 growth) const;
+
         /// @brief Whether point, in window pixels, lies on the line drawn thickness wide - within half of that of its center.
         bool isPointOnLine(const glm::vec2& point, const uSize lineIndex, const f32 thickness) const;
+
+        /// @brief Whether point, in window pixels, lies within one of the line's markers, growth pixels larger than set
+        bool isPointOnMarker(const glm::vec2& point, const uSize lineIndex, const f32 growth) const;
 
         /// @brief Finds the line under point, in window pixels - the topmost, as later lines are drawn over earlier ones.
         /// @return false when there is none, in which case lineIndex is left as it was.
@@ -231,6 +246,7 @@ namespace RetroFuturaGUI
         f32
             _lineThickness { 4.0f };
         LineSpacing _lineSpacing { LineSpacing::ByIndex };
+        LineGraphMask _graphMask { LineGraphMask::Line };
         Glow _lineGlow {};
         std::vector<u32> _glowFlavorHashes {}; //the flavors the glow last took, to notice when the widget's change
         u32 _glowStyleGeneration { 0 };

@@ -10,6 +10,7 @@
 #define MASK 128
 #define PIXELATE 256
 #define CRT 512
+#define TRIANGLE 1024
 
 uniform vec2 uScale;
 uniform int uDIP;

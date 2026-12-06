@@ -24,7 +24,8 @@ namespace RetroFuturaGUI
         BackgroundImage = 1 << 6,
         Mask = 1 << 7,
         Pixelate = 1 << 8,
-        Crt = 1 << 9
+        Crt = 1 << 9,
+        Triangle = 1 << 10
     };
 
     class Shader

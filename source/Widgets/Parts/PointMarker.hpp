@@ -7,16 +7,21 @@
 
 namespace RetroFuturaGUI
 {
-    /// @brief The shape a LineDiagram marks its data points with
+    /// @brief The shape a LineDiagram marks its data points with. A triangle is named by where its tip points
     enum class PointMarkerShape : u32
     {
         Cross,
         Circle,
         Square,
-        Diamond
+        Diamond,
+        TriangleLeft,
+        TriangleRight,
+        TriangleUp,
+        TriangleDown
     };
 
-    /// @brief The mark a LineDiagram draws on every data point, in its line's color
+    /// @brief The mark a LineDiagram draws on every data point while its graph mask holds LineGraphMask::Scatter, in its
+    ///        line's color
     class PointMarker final : public IWidgetDecoration
     {
     public:
@@ -27,14 +32,6 @@ namespace RetroFuturaGUI
         ~PointMarker() = default;
         auto operator =(const PointMarker&) = delete;
         auto operator =(PointMarker&&) = delete;
-
-        /// @brief Shows or hides the markers. Hidden by default
-        /// @bechaml setter
-        /// @bechaml name Shown
-        void Show(const bool show);
-
-        /// @brief Returns whether the markers are shown
-        bool IsShown() const;
 
         /// @brief Sets the markers' shape. A cross by default
         void SetShape(const PointMarkerShape shape);
@@ -89,6 +86,9 @@ namespace RetroFuturaGUI
         /// @brief Draws the shape, size large, in the colors the plane holds
         void drawShape(const glm::vec3& position, const f32 degrees, const glm::vec2& size);
 
+        /// @brief Draws a triangle filling a box of size, its tip turned degrees from pointing up
+        void drawTriangle(const glm::vec2& size, const f32 degrees);
+
         /// @brief Nothing to hand on: the colors go to the plane as each marker draws, its line's or the marker's own
         void setColors() override;
 
@@ -104,8 +104,6 @@ namespace RetroFuturaGUI
             _rotation { 0.0f };
         f32 _strokeWidth { 2.0f };
         PointMarkerShape _shape { PointMarkerShape::Cross };
-        bool
-            _isShown { false },
-            _isLineColorEnabled { true };
+        bool _isLineColorEnabled { true };
     };
 }

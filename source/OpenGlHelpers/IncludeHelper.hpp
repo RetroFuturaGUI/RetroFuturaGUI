@@ -129,4 +129,21 @@ namespace RetroFuturaGUI
     };
 
     RFG_EXPORT inline constexpr uSize ColorStateCount { 6 };
+
+    /// @brief What a line graph draws of its data, as a mask: SetGraphMask(LineGraphMask::Line | LineGraphMask::Scatter)
+    RFG_EXPORT enum class LineGraphMask : u32
+    {
+        Line = 1,
+        Scatter = 1 << 1
+    };
+
+    RFG_EXPORT constexpr LineGraphMask operator |(const LineGraphMask left, const LineGraphMask right)
+    {
+        return static_cast<LineGraphMask>(static_cast<u32>(left) | static_cast<u32>(right));
+    }
+
+    RFG_EXPORT constexpr bool HasLineGraphMode(const LineGraphMask mask, const LineGraphMask mode)
+    {
+        return 0 != (static_cast<u32>(mask) & static_cast<u32>(mode));
+    }
 }

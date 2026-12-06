@@ -10,16 +10,6 @@ RetroFuturaGUI::PointMarker::PointMarker(Projection* projection)
     setShader();
 }
 
-void RetroFuturaGUI::PointMarker::Show(const bool show)
-{
-    _isShown = show;
-}
-
-bool RetroFuturaGUI::PointMarker::IsShown() const
-{
-    return _isShown;
-}
-
 void RetroFuturaGUI::PointMarker::SetShape(const PointMarkerShape shape)
 {
     _shape = shape;
@@ -122,6 +112,18 @@ void RetroFuturaGUI::PointMarker::drawShape(const glm::vec3& position, const f32
             _plane->SetRotation(glm::vec3(0.0f, 0.0f, degrees + 45.0f));
             _plane->Draw();
             return;
+        case PointMarkerShape::TriangleLeft:
+            drawTriangle(glm::vec2(size.y, size.x), degrees + 90.0f); //on its side, so the box's sides swap.
+            return;
+        case PointMarkerShape::TriangleRight:
+            drawTriangle(glm::vec2(size.y, size.x), degrees - 90.0f);
+            return;
+        case PointMarkerShape::TriangleUp:
+            drawTriangle(size, degrees);
+            return;
+        case PointMarkerShape::TriangleDown:
+            drawTriangle(size, degrees + 180.0f);
+            return;
         default: //Cross
         {
             //Two arms along the box's diagonals, drawn at the same depth, so a see-through color doesn't double where they cross.
@@ -135,6 +137,19 @@ void RetroFuturaGUI::PointMarker::drawShape(const glm::vec3& position, const f32
             return;
         }
     }
+}
+
+void RetroFuturaGUI::PointMarker::drawTriangle(const glm::vec2& size, const f32 degrees)
+{
+    if(!_plane)
+        return;
+
+    _plane->ShowTriangle(true);
+    _plane->SetCornerRadii(glm::vec4(0.0f));
+    _plane->SetSize(size);
+    _plane->SetRotation(glm::vec3(0.0f, 0.0f, degrees));
+    _plane->Draw();
+    _plane->ShowTriangle(false); //the other shapes share the plane.
 }
 
 void RetroFuturaGUI::PointMarker::setColors()

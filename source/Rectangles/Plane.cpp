@@ -27,6 +27,14 @@ void RetroFuturaGUI::Plane::SetBackgroundGaps(const BackgroundGap& gaps)
     );
 }
 
+void RetroFuturaGUI::Plane::ShowTriangle(const bool show)
+{
+    if(show)
+        _shaderFeatureDIP |= ShaderFeatures::Triangle;
+    else
+        _shaderFeatureDIP &= ~ShaderFeatures::Triangle;
+}
+
 void RetroFuturaGUI::Plane::uploadPlane(Shader& shader)
 {
     //What was drawn behind until now, before this draws over it
