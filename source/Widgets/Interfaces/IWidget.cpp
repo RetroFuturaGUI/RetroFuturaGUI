@@ -424,7 +424,7 @@ void RetroFuturaGUI::IWidget::applyMotions()
     if(_motions.IsEmpty())
         return;
 
-    if(WidgetTypeID::Environment == _parentWidgetTypeID || WidgetTypeID::Node == _parentWidgetTypeID || WidgetTypeID::Carousel == _parentWidgetTypeID)
+    if(WidgetTypeID::Environment == _parentWidgetTypeID || WidgetTypeID::Node == _parentWidgetTypeID || WidgetTypeID::Carousel == _parentWidgetTypeID || WidgetTypeID::GraphHolder == _parentWidgetTypeID)
         return;
 
     //On top of what the widget was given, the transitions' targets, which motions never change. A Move counts from there.

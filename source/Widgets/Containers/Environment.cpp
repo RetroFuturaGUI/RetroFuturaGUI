@@ -137,21 +137,32 @@ bool RetroFuturaGUI::Environment::IsClippingEnabled() const
 
 void RetroFuturaGUI::Environment::SetPerspective(const f32 viewingDistance)
 {
-    _hasOwnPerspective = true;
+    _hasOwnProjection = true;
     _viewProjection.SetPerspective(viewingDistance, glm::vec2(_position));
 }
 
 f32 RetroFuturaGUI::Environment::GetPerspective() const
 {
-    if(!_hasOwnPerspective)
+    if(!_hasOwnProjection || ProjectionMode::Perspective != _viewProjection.GetMode())
         return 0.0f;
 
     return _viewProjection.GetViewingDistance();
 }
 
+void RetroFuturaGUI::Environment::SetOrthographic()
+{
+    _hasOwnProjection = true;
+    _viewProjection.SetOrthographic();
+}
+
+bool RetroFuturaGUI::Environment::IsOrthographic() const
+{
+    return _hasOwnProjection && ProjectionMode::Orthographic == _viewProjection.GetMode();
+}
+
 void RetroFuturaGUI::Environment::FollowWindowProjection()
 {
-    _hasOwnPerspective = false;
+    _hasOwnProjection = false;
     followProjection();
 }
 
@@ -171,7 +182,7 @@ void RetroFuturaGUI::Environment::Draw()
     std::optional<Shader::ClipViewScope> clipView;
     std::optional<Shader::ClipScope> clip;
 
-    if(_hasOwnPerspective)
+    if(_hasOwnProjection)
         clipView.emplace(_viewProjection); //what cuts around the Environment, such as its window, cuts as its own eye sees it
 
     if(_clippingOn)
@@ -179,7 +190,7 @@ void RetroFuturaGUI::Environment::Draw()
 
     //Under a perspective the window's layers lie a pixel apart, so a model reaching back would vanish behind the layers behind
     //this one. Those are drawn already, since containers draw back to front, so the widgets here only test against each other
-    if(_hasOwnPerspective)
+    if(_hasOwnProjection)
         Shader::ClearDepth();
 
     drawWidgets();
@@ -188,7 +199,7 @@ void RetroFuturaGUI::Environment::Draw()
         drawDebugBox();
 
     //What draws next lies in front of the Environment, so the widgets here that reach toward the eye mustn't hide it
-    if(_hasOwnPerspective)
+    if(_hasOwnProjection)
         Shader::ClearDepth();
 }
 
@@ -426,7 +437,7 @@ RetroFuturaGUI::EnvironmentPlacement RetroFuturaGUI::Environment::getShownPlacem
 
 void RetroFuturaGUI::Environment::followProjection()
 {
-    if(!_hasOwnPerspective)
+    if(!_hasOwnProjection)
     {
         _viewProjection = _projection;
         return;
@@ -436,6 +447,10 @@ void RetroFuturaGUI::Environment::followProjection()
 
     if(resolution != _viewProjection.GetResolution())
         _viewProjection.UpdateProjectionMatrix(resolution.x, resolution.y);
+
+    //Flat, nothing vanishes anywhere
+    if(ProjectionMode::Perspective != _viewProjection.GetMode())
+        return;
 
     _viewProjection.SetPerspective(_viewProjection.GetViewingDistance(), glm::vec2(_position)); //vanishing at its center, wherever it moved.
 }

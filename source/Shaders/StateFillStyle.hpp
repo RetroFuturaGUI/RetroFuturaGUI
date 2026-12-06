@@ -104,6 +104,7 @@ namespace RetroFuturaGUI
         friend class Border;
         friend class WidgetText;
         friend class LineDiagram;
+        friend class Line3dGraph; //hands its flavors to its line glow, as LineDiagram
         friend class Graph;
 
         /// @brief Has the effect take unset values from its part's flavors, and takes them now

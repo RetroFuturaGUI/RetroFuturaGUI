@@ -90,6 +90,7 @@ namespace RetroFuturaGUI
 
     private:
         friend class IRangedMultiValue; //lays the axis out and draws it
+        friend class GraphHolder; //draws it along an edge of its box
 
         /// @brief The width of a number in the numbers' font, in pixels: measured once per string and font
         f32 measureNumber(const std::string& number);

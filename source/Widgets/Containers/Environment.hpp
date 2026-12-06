@@ -144,8 +144,16 @@ namespace RetroFuturaGUI
         void SetPerspective(const f32 viewingDistance);
 
         /// @brief Returns how far the eye sits in front of the Environment's center, in pixels. The viewing distance SetPerspective
-        ///        set, 0 while the Environment follows its window's projection
+        ///        set, 0 while the Environment is flat (SetOrthographic) or follows its window's projection
         f32 GetPerspective() const;
+
+        /// @brief Shows the Environment flat, whatever its window shows: what lies further back keeps its size, and parallel edges
+        ///        stay parallel. As with SetPerspective, the Environment clears the depth buffer before and after its widgets
+        void SetOrthographic();
+
+        /// @brief Returns whether the Environment is shown flat by SetOrthographic. false while it follows its window's projection,
+        ///        even a flat one
+        bool IsOrthographic() const;
 
         /// @brief Shows the Environment as its window does again (default)
         void FollowWindowProjection();
@@ -208,12 +216,12 @@ namespace RetroFuturaGUI
         EnvironmentPlacement getShownPlacement(const EnvironmentEntry& entry, const uSize depth = 0) const;
         void drawDebugBox();
 
-        /// @brief Brings the projection the widgets inside draw through up-to-date. the window's or the Environment's own
-        ///        perspective at the window's resolution vanishing at its center
+        /// @brief Brings the projection the widgets inside draw through up-to-date. the window's, or the Environment's own at the
+        ///        window's resolution. Flat, or in perspective vanishing at its center
         void followProjection();
 
         Projection _viewProjection; //declared before the widgets which point at it (so it outlives them)
-        bool _hasOwnPerspective { false };
+        bool _hasOwnProjection { false }; //a perspective or a flat projection of its own, whatever its window shows
         std::vector<EnvironmentEntry> _entries {};
         std::vector<std::unique_ptr<IWidget>> _removedWidgets {}; //destroyed at the start of the next Interact
         std::vector<EnvironmentView*> _views {}; //showing this Environment, each adding and removing itself

@@ -44,6 +44,10 @@ namespace RetroFuturaGUI
         /// @return Reference to the line fill Shader object
         static Shader& GetLineFillShader();
 
+        /// @brief Get the shader of a Polyline3d: a line widened on the screen
+        /// @return Reference to the 3D line Shader object
+        static Shader& GetLine3dShader();
+
         /// @brief Get the shader of a Text with the given fill
         /// @return Reference to the Text Shader object for that fill
         static Shader& GetTextShader(FillType fillType);
@@ -121,6 +125,7 @@ namespace RetroFuturaGUI
         static inline std::array<std::unique_ptr<Shader>, _fillTypeCount> _wireframeGlowShaders;
         static inline std::unique_ptr<Shader> _shapeCut;
         static inline std::unique_ptr<Shader> _lineFill;
+        static inline std::unique_ptr<Shader> _line3d;
         static inline std::unique_ptr<Shader> _textureFill;
         static inline std::unique_ptr<Shader> _svgMaskSolidFill;
         static inline std::unique_ptr<Shader> _svgMaskLinearShift;

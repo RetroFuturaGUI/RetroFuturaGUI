@@ -40,6 +40,7 @@ namespace RetroFuturaGUI
         friend class Text; //draws it
         friend class GlowRectangle; //draws it
         friend class LineDiagram;
+        friend class Line3dGraph; //draws it around its lines
         friend class SvgImage; //draws it
         friend class Model; //draws its wireframe's
         friend class Border; //draw it.

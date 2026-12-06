@@ -39,6 +39,8 @@ namespace RetroFuturaGUI
     class ColorPicker;
     class WindowTab;
     class Tab;
+    class GraphHolder;
+    class Line3dGraph;
 
     RFG_EXPORT enum class FillType: u32
     {
@@ -62,7 +64,7 @@ namespace RetroFuturaGUI
         || std::same_as<T, Model> || std::same_as<T, Image> || std::same_as<T, SvgImage> 
         || std::same_as<T, CheckBox> || std::same_as<T, RadioButton> || std::same_as<T, RadioButtonGroup>
         || std::same_as<T, Slider> || std::same_as<T, Knob> || std::same_as<T, ProgressBar> || std::same_as<T, Table>
-        || std::same_as<T, Prefab> || std::same_as<T, ColorPicker> || std::same_as<T, Tab>;
+        || std::same_as<T, Prefab> || std::same_as<T, ColorPicker> || std::same_as<T, Tab> || std::same_as<T, GraphHolder>;
 
     RFG_EXPORT enum class WidgetTypeID : i32
     {
@@ -100,6 +102,8 @@ namespace RetroFuturaGUI
         Node,
         Carousel,
         Knob,
+        GraphHolder,
+        Line3dGraph,
         Unknown = -1
     };   
 

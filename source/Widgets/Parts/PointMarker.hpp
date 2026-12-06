@@ -79,6 +79,7 @@ namespace RetroFuturaGUI
 
     private:
         friend class LineDiagram; //draws one marker per data point, in its line's color
+        friend class Line3dGraph; //as LineDiagram, upright on the screen
 
         /// @brief Draws one marker at position, turned by degrees, in its line's colors or its own, growth pixels larger
         void drawAt(const glm::vec3& position, const f32 degrees, std::span<const glm::vec4> lineColors, const f32 growth);

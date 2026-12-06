@@ -92,6 +92,8 @@ RetroFuturaGUI aims to break these barriers!
   - Their indicator is a Stroke (square corners), a Circle (round, its diameter the smaller of its two sizes) or a Pill (its size kept, rounded fully at the shorter sides); the indicator and the graph stay inside the track's border, following its width when it changes; SetInnerPadding keeps the contents of all four (indicator, graph, bars, lines) further from the border, leaving the background and border in place
   - Histogram: one bar per value of a bound array, read every frame, so data updated in place shows live (SetData); the bars fill the space inside the border and the inner padding evenly, BarInterstice apart
   - LineDiagram: one line per bound data set, live like the Histogram; the hovered line is highlighted with its nearest value, labels and hexadecimal values on request; signals tell which line and data point the pointer hovers or presses (OnHoverChanged, OnHoverEnded, OnPointClicked; GetHoveredPoint asks at any time); lines of different lengths are spaced by the longest set or each stretched across the whole track (SetLineSpacing); a glow all around the lines, their ends and turns included, in their own colors or the glow's (GetLineGlow, EnableGlowLineColor); translucent lines blend once where their pieces overlap at a turn; lines, scatter markers or both (SetGraphMask with LineGraphMask::Line | LineGraphMask::Scatter); the marker on every data point a cross, circle, square, diamond or a triangle pointing left, right, up or down, in its line's color or its own, growing with the hovered line (GetPointMarker)
+  - 3D graphs: a GraphHolder inside an Environment is a box whose axes (SetAxisRange) every graph in it draws through, so graphs added to one holder lie over each other for a combined view; it shows its back faces, the lines across them, and each axis' line, numbers and title on the box's lowest or leftmost edge, upright however it is turned (GetAxis, GetBoxFaces); dragging turns it (EnableDragRotation, SetViewRotation); its Environment shows it in perspective (SetPerspective) or flat (Environment::SetOrthographic); other widgets such as Models sit in it at a point of the data (AddWidget with a placement in the axes' values)
+  - Line3dGraph (an I3dGraph, as the surface and label graphs to come): LineDiagram's lines in 3D, one per bound set of points, as wide on the screen however far away; lines, scatter markers or both (SetGraphMask); markers, labels and the hover text upright on the screen; hover and click signals as LineDiagram's; the line glow
   - Diagram axes (Histogram, LineDiagram): GetHorizontalAxis numbers the points or bars by index, GetVerticalAxis the values from MinValue to MaxValue (in hexadecimal for whole numbers while ShowHexNumbers is on); each has a title running along it, range numbers, range lines across the plot and an axis line, all styled as parts. The step between the numbers is the smallest of 1, 2 or 5 times a power of ten whose numbers don't crowd each other, or SetRangeStep's. Shown axes take their room from the plot inside the widget, hidden ones none, and they turn with a vertical widget while their text stays upright
   - ColorPicker: picks a color from a field of every hue, with brightness and optional alpha (SetColor, SetBrightness, SetAlpha, OnColorChanged)
   - ColorPreview: a color over a checkerboard, so transparency reads as such; the dual preview (EnableDualPreview, off by default) shows the same color fully opaque on its other half, side by side or stacked
@@ -348,11 +350,11 @@ RetroFuturaGUI aims to break these barriers!
   - No signals yet (OnPlaybackFinished, OnPositionChanged), so application code has nothing to hook a track ending to
 - 3D Graphing
   - Use Enfironments to display 3D graphs
-    - Models
-    - Lines
-    - Wave Surfaces
-    - Scatter
-  - Types of Graphs can be layed over another
+    - Models: GraphHolder::AddWidget takes them at a point of the data, not yet tried in the demo
+    - Wave Surfaces (Surface3dGraph) and labels at points (Label3dGraph)
+  - Markup: Roux sees GraphHolder as a container, but a graph is added without a placement (AddWidget<T>(name)), which the generated code doesn't call yet; the axes (GetAxis(GraphAxis)) aren't parts Roux knows
+  - Flavors for GraphHolder's axes and box faces and for Line3dGraph (StyleParts, Aesthetic entries); until then their fonts are set in code
+  - Each axis' numbers follow the axis' step, so a step of 1 shows "0" beside another axis' "0.0"
 - Diagram axes: names under the points or bars (Monday, Tuesday, ...), as a second row under the horizontal axis' numbers
 - A listing let go (the explorer closed, or another folder asked for) stops at its next check, between entries and rows, and on Windows its blocked file system call is cancelled (CancelSynchronousIo, where the driver supports it). GlfwTerminate waits up to 300 ms for such jobs. The sort can't stop partway (about 2 s for WinSxS in Debug), and a call stuck in the system longer than the wait, or any blocked call on Linux, is still cut off at exit, which only reads, so it harms nothing
 - Replace string parameters with string_view where possible
