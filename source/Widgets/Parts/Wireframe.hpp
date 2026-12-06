@@ -5,7 +5,14 @@
 
 namespace RetroFuturaGUI
 {
-    /// @brief The lines along the edges of a Model's polygons, drawn on its surface: a quad of the model's file shows its four
+    /// @brief Which edges a wireframe shows of a mesh drawn as lines alone, without its texture or color
+    enum class WireframeEdges : u32
+    {
+        Visible, //those the mesh's own surface doesn't hide, as if it were solid
+        All      //every edge, the back ones through the front
+    };
+
+    /// @brief The lines along the edges of a Model's polygons, drawn on its surface. A quad of the model's file shows its four
     ///        edges and no diagonal. Their colors take every fill and gradient, per color state, and follow the Model's state.
     ///        White by default. Reached by GetWireframe(). model.GetWireframe().Show(true). Hidden until Show(true)
     class Wireframe final : public StateFillStyle
@@ -24,6 +31,14 @@ namespace RetroFuturaGUI
         Glow& GetGlow();
         const Glow& GetGlow() const;
 
+        /// @brief Sets which edges show where the mesh is drawn as lines alone (ModelDrawMask::Wireframe without Texture or
+        ///        Color). Those its invisible surface doesn't hide (WireframeEdges::Visible, the default), or all of them. Over a
+        ///        drawn surface, the surface hides the back ones either way
+        void SetEdges(const WireframeEdges edges);
+
+        /// @brief Returns which edges show where the mesh is drawn as lines alone
+        WireframeEdges GetEdges() const;
+
     private:
         friend class Model; //draws it
 
@@ -38,5 +53,6 @@ namespace RetroFuturaGUI
         TransitionValue<f32> _width {};
         LayeredSetting<f32> _widthLayer {};
         Glow _glow {};
+        WireframeEdges _edges { WireframeEdges::Visible };
     };
 }

@@ -36,7 +36,23 @@ void RetroFuturaGUI::Model::Draw()
         if(!isMeshShown(i))
             continue;
 
-        (*_meshes)[i].Draw(_projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), getMeshScaling(i)); //turned by the widget's frame
+        const MeshPaint paint { getMeshPaint(i) };
+
+        if(paint._UsesTexture || paint._Color)
+        {
+            (*_meshes)[i].Draw(_projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), getMeshScaling(i), paint); //turned by the widget's frame
+            continue;
+        }
+
+        //Drawn as lines alone
+        const Wireframe* wireframe { getMeshWireframe(i) };
+
+        if(!wireframe || WireframeEdges::All == wireframe->GetEdges())
+            continue;
+
+        glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+        (*_meshes)[i].Draw(_projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), getMeshScaling(i), paint);
+        glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     }
 
     //A mesh's own wireframe covers it instead of the model's
@@ -84,6 +100,54 @@ RetroFuturaGUI::ModelMesh* RetroFuturaGUI::Model::GetMesh(std::string_view name)
         _meshOwners[meshIndex] = modelMesh;
 
     return modelMesh;
+}
+
+void RetroFuturaGUI::Model::SetDrawMask(const ModelDrawMask mask)
+{
+    _drawMask = WithModelDrawMode(mask, ModelDrawMask::Wireframe, false);
+    _wireframe.Show(HasModelDrawMode(mask, ModelDrawMask::Wireframe));
+}
+
+RetroFuturaGUI::ModelDrawMask RetroFuturaGUI::Model::GetDrawMask() const
+{
+    return WithModelDrawMode(_drawMask, ModelDrawMask::Wireframe, _wireframe.IsShown());
+}
+
+void RetroFuturaGUI::Model::SetColor(const glm::vec4& color)
+{
+    _color = color;
+}
+
+const glm::vec4& RetroFuturaGUI::Model::GetColor() const
+{
+    return _color;
+}
+
+RetroFuturaGUI::MeshPaint RetroFuturaGUI::Model::getMeshPaint(const uSize meshIndex) const
+{
+    const ModelMesh* owner { getMeshOwner(meshIndex) };
+    const ModelDrawMask mask { owner && owner->_drawMask ? *owner->_drawMask : _drawMask };
+    const glm::vec4 color { owner && owner->_color ? *owner->_color : _color };
+
+    return MeshPaint
+    {
+        ._UsesTexture = HasModelDrawMode(mask, ModelDrawMask::Texture),
+        ._Color = HasModelDrawMode(mask, ModelDrawMask::Color) ? std::optional<glm::vec4>(color) : std::nullopt
+    };
+}
+
+const RetroFuturaGUI::Wireframe* RetroFuturaGUI::Model::getMeshWireframe(const uSize meshIndex) const
+{
+    const ModelMesh* owner { getMeshOwner(meshIndex) };
+
+    if(owner && !owner->IsShown())
+        return nullptr;
+
+    //A mesh with its own mask decides on its wireframe itself, as does one showing its own
+    if(owner && (owner->_drawMask || owner->_wireframe.IsShown()))
+        return owner->_wireframe.IsShown() ? &owner->_wireframe : nullptr;
+
+    return _wireframe.IsShown() ? &_wireframe : nullptr;
 }
 
 glm::mat4 RetroFuturaGUI::Model::getMeshScaling(const uSize meshIndex) const
@@ -192,15 +256,7 @@ void RetroFuturaGUI::Model::drawWireframeWith(Shader& shader, Wireframe& wirefra
 
 bool RetroFuturaGUI::Model::isWireframeOn(const uSize meshIndex, const ModelMesh* owner) const
 {
-    const ModelMesh* meshOwner { getMeshOwner(meshIndex) };
-
-    if(owner)
-        return owner == meshOwner;
-
-    if(!meshOwner)
-        return true;
-
-    return meshOwner->IsShown() && !meshOwner->GetWireframe().IsShown();
+    return getMeshWireframe(meshIndex) == (owner ? &owner->_wireframe : &_wireframe);
 }
 
 f32 RetroFuturaGUI::Model::getPixelScale(const f32 viewportHeight) const

@@ -170,4 +170,28 @@ namespace RetroFuturaGUI
     {
         return 0 != (static_cast<u32>(mask) & static_cast<u32>(mode));
     }
+
+    /// @brief What a Model draws of its meshes, as a mask: SetDrawMask(ModelDrawMask::Color | ModelDrawMask::Wireframe)
+    RFG_EXPORT enum class ModelDrawMask : u32
+    {
+        Texture = 1,       //the mesh's texture, or its material's color where it has none
+        Color = 1 << 1,    //the color SetColor gives, gray by default; with Texture it tints the texture
+        Wireframe = 1 << 2 //the lines along the mesh's polygons, as GetWireframe().Show(true)
+    };
+
+    RFG_EXPORT constexpr ModelDrawMask operator |(const ModelDrawMask left, const ModelDrawMask right)
+    {
+        return static_cast<ModelDrawMask>(static_cast<u32>(left) | static_cast<u32>(right));
+    }
+
+    RFG_EXPORT constexpr bool HasModelDrawMode(const ModelDrawMask mask, const ModelDrawMask mode)
+    {
+        return 0 != (static_cast<u32>(mask) & static_cast<u32>(mode));
+    }
+
+    /// @brief Returns the mask with mode added, or taken out when isOn is false
+    RFG_EXPORT constexpr ModelDrawMask WithModelDrawMode(const ModelDrawMask mask, const ModelDrawMask mode, const bool isOn)
+    {
+        return static_cast<ModelDrawMask>(isOn ? static_cast<u32>(mask) | static_cast<u32>(mode) : static_cast<u32>(mask) & ~static_cast<u32>(mode));
+    }
 }

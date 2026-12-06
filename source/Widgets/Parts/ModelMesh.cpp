@@ -192,6 +192,40 @@ const RetroFuturaGUI::Wireframe& RetroFuturaGUI::ModelMesh::GetWireframe() const
     return _wireframe;
 }
 
+void RetroFuturaGUI::ModelMesh::SetDrawMask(const ModelDrawMask mask)
+{
+    _drawMask = WithModelDrawMode(mask, ModelDrawMask::Wireframe, false);
+    _wireframe.Show(HasModelDrawMode(mask, ModelDrawMask::Wireframe));
+}
+
+std::optional<RetroFuturaGUI::ModelDrawMask> RetroFuturaGUI::ModelMesh::GetDrawMask() const
+{
+    if(!_drawMask)
+        return std::nullopt;
+
+    return WithModelDrawMode(*_drawMask, ModelDrawMask::Wireframe, _wireframe.IsShown());
+}
+
+void RetroFuturaGUI::ModelMesh::FollowModelDrawMask()
+{
+    _drawMask.reset();
+}
+
+void RetroFuturaGUI::ModelMesh::SetColor(const glm::vec4& color)
+{
+    _color = color;
+}
+
+const std::optional<glm::vec4>& RetroFuturaGUI::ModelMesh::GetColor() const
+{
+    return _color;
+}
+
+void RetroFuturaGUI::ModelMesh::FollowModelColor()
+{
+    _color.reset();
+}
+
 glm::mat4 RetroFuturaGUI::ModelMesh::getPlacement() const
 {
     //Moves count from its position, absolute as a widget's in an Environment; scales are factors of its size.

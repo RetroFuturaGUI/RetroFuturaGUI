@@ -39,6 +39,22 @@ namespace RetroFuturaGUI
             /// @bechaml named
             ModelMesh* GetMesh(std::string_view name);
 
+            /// @brief Sets what the model draws of its meshes. Their textures (ModelDrawMask::Texture, the default. A mesh
+            ///        without one shows its material's color), the color SetColor gives (ModelDrawMask::Color. with Texture it
+            ///        tints the textures) and the lines along their polygons (ModelDrawMask::Wireframe, as GetWireframe().Show).
+            ///        Without Texture and Color a mesh is drawn as lines alone, its edges as its wireframe's SetEdges picks. A
+            ///        mesh's own mask (ModelMesh::SetDrawMask) wins over it
+            void SetDrawMask(const ModelDrawMask mask);
+
+            /// @brief Returns what the model draws of its meshes
+            ModelDrawMask GetDrawMask() const;
+
+            /// @brief Sets the color ModelDrawMask::Color paints the meshes in. Gray by default
+            void SetColor(const glm::vec4& color);
+
+            /// @brief Returns the color ModelDrawMask::Color paints the meshes in
+            const glm::vec4& GetColor() const;
+
             /// @brief Draws the shown meshes of the loaded model, then the wireframes over them: a mesh's own where it shows one, the model's on the others
             void Draw() override;
 
@@ -66,8 +82,7 @@ namespace RetroFuturaGUI
             ///        fill uploaded
             void drawWireframeWith(Shader& shader, Wireframe& wireframe, const ModelMesh* owner);
 
-            /// @brief Whether a wireframe drawn for owner covers the mesh: owner's own meshes, or with nullptr the shown meshes
-            ///        showing no wireframe of their own
+            /// @brief Whether owner's wireframe, or with nullptr the model's, is the one drawn on the mesh (getMeshWireframe)
             bool isWireframeOn(const uSize meshIndex, const ModelMesh* owner) const;
 
             /// @brief The screen pixels one pixel of the layout takes under the projection, times its distance to the eye, in a
@@ -90,7 +105,16 @@ namespace RetroFuturaGUI
             /// @brief Whether the mesh is drawn: not hidden by its ModelMesh
             bool isMeshShown(const uSize meshIndex) const;
 
+            /// @brief How the mesh paints its surface: as its ModelMesh's mask and color say, else as the model's.+
+            MeshPaint getMeshPaint(const uSize meshIndex) const;
+
+            /// @brief The wireframe drawn on the mesh: its ModelMesh's where that sets its own mask or shows its own wireframe,
+            ///        else the model's. nullptr where none is shown
+            const Wireframe* getMeshWireframe(const uSize meshIndex) const;
+
             Wireframe _wireframe {};
+            ModelDrawMask _drawMask { ModelDrawMask::Texture }; //the texture and color bits; the wireframe's own Shown holds the Wireframe bit
+            glm::vec4 _color { 0.55f, 0.55f, 0.55f, 1.0f };
             std::vector<Mesh>* _meshes { nullptr };
             std::vector<std::unique_ptr<ModelMesh>> _modelMeshes {}; //the ones GetMesh asked for.
             std::vector<ModelMesh*> _meshOwners {}; //one per mesh, nullptr for a mesh no ModelMesh was asked for.

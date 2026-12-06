@@ -28,6 +28,16 @@ const RetroFuturaGUI::Glow& RetroFuturaGUI::Wireframe::GetGlow() const
     return _glow;
 }
 
+void RetroFuturaGUI::Wireframe::SetEdges(const WireframeEdges edges)
+{
+    _edges = edges;
+}
+
+RetroFuturaGUI::WireframeEdges RetroFuturaGUI::Wireframe::GetEdges() const
+{
+    return _edges;
+}
+
 f32 RetroFuturaGUI::Wireframe::getShownWidth() const
 {
     return _width.Get();

@@ -6,6 +6,7 @@
 #include "Wireframe.hpp"
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -120,6 +121,26 @@ namespace RetroFuturaGUI
         Wireframe& GetWireframe();
         const Wireframe& GetWireframe() const;
 
+        /// @brief Sets what the model draws of this mesh, over the model's own mask (Model::SetDrawMask). its texture, its color
+        ///        (SetColor) or both, and its wireframe. ModelDrawMask::Wireframe shows the mesh's own wireframe
+        ///        (GetWireframe().Show(true)). Without it, neither the mesh's nor the model's wireframe covers the mesh
+        void SetDrawMask(const ModelDrawMask mask);
+
+        /// @brief Returns what the model draws of this mesh, nothing while it draws the mesh as its own mask says
+        std::optional<ModelDrawMask> GetDrawMask() const;
+
+        /// @brief Has the model draw this mesh as its own mask says again (default)
+        void FollowModelDrawMask();
+
+        /// @brief Sets the color ModelDrawMask::Color paints this mesh in, over the model's (Model::SetColor)
+        void SetColor(const glm::vec4& color);
+
+        /// @brief Returns the color set on this mesh, nothing while it takes the model's
+        const std::optional<glm::vec4>& GetColor() const;
+
+        /// @brief Has this mesh take the model's color again (default)
+        void FollowModelColor();
+
     private:
         friend class Model; //draws, places and hovers it
         friend class ModelMeshReference; //tells whether it's gone
@@ -148,6 +169,8 @@ namespace RetroFuturaGUI
         std::vector<std::string> _flavorNames {};
         u32 _styleGeneration { 0 }; //the StylingManager's generation the flavors' motions were last taken at
         Wireframe _wireframe {};
+        std::optional<ModelDrawMask> _drawMask {}; //the texture and color bits; the wireframe's own Shown holds the Wireframe bit
+        std::optional<glm::vec4> _color {};
         std::shared_ptr<const bool> _lifetimeToken { std::make_shared<const bool>(true) }; //expires with the mesh, for ModelMeshReference
     };
 

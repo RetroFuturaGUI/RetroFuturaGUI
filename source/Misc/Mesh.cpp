@@ -94,7 +94,18 @@ namespace RetroFuturaGUI
         if(MeshVertexLayout::Svg == _vertexLayout)
             drawSvg(projection, position, rotation, scaling);
         else
-            drawModel(projection, position, rotation, scaling);
+            drawModel(projection, position, rotation, scaling, MeshPaint {});
+    }
+
+    void Mesh::Draw(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling, const MeshPaint& paint)
+    {
+        if(!_vertexArray)
+            return;
+
+        if(MeshVertexLayout::Svg == _vertexLayout)
+            drawSvg(projection, position, rotation, scaling);
+        else
+            drawModel(projection, position, rotation, scaling, paint);
     }
 
     const std::string& Mesh::GetName() const
@@ -132,7 +143,7 @@ namespace RetroFuturaGUI
         _fill.reset();
     }
 
-    void Mesh::drawModel(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling)
+    void Mesh::drawModel(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling, const MeshPaint& paint)
     {
         Shader& shader = ShaderManager::GetTextureFillShader();
         shader.UseProgram();
@@ -143,7 +154,7 @@ namespace RetroFuturaGUI
         shader.SetUniformMat4("uScaling", scaling);
 
         bool boundTexture = false;
-        for (const MeshTexture& meshTexture : _textures)
+        for (const MeshTexture& meshTexture : paint._UsesTexture ? std::span<const MeshTexture>(_textures) : std::span<const MeshTexture> {})
         {
             if (meshTexture._Type == "texture_diffuse" && meshTexture._Texture)
             {
@@ -158,15 +169,21 @@ namespace RetroFuturaGUI
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, 0);
             shader.SetUniformInt("uIsPlain", 1);
-            shader.SetUniformVec4("uPlainColor", _color);
+            shader.SetUniformVec4("uPlainColor", paint._UsesTexture ? _color : glm::vec4(1.0f)); //a color alone shows as it is
         }
+
+        if(paint._Color)
+            shader.SetUniformVec4("uTint", *paint._Color);
 
         _vertexArray->Bind();
         glDrawElements(GL_TRIANGLES, static_cast<i32>(_indexCount), GL_UNSIGNED_INT, nullptr);
         VertexArray::Unbind();
 
         if (!boundTexture)
-            shader.SetUniformInt("uIsPlain", 0); //the program draws SVGs and textured meshes too, which don't set it.
+            shader.SetUniformInt("uIsPlain", 0); //the program draws SVGs and textured meshes too, which don't set it
+
+        if (paint._Color)
+            shader.SetUniformVec4("uTint", glm::vec4(1.0f));
     }
 
     void Mesh::drawSvg(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling)

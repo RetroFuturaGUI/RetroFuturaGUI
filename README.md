@@ -109,7 +109,7 @@ RetroFuturaGUI aims to break these barriers!
   - Image: shows a picture file (stb_image formats and SVG) or a decoded picture, its aspect ratio kept; pictures can be decoded on another thread
   - Video: plays a video with its sound (Play, Pause, Stop, Seek, IsPlaying; an audio file's cover art doesn't count as a video) and hands out the sound's levels and frequency bands
   - SvgImage: shows an SVG at any size, its named paths recolorable; it fits the widget at its own proportions, stretches to it (a frame over a whole scene) or covers it (SetImageFit). Rasterized, or drawn from its paths as meshes: sharp at any size and under perspective, a few KB instead of a picture (SvgDrawMode, chosen when it is created); drawn as meshes, a glow around all its shapes together (GetGlow()), fading by the distance to their edges
-  - Model: loads 3D models with their textures (Assimp), or in their material's color without one, with a wireframe along the edges of their polygons that can glow (GetWireframe().SetColors, GetWireframe().GetGlow())
+  - Model: loads 3D models with their textures (Assimp), or in their material's color without one, with a wireframe along the edges of their polygons that can glow (GetWireframe().SetColors, GetWireframe().GetGlow()); what it draws of its meshes is a mask, their textures, a color of its own (SetColor, gray by default, tinting the textures with both) and the wireframe (SetDrawMask(ModelDrawMask::Color | ModelDrawMask::Wireframe)), on the whole model or per mesh (ModelMesh::SetDrawMask, SetColor); a mesh drawn as lines alone shows the edges it doesn't hide or all of them (Wireframe::SetEdges)
   - Tooltip and ContextMenu: every widget can have a tooltip (SetTooltipText), in its own font, the default tooltip font (Tooltip::SetDefaultFontFamily), or else FontManager's default font (FontManager::GetDefaultFontFamily) and a context menu of items and submenus (AddContextMenuItem, AddContextMenuNode); a click on an item closes the menu and reports its index path from the root list down (Connect_OnItemClicked, GetClickedPath), a submenu's row only opens its list. Both open only in the window the cursor is in, at the cursor: for a widget seen through an EnvironmentView, in the view's window
 - Containers
   - Every container builds and owns its widgets (AddWidget&lt;T&gt;(name, placement, arguments)), finds them by name (GetWidget&lt;T&gt;) and removes them safely, even from their own slots (RemoveWidget)
@@ -351,7 +351,6 @@ RetroFuturaGUI aims to break these barriers!
   - No signals yet (OnPlaybackFinished, OnPositionChanged), so application code has nothing to hook a track ending to
 - 3D Graphing
   - Use Enfironments to display 3D graphs
-    - Models: GraphHolder::AddWidget takes them at a point of the data, not yet tried in the demo
     - Labels at points (Label3dGraph)
     - Surface3dGraph: the hovered height in the hover text and hover and click signals as Line3dGraph's, lighting by the surface's slope, a color bar beside the box showing which color is which height
   - Aesthetic entries for GraphHolder and Line3dGraph (FlatDesign and the others); until then a scene gives their texts a font

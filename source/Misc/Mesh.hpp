@@ -94,6 +94,13 @@ namespace RetroFuturaGUI
             _Path;
     };
 
+    /// @brief How a model's Mesh paints its surface. A Model hands it over, as the Mesh may be shared between Models
+    struct MeshPaint
+    {
+        bool _UsesTexture { true }; //its diffuse texture, or its material's color where it has none
+        std::optional<glm::vec4> _Color {}; //a color instead, or tinting the texture while _UsesTexture holds
+    };
+
     /// @brief How a Mesh's vertices are laid out, which decides how it is drawn
     enum class MeshVertexLayout : u32
     {
@@ -124,6 +131,9 @@ namespace RetroFuturaGUI
         /// @brief Draws the mesh using the given projection, translation, rotation and scaling matrices. An SVG's meshes lie
         ///        in one plane, so whoever draws them turns the depth test off around them, as SvgTexture does for its layers
         void Draw(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
+
+        /// @brief Draws a model's mesh as Draw does, its surface painted as paint says.
+        void Draw(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling, const MeshPaint& paint);
 
         /// @brief Draws an SVG mesh with the shader given, which the caller has in use with its fill uploaded, such as an
         ///        SvgImage's glow. Placed as Draw places it
@@ -169,7 +179,7 @@ namespace RetroFuturaGUI
         ///        next, or the edge's own start where the edge is the polygon's
         uSize findCornerBeyond(std::span<const u32> indices, const uSize triangle, const uSize corner) const;
 
-        void drawModel(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
+        void drawModel(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling, const MeshPaint& paint);
 
         void drawSvg(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
 
