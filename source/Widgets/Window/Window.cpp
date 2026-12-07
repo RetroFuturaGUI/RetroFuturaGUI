@@ -5,6 +5,8 @@
 #include "ContextObjects.hpp"
 #include "ShaderManager.hpp"
 #include "AudioPlayback.hpp"
+#include "FormulaGrid.hpp"
+#include "Math.hpp"
 #include "FontManager.hpp"
 #include <print>
 
@@ -173,7 +175,11 @@ void RetroFuturaGUI::Window::Update()
 
     //Once per frame, for every playback, those no widget holds too
     if(!getAllWindows().empty() && this == getAllWindows().front())
+    {
+        Math::startFrame();
         AudioPlayback::UpdateAll();
+        FormulaGrid::updateAll();
+    }
 
     {
         const Transitions::InstantScope instant { _isHidden }; //a hidden window's widgets arrive where they are going at once
