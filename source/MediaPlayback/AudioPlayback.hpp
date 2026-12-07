@@ -113,8 +113,17 @@ namespace RetroFuturaGUI
         /// @bechaml name Close
         void CloseAudioFile();
 
-        /// @brief Returns whether a file is loaded and currently audible.
+        /// @brief Returns whether a file is loaded and currently audible
+        /// @bechaml value
         bool IsPlaying() const;
+
+        /// @brief Returns whether a file is loaded and held where it is. Not playing, and neither at its start nor at its end
+        /// @bechaml value
+        bool IsPaused() const;
+
+        /// @brief Returns whether it neither plays nor is paused. Closed, rewound or at its end.#
+        /// @bechaml value
+        bool IsStopped() const;
 
         /// @brief Sets the master output volume. 1.0 is unity gain.
         bool SetVolume(const f32 volume);

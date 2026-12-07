@@ -510,6 +510,19 @@ void RetroFuturaGUI::AudioPlayback::CloseAudioFile()
     _closedFilePath = file;
 }
 
+bool RetroFuturaGUI::AudioPlayback::IsPaused() const
+{
+    if(!_soundLoaded || IsPlaying() || isAtEnd())
+        return false;
+
+    return 0 < GetPosition();
+}
+
+bool RetroFuturaGUI::AudioPlayback::IsStopped() const
+{
+    return !IsPlaying() && !IsPaused();
+}
+
 bool RetroFuturaGUI::AudioPlayback::isAtEnd() const
 {
     if(!_soundLoaded)
