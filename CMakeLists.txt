@@ -62,6 +62,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Polyline.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Polyline3d.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Math.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/FormulaGrid.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/ResourceManager.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/TextTypes.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Tooltip.cpp"
