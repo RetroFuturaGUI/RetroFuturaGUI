@@ -2,6 +2,7 @@
 #include "Shader.hpp"
 #include "StylingManager.hpp"
 #include <algorithm>
+#include <array>
 #include <format>
 #include <limits>
 
@@ -12,6 +13,19 @@ RetroFuturaGUI::Line3dGraph::Line3dGraph(std::string_view name, Projection* proj
     _lineGlow.SetTransitionSettings(&_transitionSettings);
     followGlowFlavors();
     useSubPartFlavors(_pointMarker, StylePart::PointMarker);
+    _lineLabels.SetTransitionSettings(&_transitionSettings);
+    useSubPartFlavors(_lineLabels.GetText(), StylePart::LineLabelsText);
+    useLabelFont(_lineLabels.GetText().GetElement());
+
+    _colorMap.SetBuiltInColors(styleKey(), std::array
+    {
+        glm::vec4(0.12f, 0.07f, 0.38f, 1.0f),
+        glm::vec4(0.10f, 0.42f, 0.86f, 1.0f),
+        glm::vec4(0.16f, 0.82f, 0.74f, 1.0f),
+        glm::vec4(0.98f, 0.90f, 0.38f, 1.0f)
+    });
+
+    useSubPartFlavors(_colorMap, StylePart::ColorMap);
 }
 
 void RetroFuturaGUI::Line3dGraph::Draw()
@@ -26,12 +40,85 @@ void RetroFuturaGUI::Line3dGraph::Draw()
 
 void RetroFuturaGUI::Line3dGraph::SetData(const uSize lineIndex, std::span<const glm::vec3> points)
 {
+    if(_isGridBound)
+    {
+        _isGridBound = false;
+        std::fill(_data.begin(), _data.end(), std::span<const glm::vec3> {});
+    }
+
     growLinesTo(lineIndex + 1);
 
     if(lineIndex >= _data.size())
         return;
 
     _data[lineIndex] = points;
+}
+
+void RetroFuturaGUI::Line3dGraph::SetData(const ValueGrid& grid)
+{
+    _grid = grid;
+    _isGridBound = true;
+}
+
+void RetroFuturaGUI::Line3dGraph::SetGridRange(const glm::vec2& xRange, const glm::vec2& zRange)
+{
+    _xRange = xRange;
+    _zRange = zRange;
+}
+
+const glm::vec2& RetroFuturaGUI::Line3dGraph::GetXRange() const
+{
+    return _xRange;
+}
+
+const glm::vec2& RetroFuturaGUI::Line3dGraph::GetZRange() const
+{
+    return _zRange;
+}
+
+void RetroFuturaGUI::Line3dGraph::SetColorRange(const glm::vec2& range)
+{
+    _fixedColorRange = range;
+}
+
+void RetroFuturaGUI::Line3dGraph::FollowDataColorRange()
+{
+    _fixedColorRange.reset();
+}
+
+glm::vec2 RetroFuturaGUI::Line3dGraph::GetColorRange() const
+{
+    return _fixedColorRange.value_or(_gridRange);
+}
+
+RetroFuturaGUI::Displacement& RetroFuturaGUI::Line3dGraph::GetDisplacement()
+{
+    return _displacement;
+}
+
+const RetroFuturaGUI::Displacement& RetroFuturaGUI::Line3dGraph::GetDisplacement() const
+{
+    return _displacement;
+}
+
+RetroFuturaGUI::Pulse& RetroFuturaGUI::Line3dGraph::GetPulse()
+{
+    return _pulse;
+}
+
+const RetroFuturaGUI::Pulse& RetroFuturaGUI::Line3dGraph::GetPulse() const
+{
+    return _pulse;
+}
+
+RetroFuturaGUI::ColorMap& RetroFuturaGUI::Line3dGraph::GetColorMap()
+{
+    return _colorMap;
+}
+
+const RetroFuturaGUI::ColorMap& RetroFuturaGUI::Line3dGraph::GetColorMap() const
+{
+    return _colorMap;
 }
 
 uSize RetroFuturaGUI::Line3dGraph::GetLineCount() const
@@ -83,24 +170,14 @@ f32 RetroFuturaGUI::Line3dGraph::GetLineThickness() const
     return _lineThickness;
 }
 
-void RetroFuturaGUI::Line3dGraph::ShowLineLabels(const bool show)
+void RetroFuturaGUI::Line3dGraph::SetLineLabelMask(const LineLabelMask mask)
 {
-    _showLineLabels = show;
+    _lineLabelMask = mask;
 }
 
-bool RetroFuturaGUI::Line3dGraph::AreLineLabelsShown() const
+RetroFuturaGUI::LineLabelMask RetroFuturaGUI::Line3dGraph::GetLineLabelMask() const
 {
-    return _showLineLabels;
-}
-
-void RetroFuturaGUI::Line3dGraph::EnableHoverLineLabel(const bool enable)
-{
-    _showHoverLineLabel = enable;
-}
-
-bool RetroFuturaGUI::Line3dGraph::IsHoverLineLabelEnabled() const
-{
-    return _showHoverLineLabel;
+    return _lineLabelMask;
 }
 
 void RetroFuturaGUI::Line3dGraph::EnableHoverValue(const bool enable)
@@ -141,6 +218,16 @@ RetroFuturaGUI::PointMarker& RetroFuturaGUI::Line3dGraph::GetPointMarker()
 const RetroFuturaGUI::PointMarker& RetroFuturaGUI::Line3dGraph::GetPointMarker() const
 {
     return _pointMarker;
+}
+
+RetroFuturaGUI::LineLabels& RetroFuturaGUI::Line3dGraph::GetLineLabels()
+{
+    return _lineLabels;
+}
+
+const RetroFuturaGUI::LineLabels& RetroFuturaGUI::Line3dGraph::GetLineLabels() const
+{
+    return _lineLabels;
 }
 
 bool RetroFuturaGUI::Line3dGraph::GetHoveredPoint(uSize& outLine, uSize& outPoint) const
@@ -222,16 +309,86 @@ void RetroFuturaGUI::Line3dGraph::growLinesTo(const uSize lineCount)
     growLabelsTo(_lines.size());
 }
 
+void RetroFuturaGUI::Line3dGraph::updateGrid()
+{
+    if(!_isGridBound)
+        return;
+
+    const uSize
+        columnCount { _grid._ColumnCount },
+        rowCount { 2 > columnCount ? 0 : _grid._Values.size() / columnCount };
+    growLinesTo(rowCount);
+    _gridRows.resize(rowCount);
+    _gridRange = rowCount ? glm::vec2(_grid._Values.front()) : glm::vec2(0.0f);
+
+    for(uSize row { 0 }; row < rowCount; ++row)
+    {
+        std::vector<glm::vec3>& points { _gridRows[row] };
+        points.resize(columnCount);
+        const f32 z { 1 < rowCount ? glm::mix(_zRange.x, _zRange.y, static_cast<f32>(row) / static_cast<f32>(rowCount - 1)) : _zRange.x };
+
+        for(uSize column { 0 }; column < columnCount; ++column)
+        {
+            const f32 height { _grid._Values[row * columnCount + column] };
+            points[column] = glm::vec3(glm::mix(_xRange.x, _xRange.y, static_cast<f32>(column) / static_cast<f32>(columnCount - 1)), height, z);
+            _gridRange = glm::vec2((std::min)(_gridRange.x, height), (std::max)(_gridRange.y, height));
+        }
+    }
+
+    //Lines past the grid's rows draw nothing!
+    for(uSize lineIndex { 0 }; lineIndex < _data.size(); ++lineIndex)
+        _data[lineIndex] = lineIndex < rowCount ? std::span<const glm::vec3>(_gridRows[lineIndex]) : std::span<const glm::vec3> {};
+}
+
 void RetroFuturaGUI::Line3dGraph::updatePoints()
 {
+    updateGrid();
+
+    //Moved as they are laid out, so the data stays as its owner wrote it
+    const glm::vec3 middle { getAxesMiddle() };
+    const f32 scale { _pulse.getScale() };
+
     for(uSize lineIndex { 0 }; lineIndex < _points.size() && lineIndex < _data.size(); ++lineIndex)
     {
         std::vector<glm::vec3>& points { _points[lineIndex] };
+        const std::span<const glm::vec3> data { _data[lineIndex] };
         points.clear();
 
-        for(const glm::vec3& value : _data[lineIndex])
-            points.push_back(valueToLayout(value));
+        for(uSize index { 0 }; index < data.size(); ++index)
+        {
+            const f32 alongLine { 1 < data.size() ? static_cast<f32>(index) / static_cast<f32>(data.size() - 1) : 0.0f };
+            points.push_back(valueToLayout(movePoint(data[index], alongLine, middle, scale)));
+        }
     }
+}
+
+glm::vec3 RetroFuturaGUI::Line3dGraph::movePoint(const glm::vec3& value, const f32 alongLine, const glm::vec3& middle, const f32 scale) const
+{
+    glm::vec3 moved { value };
+
+    if(_displacement.isMoving())
+    {
+        const f32 offset { _displacement.offsetAt(glm::vec2(alongLine, 0.0f)) };
+
+        if(DisplacementDirection::Up == _displacement.GetDirection())
+        {
+            moved.y += offset;
+        }
+        else
+        {
+            const glm::vec2 outward { moved.x - middle.x, moved.z - middle.z };
+            const f32 distance { glm::length(outward) };
+
+            //A point on the middle axis has no way out
+            if(1.0e-6f < distance)
+            {
+                moved.x += outward.x / distance * offset;
+                moved.z += outward.y / distance * offset;
+            }
+        }
+    }
+
+    return middle + (moved - middle) * scale;
 }
 
 void RetroFuturaGUI::Line3dGraph::drawLines()
@@ -261,12 +418,28 @@ void RetroFuturaGUI::Line3dGraph::drawLine(const uSize lineIndex, const f32 thic
         return;
 
     _lines[lineIndex]->SetThickness(thickness);
-    _lines[lineIndex]->SetPoints(_points[lineIndex]);
+
+    //A grid's line takes its colors by height
+    if(_isGridBound && lineIndex < _data.size())
+    {
+        _lineHeights.clear();
+
+        for(const glm::vec3& value : _data[lineIndex])
+            _lineHeights.push_back(value.y);
+
+        _lines[lineIndex]->SetPoints(_points[lineIndex], _lineHeights);
+        _lines[lineIndex]->SetColorMap(_colorMap.GetShownColors(), GetColorRange());
+    }
+    else
+    {
+        _lines[lineIndex]->SetPoints(_points[lineIndex]);
+        _lines[lineIndex]->SetColorMap(std::span<const glm::vec4> {}, glm::vec2(0.0f));
+    }
 
     //The line's own color, or the glow's first one
     const std::span<const glm::vec4> glowColors { _isGlowLineColorEnabled ? getLineColors(lineIndex) : _lineGlow.getDrawnColors() };
     const bool hasGlow { _lineGlow.isDrawn() && !glowColors.empty() };
-    _lines[lineIndex]->SetGlow(hasGlow ? _lineGlow.getShownWidth() : 0.0f, hasGlow ? glowColors.front() : glm::vec4(0.0f));
+    _lines[lineIndex]->SetGlow(hasGlow ? _lineGlow.getDrawnWidth() : 0.0f, hasGlow ? glowColors.front() : glm::vec4(0.0f));
     _lines[lineIndex]->Draw();
 }
 
@@ -301,24 +474,31 @@ void RetroFuturaGUI::Line3dGraph::drawLineMarkers(const uSize lineIndex, const f
 
 void RetroFuturaGUI::Line3dGraph::drawLineLabels()
 {
-    if(!_showLineLabels)
+    if(!HasLineLabelMode(_lineLabelMask, LineLabelMask::Always))
         return;
+
+    Text& label { _lineLabels.GetText().GetElement() };
 
     for(uSize lineIndex { 0 }; lineIndex < _points.size(); ++lineIndex)
     {
-        Text* label { getLabel(lineIndex) };
+        const std::string_view labelText { GetLabel(lineIndex) };
 
-        if(!label)
+        if(_points[lineIndex].empty() || labelText.empty())
             continue;
 
-        if(_points[lineIndex].empty() || label->GetTextUTF8().empty())
-            continue;
+        if(labelText != label.GetTextUTF8())
+        {
+            label.SetTextUTF8(labelText);
+            fitClipBox(label);
+        }
+
+        if(_lineLabels.IsLineColorEnabled())
+            label.SetColors(getLineColors(lineIndex));
 
         //Above the first point and to its right, so it starts where the line does
         const glm::vec3 start { toDrawn(_points[lineIndex].front()) };
         const f32 gap { _lineThickness * 0.5f + _labelGap };
-        label->SetColors(getLineColors(lineIndex));
-        drawUpright(*label, start + glm::vec3(gap + label->GetWidth() * 0.5f, gap + label->GetGlyphSize() * 0.5f, 1.0f));
+        drawUpright(label, start + glm::vec3(gap + label.GetWidth() * 0.5f, gap + label.GetGlyphSize() * 0.5f, 1.0f));
     }
 }
 
@@ -339,7 +519,7 @@ void RetroFuturaGUI::Line3dGraph::drawHover()
         _pointMarker.drawAt(drawnPoint + glm::vec3(0.0f, 0.0f, _markerDepth), 0.0f, getLineColors(_hoveredLineIndex), _hoverThicknessIncrease);
     }
 
-    if(!_showHoverLineLabel && !_showHoverValue)
+    if(!HasLineLabelMode(_lineLabelMask, LineLabelMask::OnHover) && !_showHoverValue)
         return;
 
     const glm::vec2 markerSize { _pointMarker.GetSize() };
@@ -486,7 +666,7 @@ std::string RetroFuturaGUI::Line3dGraph::composeHoverText() const
 
     const glm::vec3 value { _data[_hoveredLineIndex][_hoveredPointIndex] };
     const std::string
-        label { _showHoverLineLabel ? std::string(GetLabel(_hoveredLineIndex)) : std::string {} },
+        label { HasLineLabelMode(_lineLabelMask, LineLabelMask::OnHover) ? std::string(GetLabel(_hoveredLineIndex)) : std::string {} },
         values { _showHoverValue ? std::format("({:.2f}, {:.2f}, {:.2f})", value.x, value.y, value.z) : std::string {} };
 
     if(label.empty())
