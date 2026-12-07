@@ -60,6 +60,10 @@ namespace RetroFuturaGUI
         /// @brief A point of the data, in the holder's axes' values, in the box's untilted layout. Unchanged outside a holder
         glm::vec3 valueToLayout(const glm::vec3& value) const;
 
+        /// @brief Whether a point of the box's untilted layout lies inside the holder's box, where the holder doesn't cut it
+        ///        away. Always inside outside a holder
+        bool isInsideBox(const glm::vec3& layoutPoint) const;
+
         /// @brief The middle of the holder's box, in the axes' values. What a Pulse scales around and a Displacement moves
         ///        away from. 0 outside a holder
         glm::vec3 getAxesMiddle() const;

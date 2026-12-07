@@ -171,6 +171,30 @@ namespace RetroFuturaGUI
         return 0 != (static_cast<u32>(mask) & static_cast<u32>(mode));
     }
 
+    /// @brief What the pointer can do with a GraphHolder's box, as a mask. SetInteractionMask(GraphInteractionMask::DragRotation | GraphInteractionMask::Zoom)
+    RFG_EXPORT enum class GraphInteractionMask : u32
+    {
+        None = 0,
+        DragRotation = 1, //dragging the box turns it
+        Zoom = 1 << 1     //the wheel and a pinch over the box zoom along every axis, a double-click zooms back to the set ranges
+    };
+
+    RFG_EXPORT constexpr GraphInteractionMask operator |(const GraphInteractionMask left, const GraphInteractionMask right)
+    {
+        return static_cast<GraphInteractionMask>(static_cast<u32>(left) | static_cast<u32>(right));
+    }
+
+    RFG_EXPORT constexpr bool HasGraphInteraction(const GraphInteractionMask mask, const GraphInteractionMask interaction)
+    {
+        return 0 != (static_cast<u32>(mask) & static_cast<u32>(interaction));
+    }
+
+    /// @brief Returns the mask with interaction added, or taken out when isOn is false
+    RFG_EXPORT constexpr GraphInteractionMask WithGraphInteraction(const GraphInteractionMask mask, const GraphInteractionMask interaction, const bool isOn)
+    {
+        return static_cast<GraphInteractionMask>(isOn ? static_cast<u32>(mask) | static_cast<u32>(interaction) : static_cast<u32>(mask) & ~static_cast<u32>(interaction));
+    }
+
     /// @brief What a Model draws of its meshes, as a mask: SetDrawMask(ModelDrawMask::Color | ModelDrawMask::Wireframe)
     RFG_EXPORT enum class ModelDrawMask : u32
     {

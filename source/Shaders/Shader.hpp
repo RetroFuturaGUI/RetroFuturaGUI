@@ -138,6 +138,25 @@ namespace RetroFuturaGUI
             u32 _outerPlaneCount { 0 };
         };
 
+        /// @brief While one lives, what draws with a shader whose vertex stage calls clipToVolume (Modules/VolumeClip.glsl) is cut
+        ///        to a box in 3D, such as a GraphHolder's. Cut per fragment, so the box's six faces leave the clip distances to
+        ///        the ClipScopes. The innermost one counts
+        class VolumeClipScope
+        {
+        public:
+            /// @brief Cuts to the box around center, halfSize from it along each axis, in the untilted layout of the frame around it
+            VolumeClipScope(const glm::vec3& center, const glm::vec3& halfSize);
+            VolumeClipScope(const VolumeClipScope&) = delete;
+            VolumeClipScope(VolumeClipScope&&) = delete;
+            auto operator =(const VolumeClipScope&) = delete;
+            auto operator =(VolumeClipScope&&) = delete;
+            ~VolumeClipScope();
+
+        private:
+            std::array<glm::vec4, 6> _outerPlanes {};
+            u32 _outerPlaneCount { 0 };
+        };
+
         /// @brief While one lives, ClearDepth resets the depth buffer through its function instead of clearing it. For a tabbed
         ///        window's content drawn turned with its WindowTab, whose depth is reset across the turned content area only.
         ///        An empty function clears the depth buffer again, for what draws in a space of its own inside one
@@ -245,6 +264,10 @@ namespace RetroFuturaGUI
         ///        included before the #if.
         static bool appendWithIncludes(const std::filesystem::path& path, std::unordered_set<std::string>& included, std::string& source);
 
+        /// @brief Gives a fragment shader a main of its own that throws away what lies outside the VolumeClipScope's planes,
+        ///        then runs the shader's main. For a program whose vertex stage calls clipToVolume
+        static std::string cutToVolume(std::string fragmentCode);
+
         /// @brief The location of the uniform with the given name. -1 when the program has none
         i32 getUniformLocation(std::string_view name) const;
 
@@ -269,6 +292,8 @@ namespace RetroFuturaGUI
             _clipBoxFrame { 1.0f },
             _clipBoxView { 1.0f }; //the projection it was seen through
         static inline f32 _clipBoxDepth { 0.0f };
+        static inline std::array<glm::vec4, 6> _volumePlanes {}; //the innermost VolumeClipScope's planes in the window before the projection
+        static inline u32 _volumePlaneCount { 0 };
         static inline std::function<void()> _depthClear {}; //the innermost DepthClearScope's reset. Empty: glClear
     };
 }

@@ -1,6 +1,8 @@
 #include "GraphHolder.hpp"
+#include "PlatformBridge.hpp"
 #include "Surface.hpp"
 #include "Shader.hpp"
+#include "Window.hpp"
 #include <algorithm>
 #include <cmath>
 #include <format>
@@ -90,13 +92,13 @@ bool RetroFuturaGUI::GraphHolder::IsWidgetShown(std::string_view name) const
     return entry->_Show;
 }
 
-void RetroFuturaGUI::GraphHolder::SetAxisRange(const GraphAxis axis, const f32 min, const f32 max)
+void RetroFuturaGUI::GraphHolder::SetAxisRange(const GraphAxis axis, const f32 min, const f32 max, const bool emitSignal)
 {
     _ranges[indexOf(axis)] = glm::vec2(min, max);
+    placeWidgets(); //what isn't a graph sits at a value of the data, which now lies elsewhere in the box
 
-    //What isn't a graph sits at a value of the data, which now lies elsewhere in the box
-    for(const EnvironmentEntry& entry : _entries)
-        placeWidget(entry);
+    if(emitSignal)
+        emitAxisRangesChanged();
 }
 
 f32 RetroFuturaGUI::GraphHolder::GetAxisMin(const GraphAxis axis) const
@@ -107,6 +109,66 @@ f32 RetroFuturaGUI::GraphHolder::GetAxisMin(const GraphAxis axis) const
 f32 RetroFuturaGUI::GraphHolder::GetAxisMax(const GraphAxis axis) const
 {
     return _ranges[indexOf(axis)].y;
+}
+
+f32 RetroFuturaGUI::GraphHolder::GetShownAxisMin(const GraphAxis axis) const
+{
+    return getShownRange(static_cast<glm::length_t>(indexOf(axis))).x;
+}
+
+f32 RetroFuturaGUI::GraphHolder::GetShownAxisMax(const GraphAxis axis) const
+{
+    return getShownRange(static_cast<glm::length_t>(indexOf(axis))).y;
+}
+
+void RetroFuturaGUI::GraphHolder::SetZoom(const f32 zoom, const bool emitSignal)
+{
+    const f32 limited { std::clamp(zoom, _zoomLimits.x, _zoomLimits.y) };
+
+    if(limited == _zoom)
+        return;
+
+    _zoom = limited;
+    placeWidgets();
+
+    if(emitSignal)
+        emitAxisRangesChanged();
+}
+
+f32 RetroFuturaGUI::GraphHolder::GetZoom() const
+{
+    return _zoom;
+}
+
+void RetroFuturaGUI::GraphHolder::SetZoomLimits(const f32 minimum, const f32 maximum)
+{
+    const f32 least { (std::max)(minimum, std::numeric_limits<f32>::min()) };
+    _zoomLimits = glm::vec2(least, (std::max)(least, maximum));
+    SetZoom(_zoom, false);
+}
+
+f32 RetroFuturaGUI::GraphHolder::GetMinimumZoom() const
+{
+    return _zoomLimits.x;
+}
+
+f32 RetroFuturaGUI::GraphHolder::GetMaximumZoom() const
+{
+    return _zoomLimits.y;
+}
+
+void RetroFuturaGUI::GraphHolder::Connect_OnAxisRangesChanged(const typename Signal<>::Slot& slot, const bool async)
+{
+    if(async)
+        _onAxisRangesChangedAsync.Connect(slot);
+    else
+        _onAxisRangesChanged.Connect(slot);
+}
+
+void RetroFuturaGUI::GraphHolder::Disconnect_OnAxisRangesChanged(const typename Signal<>::Slot& slot)
+{
+    _onAxisRangesChanged.Disconnect(slot);
+    _onAxisRangesChangedAsync.Disconnect(slot);
 }
 
 RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::GetXAxis()
@@ -170,14 +232,14 @@ glm::vec2 RetroFuturaGUI::GraphHolder::GetViewRotation() const
     return _viewRotation;
 }
 
-void RetroFuturaGUI::GraphHolder::EnableDragRotation(const bool enable)
+void RetroFuturaGUI::GraphHolder::SetInteractionMask(const GraphInteractionMask mask)
 {
-    _isDragRotationEnabled = enable;
+    _interactionMask = mask;
 }
 
-bool RetroFuturaGUI::GraphHolder::IsDragRotationEnabled() const
+RetroFuturaGUI::GraphInteractionMask RetroFuturaGUI::GraphHolder::GetInteractionMask() const
 {
-    return _isDragRotationEnabled;
+    return _interactionMask;
 }
 
 void RetroFuturaGUI::GraphHolder::Draw()
@@ -188,14 +250,19 @@ void RetroFuturaGUI::GraphHolder::Draw()
     drawRangeLines();
     drawAxisLines();
 
-    for(uSize index { 0 }; index < _entries.size(); ++index)
     {
-        IWidget* widget { _entries[index]._Widget.get() };
+        //Until this block ends, the data and the models zoomed past the box are cut at its faces. The cut's constructor sets the box, its destructor takes it away again
+        const Shader::VolumeClipScope cut { _position, _size + glm::vec3(_cutTolerance) };
 
-        if(!widget || !_entries[index]._Show)
-            continue;
+        for(uSize index { 0 }; index < _entries.size(); ++index)
+        {
+            IWidget* widget { _entries[index]._Widget.get() };
 
-        widget->DrawAtOpacity();
+            if(!widget || !_entries[index]._Show)
+                continue;
+
+            widget->DrawAtOpacity();
+        }
     }
 
     drawAxisTexts();
@@ -204,17 +271,13 @@ void RetroFuturaGUI::GraphHolder::Draw()
 void RetroFuturaGUI::GraphHolder::applySize(const glm::vec3& size)
 {
     IWidget::applySize(size);
-
-    for(const EnvironmentEntry& entry : _entries)
-        placeWidget(entry);
+    placeWidgets();
 }
 
 void RetroFuturaGUI::GraphHolder::applyPosition(const glm::vec3& position)
 {
     IWidget::applyPosition(position);
-
-    for(const EnvironmentEntry& entry : _entries)
-        placeWidget(entry);
+    placeWidgets();
 }
 
 void RetroFuturaGUI::GraphHolder::interact()
@@ -223,7 +286,11 @@ void RetroFuturaGUI::GraphHolder::interact()
     std::erase_if(_entries, [](const EnvironmentEntry& entry) { return !entry._Widget; });
 
     const Shader::FrameScope turned { getViewTurn(), Shader::FrameComposition::Inside };
-    followDrag(readPointer());
+    const PointerState pointer { readPointer() };
+    const bool isPressStart { pointer._LeftButtonPressed && !_wasPressed };
+    _wasPressed = pointer._LeftButtonPressed;
+    followDrag(pointer, isPressStart);
+    followZoom(pointer, isPressStart);
 
     for(uSize index = 0; index < _entries.size(); ++index)
     {
@@ -291,7 +358,7 @@ void RetroFuturaGUI::GraphHolder::placeWidget(const EnvironmentEntry& entry) con
 
     //Size goes first, because some widgets lay out their parts from their size when they are moved
     const EnvironmentPlacement shown { getShownPlacement(entry) };
-    entry._Widget->SetSize(shown._Size * _size);
+    entry._Widget->SetSize(shown._Size * _size * _zoom);
     entry._Widget->SetRotation(shown._Rotation);
     entry._Widget->SetPosition(valueToLayout(shown._Position));
 }
@@ -326,13 +393,40 @@ glm::vec3 RetroFuturaGUI::GraphHolder::valueToLayout(const glm::vec3& value) con
 
 f32 RetroFuturaGUI::GraphHolder::getAxisFraction(const glm::length_t axis, const f32 value) const
 {
-    const glm::vec2& range { _ranges[axis] };
+    const glm::vec2 range { getShownRange(axis) };
     const f32 span { range.y - range.x };
 
     if(0.0f == span)
         return 0.5f; //a range without length puts everything in the middle
 
     return (value - range.x) / span;
+}
+
+glm::vec2 RetroFuturaGUI::GraphHolder::getShownRange(const glm::length_t axis) const
+{
+    const glm::vec2& range { _ranges[axis] };
+    const f32
+        middle { (range.x + range.y) * 0.5f },
+        shownHalf { (range.y - range.x) * 0.5f / _zoom };
+    return glm::vec2(middle - shownHalf, middle + shownHalf);
+}
+
+bool RetroFuturaGUI::GraphHolder::isInsideBox(const glm::vec3& layoutPoint) const
+{
+    const glm::vec3 fromCenter { glm::abs(layoutPoint - _position) };
+    return glm::all(glm::lessThanEqual(fromCenter, _size + glm::vec3(_cutTolerance)));
+}
+
+void RetroFuturaGUI::GraphHolder::placeWidgets() const
+{
+    for(const EnvironmentEntry& entry : _entries)
+        placeWidget(entry);
+}
+
+void RetroFuturaGUI::GraphHolder::emitAxisRangesChanged()
+{
+    _onAxisRangesChanged.Emit();
+    _onAxisRangesChangedAsync.EmitAsync();
 }
 
 RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::getAxis(const glm::length_t axis)
@@ -371,14 +465,9 @@ glm::mat4 RetroFuturaGUI::GraphHolder::getViewTurn() const
         * glm::translate(glm::mat4(1.0f), -_position);
 }
 
-void RetroFuturaGUI::GraphHolder::followDrag(const PointerState& pointer)
+void RetroFuturaGUI::GraphHolder::followDrag(const PointerState& pointer, const bool isPressStart)
 {
-    const bool
-        isPressed { pointer._LeftButtonPressed },
-        isPressStart { isPressed && !_wasPressed };
-    _wasPressed = isPressed;
-
-    if(!_isDragRotationEnabled || pointer._IsCaptured || !isPressed)
+    if(!HasGraphInteraction(_interactionMask, GraphInteractionMask::DragRotation) || pointer._IsCaptured || !pointer._LeftButtonPressed)
     {
         _isPressedOnBox = false;
         _isTurning = false;
@@ -402,10 +491,68 @@ void RetroFuturaGUI::GraphHolder::followDrag(const PointerState& pointer)
         return;
 
     _isTurning = true;
+    _hasPendingDoubleClick = false; //a turn between two presses makes no double-click
     const glm::vec2 moved { pointer._WindowPosition - _lastDragPosition };
     _lastDragPosition = pointer._WindowPosition;
     SetViewRotation(_viewRotation + glm::vec2(-moved.y, moved.x) * _turnPerPixel); //dragged up, the front rises; across, it follows
     requestCursorIcon(PlatformBridge::CursorIcon::Hand);
+}
+
+void RetroFuturaGUI::GraphHolder::followZoom(const PointerState& pointer, const bool isPressStart)
+{
+    if(!_isEnabledFlag || !HasGraphInteraction(_interactionMask, GraphInteractionMask::Zoom))
+        return;
+
+    if(pointer._IsCaptured || !pointer._HasPosition || !isOverBox(pointer._WindowPosition))
+    {
+        _hasPendingDoubleClick = _hasPendingDoubleClick && !isPressStart; //a press beside the box starts over
+        return;
+    }
+
+    if(isPressStart)
+        followDoubleClick(pointer._WindowPosition);
+
+    //Turning the wheel away from the user zooms in, as spreading the fingers does. A touchpad's parts of a notch zoom by as much of a step
+    WheelParts takenParts { WheelParts::None };
+    f32 factor { 1.0f };
+
+    if(0.0f != pointer._Wheel.y)
+    {
+        factor *= std::pow(_zoomPerNotch, pointer._Wheel.y);
+        takenParts = takenParts | WheelParts::Vertical;
+    }
+
+    if(1.0f != pointer._PinchScale)
+    {
+        factor *= pointer._PinchScale;
+        takenParts = takenParts | WheelParts::Pinch;
+    }
+
+    if(WheelParts::None == takenParts)
+        return;
+
+    //Taken even at a zoom limit, so nothing around the box scrolls instead
+    Window::TakeWheel(_parentWindow, takenParts);
+    SetZoom(_zoom * factor, true);
+}
+
+void RetroFuturaGUI::GraphHolder::followDoubleClick(const glm::vec2& windowPosition)
+{
+    const std::chrono::steady_clock::time_point now { std::chrono::steady_clock::now() };
+    const bool isDoubleClick
+    {
+        _hasPendingDoubleClick
+        && now - _lastClickTime <= PlatformBridge::Input::GetDoubleClickTime()
+        && _dragThreshold >= glm::distance(windowPosition, _lastClickPosition)
+    };
+    _hasPendingDoubleClick = !isDoubleClick; //a third press starts over instead of making a second double-click
+    _lastClickTime = now;
+    _lastClickPosition = windowPosition;
+
+    if(!isDoubleClick)
+        return;
+
+    SetZoom(1.0f, true);
 }
 
 bool RetroFuturaGUI::GraphHolder::isOverBox(const glm::vec2& windowPoint) const
@@ -601,8 +748,8 @@ void RetroFuturaGUI::GraphHolder::pickAxisNumbers(const glm::length_t axis, Axis
 {
     DiagramAxis& diagramAxis { getAxis(axis) };
     const f64
-        min { static_cast<f64>(_ranges[axis].x) },
-        max { static_cast<f64>(_ranges[axis].y) },
+        min { static_cast<f64>(getShownRange(axis).x) },
+        max { static_cast<f64>(getShownRange(axis).y) },
         low { (std::min)(min, max) },
         high { (std::max)(min, max) };
 

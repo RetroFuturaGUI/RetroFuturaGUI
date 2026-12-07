@@ -1,5 +1,6 @@
 #version 330 core
 #include "Modules/Clip.glsl"
+#include "Modules/VolumeClip.glsl"
 
 // A line through points in 3D, its width in screen pixels however far away or turned it is. As Line.vs, one instance per segment
 // from Point1 to Point2, with Point0 and Point3 the points around it, read from one buffer at four offsets. Every point is first
@@ -73,6 +74,7 @@ void place(vec2 screen, float depth, vec4 placed, float distance)
     v_Position = screen;
     gl_Position = vec4((screen - uViewport.xy) / uViewport.zw * 2.0 - 1.0, depth, 1.0);
     clipToScopes(placed);
+    clipToVolume(placed);
 }
 
 // Puts the vertex outside the view, so its triangle draws nothing
@@ -85,6 +87,7 @@ void dropVertex()
     v_Position = vec2(0.0);
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     clipToScopes(vec4(0.0, 0.0, 0.0, 1.0));
+    clipToVolume(vec4(0.0, 0.0, 0.0, 1.0));
 }
 
 // The direction from one point to the next, or fallback where they coincide

@@ -1,5 +1,6 @@
 #version 330 core
 #include "Modules/Clip.glsl"
+#include "Modules/VolumeClip.glsl"
 
 uniform mat4 uProjection;
 uniform mat4 uFrame = mat4(1.0); // tilts the untilted layout into place: the FrameScopes around the draw.
@@ -17,5 +18,6 @@ void main()
 	vec4 placedPosition = uFrame * uPosition * uRotation * uScaling * Position;
 	gl_Position = uProjection * placedPosition;
 	clipToScopes(placedPosition);
+	clipToVolume(placedPosition);
 	TexCoord = aTexCoord;
 }

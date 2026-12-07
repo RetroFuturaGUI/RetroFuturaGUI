@@ -1,5 +1,6 @@
 #version 330 core
 #include "Modules/Clip.glsl"
+#include "Modules/VolumeClip.glsl"
 // A model's triangles, placed as Texture.vs places them, and how far each fragment lies from their edges. Works without a
 // geometry shader, which GLES 3.0 doesn't have: Mesh::setupWireframe hands every corner its whole triangle.
 //
@@ -79,6 +80,7 @@ void main()
 	int corner = int(aCorner + 0.5);
 	gl_Position = clipPositions[corner * 2];
 	clipToScopes(placedPositions[corner * 2]);
+	clipToVolume(placedPositions[corner * 2]);
 	vTexCoord = aTexCoord;
 	v_Edges = vec3(2 == corner, 0 == corner, 1 == corner);
 	v_InnerEdges = innerEdges;

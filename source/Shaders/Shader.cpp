@@ -4,6 +4,7 @@
 #include <format>
 #include <fstream>
 #include <print>
+#include <regex>
 
 RetroFuturaGUI::Shader::Shader(const char* vertexPath, const char* fragmentPath, const char* geometryPath, const std::vector<std::string>& defines)
 {
@@ -17,6 +18,10 @@ RetroFuturaGUI::Shader::Shader(const char* vertexPath, const char* fragmentPath,
     std::string vertexCode = loadShaderSource(vertexPath, defines);
     std::string fragmentCode = loadShaderSource(fragmentPath, defines);
     const bool isClippedByVertexStage { std::string::npos != vertexCode.find("clipToScopes(") };
+
+    if(std::string::npos != vertexCode.find("clipToVolume("))
+        fragmentCode = cutToVolume(std::move(fragmentCode));
+
     std::vector<ShaderDialect::UniformDefault> uniformDefaults {};
     vertexCode = ShaderDialect::Adapt(std::move(vertexCode), false, isClippedByVertexStage, uniformDefaults);
     fragmentCode = ShaderDialect::Adapt(std::move(fragmentCode), true, isClippedByVertexStage, uniformDefaults);
@@ -171,6 +176,34 @@ RetroFuturaGUI::Shader::UnclippedScope::~UnclippedScope()
     enableClipPlanes(_clipPlaneCount, 0);
 }
 
+RetroFuturaGUI::Shader::VolumeClipScope::VolumeClipScope(const glm::vec3& center, const glm::vec3& halfSize)
+    : _outerPlanes(_volumePlanes), _outerPlaneCount(_volumePlaneCount)
+{
+    //A face keeps the side the box lies on. Taken into the window through the frame, as the shaders measure placed positions
+    const glm::mat4 toPlaced { glm::transpose(glm::inverse(_drawFrame)) };
+    uSize plane { 0 };
+
+    for(glm::length_t axis { 0 }; 3 > axis; ++axis)
+    {
+        for(const f32 side : { -1.0f, 1.0f })
+        {
+            glm::vec4 face { 0.0f };
+            face[axis] = -side;
+            face.w = side * center[axis] + halfSize[axis];
+            _volumePlanes[plane] = toPlaced * face;
+            ++plane;
+        }
+    }
+
+    _volumePlaneCount = 6;
+}
+
+RetroFuturaGUI::Shader::VolumeClipScope::~VolumeClipScope()
+{
+    _volumePlanes = _outerPlanes;
+    _volumePlaneCount = _outerPlaneCount;
+}
+
 RetroFuturaGUI::Shader::DepthClearScope::DepthClearScope(std::function<void()> clear)
     : _outerClear(std::move(_depthClear))
 {
@@ -242,6 +275,12 @@ void RetroFuturaGUI::Shader::UseProgram()
 
     if(0 < _clipPlaneCount)
         SetUniformVec4("uClipPlanes", glm::value_ptr(_clipPlanes[0]), _clipPlaneCount); //outside every ClipScope the planes are off
+
+    //Only programs cut to a volume have these. The others ignore them
+    if(0 < _volumePlaneCount)
+        SetUniformVec4("uRfgVolumePlanes", glm::value_ptr(_volumePlanes[0]), _volumePlaneCount);
+
+    SetUniformInt("uRfgVolumePlaneCount", static_cast<i32>(_volumePlaneCount));
 
     //Where the fragment shader cuts by itself, it is told how many of the planes are in use, none outside every ClipScope
     const char* clipPlaneCountUniform { ShaderDialect::GetClipPlaneCountUniform() };
@@ -453,6 +492,39 @@ u32 RetroFuturaGUI::Shader::compileShader(const char* shaderCode, const int32_t 
 
     glAttachShader(_programId, shaderObject);
     return shaderObject;
+}
+
+std::string RetroFuturaGUI::Shader::cutToVolume(std::string fragmentCode)
+{
+    //Flush left on purpose: a raw string keeps its indentation
+    constexpr const char* volumeMain
+    {
+R"(
+in vec4 vRfgVolumePosition;
+uniform vec4 uRfgVolumePlanes[6];
+uniform int uRfgVolumePlaneCount;
+
+void main()
+{
+    for(int plane = 0; plane < 6; ++plane)
+    {
+        if(plane >= uRfgVolumePlaneCount)
+            break;
+
+        if(0.0 > dot(uRfgVolumePlanes[plane], vRfgVolumePosition))
+            discard;
+    }
+
+    rfgVolumeShaderMain();
+}
+)"
+    };
+
+    //The GLES dialect wraps the main added here in turn, for its own clip planes
+    static const std::regex shaderMain { R"(\bvoid\s+main\s*\(\s*(void)?\s*\))" };
+    fragmentCode = std::regex_replace(fragmentCode, shaderMain, "void rfgVolumeShaderMain()");
+    fragmentCode += volumeMain;
+    return fragmentCode;
 }
 
 i32 RetroFuturaGUI::Shader::getUniformLocation(std::string_view name) const

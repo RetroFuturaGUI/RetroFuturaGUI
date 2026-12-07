@@ -469,7 +469,12 @@ void RetroFuturaGUI::Line3dGraph::drawLineMarkers(const uSize lineIndex, const f
     const Shader::FrameScope upright { glm::mat4(1.0f), Shader::FrameComposition::Instead };
 
     for(const glm::vec3& point : _points[lineIndex])
+    {
+        if(!isInsideBox(point))
+            continue; //drawn upright, a marker would be cut in half at a face. It goes as a whole
+
         _pointMarker.drawAt(toDrawn(point) + glm::vec3(0.0f, 0.0f, _markerDepth), 0.0f, getLineColors(lineIndex), growth);
+    }
 }
 
 void RetroFuturaGUI::Line3dGraph::drawLineLabels()
@@ -485,6 +490,9 @@ void RetroFuturaGUI::Line3dGraph::drawLineLabels()
 
         if(_points[lineIndex].empty() || labelText.empty())
             continue;
+
+        if(!isInsideBox(_points[lineIndex].front()))
+            continue; //its line starts where the box cuts it away
 
         if(labelText != label.GetTextUTF8())
         {
@@ -588,7 +596,8 @@ std::optional<f32> RetroFuturaGUI::Line3dGraph::measureHover(const glm::vec2& wi
         const glm::vec3 drawnPoint { toDrawn(points[pointIndex]) };
         const std::optional<glm::vec2> onWindow { drawnToWindow(drawnPoint) };
 
-        if(!onWindow)
+        //              v  What the box cuts away isn't there to hover!
+        if(!onWindow || !isInsideBox(points[pointIndex]))
         {
             previous.reset();
             continue;

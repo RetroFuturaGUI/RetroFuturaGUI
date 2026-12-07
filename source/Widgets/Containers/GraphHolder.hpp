@@ -7,7 +7,9 @@
 #include "IWidget.hpp"
 #include "I3dGraph.hpp"
 #include "Polyline3d.hpp"
+#include "Signal.hpp"
 #include <array>
+#include <chrono>
 #include <concepts>
 #include <memory>
 #include <optional>
@@ -53,8 +55,8 @@ namespace RetroFuturaGUI
         }
 
         /// @brief Builds a widget of type T in the holder, such as a Model, and owns it. Its placement's position is in the axes'
-        ///        values, so it sits at a point of the data, its size is a factor of the box's half size on each axis, and its
-        ///        rotation in degrees turns it inside the box
+        ///        values, so it sits at a point of the data, its size is a factor of the box's half size on each axis, zoomed
+        ///        with the box, and its rotation in degrees turns it inside the box
         /// @return The new widget, or nullptr, building nothing, when the name is taken
         /// @warning Call from the GUI thread only
         template<std::derived_from<IWidget> T, typename... Args>
@@ -96,14 +98,45 @@ namespace RetroFuturaGUI
         bool IsWidgetShown(std::string_view name) const;
 
         /// @brief Sets the values the axis runs from and to, across the whole box. Every graph in the holder draws through them
-        ///        -1 to 1 by default. With max below min the axis runs the other way
-        void SetAxisRange(const GraphAxis axis, const f32 min, const f32 max);
+        ///        -1 to 1 by default. With max below min the axis runs the other way. When zoomed, the box shows less or more of
+        ///        them around their middle (SetZoom)
+        void SetAxisRange(const GraphAxis axis, const f32 min, const f32 max, const bool emitSignal);
 
-        /// @brief Returns the value at the axis' start
+        /// @brief Returns the value at the axis' start, as SetAxisRange set it
         f32 GetAxisMin(const GraphAxis axis) const;
 
-        /// @brief Returns the value at the axis' end
+        /// @brief Returns the value at the axis' end, as SetAxisRange set it
         f32 GetAxisMax(const GraphAxis axis) const;
+
+        /// @brief Returns the value at the start of the axis the box shows, zoomed
+        f32 GetShownAxisMin(const GraphAxis axis) const;
+
+        /// @brief Returns the value at the end of the axis the box shows, zoomed
+        f32 GetShownAxisMax(const GraphAxis axis) const;
+
+        /// @brief Sets how far the box zooms in along every axis, around the middle of their ranges. At 2 each axis shows half
+        ///        its range, at 0.5 twice it. Kept within the zoom limits. 1 by default
+        void SetZoom(const f32 zoom, const bool emitSignal);
+
+        /// @brief Returns how far the box zooms in
+        f32 GetZoom() const;
+
+        /// @brief Sets the least and the most the box zooms in, by the wheel, a pinch or SetZoom. 0.1 and 100 by default
+        /// @bechaml name MinimumZoom
+        /// @bechaml group MinimumZoom MaximumZoom
+        void SetZoomLimits(const f32 minimum, const f32 maximum);
+
+        /// @brief Returns the least the box zooms in
+        f32 GetMinimumZoom() const;
+
+        /// @brief Returns the most the box zooms in
+        f32 GetMaximumZoom() const;
+
+        /// @brief Connects a slot that runs when the ranges the box shows change, by zooming or SetAxisRange
+        void Connect_OnAxisRangesChanged(const typename Signal<>::Slot& slot, const bool async);
+
+        /// @brief Disconnects a previously connected OnAxisRangesChanged slot
+        void Disconnect_OnAxisRangesChanged(const typename Signal<>::Slot& slot);
 
         /// @brief Returns the box's x axis. Its title, the numbers along it, the lines across the back faces at every number and
         ///        its line along the box's edge. Hidden until GetXAxis().Show(true). Each axis is drawn along the edge of the box
@@ -147,15 +180,16 @@ namespace RetroFuturaGUI
         /// @brief Returns how the box is turned inside the holder, in degrees
         glm::vec2 GetViewRotation() const;
 
-        /// @brief Has dragging the box turn it. Across the screen around its up axis, up and down toward or away from the viewer. Off by default
-        /// @bechaml setter
-        /// @bechaml name DragRotation
-        void EnableDragRotation(const bool enable);
+        /// @brief Sets what the pointer can do with the box. Dragging it turns it (GraphInteractionMask::DragRotation): across the
+        ///        screen around its up axis, up and down toward or away from the viewer. The wheel and a pinch over it zoom
+        ///        along every axis, a double-click zooms back to the ranges SetAxisRange set (GraphInteractionMask::Zoom)
+        ///        Nothing by default
+        void SetInteractionMask(const GraphInteractionMask mask);
 
-        /// @brief Returns whether dragging the box turns it
-        bool IsDragRotationEnabled() const;
+        /// @brief Returns what the pointer can do with the box
+        GraphInteractionMask GetInteractionMask() const;
 
-        /// @brief Draws the box's back faces and the lines across them, the widgets in attachment order, then the axes
+        /// @brief Draws the box's back faces and the lines across them, the widgets in attachment order cut to the box, then the axes
         void Draw() override;
 
     protected:
@@ -201,8 +235,8 @@ namespace RetroFuturaGUI
             return attachedWidget;
         }
 
-        /// @brief Sweeps the removed widgets, turns the box while it is dragged, then passes the frame's input on to the shown
-        ///        widgets in attachment order, in the frame the box is turned in
+        /// @brief Sweeps the removed widgets, turns the box while it is dragged and zooms it, then passes the frame's input on
+        ///        to the shown widgets in attachment order, in the frame the box is turned in
         void interact() override;
 
         /// @brief Places the widgets whose motions move them, then passes the frame's update on to every widget
@@ -220,8 +254,19 @@ namespace RetroFuturaGUI
         /// @brief A point of the data, in the axes' values, in the box's untilted layout
         glm::vec3 valueToLayout(const glm::vec3& value) const;
 
-        /// @brief Where a value lies along the axis, from 0 at its start to 1 at its end
+        /// @brief Where a value lies along the axis the box shows, from 0 at its start to 1 at its end
         f32 getAxisFraction(const glm::length_t axis, const f32 value) const;
+
+        /// @brief The values the box shows along the axis: its set range, zoomed around its middle
+        glm::vec2 getShownRange(const glm::length_t axis) const;
+
+        /// @brief Whether a point of the box's untilted layout lies inside the box, where it isn't cut away
+        bool isInsideBox(const glm::vec3& layoutPoint) const;
+
+        /// @brief Places every widget anew, after the box or its ranges changed
+        void placeWidgets() const;
+
+        void emitAxisRangesChanged();
 
         /// @brief The axis along x (0), y (1) or z (2), for the loops over all three
         DiagramAxis& getAxis(const glm::length_t axis);
@@ -232,7 +277,13 @@ namespace RetroFuturaGUI
         glm::mat4 getViewTurn() const;
 
         /// @brief Turns the box while the pointer drags it, once it moved past the drag threshold
-        void followDrag(const PointerState& pointer);
+        void followDrag(const PointerState& pointer, const bool isPressStart);
+
+        /// @brief Zooms by the wheel and a pinch over the box, and back to the set ranges on a double-click
+        void followZoom(const PointerState& pointer, const bool isPressStart);
+
+        /// @brief Counts a press on the box toward a double-click, which zooms back to the set ranges
+        void followDoubleClick(const glm::vec2& windowPosition);
 
         /// @brief Whether the pointer lies over the box on the screen: inside the outline of its corners there
         bool isOverBox(const glm::vec2& windowPoint) const;
@@ -288,7 +339,9 @@ namespace RetroFuturaGUI
             _turnPerPixel = 0.4f,   //degrees the box turns per pixel dragged
             _axisTextGap = 6.0f,    //between the box's edge and the numbers, and between the numbers and the title
             _rangeLineInset = 0.5f, //how far the lines across a face lie inside it, so they don't flicker against it
-            _textCenterOffset = 0.15f; //a text's middle lies this many glyph sizes below where it is placed
+            _textCenterOffset = 0.15f, //a text's middle lies this many glyph sizes below where it is placed
+            _zoomPerNotch = 1.1f,   //how far one notch of the wheel zooms
+            _cutTolerance = 0.5f;   //pixels the cut lies outside the box, so data on a face isn't cut away by rounding
         static constexpr f64 _stepTolerance { 1e-9 };
         static constexpr uSize _maxRangeNumbers { 100 };
 
@@ -306,15 +359,26 @@ namespace RetroFuturaGUI
         Polyline3d _boxLine { &_projection }; //draws the lines across the faces and the axis lines one after another
         bool _areBoxFacesShown { true };
 
+        GraphInteractionMask _interactionMask { GraphInteractionMask::None };
+        bool _wasPressed { false };
+
     //Turning
         glm::vec2 _viewRotation { 0.0f };
         glm::vec2
             _pressPosition { 0.0f },
             _lastDragPosition { 0.0f };
         bool
-            _isDragRotationEnabled { false },
             _isPressedOnBox { false },
-            _isTurning { false },
-            _wasPressed { false };
+            _isTurning { false };
+
+    //Zooming
+        f32 _zoom { 1.0f };
+        glm::vec2 _zoomLimits { 0.1f, 100.0f };
+        std::chrono::steady_clock::time_point _lastClickTime {};
+        glm::vec2 _lastClickPosition { 0.0f };
+        bool _hasPendingDoubleClick { false }; //the last press on the box can be the first of a double-click
+        Signal<>
+            _onAxisRangesChanged,
+            _onAxisRangesChangedAsync;
     };
 }

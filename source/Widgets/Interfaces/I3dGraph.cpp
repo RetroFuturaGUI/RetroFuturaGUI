@@ -88,6 +88,16 @@ glm::vec3 RetroFuturaGUI::I3dGraph::valueToLayout(const glm::vec3& value) const
     return holder->valueToLayout(value);
 }
 
+bool RetroFuturaGUI::I3dGraph::isInsideBox(const glm::vec3& layoutPoint) const
+{
+    const GraphHolder* holder { getHolder() };
+
+    if(!holder)
+        return true;
+
+    return holder->isInsideBox(layoutPoint);
+}
+
 glm::vec3 RetroFuturaGUI::I3dGraph::getAxesMiddle() const
 {
     const GraphHolder* holder { getHolder() };

@@ -1,5 +1,6 @@
 #version 330 core
 #include "Modules/Clip.glsl"
+#include "Modules/VolumeClip.glsl"
 
 // A Surface3dGraph's mesh: its points lie in the untilted layout, in pixels, and the FrameScopes around the draw place them,
 // as they place a widget. Each point carries its height, which Surface3d.fs looks up in the color map.
@@ -18,6 +19,7 @@ void main()
     vec4 placedPosition = uFrame * vec4(aPosition, 1.0);
     gl_Position = uProjection * placedPosition;
     clipToScopes(placedPosition);
+    clipToVolume(placedPosition);
 
     float span = uColorRange.y - uColorRange.x;
     vColorPosition = abs(span) > 1.0e-9 ? (aHeight - uColorRange.x) / span : 0.5; // a flat surface takes the map's middle.
