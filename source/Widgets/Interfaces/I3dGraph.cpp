@@ -88,6 +88,21 @@ glm::vec3 RetroFuturaGUI::I3dGraph::valueToLayout(const glm::vec3& value) const
     return holder->valueToLayout(value);
 }
 
+glm::vec3 RetroFuturaGUI::I3dGraph::getAxesMiddle() const
+{
+    const GraphHolder* holder { getHolder() };
+
+    if(!holder)
+        return glm::vec3(0.0f);
+
+    glm::vec3 middle { 0.0f };
+
+    for(const GraphAxis axis : { GraphAxis::X, GraphAxis::Y, GraphAxis::Z })
+        middle[static_cast<glm::length_t>(axis)] = (holder->GetAxisMin(axis) + holder->GetAxisMax(axis)) * 0.5f;
+
+    return middle;
+}
+
 glm::vec3 RetroFuturaGUI::I3dGraph::toDrawn(const glm::vec3& layoutPoint) const
 {
     return glm::vec3(getFrame() * glm::vec4(layoutPoint, 1.0f));

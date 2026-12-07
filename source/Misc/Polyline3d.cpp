@@ -1,5 +1,6 @@
 #include "Polyline3d.hpp"
 #include "ShaderManager.hpp"
+#include <algorithm>
 
 RetroFuturaGUI::Polyline3d::Polyline3d(Projection* projection)
     : _projection(*projection)
@@ -10,14 +11,37 @@ RetroFuturaGUI::Polyline3d::Polyline3d(Projection* projection)
 RetroFuturaGUI::Polyline3d::~Polyline3d()
 {
     glDeleteBuffers(1, &_vbo);
+    glDeleteBuffers(1, &_heightVbo);
 }
 
 void RetroFuturaGUI::Polyline3d::SetPoints(std::span<const glm::vec3> points)
+{
+    SetPoints(points, std::span<const f32> {});
+}
+
+void RetroFuturaGUI::Polyline3d::SetPoints(std::span<const glm::vec3> points, std::span<const f32> heights)
 {
     _vertexCount = 2 > points.size() ? 0 : points.size() + 2;
 
     if(0 == _vertexCount)
         return;
+
+    //The heights go first, laid out as the points below, so both buffers grow together
+    _uploadedHeights.assign(_vertexCount, 0.0f);
+
+    if(heights.size() == points.size())
+    {
+        std::copy(heights.begin(), heights.end(), _uploadedHeights.begin() + 1);
+        _uploadedHeights.front() = heights.front();
+        _uploadedHeights.back() = heights.back();
+    }
+
+    glBindBuffer(GL_ARRAY_BUFFER, _heightVbo);
+
+    if(_vertexCount > _bufferVertexCount)
+        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(_vertexCount * sizeof(f32)), _uploadedHeights.data(), GL_DYNAMIC_DRAW);
+    else
+        glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(_vertexCount * sizeof(f32)), _uploadedHeights.data());
 
     glBindBuffer(GL_ARRAY_BUFFER, _vbo);
 
@@ -46,6 +70,12 @@ const glm::vec4& RetroFuturaGUI::Polyline3d::GetColor() const
     return _color;
 }
 
+void RetroFuturaGUI::Polyline3d::SetColorMap(std::span<const glm::vec4> colors, const glm::vec2& range)
+{
+    _colorMap.assign(colors.begin(), colors.begin() + static_cast<std::ptrdiff_t>((std::min)(colors.size(), uSize { 255 })));
+    _colorRange = range;
+}
+
 void RetroFuturaGUI::Polyline3d::SetThickness(const f32 thickness)
 {
     _thickness = thickness;
@@ -65,9 +95,17 @@ void RetroFuturaGUI::Polyline3d::Draw()
     if(0 == _vertexCount)
         return;
 
-    Shader& shader { ShaderManager::GetLine3dShader() };
+    const bool usesColorMap { !_colorMap.empty() };
+    Shader& shader { usesColorMap ? ShaderManager::GetLine3dColorMapShader() : ShaderManager::GetLine3dShader() };
     shader.UseProgram();
     shader.SetUniformMat4("uProjection", _projection.GetProjectionMatrix());
+
+    if(usesColorMap)
+    {
+        shader.SetUniformVec4("uColors", &_colorMap[0][0], static_cast<u32>(_colorMap.size()));
+        shader.SetUniformInt("uNumColors", static_cast<i32>(_colorMap.size()));
+        shader.SetUniformVec2("uColorRange", _colorRange);
+    }
 
     GLint viewport[4] { 0, 0, 1, 1 };
     glGetIntegerv(GL_VIEWPORT, viewport);
@@ -114,11 +152,26 @@ void RetroFuturaGUI::Polyline3d::drawPass(Shader& shader, const f32 thickness, c
 
     _vertexArray->Bind();
 
-    //The fully covered fragments first, then the faded edges into the pixels still free
-    for(const i32 band : { 1, 2 })
+    if(0.0f < glowWidth)
     {
-        shader.SetUniformInt("uCoverageBand", band);
-        glDrawArraysInstanced(GL_TRIANGLES, 0, 9, static_cast<GLsizei>(_vertexCount - 3));
+        //The strongest glow first, a band of coverage at a time, so a pixel takes the strongest any piece gives it
+        shader.SetUniformInt("uCoverageBand", 3);
+
+        for(i32 band { 0 }; _glowBandCount > band; ++band)
+        {
+            const f32 top { 1.0f - static_cast<f32>(band) / static_cast<f32>(_glowBandCount) };
+            shader.SetUniformVec2("uCoverageRange", top - 1.0f / static_cast<f32>(_glowBandCount), 0 == band ? 2.0f : top); //the first band takes full coverage too.
+            glDrawArraysInstanced(GL_TRIANGLES, 0, 9, static_cast<GLsizei>(_vertexCount - 3));
+        }
+    }
+    else
+    {
+        //The fully covered fragments first, then the faded edges into the pixels still free
+        for(const i32 band : { 1, 2 })
+        {
+            shader.SetUniformInt("uCoverageBand", band);
+            glDrawArraysInstanced(GL_TRIANGLES, 0, 9, static_cast<GLsizei>(_vertexCount - 3));
+        }
     }
 
     VertexArray::Unbind();
@@ -127,8 +180,9 @@ void RetroFuturaGUI::Polyline3d::drawPass(Shader& shader, const f32 thickness, c
 void RetroFuturaGUI::Polyline3d::setupMesh()
 {
     glGenBuffers(1, &_vbo);
+    glGenBuffers(1, &_heightVbo);
 
-    _vertexArray = std::make_unique<VertexArray>([vbo = _vbo]()
+    _vertexArray = std::make_unique<VertexArray>([vbo = _vbo, heightVbo = _heightVbo]()
         {
             glBindBuffer(GL_ARRAY_BUFFER, vbo);
 
@@ -138,6 +192,17 @@ void RetroFuturaGUI::Polyline3d::setupMesh()
                 glEnableVertexAttribArray(point);
                 glVertexAttribPointer(point, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), reinterpret_cast<const void*>(point * sizeof(glm::vec3)));
                 glVertexAttribDivisor(point, 1);
+            }
+
+            //The heights of the segment's own two points, the second and third the instance reads
+            glBindBuffer(GL_ARRAY_BUFFER, heightVbo);
+
+            for(GLuint point { 1 }; 3 > point; ++point)
+            {
+                const GLuint location { 3 + point };
+                glEnableVertexAttribArray(location);
+                glVertexAttribPointer(location, 1, GL_FLOAT, GL_FALSE, sizeof(f32), reinterpret_cast<const void*>(point * sizeof(f32)));
+                glVertexAttribDivisor(location, 1);
             }
         });
 }

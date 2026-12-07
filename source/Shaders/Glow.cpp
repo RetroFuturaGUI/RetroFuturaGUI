@@ -33,9 +33,20 @@ f32 RetroFuturaGUI::Glow::getShownWidth() const
     return _width.Get();
 }
 
+void RetroFuturaGUI::Glow::SetLevel(std::span<const f32> level, const f32 widthAtFull)
+{
+    _level = level;
+    _levelWidth = widthAtFull;
+}
+
 f32 RetroFuturaGUI::Glow::getDrawnWidth() const
 {
-    return std::max(_width.Get() + _flash.getWidth(), 0.0f);
+    f32 level { 0.0f };
+
+    for(const f32 value : _level)
+        level += value / static_cast<f32>(_level.size());
+
+    return std::max(_width.Get() + _flash.getWidth() + level * _levelWidth, 0.0f);
 }
 
 bool RetroFuturaGUI::Glow::isDrawn() const

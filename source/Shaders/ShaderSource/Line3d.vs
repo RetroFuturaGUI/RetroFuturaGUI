@@ -20,6 +20,25 @@ layout (location = 1) in vec3 Point1;
 layout (location = 2) in vec3 Point2;
 layout (location = 3) in vec3 Point3;
 
+#ifdef COLOR_MAP
+// The heights of the segment's two points, which Line.fs looks up in the color map, as Surface3d.vs does a surface's.
+uniform vec2 uColorRange; // the heights the color map's first and last colors stand for.
+layout (location = 4) in float Height1;
+layout (location = 5) in float Height2;
+out float v_ColorPosition; // 0 at the color map's first color, 1 at its last.
+
+vec4 gPlaced2; // the segment's end, to tell which of the two a vertex belongs to.
+float
+    gColorPosition1,
+    gColorPosition2;
+
+float colorPositionOf(float height)
+{
+    float span = uColorRange.y - uColorRange.x;
+    return abs(span) > 1.0e-9 ? (height - uColorRange.x) / span : 0.5;
+}
+#endif
+
 out float v_Distance; // signed distance from the line's center, in pixels - Line.fs fades the edge with it
 out vec2 v_Position; // where the fragment lies on the screen, in pixels - a glow measures from here
 flat out vec4
@@ -47,6 +66,9 @@ vec4 toScreen(vec4 placed)
 // Places the vertex at a screen point, at the depth of the segment's end it belongs to, clipped where that end is placed
 void place(vec2 screen, float depth, vec4 placed, float distance)
 {
+#ifdef COLOR_MAP
+    v_ColorPosition = placed == gPlaced2 ? gColorPosition2 : gColorPosition1;
+#endif
     v_Distance = distance;
     v_Position = screen;
     gl_Position = vec4((screen - uViewport.xy) / uViewport.zw * 2.0 - 1.0, depth, 1.0);
@@ -56,6 +78,9 @@ void place(vec2 screen, float depth, vec4 placed, float distance)
 // Puts the vertex outside the view, so its triangle draws nothing
 void dropVertex()
 {
+#ifdef COLOR_MAP
+    v_ColorPosition = 0.0;
+#endif
     v_Distance = 0.0;
     v_Position = vec2(0.0);
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -79,6 +104,12 @@ void main()
         s1 = toScreen(placed1),
         s2 = toScreen(placed2),
         s3 = toScreen(uFrame * vec4(Point3, 1.0));
+
+#ifdef COLOR_MAP
+    gPlaced2 = placed2;
+    gColorPosition1 = colorPositionOf(Height1);
+    gColorPosition2 = colorPositionOf(Height2);
+#endif
 
     v_PreviousPiece = vec4(0.0);
     v_Piece = vec4(0.0);

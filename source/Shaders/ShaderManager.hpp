@@ -48,6 +48,10 @@ namespace RetroFuturaGUI
         /// @return Reference to the 3D line Shader object
         static Shader& GetLine3dShader();
 
+        /// @brief Get the shader of a Polyline3d colored by its points' heights through a color map.
+        /// @return Reference to the 3D line Shader object with a color map
+        static Shader& GetLine3dColorMapShader();
+
         /// @brief Get the shader of a Surface3dGraph. Its mesh, colored by height
         /// @return Reference to the 3D surface Shader object
         static Shader& GetSurface3dShader();
@@ -130,6 +134,7 @@ namespace RetroFuturaGUI
         static inline std::unique_ptr<Shader> _shapeCut;
         static inline std::unique_ptr<Shader> _lineFill;
         static inline std::unique_ptr<Shader> _line3d;
+        static inline std::unique_ptr<Shader> _line3dColorMap;
         static inline std::unique_ptr<Shader> _surface3d;
         static inline std::unique_ptr<Shader> _textureFill;
         static inline std::unique_ptr<Shader> _svgMaskSolidFill;

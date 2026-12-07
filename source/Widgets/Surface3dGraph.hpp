@@ -2,9 +2,11 @@
 #include "IncludeHelper.hpp"
 #include "ColorMap.hpp"
 #include "ContextObjects.hpp"
+#include "Displacement.hpp"
 #include "GridLines.hpp"
 #include "I3dGraph.hpp"
 #include "Polyline3d.hpp"
+#include "ValueGrid.hpp"
 #include <memory>
 #include <optional>
 #include <span>
@@ -33,6 +35,10 @@ namespace RetroFuturaGUI
         ///        axis and the rows along the Z axis, evenly over SetGridRange. They aren't copied but read every frame, so they
         ///        may change in place. Fewer than two rows or columns draw nothing; heights after the last full row are left out
         void SetData(std::span<const f32> heights, const uSize columnCount);
+
+        /// @brief Binds the heights of a grid, its values and its row's length together as SetData(heights, columnCount)
+        ///        does. An audio's frequency history (AudioPlayback::GetFrequencyHistory) for one
+        void SetData(const ValueGrid& grid);
 
         /// @brief Returns how many heights a row of the bound data holds
         uSize GetColumnCount() const;
@@ -73,6 +79,13 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the lines along the grid's rows and columns
         const GridLines& GetGridLines() const;
+
+        /// @brief Returns what raises the surface by bound values as it is laid out, such as an audio's frequency history. Each
+        ///        point by the values at its place across the surface. The colors follow the raised heights
+        Displacement& GetDisplacement();
+
+        /// @brief Returns what raises the surface by bound values.
+        const Displacement& GetDisplacement() const;
 
     private:
         /// @brief A point of the mesh. Where it lies in the box's layout, and its height for the color map
@@ -118,5 +131,6 @@ namespace RetroFuturaGUI
         std::vector<std::unique_ptr<Polyline3d>> _gridPolylines {}; //the rows' first, then the columns'
         ColorMap _colorMap {};
         GridLines _gridLines {};
+        Displacement _displacement {};
     };
 }

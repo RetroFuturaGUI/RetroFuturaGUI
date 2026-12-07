@@ -1,10 +1,14 @@
 #pragma once
 #include "IncludeHelper.hpp"
+#include "ColorMap.hpp"
+#include "Displacement.hpp"
 #include "Glow.hpp"
 #include "I3dGraph.hpp"
 #include "LineLabels.hpp"
 #include "PointMarker.hpp"
+#include "Pulse.hpp"
 #include "Polyline3d.hpp"
+#include "ValueGrid.hpp"
 #include <memory>
 #include <optional>
 #include <span>
@@ -33,6 +37,53 @@ namespace RetroFuturaGUI
         /// @brief Binds the points of line lineIndex, in the holder's axes' values. They aren't copied but read every frame, so
         ///        they may change in place. An empty span takes the line's data away
         void SetData(const uSize lineIndex, std::span<const glm::vec3> points);
+
+        /// @brief Binds a grid of heights, in the Y axis' values, and draws each of its rows as a line: along the X axis over
+        ///        SetGridRange, the rows spread along the Z axis, as a Surface3dGraph lays out the same grid. Each line is
+        ///        colored by its heights through GetColorMap(). The values aren't copied but read every frame, so they may
+        ///        change in place. It takes the place of the lines bound one by one until SetData(lineIndex, points) binds one
+        void SetData(const ValueGrid& grid);
+
+        /// @brief Sets the values a bound grid spans. On the X axis from its first column to its last, on the Z axis from
+        ///        its first row to its last. -1 to 1 on both by default
+        /// @bechaml name XRange
+        /// @bechaml group XRange ZRange
+        void SetGridRange(const glm::vec2& xRange, const glm::vec2& zRange);
+
+        /// @brief Returns the values a bound grid spans on the X axis, from its first column to its last
+        const glm::vec2& GetXRange() const;
+
+        /// @brief Returns the values a bound grid spans on the Z axis, from its first row to its last
+        const glm::vec2& GetZRange() const;
+
+        /// @brief Fixes the heights the color map's first and last colors stand for, x and y. Without it they follow the bound
+        ///        grid's lowest and highest height
+        void SetColorRange(const glm::vec2& range);
+
+        /// @brief Has the color map follow the bound grid's lowest and highest height again (default)
+        void FollowDataColorRange();
+
+        /// @brief Returns the heights the color map's first and last colors stand for now
+        glm::vec2 GetColorRange() const;
+
+        /// @brief Returns the colors a bound grid's lines take by height, from the lowest's to the highest's
+        ColorMap& GetColorMap();
+
+        /// @brief Returns the colors a bound grid's lines take by height
+        const ColorMap& GetColorMap() const;
+
+        /// @brief Returns what moves every line's points by bound values as they are laid out, such as an audio's bands.
+        ///        Each point by the values at its place along its line, up or away from the box's middle axis
+        Displacement& GetDisplacement();
+
+        /// @brief Returns what moves every line's points by bound values
+        const Displacement& GetDisplacement() const;
+
+        /// @brief Returns what scales every line around the box's middle by a bound level, such as an audio's loudness
+        Pulse& GetPulse();
+
+        /// @brief Returns what scales every line by a bound level
+        const Pulse& GetPulse() const;
 
         /// @brief Returns how many lines there are, bound or not
         uSize GetLineCount() const;
@@ -125,6 +176,13 @@ namespace RetroFuturaGUI
         ///        runs every frame.
         void updatePoints();
 
+        /// @brief Lays a bound grid's rows out as the lines' data, and finds its lowest and highest height
+        void updateGrid();
+
+        /// @brief The point of a line, in the axes' values, moved by the displacement and the pulse: alongLine from 0 at the
+        ///        line's start to 1 at its end
+        glm::vec3 movePoint(const glm::vec3& value, const f32 alongLine, const glm::vec3& middle, const f32 scale) const;
+
         void drawLines();
         void drawLine(const uSize lineIndex, const f32 thickness);
 
@@ -166,6 +224,17 @@ namespace RetroFuturaGUI
             _markerDepth = 0.5f; //how much nearer than its point a marker lies, so the line doesn't cut through it
 
         std::vector<std::span<const glm::vec3>> _data {};
+        ValueGrid _grid {};
+        std::vector<std::vector<glm::vec3>> _gridRows {};
+        std::vector<f32> _lineHeights {};
+        glm::vec2
+            _xRange { -1.0f, 1.0f },
+            _zRange { -1.0f, 1.0f },
+            _gridRange { 0.0f }; //the bound grid's lowest and highest height
+        std::optional<glm::vec2> _fixedColorRange {};
+        ColorMap _colorMap {};
+        Displacement _displacement {};
+        Pulse _pulse {};
         std::vector<std::vector<glm::vec3>> _points {}; //the data in the box's layout
         std::vector<std::unique_ptr<Polyline3d>> _lines {};
         PointMarker _pointMarker { &_projection };
@@ -188,6 +257,7 @@ namespace RetroFuturaGUI
             _onHoverEnded,
             _onHoverEndedAsync;
         bool
+            _isGridBound { false },
             _isGlowLineColorEnabled { true },
             _showHoverValue { false },
             _lineHovered { false },

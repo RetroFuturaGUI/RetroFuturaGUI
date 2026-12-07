@@ -60,6 +60,10 @@ namespace RetroFuturaGUI
         /// @brief A point of the data, in the holder's axes' values, in the box's untilted layout. Unchanged outside a holder
         glm::vec3 valueToLayout(const glm::vec3& value) const;
 
+        /// @brief The middle of the holder's box, in the axes' values. What a Pulse scales around and a Displacement moves
+        ///        away from. 0 outside a holder
+        glm::vec3 getAxesMiddle() const;
+
         /// @brief A point of the layout, through the frame the graph last drew or took the pointer in, as the projection gets it
         glm::vec3 toDrawn(const glm::vec3& layoutPoint) const;
 

@@ -5,7 +5,8 @@ uniform vec4 uColor;
 uniform float uLineThickness; // the strip's full width, in pixels
 uniform float uGlowWidth = 0.0; // above 0, the strip is a glow around a line uCoreThickness wide, fading out over this many pixels
 uniform float uCoreThickness; // the line's own width, in pixels, which a glow surrounds
-uniform int uCoverageBand = 0; // 1: only the fully covered fragments, 2: only the faded ones, 0: both
+uniform int uCoverageBand = 0; // 1: only the fully covered fragments, 2: only the faded ones, 3: those within uCoverageRange, 0: all
+uniform vec2 uCoverageRange = vec2(0.0, 1.0); // with band 3: the coverage a fragment has above x and up to y.
 
 in float v_Distance;
 in vec2 v_Position;
@@ -15,6 +16,21 @@ flat in vec4
     v_NextPiece;
 flat in vec2 v_HasNeighbours;
 out vec4 FragColor;
+
+#ifdef COLOR_MAP
+// A 3D line colored by its points' heights (Line3d.vs): the colors spread evenly from the first to the last, as a surface's.
+uniform int uNumColors;
+uniform vec4 uColors[255];
+in float v_ColorPosition;
+
+vec4 colorMapColor()
+{
+    float position = clamp(v_ColorPosition, 0.0, 1.0) * float(max(uNumColors - 1, 0));
+    int first = min(int(floor(position)), uNumColors - 1);
+    int second = min(first + 1, uNumColors - 1);
+    return mix(uColors[first], uColors[second], fract(position));
+}
+#endif
 
 // How far point lies outside the piece of the line from piece.xy to piece.zw, halfWidth to each side (negative inside). A square
 // end stops flush with its point, where the line ends; a joint between two pieces is round
@@ -77,6 +93,16 @@ void main()
     if ((1 == uCoverageBand && !isFull) || (2 == uCoverageBand && isFull))
         discard;
 
-    FragColor = vec4(uColor.rgb, uColor.a * coverage);
+    // A glow drawn strongest first, a band at a time: a pixel takes the strongest any of the line's pieces gives it, which a
+    // piece measuring only itself and its neighbours wouldn't where the glow reaches further than the pieces are long
+    if (3 == uCoverageBand && (coverage <= uCoverageRange.x || coverage > uCoverageRange.y))
+        discard;
+
+    vec4 color = uColor;
+#ifdef COLOR_MAP
+    if (uGlowWidth <= 0.0)
+        color = colorMapColor(); // a glow keeps its own color.
+#endif
+    FragColor = vec4(color.rgb, color.a * coverage);
     FragColor.a *= uOpacity; //faded with the widget and whatever fades around it
 }

@@ -30,6 +30,14 @@ namespace RetroFuturaGUI
         Flash& GetFlash();
         const Flash& GetFlash() const;
 
+        /// @brief Has a level widen the glow. Drawn widthAtFull wider at a level of 1, as an audio's loudness
+        ///        (AudioPlayback::GetLevel), read every frame, the mean of the values when there are several. It isn't copied,
+        ///        so it must stay valid while it is set. An empty span ends it. A text's glow, which renders its glyphs once per
+        ///        width, is best left without one
+        /// @bechaml name Level
+        /// @bechaml group Level LevelWidth
+        void SetLevel(std::span<const f32> level, const f32 widthAtFull);
+
     private:
         const FlavorEffect& pickFlavor(const FlavorPart& part) const override;
         void resolveNumbers() override;
@@ -50,7 +58,7 @@ namespace RetroFuturaGUI
         /// @brief The width shown now
         f32 getShownWidth() const;
 
-        /// @brief The width drawn now: the one shown, grown by the flash
+        /// @brief The width drawn now: the one shown, grown by the flash and the level
         f32 getDrawnWidth() const;
 
         /// @brief Whether the glow draws now. While it's shown, or while its flash runs
@@ -66,5 +74,7 @@ namespace RetroFuturaGUI
         LayeredSetting<f32>
             _widthLayer {}; //the numbers through the style layers. The transition values above show them
         Flash _flash {};
+        std::span<const f32> _level {};
+        f32 _levelWidth { 0.0f };
     };
 }

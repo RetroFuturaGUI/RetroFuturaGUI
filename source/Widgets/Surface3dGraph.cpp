@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <limits>
 
 RetroFuturaGUI::Surface3dGraph::Surface3dGraph(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : I3dGraph(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
@@ -41,6 +42,11 @@ void RetroFuturaGUI::Surface3dGraph::SetData(std::span<const f32> heights, const
 {
     _heights = heights;
     _columnCount = columnCount;
+}
+
+void RetroFuturaGUI::Surface3dGraph::SetData(const ValueGrid& grid)
+{
+    SetData(grid._Values, grid._ColumnCount);
 }
 
 uSize RetroFuturaGUI::Surface3dGraph::GetColumnCount() const
@@ -107,6 +113,16 @@ const RetroFuturaGUI::GridLines& RetroFuturaGUI::Surface3dGraph::GetGridLines() 
     return _gridLines;
 }
 
+RetroFuturaGUI::Displacement& RetroFuturaGUI::Surface3dGraph::GetDisplacement()
+{
+    return _displacement;
+}
+
+const RetroFuturaGUI::Displacement& RetroFuturaGUI::Surface3dGraph::GetDisplacement() const
+{
+    return _displacement;
+}
+
 void RetroFuturaGUI::Surface3dGraph::setupMesh()
 {
     glGenBuffers(1, &_vbo);
@@ -136,8 +152,9 @@ void RetroFuturaGUI::Surface3dGraph::updateMesh()
     }
 
     const uSize vertexCount { rowCount * columnCount };
+    const bool isDisplaced { _displacement.isMoving() };
     _vertices.resize(vertexCount);
-    _dataRange = glm::vec2(_heights.front());
+    _dataRange = glm::vec2(std::numeric_limits<f32>::max(), std::numeric_limits<f32>::lowest());
 
     for(uSize row { 0 }; row < rowCount; ++row)
     {
@@ -146,9 +163,10 @@ void RetroFuturaGUI::Surface3dGraph::updateMesh()
         for(uSize column { 0 }; column < columnCount; ++column)
         {
             const uSize index { row * columnCount + column };
+            const glm::vec2 place { static_cast<f32>(column) / static_cast<f32>(columnCount - 1), static_cast<f32>(row) / static_cast<f32>(rowCount - 1) };
             const f32
-                x { glm::mix(_xRange.x, _xRange.y, static_cast<f32>(column) / static_cast<f32>(columnCount - 1)) },
-                height { _heights[index] };
+                x { glm::mix(_xRange.x, _xRange.y, place.x) },
+                height { _heights[index] + (isDisplaced ? _displacement.offsetAt(place) : 0.0f) }; //raised as it is laid out, the data untouched.
             _vertices[index] = SurfaceVertex { ._Position = valueToLayout(glm::vec3(x, height, z)), ._Height = height };
             _dataRange = glm::vec2((std::min)(_dataRange.x, height), (std::max)(_dataRange.y, height));
         }

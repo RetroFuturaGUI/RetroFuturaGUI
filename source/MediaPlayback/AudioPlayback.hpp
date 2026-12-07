@@ -3,8 +3,11 @@
 #include "AudioSpectrum.hpp"
 #include "AudioStream.hpp"
 #include "ModuleSource.hpp"
+#include "Signal.hpp"
+#include "ValueGrid.hpp"
 #include "config.hpp"
 #include <atomic>
+#include <chrono>
 #include <optional>
 #include <span>
 #include <string>
@@ -14,14 +17,14 @@
 
 namespace RetroFuturaGUI
 {
-    /// @brief Highest channel count the level meter tracks.
+    /// @brief Highest channel count the level meter tracks
     inline constexpr u32 MaxMeterChannels = 8;
 
     /// @brief A passthrough node that measures each channel's level as audio flows through
-    /// it, and copies a mono mix out for the spectrum. Both happen on the audio thread inside
-    /// onProcess; readers pick the levels up from the atomics and the samples from a lock-free
+    /// it. A copy of a mono mix out for the spectrum is generated. Both happen on the audio thread inside
+    /// onProcess. Readers pick the levels up from the atomics and the samples from a lock-free
     /// ring buffer, so nothing that needs a lock is shared across threads.
-    /// @note ma_node_base must stay the first member - miniaudio casts between the two.
+    /// @note ma_node_base must stay the first member - miniaudio casts between the two
     struct AudioMeterNode
     {
         ma_node_base _Base {};
@@ -41,6 +44,7 @@ namespace RetroFuturaGUI
     /// itself, libopenmpt renders tracker modules (ModuleSource), and every other format is decoded by FFmpeg through AudioStream.
     /// @note ma_engine must keep a stable address and must never be copied, so this class
     /// is neither copyable nor movable.
+    /// @bechaml source Audio
     class AudioPlayback
     {
     public:
@@ -55,28 +59,30 @@ namespace RetroFuturaGUI
         /// @brief Opens the default playback device and starts the engine. Idempotent.
         bool InitDevice();
 
-        /// @brief Shuts the engine and its device down. Idempotent.
+        /// @brief Shuts the engine and its device down (Idempotent!)
         void UninitDevice();
 
-        /// @brief Resumes the engine after StopDevice().
+        /// @brief Resumes the engine after StopDevice()!
         bool StartDevice();
 
-        /// @brief Pauses the engine without tearing the device down.
+        /// @brief Pauses the engine without tearing the device down
         bool StopDevice();
 
-        /// @brief Sets the channel count used on the next InitDevice(). 0 uses the device default.
+        /// @brief Sets the channel count used on the next InitDevice() (0 uses the device default)
         void SetPlaybackChannels(const u32 channels);
 
-        /// @brief Sets the sample rate used on the next InitDevice(). 0 uses the device default.
+        /// @brief Sets the sample rate used on the next InitDevice() (0 uses the device default)
         void SetSampleRate(const u32 sampleRate);
 
-        /// @brief Loads a file, replacing whatever was loaded before, without starting it - StartPlaying()
-        /// does that. The stream stays open so it can be sought, queried and stopped - unlike a
+        /// @brief Loads a file, replacing whatever was loaded before, without starting it.  StartPlaying()
+        /// does that. The stream stays open so it can be sought, queried and stopped, unlike a
         /// fire-and-forget sound, which hands back no handle to act on. The file's own loop points are read too (see
         /// GetLoopPoints), and a file that has them is decoded by FFmpeg, even WAV, FLAC or MP3, so its loop has no gap.
         /// A tracker module (MOD, XM, S3M, IT, ...) plays through libopenmpt when the build has tracker modules
-        /// (TrackerModulesEnabled), rendered at the device's rate.
-        bool OpenAudioFile(std::string_view file);
+        /// (TrackerModulesEnabled), rendered at the device's rate. Opens the device first when InitDevice hasn't
+        /// @bechaml setter
+        /// @bechaml name File
+        bool OpenAudioFile(std::string_view filePath);
 
         /// @brief Loads an encrypted HCA file with the game's key (see HcaKey) - or any file, the key going unused. Fails for
         ///        an encrypted file whose key doesn't fit, rather than playing noise.
@@ -84,13 +90,28 @@ namespace RetroFuturaGUI
 
         /// @brief Stops playback and rewinds to the start. The file stays loaded, so
         /// StartPlaying() resumes from the beginning.
+        /// @bechaml slot
+        /// @bechaml name Stop
         void StopPlaying();
 
         /// @brief Stops playback where it is. The file stays loaded, so StartPlaying() resumes from there
+        /// @bechaml slot
+        /// @bechaml name Pause
         void PausePlaying();
 
-        /// @brief Resumes the loaded file from the current position.
+        /// @brief Resumes the loaded file from the current position. A file CloseAudioFile unloaded is opened again first, from its start
+        /// @bechaml slot
+        /// @bechaml name Play
         bool StartPlaying();
+
+        /// @brief Pauses while it plays, else plays as StartPlaying does
+        /// @bechaml slot
+        void PlayOrPause();
+
+        /// @brief Stops playback and unloads the file. StartPlaying opens it again
+        /// @bechaml slot
+        /// @bechaml name Close
+        void CloseAudioFile();
 
         /// @brief Returns whether a file is loaded and currently audible.
         bool IsPlaying() const;
@@ -111,6 +132,8 @@ namespace RetroFuturaGUI
         /// @brief Seeks to a position given in milliseconds.
         void Seek(const u32 position);
 
+        /// @brief Plays faster or slower by the factor (1 by default)
+        /// @bechaml name Speed
         void SetPlaybackSpeed(const f32 factor);
 
         /// @brief Plays in a loop while isLooping, without a gap: between the loop points (see GetLoopPoints), or the whole
@@ -156,10 +179,53 @@ namespace RetroFuturaGUI
         /// @brief The spectrum of what the meter measures (see GetChannelVolume): one level per frequency band, 0 to 1,
         /// spaced logarithmically from bass to treble. The levels change in place with every UpdateFrequencyBands, so a
         /// Histogram can be bound to this span once - it stays valid until SetFrequencyBandCount. All 0 without a meter.
+        /// @bechaml value
         std::span<const f32> GetFrequencyBands() const;
 
-        /// @brief Sets how many bands GetFrequencyBands reports - 32 by default.
+        /// @brief Sets how many bands GetFrequencyBands reports (32 by default). The bands and the history move, so bind them again after it
+        /// @bechaml name Bands
         void SetFrequencyBandCount(const uSize bandCount);
+
+        /// @brief Sets how many of the last spectra GetFrequencyHistory keeps, 0 by default. Its storage moves, so bind it again after it
+        /// @bechaml name History
+        void SetFrequencyHistoryLength(const uSize rowCount);
+
+        /// @brief Returns how many of the last spectra GetFrequencyHistory keeps.
+        uSize GetFrequencyHistoryLength() const;
+
+        /// @brief Sets how often the history takes the spectrum as its new first row, in seconds: 0.05 by default, so 20
+        ///        rows a second, whatever the frame rate
+        /// @bechaml name HistoryStep
+        void SetFrequencyHistoryStep(const f32 seconds);
+
+        /// @brief Returns how often the history takes a new row in seconds
+        f32 GetFrequencyHistoryStep() const;
+
+        /// @brief The loudness of everything it plays, one value from 0 to 1. The channels' RMS on the bands' decibel scale
+        ///        (-60 dB to 0 dB), since linear RMS sits low and barely moves. Updated once a frame (UpdateAll) and falling while
+        ///        nothing plays, in place, so a glow can be bound to it once (Glow::SetLevel)
+        /// @bechaml value
+        std::span<const f32> GetLevel() const;
+
+        /// @brief The last spectra as a grid, one row each and a column per band. Row 0 is the newest, the last row the
+        ///        oldest. The rows move back in place every HistoryStep while the bands change, so a Surface3dGraph or a
+        ///        Line3dGraph can be bound to it once. It stays valid until SetFrequencyBandCount or
+        ///        SetFrequencyHistoryLength. Empty until SetFrequencyHistoryLength
+        /// @bechaml value
+        ValueGrid GetFrequencyHistory() const;
+
+        /// @brief Connects a slot called when the playback starts or stops being audible, with whether it is: started,
+        ///        paused, stopped, closed or at its end. Checked once a frame (UpdateAll)
+        void Connect_OnPlayingChanged(const typename Signal<bool>::Slot& slot, const bool async);
+        void Disconnect_OnPlayingChanged(const typename Signal<bool>::Slot& slot);
+
+        /// @brief Connects a slot called when a file plays to its end by itself, not looping. Checked once a frame
+        void Connect_OnPlaybackFinished(const typename Signal<>::Slot& slot, const bool async);
+        void Disconnect_OnPlaybackFinished(const typename Signal<>::Slot& slot);
+
+        /// @brief Connects a slot called once a frame while the position moves, with the position in milliseconds
+        void Connect_OnPositionChanged(const typename Signal<u32>::Slot& slot, const bool async);
+        void Disconnect_OnPositionChanged(const typename Signal<u32>::Slot& slot);
 
         /// @brief The engine, for sounds that play alongside this one's - a video's, for instance.
         /// Null until InitDevice.
@@ -186,6 +252,15 @@ namespace RetroFuturaGUI
         /// @brief Releases the loaded sound, if any. Idempotent.
         void unloadSound();
 
+        /// @brief Whether the sound played to its end.
+        bool isAtEnd() const;
+
+        /// @brief Takes the spectrum as the history's new first row, moving the others back, once a HistoryStep has passed
+        void advanceHistory();
+
+        /// @brief Tells the slots when the playback started or stopped being audible, ended, or moved on
+        void followPlayback();
+
         /// @brief Loads the file as the sound, decoded by decoder.
         bool loadSound(std::string_view file, const HcaKey& key, const SoundDecoder decoder);
 
@@ -210,6 +285,24 @@ namespace RetroFuturaGUI
         AudioStream _audioStream {};
         ModuleSource _moduleSource {};
         std::string _filePath {}; //the loaded file, for reopening it through FFmpeg
+        std::string _closedFilePath {}; //the file CloseAudioFile unloaded, which StartPlaying opens again
+        HcaKey _fileKey {}; //the loaded file's key, or the closed one's
+        std::vector<f32> _history {}; //the last spectra, newest first
+        uSize _historyLength { 0 };
+        std::chrono::duration<f32> _historyStep { 0.05f };
+        std::chrono::steady_clock::time_point _lastHistoryRow {};
+        u32 _lastPosition { 0 };
+        f32 _level { 0.0f };
+        static inline constexpr f32 _levelFloorDecibels { -60.0f }; //the level's 0.
+        Signal<bool>
+            _onPlayingChanged,
+            _onPlayingChangedAsync;
+        Signal<>
+            _onPlaybackFinished,
+            _onPlaybackFinishedAsync;
+        Signal<u32>
+            _onPositionChanged,
+            _onPositionChangedAsync;
         std::optional<AudioLoop> _loop {};
         u32
             _channels { 0 }, // 0 - let the device decide
@@ -220,7 +313,8 @@ namespace RetroFuturaGUI
             _meterReady { false },
             _streamed { false },
             _isModule { false },
-            _isLooping { false };
+            _isLooping { false },
+            _wasPlaying { false };
         static inline constexpr f32 _meterDecay { 0.85f }; //how smoothly the meter falls when the signal is falling
         static inline constexpr ma_uint32 _spectrumBufferFrameCount { 16384 };
         static inline std::vector<AudioPlayback*> _playbacks {}; //every playback alive, for UpdateAll

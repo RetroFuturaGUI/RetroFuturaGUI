@@ -12,9 +12,6 @@ RetroFuturaGUI::Line3dGraph::Line3dGraph(std::string_view name, Projection* proj
     _lineGlow.SetTransitionSettings(&_transitionSettings);
     followGlowFlavors();
     useSubPartFlavors(_pointMarker, StylePart::PointMarker);
-    _lineLabels.SetTransitionSettings(&_transitionSettings);
-    useSubPartFlavors(_lineLabels.GetText(), StylePart::LineLabelsText);
-    useLabelFont(_lineLabels.GetText().GetElement());
 }
 
 void RetroFuturaGUI::Line3dGraph::Draw()
@@ -86,14 +83,24 @@ f32 RetroFuturaGUI::Line3dGraph::GetLineThickness() const
     return _lineThickness;
 }
 
-void RetroFuturaGUI::Line3dGraph::SetLineLabelMask(const LineLabelMask mask)
+void RetroFuturaGUI::Line3dGraph::ShowLineLabels(const bool show)
 {
-    _lineLabelMask = mask;
+    _showLineLabels = show;
 }
 
-RetroFuturaGUI::LineLabelMask RetroFuturaGUI::Line3dGraph::GetLineLabelMask() const
+bool RetroFuturaGUI::Line3dGraph::AreLineLabelsShown() const
 {
-    return _lineLabelMask;
+    return _showLineLabels;
+}
+
+void RetroFuturaGUI::Line3dGraph::EnableHoverLineLabel(const bool enable)
+{
+    _showHoverLineLabel = enable;
+}
+
+bool RetroFuturaGUI::Line3dGraph::IsHoverLineLabelEnabled() const
+{
+    return _showHoverLineLabel;
 }
 
 void RetroFuturaGUI::Line3dGraph::EnableHoverValue(const bool enable)
@@ -134,16 +141,6 @@ RetroFuturaGUI::PointMarker& RetroFuturaGUI::Line3dGraph::GetPointMarker()
 const RetroFuturaGUI::PointMarker& RetroFuturaGUI::Line3dGraph::GetPointMarker() const
 {
     return _pointMarker;
-}
-
-RetroFuturaGUI::LineLabels& RetroFuturaGUI::Line3dGraph::GetLineLabels()
-{
-    return _lineLabels;
-}
-
-const RetroFuturaGUI::LineLabels& RetroFuturaGUI::Line3dGraph::GetLineLabels() const
-{
-    return _lineLabels;
 }
 
 bool RetroFuturaGUI::Line3dGraph::GetHoveredPoint(uSize& outLine, uSize& outPoint) const
@@ -304,32 +301,24 @@ void RetroFuturaGUI::Line3dGraph::drawLineMarkers(const uSize lineIndex, const f
 
 void RetroFuturaGUI::Line3dGraph::drawLineLabels()
 {
-    if(!HasLineLabelMode(_lineLabelMask, LineLabelMask::Always))
+    if(!_showLineLabels)
         return;
-
-    //One text styles every label, so each takes its string in turn.
-    Text& label { _lineLabels.GetText().GetElement() };
 
     for(uSize lineIndex { 0 }; lineIndex < _points.size(); ++lineIndex)
     {
-        const std::string_view labelText { GetLabel(lineIndex) };
+        Text* label { getLabel(lineIndex) };
 
-        if(_points[lineIndex].empty() || labelText.empty())
+        if(!label)
             continue;
 
-        if(labelText != label.GetTextUTF8())
-        {
-            label.SetTextUTF8(labelText);
-            fitClipBox(label);
-        }
-
-        if(_lineLabels.IsLineColorEnabled())
-            label.SetColors(getLineColors(lineIndex));
+        if(_points[lineIndex].empty() || label->GetTextUTF8().empty())
+            continue;
 
         //Above the first point and to its right, so it starts where the line does
         const glm::vec3 start { toDrawn(_points[lineIndex].front()) };
         const f32 gap { _lineThickness * 0.5f + _labelGap };
-        drawUpright(label, start + glm::vec3(gap + label.GetWidth() * 0.5f, gap + label.GetGlyphSize() * 0.5f, 1.0f));
+        label->SetColors(getLineColors(lineIndex));
+        drawUpright(*label, start + glm::vec3(gap + label->GetWidth() * 0.5f, gap + label->GetGlyphSize() * 0.5f, 1.0f));
     }
 }
 
@@ -350,7 +339,7 @@ void RetroFuturaGUI::Line3dGraph::drawHover()
         _pointMarker.drawAt(drawnPoint + glm::vec3(0.0f, 0.0f, _markerDepth), 0.0f, getLineColors(_hoveredLineIndex), _hoverThicknessIncrease);
     }
 
-    if(!HasLineLabelMode(_lineLabelMask, LineLabelMask::OnHover) && !_showHoverValue)
+    if(!_showHoverLineLabel && !_showHoverValue)
         return;
 
     const glm::vec2 markerSize { _pointMarker.GetSize() };
@@ -497,7 +486,7 @@ std::string RetroFuturaGUI::Line3dGraph::composeHoverText() const
 
     const glm::vec3 value { _data[_hoveredLineIndex][_hoveredPointIndex] };
     const std::string
-        label { HasLineLabelMode(_lineLabelMask, LineLabelMask::OnHover) ? std::string(GetLabel(_hoveredLineIndex)) : std::string {} },
+        label { _showHoverLineLabel ? std::string(GetLabel(_hoveredLineIndex)) : std::string {} },
         values { _showHoverValue ? std::format("({:.2f}, {:.2f}, {:.2f})", value.x, value.y, value.z) : std::string {} };
 
     if(label.empty())

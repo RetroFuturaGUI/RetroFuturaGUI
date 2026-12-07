@@ -52,6 +52,11 @@ RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetLine3dShader()
     return *_line3d;
 }
 
+RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetLine3dColorMapShader()
+{
+    return *_line3dColorMap;
+}
+
 RetroFuturaGUI::Shader& RetroFuturaGUI::ShaderManager::GetSurface3dShader()
 {
     return *_surface3d;
@@ -172,6 +177,13 @@ void RetroFuturaGUI::ShaderManager::compileShaders()
     _line3d = std::make_unique<Shader>(
         std::string(workingDir + "Line3d.vs").c_str(),
         std::string(workingDir + "Line.fs").c_str() //measures in screen pixels, which Line3d.vs hands it
+    );
+
+    _line3dColorMap = std::make_unique<Shader>(
+        std::string(workingDir + "Line3d.vs").c_str(),
+        std::string(workingDir + "Line.fs").c_str(),
+        nullptr,
+        std::vector<std::string> { "COLOR_MAP" }
     );
 
     _surface3d = std::make_unique<Shader>(
