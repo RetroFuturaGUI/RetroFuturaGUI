@@ -5,6 +5,26 @@ Use scenes to swap screens at runtime and to build HUDs such as menu bars and st
 
 The hierarchy is `Window / Scene / Container / Widgets`.
 
+Most scenes are written in .bechaml markup, and Roux generates the C++ that builds them (see
+[the .bechaml guide](https://github.com/RetroFuturaGUI/.bechaml/blob/main/Guide.md), section 5). This page is the library's side: what that
+generated code calls, and what to call when building a scene by hand.
+
+## Scenes from markup
+
+Each generated scene is a class deriving from `GeneratedScene`, which owns its `Scene`; the
+generated window owns those classes. Scenes come and go through two slots every generated
+scene has:
+
+```cpp
+LoadScene("SettingsScene");   //markup: OnClick=Slots.LoadScene(Scenes.SettingsScene)
+UnloadScene("MainScene");     //markup: OnClick=Slots.UnloadScene(Scenes.MainScene)
+```
+
+Both take effect once the frame is over. A loaded scene is added after the scenes shown, once
+its files are loaded; an unloaded one is freed, with the assets no other scene uses. The
+window must list the scene in its `<Scene>` entries. The generated frame loop also drains
+`SceneLoader` (see Closing a scene), so none of the hand-built steps below are needed.
+
 ## Creating a scene
 
 `SceneLoader` creates and registers scenes; **you own what it hands back**.
@@ -46,17 +66,45 @@ borrows a pointer to it.
 
 ## Filling it
 
-Widgets are parented to the scene's root Lasagna and attached into its cells. You own the
-widgets; the Lasagna only arranges them.
+A container builds its widgets and owns them. `AddWidget<T>` takes the widget's name, its
+place, and whatever `T`'s constructor takes after the window. The container passes on its
+projection and window itself.
 
 ```cpp
 RetroFuturaGUI::Lasagna* root { scene->GetRootContainer<RetroFuturaGUI::Lasagna>() };   //nullptr if the root is another kind
 
-auto button = std::make_unique<RetroFuturaGUI::Button>("Ok", window->GetProjection(),
-                  root, RetroFuturaGUI::WidgetTypeID::Lasagna, window->GetGlfwWindow());
+if(!root)
+    return;
 
-root->AddWidget(1, 0, 0, button.get(), RetroFuturaGUI::SizingMode::FIXED);
+RetroFuturaGUI::Button* button
+{
+    root->AddWidget<RetroFuturaGUI::Button>("Ok", RetroFuturaGUI::CellPlacement
+    {
+        ._Row        = 1,
+        ._Column     = 0,
+        ._Layer      = 0,
+        ._SizingMode = RetroFuturaGUI::SizingMode::FIXED,
+        ._RowSpan    = 1,
+        ._ColSpan    = 1,
+        ._LayerSpan  = 1,
+        ._Padding    = 0.0f
+    })
+};   //nullptr, building nothing, when the name is taken or the cells are.
 ```
+
+The returned pointer is borrowed. Keep a `WidgetReference<T>` instead where the widget may be
+removed while you hold it: it empties itself when the widget is freed, so guard it before use.
+
+```cpp
+RetroFuturaGUI::WidgetReference<RetroFuturaGUI::Button> _okButton { button };
+
+if(!_okButton)
+    return;
+```
+
+`root->RemoveWidget("Ok")` frees the widget's cells at once, so another widget can take them.
+The widget itself is destroyed at the start of the next Interact, so a widget's own slot may
+remove it.
 
 ## Drawing it
 
@@ -66,6 +114,9 @@ window->AddScene(scene.get());
 
 **Order matters.** Scenes draw in the order they are added, and docked scenes reserve their
 space in that same order, so add your menu bar before the content it sits above.
+`window->InsertScene(scene.get(), index)` adds one at a given place in that order instead.
+
+Adding a scene emits its `OnLoad`, and `window->RemoveScene(scene.get())` its `OnUnload`.
 
 ## Docked or overlay
 
@@ -120,8 +171,11 @@ Two things must be in place for this to work:
 **1. Drain once per frame**, after the windows have drawn:
 
 ```cpp
-while(!WindowShouldClose())
+while(!window->WindowShouldClose())
 {
+    PlatformBridge::Input::NewFrame();
+    window->Interact();
+    window->Update();
     window->Draw();
     RetroFuturaGUI::SceneLoader::DrainPending();
 }
@@ -147,12 +201,12 @@ If you destroy a scene's owner directly instead - at shutdown, say - call
 
 | thing | owned by |
 |---|---|
-| `Scene` | whoever called `CreateScene` |
-| the widgets in it | whoever created them |
+| `Scene` | whoever called `CreateScene`; a generated scene's class, which its window owns |
+| the widgets in it | the container they were added to |
 | the root container (Lasagna, Environment, ScrollView or WindowTab) | the `Scene` |
 | the windows docked into a WindowTab | whoever created them - the WindowTab only borrows them |
 | the registry entry | `SceneLoader` (borrows the scene) |
 | the draw order | `Window` (borrows the scene) |
 
-A scene belongs to one window and cannot be shared between two - see the README's Scene
-section for why, and for what a shared cross-window scene would require.
+A scene belongs to one window and cannot be shared between two: its widgets are built with
+that window's projection and surface.

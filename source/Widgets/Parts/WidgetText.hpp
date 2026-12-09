@@ -5,6 +5,7 @@
 #include "Outline.hpp"
 #include "Signal.hpp"
 #include "Text.hpp"
+#include <array>
 #include <functional>
 #include <optional>
 #include <span>
@@ -361,6 +362,15 @@ namespace RetroFuturaGUI
         InnerGlow& GetInnerGlow();
         const InnerGlow& GetInnerGlow() const;
 
+    //Glyph jitter
+        /// @brief Sets how the glyphs jitter in a color state, over every flavor: GlyphJitter's modes, axes, ranges and
+        ///        interval. Enabled, Disabled, Hover and Clicked; a state none of the layers sets shows Enabled's, and so do
+        ///        Selected and Invalid. Off by default. A change takes effect at the next pose
+        void SetGlyphJitter(const GlyphJitter& jitter, const ColorState state);
+
+        /// @brief Returns the glyph jitter set on the text itself for a color state, none when unset
+        const std::optional<GlyphJitter>& GetGlyphJitter(const ColorState state) const;
+
     //Called by the owning widget
         /// @brief Draws the text
         void Draw();
@@ -453,6 +463,15 @@ namespace RetroFuturaGUI
         /// @brief Hands the text and its outline the colors of the current state
         void setColors();
 
+        /// @brief The color state whose glyph jitter shows: the widget's, Selected and Invalid as Enabled
+        static ColorState jitterStateOf(const ColorState state);
+
+        /// @brief The glyph jitter a state has through the layers, nullptr when none of them sets it (no Enabled fallback)
+        const GlyphJitter* findGlyphJitter(const ColorState state) const;
+
+        /// @brief Hands the text the glyph jitter of the current state, or none
+        void setGlyphJitter();
+
         /// @brief Tells the widget what changed, if it asked to know
         void notifyChange(const WidgetTextChange change);
 
@@ -479,6 +498,8 @@ namespace RetroFuturaGUI
         LayeredSetting<TextAlignment> _alignment {};
         LayeredSetting<TextFlow> _flow {};
         LayeredSetting<MaskSpan> _maskSpan {};
+        std::array<std::optional<GlyphJitter>, ColorStateCount> _glyphJitters {};
+        inline static const GlyphJitter _noGlyphJitter {};
         static constexpr f32 _defaultFontSize { 16.0f }; //what a text shows without a size, in pixels
         inline static const std::string _noFontFamily {}; //what GetFontFamily returns while no family is known
         std::function<void(WidgetTextChange)> _changeHook {};

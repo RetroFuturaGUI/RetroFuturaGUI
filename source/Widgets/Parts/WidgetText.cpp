@@ -550,6 +550,7 @@ void RetroFuturaGUI::WidgetText::SetColorState(const ColorState state)
 {
     _colorState = state;
     setColors();
+    setGlyphJitter();
 }
 
 void RetroFuturaGUI::WidgetText::SetTransitionSettings(const TransitionSettings* settings)
@@ -628,6 +629,7 @@ void RetroFuturaGUI::WidgetText::setStyleSource(const std::vector<u32>* flavors,
     _styleGeneration = StylingManager::GetGeneration();
     setLayout();
     setColors();
+    setGlyphJitter();
     setShader();
     restyleEffects();
 }
@@ -641,6 +643,7 @@ void RetroFuturaGUI::WidgetText::followStyles()
     _styleGeneration = StylingManager::GetGeneration();
     setLayout();
     setColors();
+    setGlyphJitter();
     setShader();
     restyleEffects();
 }
@@ -653,6 +656,58 @@ void RetroFuturaGUI::WidgetText::setColors()
     _text.GetDropShadow().SetColorState(shown);
     _text.GetGlow().SetColorState(shown);
     _text.GetInnerGlow().SetColorState(shown);
+}
+
+void RetroFuturaGUI::WidgetText::SetGlyphJitter(const GlyphJitter& jitter, const ColorState state)
+{
+    _glyphJitters[static_cast<uSize>(state)] = jitter;
+    setGlyphJitter();
+}
+
+const std::optional<RetroFuturaGUI::GlyphJitter>& RetroFuturaGUI::WidgetText::GetGlyphJitter(const ColorState state) const
+{
+    return _glyphJitters[static_cast<uSize>(state)];
+}
+
+RetroFuturaGUI::ColorState RetroFuturaGUI::WidgetText::jitterStateOf(const ColorState state)
+{
+    switch(state)
+    {
+        case ColorState::Disabled:
+        case ColorState::Clicked:
+        case ColorState::Hover:
+            return state;
+        default: //Enabled, Selected and Invalid
+            return ColorState::Enabled;
+    }
+}
+
+const RetroFuturaGUI::GlyphJitter* RetroFuturaGUI::WidgetText::findGlyphJitter(const ColorState state) const
+{
+    const std::optional<GlyphJitter>& own { _glyphJitters[static_cast<uSize>(state)] };
+
+    if(own)
+        return &*own;
+
+    if(!_flavors)
+        return nullptr;
+
+    return StylingManager::FindFirst<const GlyphJitter*>(*_flavors, _stylePart, [state](const FlavorPart& part) -> const GlyphJitter*
+    {
+        const std::optional<GlyphJitter>& styled { part.GetGlyphJitter(state) };
+        return styled ? &*styled : nullptr;
+    });
+}
+
+void RetroFuturaGUI::WidgetText::setGlyphJitter()
+{
+    const ColorState state { jitterStateOf(_colorState) };
+    const GlyphJitter* jitter { findGlyphJitter(state) };
+
+    if(!jitter && ColorState::Enabled != state)
+        jitter = findGlyphJitter(ColorState::Enabled); //a state no layer sets jitters as Enabled does
+
+    _text.SetGlyphJitter(jitter ? *jitter : _noGlyphJitter);
 }
 
 void RetroFuturaGUI::WidgetText::notifyChange(const WidgetTextChange change)
@@ -896,6 +951,9 @@ void RetroFuturaGUI::WidgetText::ResetSetting(const StyleSetting setting)
         case StyleSetting::Image:
             _imageTextureID.Reset();
         break;
+        case StyleSetting::GlyphJitter:
+            _glyphJitters.fill(std::nullopt);
+        break;
         default:
             _shader.Reset(setting);
         break;
@@ -903,6 +961,7 @@ void RetroFuturaGUI::WidgetText::ResetSetting(const StyleSetting setting)
 
     setLayout();
     setShader();
+    setGlyphJitter();
 }
 
 void RetroFuturaGUI::WidgetText::restyleEffects()

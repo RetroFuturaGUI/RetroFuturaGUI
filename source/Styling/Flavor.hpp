@@ -7,6 +7,7 @@
 #include "Noise.hpp"
 #include "FontManager.hpp"
 #include "TextLayout.hpp"
+#include "GlyphJitter.hpp"
 #include "Transition.hpp"
 #include "Flash.hpp"
 #include "Motion.hpp"
@@ -139,7 +140,8 @@ namespace RetroFuturaGUI
         ColorGlyphTint,
         MaskSpan,
         Skew,
-        LetterSpacing
+        LetterSpacing,
+        GlyphJitter //every color state's
     };
 
     /// @brief A setting of an effect (drop shadow, glow, inner glow) that a part's effect or a flavor can leave unset.
@@ -463,6 +465,10 @@ namespace RetroFuturaGUI
         void SetMaskSpan(const MaskSpan value);
         const std::optional<MaskSpan>& GetMaskSpan() const;
 
+        /// @brief Sets how a text's glyphs jitter in a color state: Enabled, Disabled, Hover or Clicked
+        void SetGlyphJitter(const GlyphJitter& value, const ColorState state);
+        const std::optional<GlyphJitter>& GetGlyphJitter(const ColorState state) const;
+
         /// @brief Returns what the flavor sets for a text's outline: its width, colors per state and fill. Shown and the
         ///        other effect numbers don't apply to it
         FlavorEffect& GetOutline();
@@ -520,6 +526,7 @@ namespace RetroFuturaGUI
         std::optional<TextFlow> _flow {};
         std::optional<f32> _colorGlyphTint {};
         std::optional<MaskSpan> _maskSpan {};
+        std::array<std::optional<GlyphJitter>, ColorStateCount> _glyphJitters {}; //per ColorState, in its order.
         FlavorEffect _outline {};
     };
 

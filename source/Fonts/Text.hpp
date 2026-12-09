@@ -5,6 +5,7 @@
 #include "FillStyle.hpp"
 #include "FogStyle.hpp"
 #include "TextOutline.hpp"
+#include "GlyphJitter.hpp"
 #include "DropShadow.hpp"
 #include "Glow.hpp"
 #include "InnerGlow.hpp"
@@ -15,6 +16,7 @@
 #include <string>
 #include <vector>
 #include "GlApi.hpp"
+#include <chrono>
 #include <span>
 
 namespace RetroFuturaGUI
@@ -291,12 +293,20 @@ namespace RetroFuturaGUI
         /// @brief Returns what the mask is laid over.
         MaskSpan GetMaskSpan() const;
 
+        /// @brief Sets how the glyphs jitter. Each moves, scales and turns around its middle by itself, taking a new pose every
+        ///        interval. Off while no mode is set, the default. A change takes effect at the next pose; one set while the
+        ///        glyphs rest starts at once
+        void SetGlyphJitter(const GlyphJitter& jitter);
+
+        /// @brief Returns how the glyphs jitter, as last set
+        const GlyphJitter& GetGlyphJitter() const;
+
     private:
         /// @brief Quads of glyphs on their pages, batched by page, with the buffer and the vertex arrays drawing them
         struct GlyphMesh
         {
-            std::vector<f32> _Vertices {}; // x, y, u, v and the middle of the glyph's line across it, per vertex
-            static constexpr uSize _FloatsPerVertex { 5 };
+            std::vector<f32> _Vertices {}; // x, y, u, v, the middle of the glyph's line across it, its cluster's middle (x, y) and its cluster's index, per vertex
+            static constexpr uSize _FloatsPerVertex { 8 };
             std::vector<GlyphDraw> _Draws {};
             u32 _Vbo { 0 };
             std::unique_ptr<VertexArray> _VertexArray { nullptr }; //one VAO per context that draws the text, over the same buffer
@@ -405,7 +415,32 @@ namespace RetroFuturaGUI
 
         /// @brief Adds a glyph's quad at the pen (its baseline origin), starting a new batch when its page differs
         /// @param lineCenter The middle of the glyph's line across it (y for a line, x for a column), which a mask per line is laid by
-        void appendGlyphQuad(const Glyph& glyph, const glm::vec2& pen, const f32 scale, const f32 lineCenter, GlyphMesh* mesh) const;
+        /// @param cluster The middle of the glyph's cluster, which the jitter scales and turns it around, and the cluster's
+        ///        index in the text, which picks its poses
+        void appendGlyphQuad(const Glyph& glyph, const glm::vec2& pen, const f32 scale, const f32 lineCenter, const glm::vec3& cluster, GlyphMesh* mesh) const;
+
+        /// @brief The box a glyph's quad covers at the pen: left, bottom, right, top
+        static glm::vec4 getGlyphBox(const Glyph& glyph, const glm::vec2& pen, const f32 scale);
+
+        /// @brief Per character of a line, the middle of the box the glyphs of the cluster it starts cover; 0 where it starts
+        ///        none, or a cluster without ink
+        std::vector<glm::vec2> getClusterMiddles(const uSize line, const f32 scale) const;
+
+        /// @brief Moves the jitter on to the pose due by now. She next one once its interval has passed, at once when the
+        ///        glyphs were at rest. Called once per draw
+        void advanceGlyphJitter();
+
+        /// @brief Uploads the poses the jitter glides from and shows, and how far the glide has come
+        void uploadGlyphJitter(Shader& shader) const;
+
+        /// @brief Whether a jitter's settings move the glyphs at all
+        static bool isJittering(const GlyphJitter& jitter);
+
+        /// @brief How far a jitter's settings move the glyphs along X and Y, in pixels, and scale them along X and Y, as fractions
+        static glm::vec4 getJitterRanges(const GlyphJitter& jitter);
+
+        /// @brief How far a jitter's settings turn the glyphs, in radians, and 1 when they scale X and Y individually
+        static glm::vec2 getJitterTurn(const GlyphJitter& jitter);
 
         /// @brief The middle of a line across it: halfway between its lowest and highest glyph, or a column's middle.
         f32 getLineCenter(const uSize line) const;
@@ -556,5 +591,19 @@ namespace RetroFuturaGUI
         glm::vec2 _innerGlowMeshOffset { 0.0f }; //and the offset
         bool _hasInnerGlowMesh { false }; //whether the mesh was built with the inner glow shown
         static constexpr f32 _innerGlowDepthOffset { 0.0005f }; //just in front of the glyphs, which it lies over
+
+    // glyph jitter
+        GlyphJitter _glyphJitter {}; //as set, which the next pose takes
+        GlyphJitter
+            _jitterFrom {}, //the settings of the pose glided from
+            _jitterTo {}; //and of the pose shown, or glided to
+        u32
+            _jitterFromPose { 0 },
+            _jitterPose { 0 }, //counted on from the first, so every pose draws other random values
+            _jitterSeed { 0 }; //its own, so two texts with the same string jitter apart
+        f32 _jitterProgress { 1.0f }; //how far the glide to the pose shown has come, eased. 1 in step mode
+        std::chrono::steady_clock::time_point _jitterPoseStart {};
+        static inline u32 _nextJitterSeed { 0 };
+        static constexpr f32 _maxJitterScaleRange { 0.95f }; //so a glyph never shrinks to nothing or turns inside out
     };
 }

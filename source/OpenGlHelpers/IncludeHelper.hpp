@@ -218,4 +218,46 @@ namespace RetroFuturaGUI
     {
         return static_cast<ModelDrawMask>(isOn ? static_cast<u32>(mask) | static_cast<u32>(mode) : static_cast<u32>(mask) & ~static_cast<u32>(mode));
     }
+
+    /// @brief The axes something moves or scales along, as a mask: Axis::X | Axis::Y
+    RFG_EXPORT enum class Axis : u32
+    {
+        X = 1,
+        Y = 1 << 1
+    };
+
+    RFG_EXPORT constexpr Axis operator |(const Axis left, const Axis right)
+    {
+        return static_cast<Axis>(static_cast<u32>(left) | static_cast<u32>(right));
+    }
+
+    RFG_EXPORT constexpr bool HasAxis(const Axis mask, const Axis axis)
+    {
+        return 0 != (static_cast<u32>(mask) & static_cast<u32>(axis));
+    }
+
+    /// @brief What a text's glyphs jitter by (GlyphJitter), as a mask: JitterModes::Move | JitterModes::Rotate
+    RFG_EXPORT enum class JitterModes : u32
+    {
+        None = 0,
+        Move = 1,
+        Scale = 1 << 1,
+        Rotate = 1 << 2 //around Z, in the text's plane
+    };
+
+    RFG_EXPORT constexpr JitterModes operator |(const JitterModes left, const JitterModes right)
+    {
+        return static_cast<JitterModes>(static_cast<u32>(left) | static_cast<u32>(right));
+    }
+
+    RFG_EXPORT constexpr bool HasJitterMode(const JitterModes mask, const JitterModes mode)
+    {
+        return 0 != (static_cast<u32>(mask) & static_cast<u32>(mode));
+    }
+
+    /// @brief Returns the mask with mode added, or taken out when isOn is false
+    RFG_EXPORT constexpr JitterModes WithJitterMode(const JitterModes mask, const JitterModes mode, const bool isOn)
+    {
+        return static_cast<JitterModes>(isOn ? static_cast<u32>(mask) | static_cast<u32>(mode) : static_cast<u32>(mask) & ~static_cast<u32>(mode));
+    }
 }

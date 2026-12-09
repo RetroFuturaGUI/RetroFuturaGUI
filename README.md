@@ -198,6 +198,7 @@ RetroFuturaGUI aims to break these barriers!
   - Shaping with HarfBuzz (kerning, ligatures, emoji sequences), right-to-left scripts (SheenBidi), color emoji including gradient emoji (COLR v1), vertical flow; word wrapping (EnableWordWrap: after the last space that fits, inside a word longer than the line); text held at the middle, top or bottom of its box (Text::SetAnchor with a TextAnchor); letter spacing between clusters, so marks stay on their letters (SetLetterSpacing)
   - Every fill and effect inside the glyphs, outlines, images and masks (metal text); images and masks stretched, filled, fitted or repeated (ImageFit::Repeat, for seamless textures)
   - Drop shadows, glows and inner glows: their glyphs are blurred on the CPU into the glyph pages, once per blur, width and offset
+  - Glyph jitter ("boiling" letters, as in hand-drawn captions; GetText().SetGlyphJitter per color state): each glyph moves, scales and turns around its middle by itself, snapping or gliding from pose to pose, worked out in the vertex shader so its outline, shadow and glows move with it. Off by default
 - Signals: thread-safe Connect/Disconnect, synchronous (Emit) and threaded (EmitAsync) dispatch
 - BackgroundWork: a worker thread whose results are handed back on the GUI thread
 - PlatformBridge (cross-platform system layer, Windows and Linux)
@@ -311,13 +312,11 @@ RetroFuturaGUI aims to break these barriers!
   <ul>
   <li>MIDI (needs a synthesizer such as TinySoundFont - and a SoundFont whose sample sources are clear for commercial use) and chiptune formats each need a new dependency</li>
   </ul>
-<li>Animated text ("boiling" letters, as in hand-made video captions): every glyph gets its own small rotation, scale and offset around its center, changing over time</li>
+<li>Glyph jitter (GlyphJitter, .bechaml/Plan.md 2.14), what's left</li>
   <ul>
-  <li>Worked out in the text's vertex shader from each glyph's index, a seed and the clock, so the mesh isn't rebuilt for every pose and the outline, emoji and shaped clusters move along with their glyphs</li>
-  <li>Snapping (the pose jumps and holds, from the time times the rate, rounded down) or transferring (eased from one pose to the next with the transitions' Easing)</li>
-  <li>Settings: largest rotation, scale and offset, poses per second, snap or transfer with its easing, a stagger so glyphs or words change one after another instead of all at once, per glyph or per word, the seed; set through WidgetText (GetText()) like the raster and fog, and switched off by default</li>
-  <li>Only how the glyphs are drawn changes: the caret, the selection and clicks keep the glyphs' resting places</li>
-  <li>The reference (a caption video, measured 2026-11-01): poses snap every 5 frames at 30 fps (6 per second) and hold still in between, all glyphs change on the same frame, about 5 degrees of rotation, a slight scale and a vertical nudge each; captions cut in and out without a transition</li>
+  <li>A stagger, so glyphs or words change one after another instead of all at once; jitter per word as well as per glyph; the seed as a setting</li>
+  <li>The texts outside WidgetText: tab titles, a ComboBox's items (ItemTextStyle) and the 3D graphs' labels</li>
+  <li>Borrowing a GlyphJitter from the Dictionary, once Roux generates Dictionary references</li>
   </ul>
 <li>A caption background following the text's lines: a rounded box per line, merged into one stepped shape with rounded outer corners and curved inner joins where lines of different lengths meet; it stays still while the letters move</li>
 <li>Naming that may confuse: across code, comments and docs</li>

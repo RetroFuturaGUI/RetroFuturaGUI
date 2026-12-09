@@ -5,9 +5,10 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 
 RetroFuturaGUI::Text::Text(Projection* projection)
-    : _projection(*projection)
+    : _projection(*projection), _jitterSeed(_nextJitterSeed++)
 {
     initMesh(&_mesh); //the outline's and the effects' meshes get theirs once they have glyphs to draw
     SetColors(std::span<const glm::vec4>(&_defaultColor, 1));
@@ -35,9 +36,13 @@ void RetroFuturaGUI::Text::initMesh(GlyphMesh* mesh)
         glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, stride, nullptr); // position
         glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, stride, (void*)(2 * sizeof(f32))); // uv
         glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, stride, (void*)(4 * sizeof(f32))); // the line's middle
+        glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, stride, (void*)(5 * sizeof(f32))); // the cluster's middle
+        glVertexAttribPointer(4, 1, GL_FLOAT, GL_FALSE, stride, (void*)(7 * sizeof(f32))); // the cluster's index
         glEnableVertexAttribArray(0);
         glEnableVertexAttribArray(1);
         glEnableVertexAttribArray(2);
+        glEnableVertexAttribArray(3);
+        glEnableVertexAttribArray(4);
     });
 }
 
@@ -59,6 +64,7 @@ void RetroFuturaGUI::Text::Draw()
     }
 
     advanceScroll();
+    advanceGlyphJitter();
     layOut();
 
     //A repeating scroll draws the text again a period further along its flow, for every repeat reaching into the box
@@ -300,6 +306,7 @@ void RetroFuturaGUI::Text::uploadPlacement(Shader& shader, const glm::mat4& tran
     shader.SetUniformInt("uMaskPerLine", MaskSpan::EachLine == _maskSpan ? 1 : 0);
     shader.SetUniformInt("uIsVertical", isVertical ? 1 : 0);
     shader.SetUniformFloat("uLineExtent", std::max(isVertical ? _lineHeight : _ascender + _descender, 1.0f));
+    uploadGlyphJitter(shader);
 }
 
 void RetroFuturaGUI::Text::drawMesh(Shader& shader, GlyphMesh* mesh)
@@ -735,6 +742,7 @@ void RetroFuturaGUI::Text::updateMesh()
         f32 along { lineLeft }; //how far along its line the pen is: rightward on a horizontal line, downward in a column
         std::vector<glm::vec2> clusterSpans(lineLength, glm::vec2(-1.0f)); //per character starting a cluster, the stretch its glyphs cover
         std::vector<bool> isClusterRightToLeft(lineLength, false);
+        const std::vector<glm::vec2> clusterMiddles { getClusterMiddles(line, scale) };
 
         for(const PlacedGlyph& placed : _shapedLines[line])
         {
@@ -754,45 +762,50 @@ void RetroFuturaGUI::Text::updateMesh()
             if(!glyph)
                 continue;
 
+            //Every layer of a cluster jitters alike. aAround the cluster's middle, by the poses its index in the text picks
+            const glm::vec4 glyphBox { getGlyphBox(*glyph, pen, scale) };
+            const glm::vec2 middle { lineLength > placed._Cluster ? clusterMiddles[placed._Cluster] : (glm::vec2(glyphBox) + glm::vec2(glyphBox.z, glyphBox.w)) * 0.5f };
+            const glm::vec3 cluster { middle, static_cast<f32>(range._Start + placed._Cluster) };
+
             //The shadow and the outline first, so the glyph's quad comes after them in the same order.
             const Glyph* shadow { _hasShadowMesh ? FontManager::FindPlacedGlyphShadow(placed, shadowBlur, 0.0f < _outlineWidth ? outlineWidth : 0.0f) : nullptr };
 
             if(shadow)
-                appendGlyphQuad(*shadow, pen, scale, getLineCenter(line), &_shadowMesh);
+                appendGlyphQuad(*shadow, pen, scale, getLineCenter(line), cluster, &_shadowMesh);
 
             const Glyph* fadingShadow { _shadowFade._IsShown ? FontManager::FindPlacedGlyphShadow(placed, fadingShadowBlur, glyphOutlineWidth) : nullptr };
 
             if(fadingShadow)
-                appendGlyphQuad(*fadingShadow, pen, scale, getLineCenter(line), &_shadowFade._Mesh);
+                appendGlyphQuad(*fadingShadow, pen, scale, getLineCenter(line), cluster, &_shadowFade._Mesh);
 
             //A glow is the glyph widened by half its width and blurred over all of it, so it is full at the glyph's edge and gone at the width.
             const Glyph* glow { _hasGlowMesh ? FontManager::FindPlacedGlyphShadow(placed, glowWidth, (0.0f < _outlineWidth ? outlineWidth : 0.0f) + glowWidth * 0.5f) : nullptr };
 
             if(glow)
-                appendGlyphQuad(*glow, pen, scale, getLineCenter(line), &_glowMesh);
+                appendGlyphQuad(*glow, pen, scale, getLineCenter(line), cluster, &_glowMesh);
 
             const Glyph* fadingGlow { _glowFade._IsShown ? FontManager::FindPlacedGlyphShadow(placed, fadingGlowWidth, glyphOutlineWidth + fadingGlowWidth * 0.5f) : nullptr };
 
             if(fadingGlow)
-                appendGlyphQuad(*fadingGlow, pen, scale, getLineCenter(line), &_glowFade._Mesh);
+                appendGlyphQuad(*fadingGlow, pen, scale, getLineCenter(line), cluster, &_glowFade._Mesh);
 
             const Glyph* outline { 0.0f < _outlineWidth ? FontManager::FindPlacedGlyphOutline(*_fontInfo, _fontKey, placed, outlineWidth) : nullptr };
 
             if(outline)
-                appendGlyphQuad(*outline, pen, scale, getLineCenter(line), &_outlineMesh);
+                appendGlyphQuad(*outline, pen, scale, getLineCenter(line), cluster, &_outlineMesh);
 
-            appendGlyphQuad(*glyph, pen, scale, getLineCenter(line), &_mesh);
+            appendGlyphQuad(*glyph, pen, scale, getLineCenter(line), cluster, &_mesh);
 
             //Over the glyph, the same size: it never leaves the glyph
             const Glyph* innerGlow { _hasInnerGlowMesh ? FontManager::FindPlacedGlyphInnerGlow(placed, innerGlowWidth, innerGlowOffset) : nullptr };
 
             if(innerGlow)
-                appendGlyphQuad(*innerGlow, pen, scale, getLineCenter(line), &_innerGlowMesh);
+                appendGlyphQuad(*innerGlow, pen, scale, getLineCenter(line), cluster, &_innerGlowMesh);
 
             const Glyph* fadingInnerGlow { _innerGlowFade._IsShown ? FontManager::FindPlacedGlyphInnerGlow(placed, fadingInnerGlowWidth, fadingInnerGlowOffset) : nullptr };
 
             if(fadingInnerGlow)
-                appendGlyphQuad(*fadingInnerGlow, pen, scale, getLineCenter(line), &_innerGlowFade._Mesh);
+                appendGlyphQuad(*fadingInnerGlow, pen, scale, getLineCenter(line), cluster, &_innerGlowFade._Mesh);
         }
 
         //A boundary sits where its character starts: the left edge of its cluster, the right edge right to left. The
@@ -950,14 +963,161 @@ RetroFuturaGUI::MaskSpan RetroFuturaGUI::Text::GetMaskSpan() const
     return _maskSpan;
 }
 
-void RetroFuturaGUI::Text::appendGlyphQuad(const Glyph& glyph, const glm::vec2& pen, const f32 scale, const f32 lineCenter, GlyphMesh* mesh) const
+glm::vec4 RetroFuturaGUI::Text::getGlyphBox(const Glyph& glyph, const glm::vec2& pen, const f32 scale)
 {
-    //The whole glyph: the shader cuts it at the parent's edges (uTextClip)
     const f32
         left { pen.x + glyph._Bearing[0] * scale },
-        bottom { pen.y - (glyph._Size[1] - glyph._Bearing[1]) * scale },
-        right { left + glyph._Size[0] * scale },
-        top { bottom + glyph._Size[1] * scale },
+        bottom { pen.y - (glyph._Size[1] - glyph._Bearing[1]) * scale };
+    return glm::vec4(left, bottom, left + glyph._Size[0] * scale, bottom + glyph._Size[1] * scale);
+}
+
+std::vector<glm::vec2> RetroFuturaGUI::Text::getClusterMiddles(const uSize line, const f32 scale) const
+{
+    const uSize lineLength { _lineRanges[line]._Length };
+    constexpr f32
+        highest { std::numeric_limits<f32>::max() },
+        lowest { std::numeric_limits<f32>::lowest() };
+    std::vector<glm::vec4> boxes(lineLength, glm::vec4(highest, highest, lowest, lowest)); //left, bottom, right, top
+    f32 along { getLineStart(line) };
+
+    //The pen walks the line as updateMesh's does
+    for(const PlacedGlyph& placed : _shapedLines[line])
+    {
+        const Glyph* glyph { FontManager::FindPlacedGlyph(*_fontInfo, _fontKey, placed) };
+        const glm::vec2 pen { getPlacedPen(line, along, placed, glyph, scale) };
+        along += getPlacedAdvance(placed, glyph, scale);
+
+        if(!glyph)
+            continue;
+
+        if(lineLength <= placed._Cluster)
+            continue;
+
+        const glm::vec4 box { getGlyphBox(*glyph, pen, scale) };
+
+        if(box.z <= box.x || box.w <= box.y)
+            continue; //no ink, a space
+
+        glm::vec4& clusterBox { boxes[placed._Cluster] };
+        clusterBox = glm::vec4(glm::min(glm::vec2(clusterBox), glm::vec2(box)), glm::max(glm::vec2(clusterBox.z, clusterBox.w), glm::vec2(box.z, box.w)));
+    }
+
+    std::vector<glm::vec2> middles(lineLength, glm::vec2(0.0f));
+
+    for(uSize character = 0; character < lineLength; ++character)
+    {
+        const glm::vec4& box { boxes[character] };
+
+        if(box.x <= box.z)
+            middles[character] = (glm::vec2(box) + glm::vec2(box.z, box.w)) * 0.5f;
+    }
+
+    return middles;
+}
+
+void RetroFuturaGUI::Text::SetGlyphJitter(const GlyphJitter& jitter)
+{
+    _glyphJitter = jitter;
+}
+
+const RetroFuturaGUI::GlyphJitter& RetroFuturaGUI::Text::GetGlyphJitter() const
+{
+    return _glyphJitter;
+}
+
+void RetroFuturaGUI::Text::advanceGlyphJitter()
+{
+    const std::chrono::steady_clock::time_point now { std::chrono::steady_clock::now() };
+
+    //At rest, a jitter set starts at once rather than an interval later
+    if(!isJittering(_jitterFrom) && !isJittering(_jitterTo))
+    {
+        if(!isJittering(_glyphJitter))
+            return;
+
+        _jitterFrom = _jitterTo;
+        _jitterTo = _glyphJitter;
+        _jitterFromPose = _jitterPose;
+        ++_jitterPose;
+        _jitterPoseStart = now;
+    }
+
+    //Timed by the pose shown, or while the glyphs go back to rest, by the pose they leave
+    const auto intervalOf = [this]() -> std::chrono::steady_clock::duration
+    {
+        const GlyphJitter& timing { isJittering(_jitterTo) ? _jitterTo : _jitterFrom };
+        return std::max<std::chrono::steady_clock::duration>(timing._Interval, std::chrono::milliseconds(1));
+    };
+
+    const std::chrono::steady_clock::duration
+        interval { intervalOf() },
+        elapsed { now - _jitterPoseStart };
+
+    //A text that wasn't drawn for a while goes on to the pose due now, on the beat, rather than through all it missed
+    if(interval <= elapsed)
+    {
+        const auto passedCount { elapsed / interval };
+        _jitterFrom = _jitterTo;
+        _jitterTo = _glyphJitter;
+        _jitterFromPose = _jitterPose;
+        _jitterPose += static_cast<u32>(passedCount);
+        _jitterPoseStart += passedCount * interval;
+    }
+
+    const GlyphJitter& glide { isJittering(_jitterTo) ? _jitterTo : _jitterFrom };
+    const f32 linear { std::clamp(std::chrono::duration<f32>(now - _jitterPoseStart).count() / std::chrono::duration<f32>(intervalOf()).count(), 0.0f, 1.0f) };
+    _jitterProgress = glide._IsSmooth ? Transitions::Ease(linear, glide._Easing) : 1.0f;
+}
+
+void RetroFuturaGUI::Text::uploadGlyphJitter(Shader& shader) const
+{
+    const bool isShown { isJittering(_jitterFrom) || isJittering(_jitterTo) };
+    shader.SetUniformInt("uGlyphJitter", isShown ? 1 : 0);
+
+    if(!isShown)
+        return;
+
+    shader.SetUniformVec4("uJitterFromRanges", getJitterRanges(_jitterFrom));
+    shader.SetUniformVec2("uJitterFromTurn", getJitterTurn(_jitterFrom));
+    shader.SetUniformVec4("uJitterToRanges", getJitterRanges(_jitterTo));
+    shader.SetUniformVec2("uJitterToTurn", getJitterTurn(_jitterTo));
+    shader.SetUniformInt("uJitterFromPose", static_cast<i32>(_jitterFromPose));
+    shader.SetUniformInt("uJitterToPose", static_cast<i32>(_jitterPose));
+    shader.SetUniformInt("uJitterSeed", static_cast<i32>(_jitterSeed));
+    shader.SetUniformFloat("uJitterProgress", _jitterProgress);
+}
+
+bool RetroFuturaGUI::Text::isJittering(const GlyphJitter& jitter)
+{
+    return JitterModes::None != jitter._Modes;
+}
+
+glm::vec4 RetroFuturaGUI::Text::getJitterRanges(const GlyphJitter& jitter)
+{
+    const glm::vec2
+        moveAxes { HasAxis(jitter._AxisMovement, Axis::X) ? 1.0f : 0.0f, HasAxis(jitter._AxisMovement, Axis::Y) ? 1.0f : 0.0f },
+        scaleAxes { HasAxis(jitter._AxisScale, Axis::X) ? 1.0f : 0.0f, HasAxis(jitter._AxisScale, Axis::Y) ? 1.0f : 0.0f };
+    const f32
+        moveRange { HasJitterMode(jitter._Modes, JitterModes::Move) ? std::max(jitter._MoveRange, 0.0f) : 0.0f },
+        scaleRange { HasJitterMode(jitter._Modes, JitterModes::Scale) ? std::clamp(jitter._ScaleRange, 0.0f, _maxJitterScaleRange) : 0.0f };
+    return glm::vec4(moveAxes * moveRange, scaleAxes * scaleRange);
+}
+
+glm::vec2 RetroFuturaGUI::Text::getJitterTurn(const GlyphJitter& jitter)
+{
+    const f32 rotateRange { HasJitterMode(jitter._Modes, JitterModes::Rotate) ? glm::radians(std::max(jitter._RotateRange, 0.0f)) : 0.0f };
+    return glm::vec2(rotateRange, jitter._ScaleXYIndividually ? 1.0f : 0.0f);
+}
+
+void RetroFuturaGUI::Text::appendGlyphQuad(const Glyph& glyph, const glm::vec2& pen, const f32 scale, const f32 lineCenter, const glm::vec3& cluster, GlyphMesh* mesh) const
+{
+    //The whole glyph: the shader cuts it at the parent's edges (uTextClip)
+    const glm::vec4 box { getGlyphBox(glyph, pen, scale) };
+    const f32
+        left { box.x },
+        bottom { box.y },
+        right { box.z },
+        top { box.w },
         uMin { glyph._UV[0] },
         uMax { glyph._UV[2] },
         vMin { glyph._UV[1] },
@@ -970,15 +1130,15 @@ void RetroFuturaGUI::Text::appendGlyphQuad(const Glyph& glyph, const glm::vec2& 
     if(mesh->_Draws.empty() || mesh->_Draws.back()._TextureID != glyph._TextureID)
         mesh->_Draws.push_back(GlyphDraw { ._TextureID = glyph._TextureID, ._VertexStart = static_cast<i32>(mesh->_Vertices.size() / GlyphMesh::_FloatsPerVertex), ._VertexCount = 0, ._IsColor = glyph._IsColor });
 
-    //Two triangles, each corner's position, glyph page coordinates and its line's middle
+    //Two triangles, each corner's position, glyph page coordinates, its line's middle and its cluster
     const std::array<std::array<f32, GlyphMesh::_FloatsPerVertex>, 6> corners
     {{
-        { left, bottom, uMin, vMax, lineCenter },
-        { left, top, uMin, vMin, lineCenter },
-        { right, top, uMax, vMin, lineCenter },
-        { left, bottom, uMin, vMax, lineCenter },
-        { right, top, uMax, vMin, lineCenter },
-        { right, bottom, uMax, vMax, lineCenter }
+        { left, bottom, uMin, vMax, lineCenter, cluster.x, cluster.y, cluster.z },
+        { left, top, uMin, vMin, lineCenter, cluster.x, cluster.y, cluster.z },
+        { right, top, uMax, vMin, lineCenter, cluster.x, cluster.y, cluster.z },
+        { left, bottom, uMin, vMax, lineCenter, cluster.x, cluster.y, cluster.z },
+        { right, top, uMax, vMin, lineCenter, cluster.x, cluster.y, cluster.z },
+        { right, bottom, uMax, vMax, lineCenter, cluster.x, cluster.y, cluster.z }
     }};
 
     for(const std::array<f32, GlyphMesh::_FloatsPerVertex>& corner : corners)

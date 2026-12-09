@@ -1,10 +1,13 @@
 #version 330 core
 // Text's glyph quads, laid out in the text's own space with the first baseline at y = 0, moved and turned into place
 #include "Modules/Clip.glsl"
+#include "Modules/GlyphJitter.glsl"
 
-layout (location = 0) in vec2 Position;
+layout (location = 0) in vec2 aLaidOutPosition;
 layout (location = 1) in vec2 aTexCoord;
 layout (location = 2) in float aLineCenter; // the middle of the glyph's line across it: y for a line, x for a column
+layout (location = 3) in vec2 aClusterMiddle; // the middle of the glyph's cluster, which the jitter scales and turns it around
+layout (location = 4) in float aClusterIndex; // the cluster's index in the text, which picks its jitter poses
 
 uniform mat4 uProjection;
 uniform mat4 uFrame = mat4(1.0); // tilts the untilted layout into place: the FrameScopes around the draw.
@@ -27,6 +30,7 @@ out vec4 vTextClipEdges; // how far inside the parent's left, bottom, right and 
 
 void main()
 {
+    vec2 Position = jitterGlyph(aLaidOutPosition, aClusterMiddle, aClusterIndex); // where the glyph shows, so the clip, fill and mask follow it
     vec4 placedPosition = uFrame * uPosition * uRotation * uScaling * vec4(Position, 0.0, 1.0);
     gl_Position = uProjection * placedPosition;
     clipToScopes(placedPosition);

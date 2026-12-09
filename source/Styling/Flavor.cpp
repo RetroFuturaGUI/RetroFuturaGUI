@@ -154,6 +154,9 @@ void RetroFuturaGUI::FlavorPart::Reset(const StyleSetting setting)
         case StyleSetting::LetterSpacing:
             _letterSpacing.reset();
         break;
+        case StyleSetting::GlyphJitter:
+            _glyphJitters.fill(std::nullopt);
+        break;
     }
 
     StylingManager::markChanged();
@@ -608,6 +611,17 @@ void RetroFuturaGUI::FlavorPart::SetPadding(const f32 value)
 const std::optional<f32>& RetroFuturaGUI::FlavorPart::GetPadding() const
 {
     return _padding;
+}
+
+void RetroFuturaGUI::FlavorPart::SetGlyphJitter(const GlyphJitter& value, const ColorState state)
+{
+    _glyphJitters[static_cast<uSize>(state)] = value;
+    StylingManager::markChanged();
+}
+
+const std::optional<RetroFuturaGUI::GlyphJitter>& RetroFuturaGUI::FlavorPart::GetGlyphJitter(const ColorState state) const
+{
+    return _glyphJitters[static_cast<uSize>(state)];
 }
 
 void RetroFuturaGUI::FlavorPart::SetLetterSpacing(const f32 value)
