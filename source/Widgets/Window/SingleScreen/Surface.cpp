@@ -6,6 +6,7 @@
 // and shader survives, and the frames just skip drawing until the window is back
 #include "Surface.hpp"
 #include "AndroidApp.hpp"
+#include "Controllers.hpp"
 #include "GlApi.hpp"
 #include "Input.hpp"
 #include "Monitors.hpp"
@@ -229,6 +230,10 @@ int32_t RetroFuturaGUI::AndroidApp::HandleInput(android_app* app, AInputEvent* e
 
     if(!event)
         return 0;
+
+    //A controller's buttons and sticks, which would otherwise read as keys and touches
+    if(PlatformBridge::Controllers::PushEvent(event))
+        return 1;
 
     if(AINPUT_EVENT_TYPE_KEY == AInputEvent_getType(event))
     {

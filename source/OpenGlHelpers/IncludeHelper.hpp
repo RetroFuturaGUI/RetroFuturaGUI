@@ -42,6 +42,7 @@ namespace RetroFuturaGUI
     class GraphHolder;
     class Line3dGraph;
     class Surface3dGraph;
+    class StringList;
 
     RFG_EXPORT enum class FillType: u32
     {
@@ -106,6 +107,7 @@ namespace RetroFuturaGUI
         GraphHolder,
         Line3dGraph,
         Surface3dGraph,
+        StringList,
         Unknown = -1
     };   
 

@@ -16,6 +16,10 @@
         <Text Colors=#FFFFFF/>
     </Label>
 
+    <StringList>
+        <ItemText FontFamily="Arial" Colors:Enabled=#FFFFFF Colors:Disabled=#808080/>
+    </StringList>
+
     <Button>
         <Background Colors:Enabled=#333333 Colors:Hover=#4D4D4D Colors:Clicked=#666666 Colors:Disabled=#1A1A1A FillType="Solid"
                     CornerRadii={ 10.0, 10.0, 10.0, 10.0 }/>
