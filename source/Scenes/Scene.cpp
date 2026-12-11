@@ -41,6 +41,7 @@ void RetroFuturaGUI::Scene::Update()
     const SceneLoader::AssetScope assets { *this };
     _onUpdate.Emit();
     _onUpdateAsync.EmitAsync();
+    updateFishtankVR();
 
     _rootContainer->Update();
 }
@@ -401,6 +402,30 @@ RetroFuturaGUI::Background& RetroFuturaGUI::Scene::GetBackground()
     }
 
     return *_background;
+}
+
+RetroFuturaGUI::FishtankVR& RetroFuturaGUI::Scene::GetFishtankVR()
+{
+    if(!_fishtankVR)
+        _fishtankVR.emplace(FishtankVR(*this, _parentWindow));
+
+    return *_fishtankVR;
+}
+
+const RetroFuturaGUI::Screen* RetroFuturaGUI::Scene::GetScreen() const
+{
+    if(!_parentWindow)
+        return nullptr;
+
+    return _parentWindow->GetScreen();
+}
+
+void RetroFuturaGUI::Scene::updateFishtankVR()
+{
+    if(!_fishtankVR)
+        return;
+
+    _fishtankVR->update();
 }
 
 RetroFuturaGUI::Projection* RetroFuturaGUI::Scene::getParentProjection() const

@@ -29,12 +29,51 @@ void RetroFuturaGUI::Window::SaveLayout()
         return; //switched off
 
     const std::u8string path(_layoutFile.begin(), _layoutFile.end()); //the name is UTF-8
+    const std::string otherSections { readOtherSections(std::filesystem::path(path)) };
     std::ofstream file { std::filesystem::path(path), std::ios::binary | std::ios::trunc };
 
     if(!file)
         return;
 
-    file << writeLayout();
+    file << writeLayout() << otherSections;
+}
+
+std::string RetroFuturaGUI::Window::readOtherSections(const std::filesystem::path& path)
+{
+    std::ifstream file { path, std::ios::binary };
+
+    if(!file)
+        return {};
+
+    std::string
+        line,
+        sections;
+    bool isKept { false };
+
+    while(std::getline(file, line))
+    {
+        if(!line.empty() && '\r' == line.back())
+            line.pop_back();
+
+        if(line.empty())
+            continue;
+
+        if('[' == line.front())
+        {
+            isKept = !line.starts_with("[Window][") && !line.starts_with("[WindowTab][");
+
+            if(isKept)
+                sections += '\n'; //a blank line before each section, as the layout's have
+        }
+
+        if(!isKept)
+            continue;
+
+        sections += line;
+        sections += '\n';
+    }
+
+    return sections;
 }
 
 void RetroFuturaGUI::Window::loadLayoutOnce()
@@ -59,7 +98,7 @@ void RetroFuturaGUI::Window::loadLayoutOnce()
 
     std::stringstream text;
     text << file.rdbuf();
-    PlatformBridge::Monitors::Refresh(); //monitors may have come or gone since the program started
+    ScreenManager::Refresh(); //monitors may have come or gone since the program started
     applyLayout(text.str());
 }
 
@@ -181,7 +220,9 @@ void RetroFuturaGUI::Window::applyLayout(const std::string& text)
     //Sections start with [Window][name] or [WindowTab][path]; lines starting with ; are comments
     std::istringstream lines { text };
     std::string line;
-    bool isInWindowTab { false };
+    bool
+        isInWindowTab { false },
+        isInOtherSection { false };
 
     while(std::getline(lines, line))
     {
@@ -211,6 +252,7 @@ void RetroFuturaGUI::Window::applyLayout(const std::string& text)
                 ._IsMaximized = false
             });
             isInWindowTab = false;
+            isInOtherSection = false;
             continue;
         }
 
@@ -223,8 +265,19 @@ void RetroFuturaGUI::Window::applyLayout(const std::string& text)
                 ._Windows = {}
             });
             isInWindowTab = true;
+            isInOtherSection = false;
             continue;
         }
+
+        //Another section, such as Fishtank VR's desk, isn't the layout's
+        if('[' == line.front())
+        {
+            isInOtherSection = true;
+            continue;
+        }
+
+        if(isInOtherSection)
+            continue;
 
         const uSize equals { line.find('=') };
 

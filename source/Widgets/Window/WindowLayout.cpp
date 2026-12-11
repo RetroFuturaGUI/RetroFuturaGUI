@@ -140,7 +140,7 @@ void RetroFuturaGUI::Window::SetPerspective(const f32 viewingDistance)
     if(!_projection)
         return;
 
-    _projection->SetPerspective(viewingDistance, std::nullopt);
+    _projection->SetPerspective(viewingDistance, std::nullopt, std::nullopt);
     UpdateLayout();
 }
 

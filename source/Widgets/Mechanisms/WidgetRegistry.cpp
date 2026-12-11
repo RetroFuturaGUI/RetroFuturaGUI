@@ -36,6 +36,23 @@ RetroFuturaGUI::IWidget* RetroFuturaGUI::WidgetRegistry::Find(const u32 pathHash
     return found->second.front();
 }
 
+RetroFuturaGUI::IWidget* RetroFuturaGUI::WidgetRegistry::FindBelow(const IHierarchyNode& ancestor, std::string_view name)
+{
+    for(IWidget* widget : _widgets)
+    {
+        if(widget->GetName() != name)
+            continue;
+
+        for(const IHierarchyNode* node = widget->GetParent(); node; node = node->GetParent())
+        {
+            if(&ancestor == node)
+                return widget;
+        }
+    }
+
+    return nullptr;
+}
+
 uSize RetroFuturaGUI::WidgetRegistry::GetWidgetCount()
 {
     return _widgets.size();

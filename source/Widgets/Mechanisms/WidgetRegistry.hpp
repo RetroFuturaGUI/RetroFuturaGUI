@@ -8,6 +8,7 @@
 namespace RetroFuturaGUI
 {
     class IWidget;
+    class IHierarchyNode;
 
     /// @brief Every widget that exists, found by its path ("MainWindow/MainScene/RootContainer/OkButton") or by the hash of
     ///        it (IWidget::GetPathHash, Fnv1aHash of the path). Widgets add themselves when they are created and leave when
@@ -35,6 +36,15 @@ namespace RetroFuturaGUI
         template<std::derived_from<IWidget> T> static T* Find(const u32 pathHash)
         {
             return dynamic_cast<T*>(Find(pathHash));
+        }
+
+        /// @brief Returns the first widget with the name somewhere below the node, such as a scene, at any depth, or nullptr when there is none
+        static IWidget* FindBelow(const IHierarchyNode& ancestor, std::string_view name);
+
+        /// @brief Returns the first widget with the name somewhere below the node that is a T, or nullptr when there is none
+        template<std::derived_from<IWidget> T> static T* FindBelow(const IHierarchyNode& ancestor, std::string_view name)
+        {
+            return dynamic_cast<T*>(FindBelow(ancestor, name));
         }
 
         /// @brief Returns how many widgets exist.

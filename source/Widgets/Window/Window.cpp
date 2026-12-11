@@ -157,6 +157,8 @@ void RetroFuturaGUI::Window::Interact()
     interactContent();
     setCursorIcon(); //after the content, whose widgets ask for their icons while they interact
     interactPopups();
+    followScreen();
+    interactCompanions();
 }
 
 void RetroFuturaGUI::Window::Update()
@@ -196,6 +198,7 @@ void RetroFuturaGUI::Window::Update()
     }
 
     updatePopups();
+    updateCompanions();
 }
 
 void RetroFuturaGUI::Window::Draw()
@@ -247,6 +250,7 @@ void RetroFuturaGUI::Window::Draw()
     updateDockSnap();
     fadeDockPreview();
     drawPopups();
+    drawCompanions();
 }
 
 void RetroFuturaGUI::Window::SetWindowSize(i32 width, i32 height)
@@ -425,7 +429,8 @@ RetroFuturaGUI::Window* RetroFuturaGUI::Window::FromSurface(Surface* surface)
 void RetroFuturaGUI::Window::createWindow()
 {
     //A docking preview shows only once it is placed, stays above the windows it previews and never takes the focus. A popup
-    //shows once it is centered and has drawn, and takes the focus then.
+    //shows once it is centered and has drawn, and takes the focus then. A companion shows once placed and drawn, and leaves
+    //the focus where it is.
     //Shares GL objects with the first window, so the shaders compiled once below and the fonts and images loaded there work in this one too.
     //VAOs are never shared, so a widget still has to be built, drawn and destroyed with its own window's context current.
     _shownTitle = _windowTitle;
@@ -436,7 +441,7 @@ void RetroFuturaGUI::Window::createWindow()
         ._Title = _windowTitle,
         ._IsVisible = WindowRole::Normal == _role,
         ._IsFloating = WindowRole::DockPreview == _role,
-        ._TakesFocusOnShow = WindowRole::DockPreview != _role
+        ._TakesFocusOnShow = WindowRole::Normal == _role || WindowRole::Popup == _role
     }, _shareWindow);
 
     if(!_window)

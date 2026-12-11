@@ -14,7 +14,9 @@
 #include "Signal.hpp"
 #include "CursorIcon.hpp"
 #include "Surface.hpp"
+#include "ScreenManager.hpp"
 #include <algorithm>
+#include <filesystem>
 #include <list>
 #include <memory>
 #include <optional>
@@ -347,6 +349,19 @@ namespace RetroFuturaGUI
         /// @brief Returns whether this window is docked into a WindowTab.
         bool IsInTab() const;
 
+    //Screens
+        /// @brief Returns the screen holding the window's middle, or nullptr when it lies on none
+        const Screen* GetScreen() const;
+
+        /// @brief Returns the window's rectangle on its screen, in that screen's pixels from its top-left corner
+        ScreenRectangle GetScreenRectangle() const;
+
+        /// @brief Connects a slot called when the window moved to another screen, or its screen turned or changed resolution
+        /// @param async If true, the slot is invoked asynchronously
+        void Connect_OnScreenChange(const typename Signal<>::Slot& slot, const bool async);
+
+        void Disconnect_OnScreenChange(const typename Signal<>::Slot& slot);
+
     //Layout file
         /// @brief Sets the file the windows' layout is kept in
         static void SetLayoutFile(std::string_view path);
@@ -363,7 +378,8 @@ namespace RetroFuturaGUI
         {
             Normal,
             DockPreview, //a bare translucent window that stays out of input, and only shows while a dragged window is near an edge it can dock to
-            Popup //an IPopup's window
+            Popup, //an IPopup's window
+            Companion //fills another screen for the window it goes with, such as Fishtank VR's room there
         };
 
         enum class ResizeEdge : u32
@@ -797,6 +813,24 @@ namespace RetroFuturaGUI
         /// @brief Whether the WindowTab still lives in one of the windows, so a pointer kept from an earlier frame is safe to use.
         static bool isRegisteredWindowTab(const WindowTab* tab);
 
+    //Screens
+        /// @brief Fires OnScreenChange when the window moved to another screen, or its screen turned or changed resolution.
+        ///        Not for the screen it is first seen on. Called from Interact
+        void followScreen();
+
+        /// @brief Has the companion window interact, update and draw along with this one, after its popups
+        void addCompanion(Window& companion);
+
+        /// @brief Stops driving the companion window, before it is destroyed
+        void removeCompanion(Window& companion);
+
+        void interactCompanions();
+        void updateCompanions();
+        void drawCompanions();
+
+        /// @brief Whether the window still exists, so its companions' owner can leave it safely during shutdown
+        static bool isLiveWindow(const Window* window);
+
     //Layout file
         /// @brief Reads the layout file and applies it once, or creates the file if it doesn't exist yet
         static void loadLayoutOnce();
@@ -806,6 +840,10 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the layout file's text for the windows as they are now.
         static std::string writeLayout();
+
+        /// @brief Returns the sections of the layout file that aren't the windows', such as Fishtank VR's desk, which the user
+        ///        may have written by hand, so writing the layout keeps them. Empty while there is no file
+        static std::string readOtherSections(const std::filesystem::path& path);
 
         /// @brief Marks the layout changed, so it is written at the start of the next frame.
         static void markLayoutChanged();
@@ -954,6 +992,16 @@ namespace RetroFuturaGUI
             _followsCursor { false }, //whether window should move when pulled out off a tab
             _isTurnedInTab { false }; //whether its WindowTab is turned, so it is drawn through _turnedContentFrame
 
+    //Screens
+        std::string _screenName {}; //the screen it was last seen on.
+        glm::ivec2 _screenResolution { 0 };
+        ScreenOrientation _screenOrientation { ScreenOrientation::Landscape };
+        bool _isScreenSeen { false };
+        Signal<>
+            _onScreenChange,
+            _onScreenChangeAsync;
+        std::vector<Window*> _companions {}; //driven by this window, owned by whoever asked for them
+
     //Layout file
         static inline std::string _layoutFile { "RetroFuturaGUI.ini" };
         static constexpr i32
@@ -974,6 +1022,7 @@ namespace RetroFuturaGUI
         friend class WindowTab; //registers itself, docks windows into itself and draws the selected one
         friend class IWidget; //reads the cursor through the host while its window is turned in a tab
         friend class Scene; //tells the window when its title changes
+        friend class FishtankScreen; //creates a companion window through the private constructor and has this one drive it
 
         /// @brief Works out the title shown again, and when it changed, hands it to the native title bar and every scene.
         /// @return Whether it changed.

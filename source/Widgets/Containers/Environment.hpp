@@ -147,6 +147,16 @@ namespace RetroFuturaGUI
         ///        set, 0 while the Environment is flat (SetOrthographic) or follows its window's projection
         f32 GetPerspective() const;
 
+        /// @brief Moves the eye away from where SetPerspective puts it, in pixels: x right, y up, z toward the viewer. The room is
+        ///        then seen through the Environment's rectangle as through a window from there, so what lies further back moves
+        ///        further. The room's far end moves along, so coming closer doesn't cut it off. Fishtank VR sets it from where
+        ///        the viewer's head is. Only shows while the Environment has a perspective of its own
+        /// @bechaml internal
+        void SetEyeOffset(const glm::vec3& offset);
+
+        /// @brief Returns how far the eye is moved away from where SetPerspective puts it (in pixels)
+        const glm::vec3& GetEyeOffset() const;
+
         /// @brief Shows the Environment flat, whatever its window shows: what lies further back keeps its size, and parallel edges
         ///        stay parallel. As with SetPerspective, the Environment clears the depth buffer before and after its widgets
         void SetOrthographic();
@@ -220,8 +230,15 @@ namespace RetroFuturaGUI
         ///        window's resolution. Flat, or in perspective vanishing at its center
         void followProjection();
 
+        /// @brief Puts the eye of the Environment's own perspective in front of its center, moved by the eye offset
+        void applyPerspective();
+
+        static constexpr f32 _farDistanceFactor { 10.0f }; //how far the room reaches past the eye, in viewing distances
+
         Projection _viewProjection; //declared before the widgets which point at it (so it outlives them)
         bool _hasOwnProjection { false }; //a perspective or a flat projection of its own, whatever its window shows
+        f32 _viewingDistance { 1000.0f }; //pixels from the eye at rest to the Environment's center.
+        glm::vec3 _eyeOffset { 0.0f }; //pixels from the eye at rest.
         std::vector<EnvironmentEntry> _entries {};
         std::vector<std::unique_ptr<IWidget>> _removedWidgets {}; //destroyed at the start of the next Interact
         std::vector<EnvironmentView*> _views {}; //showing this Environment, each adding and removing itself

@@ -136,6 +136,46 @@ Note that an overlay scene does **not** block clicks reaching the scene beneath 
 hit-test themselves, so there is no topmost-wins arbitration. For a modal, disable the lower
 scene's widgets, passing `emitSignal = false` so the sweep does not fire every connected slot.
 
+## The screen it shows on
+
+A scene asks through its window which screen it is on: the one holding the window's middle.
+`ScreenManager` lists every connected screen, with its place on the desktop, its resolution,
+how it is turned and its size in mm as the monitor reports it (0 when it doesn't).
+
+```cpp
+const RetroFuturaGUI::Screen* screen { scene->GetScreen() };   //nullptr when the window lies on none
+
+if(!screen)
+    return;
+
+const glm::vec2 sizeInMm { screen->GetPhysicalSize() };
+const RetroFuturaGUI::ScreenRectangle onScreen { window->GetScreenRectangle() };   //the window, in that screen's pixels
+
+window->Connect_OnScreenChange([]() { /* moved to another screen, or it turned or changed resolution */ }, false);
+```
+
+The screens are read the first time they are asked for and again by `ScreenManager::Refresh()`,
+which the window layout file calls when it is first read. Nothing calls it on a display change
+yet.
+
+## Fishtank VR
+
+A scene with `<FishtankVR>` in its markup shows one of its Environments as seen from where the
+viewer's eyes are, on its window's screen and on the other screens the desk sets up (see
+[Fishtank.md](Fishtank.md)). Built by hand, the scene's part is made when first asked for:
+
+```cpp
+RetroFuturaGUI::FishtankVR& fishtankVR { scene->GetFishtankVR() };
+fishtankVR.SetWorld("Backdrop");   //an Environment of this scene, by name, with a perspective of its own
+fishtankVR.SetEyeLimit(3.0f);
+
+const std::optional<glm::vec3>& eye { fishtankVR.GetEye() };   //mm from the main screen's middle; nothing without one
+const f32 turn { fishtankVR.GetHeadTurn() };                    //degrees the head is turned left
+```
+
+It moves the eye right after the scene's `OnUpdate`, on top of the perspective the scene sets,
+so a scene that sets its own perspective every frame keeps doing so.
+
 ## Active vs enabled
 
 Two different axes, deliberately:

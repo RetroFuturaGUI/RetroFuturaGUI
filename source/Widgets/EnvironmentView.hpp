@@ -14,7 +14,8 @@ namespace RetroFuturaGUI
     enum class CameraMode : u32
     {
         Perspective,
-        Orthographic
+        Orthographic,
+        OffAxis //through a screen standing in the world (SetScreen), seen from an eye anywhere in front of it (SetEye)
     };
 
     /// @brief Shows an Environment, usually one in another window, through a camera of its own: one world, owned once by its
@@ -60,6 +61,15 @@ namespace RetroFuturaGUI
         /// @brief Returns how many world units the orthographic view shows from its bottom to its top. Kept while the view is in perspective
         f32 GetOrthographicHeight() const;
 
+        /// @brief Shows the world as through a window standing in it at these corners, in the world's own units: whatever lies
+        ///        behind it shows where the line from the eye (SetEye) through the window meets it, as on a screen standing there
+        ///        on the desk. The view's picture fills that window, so the view's shape should be the screen's. It faces the side
+        ///        from which lowerLeft, lowerRight and upperLeft run counterclockwise; from behind, the view shows nothing
+        void SetScreen(const glm::vec3& lowerLeft, const glm::vec3& lowerRight, const glm::vec3& upperLeft);
+
+        /// @brief Moves the eye, in the world's own units, keeping where the camera looks. A window set by SetScreen is seen from it
+        void SetEye(const glm::vec3& eye);
+
         CameraMode GetCameraMode() const;
 
         /// @brief Whether a view is drawing its world right now
@@ -96,6 +106,10 @@ namespace RetroFuturaGUI
         ///        anywhere counts, for a press held since it began on it.
         std::optional<glm::vec2> getPointerOnView(const bool anywhere, glm::vec2& outWindowPoint) const;
 
+        /// @brief Whether the camera sees the world. Always, unless it looks through a window (SetScreen) from behind it, where a
+        ///        screen standing there shows nothing
+        bool isWorldSeen() const;
+
         /// @brief Draws the world into the picture, sized to the view in pixels.
         void renderWorld(Environment& world, const glm::i32vec2& pixelSize);
 
@@ -109,8 +123,12 @@ namespace RetroFuturaGUI
         /// @brief Gives the picture and its depth buffer that size, the first time or when the view's size changed.
         void sizePicture(const glm::i32vec2& pixelSize);
 
-        /// @brief The camera's projection times its view, for a view aspect times as wide as high, reaching past a world worldRadius units around.
-        glm::mat4 getCamera(const f32 aspect, const f32 worldRadius) const;
+        /// @brief The camera's projection times its view, for a view aspect times as wide as high, reaching past the world around it.
+        glm::mat4 getCamera(const f32 aspect, const Environment& world) const;
+
+        /// @brief The off-axis camera, through the window SetScreen set, reaching as far as the world's own perspective does, if it
+        ///        has one, else past a world worldRadius units around
+        glm::mat4 getOffAxisCamera(const Environment& world, const f32 worldRadius) const;
 
         /// @brief The pointer a view passes on to its world's widgets now, or nothing.
         static const std::optional<ViewPointer>& getViewPointer();
@@ -132,11 +150,15 @@ namespace RetroFuturaGUI
         glm::vec3
             _eye { 0.0f, 0.0f, 10.0f },
             _target { 0.0f },
-            _up { 0.0f, 1.0f, 0.0f };
+            _up { 0.0f, 1.0f, 0.0f },
+            _screenLowerLeft { -1.0f, -1.0f, 0.0f }, //the window an off-axis camera sees through, in the world's units
+            _screenLowerRight { 1.0f, -1.0f, 0.0f },
+            _screenUpperLeft { -1.0f, 1.0f, 0.0f };
         f32
             _fieldOfView { 60.0f },
             _orthographicHeight { 10.0f };
         CameraMode _cameraMode { CameraMode::Perspective };
+        static constexpr f32 _farDistanceFactor { 10.0f }; //how far an Environment's own perspective reaches, in its viewing distances
         static inline bool _isDrawingWorld { false };
         static inline std::optional<ViewPointer> _viewPointer {};
     };

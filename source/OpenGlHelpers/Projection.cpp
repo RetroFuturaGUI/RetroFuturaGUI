@@ -31,11 +31,12 @@ const glm::vec2& Projection::GetResolution() const
     return _resolution;
 }
 
-void Projection::SetPerspective(const f32 viewingDistance, const std::optional<glm::vec2>& vanishingPoint)
+void Projection::SetPerspective(const f32 viewingDistance, const std::optional<glm::vec2>& vanishingPoint, const std::optional<f32>& farDistance)
 {
     _mode = ProjectionMode::Perspective;
     _viewingDistance = std::max(viewingDistance, 1.0f);
     _vanishingPoint = vanishingPoint;
+    _farDistance = farDistance;
     _depth = _perspectiveDepth;
     setProjectionMatrix();
 }
@@ -106,7 +107,7 @@ void Projection::setProjectionMatrix()
     const glm::vec2 vanishingPoint { _vanishingPoint.value_or(_resolution * 0.5f) };
     const f32
         nearDistance { _viewingDistance * 0.25f },
-        farDistance { _viewingDistance * 10.0f },
+        farDistance { std::max(_farDistance.value_or(_viewingDistance * 10.0f), nearDistance * 2.0f) },
         toNearPlane { nearDistance / _viewingDistance };
 
     _projectionMatrix = glm::frustum(

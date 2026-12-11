@@ -35,7 +35,8 @@ namespace RetroFuturaGUI
 
         /// @brief Shows depth in perspective. The eye sits viewingDistance pixels in front of the screen plane looking at the
         ///        vanishing point (bottom-up window pixels), or at the middle of the resolution following it, when none is given
-        void SetPerspective(const f32 viewingDistance, const std::optional<glm::vec2>& vanishingPoint);
+        /// @param farDistance How far from the eye the view reaches (in pixels). Ten times the viewing distance when none is given
+        void SetPerspective(const f32 viewingDistance, const std::optional<glm::vec2>& vanishingPoint, const std::optional<f32>& farDistance);
 
         /// @brief Shows depth flat again (default)
         void SetOrthographic();
@@ -67,6 +68,7 @@ namespace RetroFuturaGUI
         ProjectionMode _mode { ProjectionMode::Orthographic };
         f32 _viewingDistance { 1000.0f };
         std::optional<glm::vec2> _vanishingPoint {}; //the middle of the resolution
+        std::optional<f32> _farDistance {}; //ten times the viewing distance.
         std::optional<glm::mat4> _viewOverride {}; //an EnvironmentView's camera, while it draws a world through this projection
         void setProjectionMatrix();
 

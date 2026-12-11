@@ -25,6 +25,12 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation/Transition.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation/Motion.cpp"
 
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/DeskLayout.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/DeskPlacement.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/FishtankScreen.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/FishtankVR.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/HeadTracker.cpp"
+
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FontManager.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FreeTypeGlyphSource.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/ColorGlyphPainter.cpp"
@@ -199,6 +205,8 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowInput.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowLayout.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowLayoutFile.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowScreens.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/ScreenManager.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowPopups.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowTabs.cpp"
 
@@ -300,6 +308,7 @@ target_include_directories("RetroFuturaGUI" PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/source"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Borders"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc"

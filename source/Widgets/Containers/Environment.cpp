@@ -138,7 +138,8 @@ bool RetroFuturaGUI::Environment::IsClippingEnabled() const
 void RetroFuturaGUI::Environment::SetPerspective(const f32 viewingDistance)
 {
     _hasOwnProjection = true;
-    _viewProjection.SetPerspective(viewingDistance, glm::vec2(_position));
+    _viewingDistance = std::max(viewingDistance, 1.0f);
+    applyPerspective();
 }
 
 f32 RetroFuturaGUI::Environment::GetPerspective() const
@@ -146,7 +147,29 @@ f32 RetroFuturaGUI::Environment::GetPerspective() const
     if(!_hasOwnProjection || ProjectionMode::Perspective != _viewProjection.GetMode())
         return 0.0f;
 
-    return _viewProjection.GetViewingDistance();
+    return _viewingDistance;
+}
+
+void RetroFuturaGUI::Environment::SetEyeOffset(const glm::vec3& offset)
+{
+    _eyeOffset = offset;
+
+    if(!_hasOwnProjection || ProjectionMode::Perspective != _viewProjection.GetMode())
+        return;
+
+    applyPerspective();
+}
+
+const glm::vec3& RetroFuturaGUI::Environment::GetEyeOffset() const
+{
+    return _eyeOffset;
+}
+
+void RetroFuturaGUI::Environment::applyPerspective()
+{
+    //The far end stays where it lies at rest, so an eye coming closer still sees all of the room
+    const f32 viewingDistance { std::max(_viewingDistance + _eyeOffset.z, 1.0f) };
+    _viewProjection.SetPerspective(viewingDistance, glm::vec2(_position) + glm::vec2(_eyeOffset), _viewingDistance * _farDistanceFactor + _eyeOffset.z);
 }
 
 void RetroFuturaGUI::Environment::SetOrthographic()
@@ -452,7 +475,7 @@ void RetroFuturaGUI::Environment::followProjection()
     if(ProjectionMode::Perspective != _viewProjection.GetMode())
         return;
 
-    _viewProjection.SetPerspective(_viewProjection.GetViewingDistance(), glm::vec2(_position)); //vanishing at its center, wherever it moved.
+    applyPerspective(); //vanishing at its center wherever it moved
 }
 
 void RetroFuturaGUI::Environment::drawDebugBox()
