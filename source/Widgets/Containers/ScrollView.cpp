@@ -140,6 +140,17 @@ RetroFuturaGUI::ScrollView::ScrollAxis RetroFuturaGUI::ScrollView::GetAlignmentD
     return _alignmentDirection;
 }
 
+void RetroFuturaGUI::ScrollView::SetCellPadding(const f32 padding)
+{
+    _cellPadding = padding;
+    layoutCells();
+}
+
+f32 RetroFuturaGUI::ScrollView::GetCellPadding() const
+{
+    return _cellPadding;
+}
+
 void RetroFuturaGUI::ScrollView::update()
 {
     bool isResized { false };

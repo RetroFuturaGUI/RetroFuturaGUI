@@ -144,6 +144,12 @@ namespace RetroFuturaGUI
         /// @brief Returns the axis the cells stack along
         ScrollAxis GetAlignmentDirection() const;
 
+        /// @brief Sets the room between one cell and the next along the stacking axis, in pixels (0 by default)
+        void SetCellPadding(const f32 padding);
+
+        /// @brief Returns the room between one cell and the next, in pixels
+        f32 GetCellPadding() const;
+
         /// @brief Sets how far one line of the mouse wheel scrolls, in pixels (20 by default). A notch scrolls as many lines as the
         ///        system is set to (3 unless changed), or a whole view when it scrolls a page per notch. A view that scrolls along Z
         ///        but not Y takes the plain wheel for the depth. Away from the user goes deeper
