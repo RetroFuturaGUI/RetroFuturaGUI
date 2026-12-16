@@ -1022,8 +1022,10 @@ namespace RetroFuturaGUI
         friend class WindowTab; //registers itself, docks windows into itself and draws the selected one
         friend class IWidget; //reads the cursor through the host while its window is turned in a tab
         friend class Scene; //tells the window when its title changes
+#if RETROFUTURAGUI_FISHTANK_VR
         friend class FishtankScreen; //creates a companion window through the private constructor and has this one drive it
         friend class ScreenBadge; //likewise, a small one showing which screen is which
+#endif
 
         /// @brief Works out the title shown again, and when it changed, hands it to the native title bar and every scene.
         /// @return Whether it changed.

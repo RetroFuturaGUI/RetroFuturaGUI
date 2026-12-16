@@ -176,6 +176,10 @@ const f32 turn { fishtankVR.GetHeadTurn() };                    //degrees the he
 It moves the eye right after the scene's `OnUpdate`, on top of the perspective the scene sets,
 so a scene that sets its own perspective every frame keeps doing so.
 
+`GetFishtankVR()` exists only while the CMake option `RETROFUTURAGUI_FISHTANK_VR` is on (the
+default; Roux sets it from the project's `"FishtankVR"` feature). Off, `source/FishtankVR/` isn't
+compiled, so a scene calling it doesn't build.
+
 ## Active vs enabled
 
 Two different axes, deliberately:

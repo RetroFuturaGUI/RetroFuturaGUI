@@ -25,14 +25,6 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation/Transition.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation/Motion.cpp"
 
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/DeskLayout.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/DeskPlacement.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/FishtankScreen.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/FishtankSettings.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/FishtankVR.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/HeadTracker.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/ScreenBadge.cpp"
-
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FontManager.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FreeTypeGlyphSource.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/ColorGlyphPainter.cpp"
@@ -226,6 +218,23 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/Dialog/FileExplorer/StillCache.cpp"
 )
 
+# Fishtank VR: A scene's <FishtankVR>, the head tracker, the desk and its screen settings popup. Off
+# leaves source/FishtankVR/ out of the build and its folder off the include path, so nothing can use it. What it builds on
+# stays: ScreenManager, companion windows, the Wii Remote, an Environment's eye offset and LookAt
+option(RETROFUTURAGUI_FISHTANK_VR "Build Fishtank VR: an Environment seen from where a head-worn Wii Remote puts the viewer's eyes" ON)
+
+if(RETROFUTURAGUI_FISHTANK_VR)
+    list(APPEND RetroFuturaGuiSources
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/DeskLayout.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/DeskPlacement.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/FishtankScreen.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/FishtankSettings.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/FishtankVR.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/HeadTracker.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/ScreenBadge.cpp"
+    )
+endif()
+
 if(DEFINED DYNLIB_MODE AND DYNLIB_MODE)
     list(APPEND RetroFuturaGuiSources
         "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/DynamicLibWidgetManager.cpp"
@@ -310,7 +319,6 @@ target_include_directories("RetroFuturaGUI" PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/source"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Borders"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc"
@@ -503,6 +511,15 @@ if(RETROFUTURAGUI_TRACKER_MODULES)
     target_compile_definitions("RetroFuturaGUI" PUBLIC RETROFUTURAGUI_TRACKER_MODULES=1)
 else()
     target_compile_definitions("RetroFuturaGUI" PUBLIC RETROFUTURAGUI_TRACKER_MODULES=0)
+endif()
+
+# Fishtank VR's headers, by the option declared with its sources. RETROFUTURAGUI_FISHTANK_VR=0 leaves its part out of
+# Scene, so a scene calling GetFishtankVR doesn't compile
+if(RETROFUTURAGUI_FISHTANK_VR)
+    target_include_directories("RetroFuturaGUI" PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR")
+    target_compile_definitions("RetroFuturaGUI" PUBLIC RETROFUTURAGUI_FISHTANK_VR=1)
+else()
+    target_compile_definitions("RetroFuturaGUI" PUBLIC RETROFUTURAGUI_FISHTANK_VR=0)
 endif()
 
 # Fuzzing (MSVC): the library is built with AddressSanitizer and libFuzzer's coverage counters, and tools/fuzz adds the fuzz

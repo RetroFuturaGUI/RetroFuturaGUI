@@ -4,7 +4,9 @@
 #include <string>
 #include "IHierarchyNode.hpp"
 #include "Background.hpp"
-#include "FishtankVR.hpp"
+#if RETROFUTURAGUI_FISHTANK_VR
+    #include "FishtankVR.hpp"
+#endif
 #include "ScreenManager.hpp"
 #include <string_view>
 #include "Lasagna.hpp"
@@ -123,9 +125,11 @@ namespace RetroFuturaGUI
         ///        draws it first, then starts its widgets on a fresh depth buffer
         Background& GetBackground();
 
+#if RETROFUTURAGUI_FISHTANK_VR
         /// @brief Returns the scene's Fishtank VR, which shows one of its Environments as seen from where the viewer's eyes are.
         ///        Made the first time it is asked for. It moves nothing until it is given that Environment (SetWorld)
         FishtankVR& GetFishtankVR();
+#endif
 
         /// @brief Returns the screen holding its window's middle, or nullptr when there is none (Window::GetScreen)
         const Screen* GetScreen() const;
@@ -215,7 +219,9 @@ namespace RetroFuturaGUI
     //Elements
         std::unique_ptr<IWidget> _rootContainer { nullptr };
         std::optional<Background> _background {}; //made by GetBackground. none draws until then
+#if RETROFUTURAGUI_FISHTANK_VR
         std::optional<FishtankVR> _fishtankVR {}; //made by GetFishtankVR
+#endif
 
     //Docking
         DockEdge _reservedEdge { DockEdge::Top };
@@ -281,7 +287,9 @@ namespace RetroFuturaGUI
         /// @brief Draws the background at the root container's opacity, so it fades with the widgets, then clears the depth
         void drawBackground();
 
+#if RETROFUTURAGUI_FISHTANK_VR
         /// @brief Moves the eye of Fishtank VR's Environment to where the viewer's eyes are, after OnUpdate set up the scene's own
         void updateFishtankVR();
+#endif
     };
 }
