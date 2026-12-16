@@ -165,6 +165,29 @@ const glm::vec3& RetroFuturaGUI::Environment::GetEyeOffset() const
     return _eyeOffset;
 }
 
+void RetroFuturaGUI::Environment::SetWindowTilt(const f32 degrees, const f32 axisHeight)
+{
+    _windowTilt = degrees;
+    _windowTiltHeight = axisHeight;
+}
+
+f32 RetroFuturaGUI::Environment::GetWindowTilt() const
+{
+    return _windowTilt;
+}
+
+glm::mat4 RetroFuturaGUI::Environment::getWindowTiltFrame() const
+{
+    if(0.0f == _windowTilt)
+        return glm::mat4(1.0f);
+
+    //A window leaning back sees the level room's up come toward it, so the room turns its top toward the viewer
+    const glm::vec3 axisPoint { 0.0f, _windowTiltHeight, 0.0f };
+    return glm::translate(glm::mat4(1.0f), axisPoint)
+        * glm::rotate(glm::mat4(1.0f), glm::radians(_windowTilt), glm::vec3(1.0f, 0.0f, 0.0f))
+        * glm::translate(glm::mat4(1.0f), -axisPoint);
+}
+
 void RetroFuturaGUI::Environment::applyPerspective()
 {
     //The far end stays where it lies at rest, so an eye coming closer still sees all of the room
@@ -216,10 +239,13 @@ void RetroFuturaGUI::Environment::Draw()
     if(_hasOwnProjection)
         Shader::ClearDepth();
 
-    drawWidgets();
+    {
+        const Shader::FrameScope windowTilt { getWindowTiltFrame(), Shader::FrameComposition::Inside }; //inside the cut, which stays at the window.
+        drawWidgets();
 
-    if(_drawDebugBox)
-        drawDebugBox();
+        if(_drawDebugBox)
+            drawDebugBox();
+    }
 
     //What draws next lies in front of the Environment, so the widgets here that reach toward the eye mustn't hide it
     if(_hasOwnProjection)
@@ -288,8 +314,10 @@ void RetroFuturaGUI::Environment::interact()
         _isPressHeldInWindow = false;
     }
 
+    //In the window the widgets take the pointer in the frame they draw in. A view passes it through its own camera instead
     if(_isPressHeldInWindow)
     {
+        const Shader::FrameScope windowTilt { getWindowTiltFrame(), Shader::FrameComposition::Inside };
         interactWidgets();
         return;
     }
@@ -311,6 +339,7 @@ void RetroFuturaGUI::Environment::interact()
     }
 
     _isPressHeldInWindow = isPressHeld;
+    const Shader::FrameScope windowTilt { getWindowTiltFrame(), Shader::FrameComposition::Inside };
     interactWidgets();
 }
 
@@ -335,7 +364,7 @@ void RetroFuturaGUI::Environment::update()
         if(!entry._Widget)
             continue;
 
-        if(!entry._Widget->GetMotions().IsEmpty() || !entry._Widget->GetFollow()._Widget.empty())
+        if(isPlacedEachFrame(*entry._Widget))
             placeWidget(entry);
     }
 
@@ -446,16 +475,42 @@ RetroFuturaGUI::EnvironmentPlacement RetroFuturaGUI::Environment::getShownPlacem
         shown._Rotation = leader._Rotation;
     }
 
-    const Motions& motions { entry._Widget->GetMotions() };
-
-    if(motions.IsEmpty())
-        return shown;
-
     //Inside an Environment a Move's places are its units, absolute like the placement.
+    const Motions& motions { entry._Widget->GetMotions() };
     shown._Size = motions.Apply(MotionKind::Scale, shown._Size, false);
-    shown._Rotation = motions.ApplyRotation(shown._Rotation);
     shown._Position = motions.Apply(MotionKind::Move, shown._Position, false);
+
+    //Turned from where it shows toward what it looks at. Its own rotation inside, and its rotating motions on top
+    if(isLooking(*entry._Widget))
+        shown._Rotation = getLookingRotation(getLookDirection(entry, shown._Position, depth), entry._Placement._Rotation, entry._Widget->GetLookAtInversion());
+
+    shown._Rotation = motions.ApplyRotation(shown._Rotation);
     return shown;
+}
+
+glm::vec3 RetroFuturaGUI::Environment::getLookDirection(const EnvironmentEntry& entry, const glm::vec3& position, const uSize depth) const
+{
+    if(!entry._Widget)
+        return glm::vec3(0.0f);
+
+    const LookAtTarget& target { entry._Widget->GetLookAtTarget() };
+
+    if(LookAtKind::Widget == target._Kind)
+    {
+        const EnvironmentEntry* looked { 8 <= depth ? nullptr : findEntry(target._Widget) };
+
+        if(!looked || looked == &entry)
+            return glm::vec3(0.0f);
+
+        return getShownPlacement(*looked, depth + 1)._Position - position;
+    }
+
+    //The eye is known through the frame the widgets last drew in, so the direction to it is brought back into the untilted
+    //layout they are placed in. If flat, the eye looks straight out of the screen
+    const glm::mat4 frame { getFrame() * getWindowTiltFrame() };
+    const glm::vec3 drawn { frame * glm::vec4(_position + position * _scale, 1.0f) };
+    const glm::vec3 towardEye { _viewProjection.GetEyePosition() ? _viewProjection.GetTowardEye(drawn) : glm::vec3(0.0f, 0.0f, 1.0f) };
+    return glm::inverse(glm::mat3(frame)) * towardEye;
 }
 
 void RetroFuturaGUI::Environment::followProjection()

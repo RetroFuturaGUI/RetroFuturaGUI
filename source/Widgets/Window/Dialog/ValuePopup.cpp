@@ -196,24 +196,7 @@ void RetroFuturaGUI::ValueForm::attachRow(Lasagna& lasagna, const uSize lasagnaR
             if(!_rows[row]._ComboBox)
                 return;
 
-            ComboBox& comboBox { *_rows[row]._ComboBox };
-            comboBox.GetItemText().SetBuiltInFontFamily(styleKey(), font._Family, font._Size, FontSizeUnit::Pixels, font._Slant, font._Weight);
-            comboBox.SetSize(cellSize(axis, windowSize, inputCell));
-            comboBox.GetItemText().SetBuiltInAlignment(styleKey(), TextAlignment::Left);
-            comboBox.GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.2f, 0.2f, 0.2f, 1.0f) }, ColorState::Enabled);
-            comboBox.GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.3f, 0.3f, 0.3f, 1.0f) }, ColorState::Hover);
-            comboBox.GetBackground().SetBuiltInCornerRadii(styleKey(), glm::vec4(8.0f));
-            comboBox.GetBorder().SetBuiltInCornerRadii(styleKey(), glm::vec4(8.0f));
-            comboBox.GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Enabled);
-            comboBox.GetBorder().SetBuiltInWidth(styleKey(), 1.0f);
-            //The open list shows its box's state, hovered or clicked while it is open.
-            for(const ColorState state : { ColorState::Enabled, ColorState::Hover, ColorState::Clicked })
-            {
-                comboBox.GetList().GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.14f, 0.14f, 0.18f, 1.0f) }, state);
-                comboBox.GetList().GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, state);
-                comboBox.GetList().GetHighlight().SetBuiltInColors(styleKey(), std::array { _toggleOnColor }, state);
-            }
-
+            styleComboBox(*_rows[row]._ComboBox, cellSize(axis, windowSize, inputCell), font);
         } break;
         case ValueRowKind::Color:
         {

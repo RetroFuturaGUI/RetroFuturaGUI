@@ -106,8 +106,13 @@ namespace RetroFuturaGUI
         /// @brief Places the widget untilted in window pixels, from the Node's position. The Node's frame turns it with the Node
         void placeWidget(const EnvironmentEntry& entry) const;
 
-        /// @brief The placement a widget shows now: its own with its motions on top
-        static EnvironmentPlacement getShownPlacement(const EnvironmentEntry& entry);
+        /// @brief The placement a widget is turned toward what it looks at with its motions on top. depth stops a
+        ///        ring of widgets looking at each other
+        EnvironmentPlacement getShownPlacement(const EnvironmentEntry& entry, const uSize depth = 0) const;
+
+        /// @brief The direction from where the widget shows (in units), toward what it looks at in the Node's untilted pixels.
+        ///        Zero while there is nothing to look at
+        glm::vec3 getLookDirection(const EnvironmentEntry& entry, const glm::vec3& position, const uSize depth) const;
 
         std::vector<EnvironmentEntry> _entries {};
         std::vector<std::unique_ptr<IWidget>> _removedWidgets {}; //destroyed at the start of the next Interact

@@ -28,8 +28,10 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/DeskLayout.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/DeskPlacement.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/FishtankScreen.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/FishtankSettings.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/FishtankVR.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/HeadTracker.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/FishtankVR/ScreenBadge.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FontManager.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FreeTypeGlyphSource.cpp"

@@ -50,6 +50,40 @@ namespace RetroFuturaGUI
         glm::vec3 _Offset { 0.0f };
     };
 
+    /// @brief What a widget looks at
+    RFG_EXPORT enum class LookAtKind : u32
+    {
+        Widget,
+        Camera
+    };
+
+    /// @brief The axes along which a widget looks at its target as if it lay mirrored (as a mask)
+    RFG_EXPORT enum class LookAtInversionMask : u32
+    {
+        None = 0,
+        X = 1,
+        Y = 1 << 1,
+        Z = 1 << 2
+    };
+
+    RFG_EXPORT constexpr LookAtInversionMask operator |(const LookAtInversionMask left, const LookAtInversionMask right)
+    {
+        return static_cast<LookAtInversionMask>(static_cast<u32>(left) | static_cast<u32>(right));
+    }
+
+    RFG_EXPORT constexpr bool HasLookAtInversion(const LookAtInversionMask mask, const LookAtInversionMask axis)
+    {
+        return 0 != (static_cast<u32>(mask) & static_cast<u32>(axis));
+    }
+
+    /// @brief What a widget keeps turned toward: IWidget::LookAt({ ._Kind = LookAtKind::Camera, ._Widget = "" }, LookAtInversionMask::X | LookAtInversionMask::Y).
+    ///        A Widget with an empty name looks at nothing
+    RFG_EXPORT struct LookAtTarget
+    {
+        LookAtKind _Kind { LookAtKind::Widget };
+        std::string _Widget {};
+    };
+
     /// @brief One motion as a widget or a flavor keeps it: what it moves along which axis, its runs, and the state it runs in.
     ///        Without a state it runs all the time
     RFG_EXPORT struct Motion

@@ -1,3 +1,4 @@
+#define GLM_ENABLE_EXPERIMENTAL
 #include "IWidget.hpp"
 #include "Surface.hpp"
 #include "Scene.hpp"
@@ -18,6 +19,8 @@
 #include "Shader.hpp"
 #include <algorithm>
 #include <cmath>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtx/euler_angles.hpp>
 #include <memory>
 
 
@@ -417,6 +420,61 @@ void RetroFuturaGUI::IWidget::Follow(const WidgetFollow& follow)
 const RetroFuturaGUI::WidgetFollow& RetroFuturaGUI::IWidget::GetFollow() const
 {
     return _follow;
+}
+
+void RetroFuturaGUI::IWidget::LookAt(const LookAtTarget& target, const LookAtInversionMask inversion)
+{
+    _lookAtTarget = target;
+    _lookAtInversion = inversion;
+}
+
+const RetroFuturaGUI::LookAtTarget& RetroFuturaGUI::IWidget::GetLookAtTarget() const
+{
+    return _lookAtTarget;
+}
+
+RetroFuturaGUI::LookAtInversionMask RetroFuturaGUI::IWidget::GetLookAtInversion() const
+{
+    return _lookAtInversion;
+}
+
+bool RetroFuturaGUI::IWidget::isPlacedEachFrame(const IWidget& widget)
+{
+    return !widget._motions.IsEmpty() || !widget._follow._Widget.empty() || isLooking(widget);
+}
+
+bool RetroFuturaGUI::IWidget::isLooking(const IWidget& widget)
+{
+    return LookAtKind::Camera == widget._lookAtTarget._Kind || !widget._lookAtTarget._Widget.empty();
+}
+
+glm::vec3 RetroFuturaGUI::IWidget::getLookingRotation(const glm::vec3& direction, const glm::vec3& ownRotation, const LookAtInversionMask inversion)
+{
+    if(1e-6f >= glm::length(direction))
+        return ownRotation;
+
+    const glm::vec3 looked
+    {
+        HasLookAtInversion(inversion, LookAtInversionMask::X) ? -direction.x : direction.x,
+        HasLookAtInversion(inversion, LookAtInversionMask::Y) ? -direction.y : direction.y,
+        HasLookAtInversion(inversion, LookAtInversionMask::Z) ? -direction.z : direction.z
+    };
+
+    //Turned around Y toward it, then tipped around X, so +z points along it and no roll keeps it upright
+    const f32
+        yaw { std::atan2(looked.x, looked.z) },
+        pitch { -std::atan2(looked.y, glm::length(glm::vec2(looked.x, looked.z))) };
+
+    //Its own rotation inside, in the same Z * Y * X order getTilt turns it in, and read back the same way
+    const glm::vec3 radians { glm::radians(ownRotation) };
+    const glm::mat4 turn { glm::rotate(glm::mat4(1.0f), yaw, glm::vec3(0.0f, 1.0f, 0.0f))
+        * glm::rotate(glm::mat4(1.0f), pitch, glm::vec3(1.0f, 0.0f, 0.0f))
+        * glm::rotate(glm::mat4(1.0f), radians.z, glm::vec3(0.0f, 0.0f, 1.0f))
+        * glm::rotate(glm::mat4(1.0f), radians.y, glm::vec3(0.0f, 1.0f, 0.0f))
+        * glm::rotate(glm::mat4(1.0f), radians.x, glm::vec3(1.0f, 0.0f, 0.0f)) };
+    f32 angleZ { 0.0f }, angleY { 0.0f }, angleX { 0.0f };
+    glm::extractEulerAngleZYX(turn, angleZ, angleY, angleX);
+    return glm::degrees(glm::vec3(angleX, angleY, angleZ));
 }
 
 void RetroFuturaGUI::IWidget::applyMotions()

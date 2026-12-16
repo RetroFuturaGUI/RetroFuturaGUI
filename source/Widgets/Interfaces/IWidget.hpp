@@ -176,6 +176,15 @@ namespace RetroFuturaGUI
         void Follow(const WidgetFollow& follow);
         const WidgetFollow& GetFollow() const;
 
+        /// @brief Keeps the widget turned toward the target every frame, as it or the eye moves. Another widget of its Environment
+        ///        (or of its Node), or the camera. It turns after a Follow placed it. Its own rotation turns inside that, and its
+        ///        motions on top. A Node turns everything in it. Outside an Environment and a Node it does nothing yet. A Widget
+        ///        target with an empty name stops looking. The inversion mirrors the target along its axes (LookAtInversionMask)
+        /// @bechaml setter
+        void LookAt(const LookAtTarget& target, const LookAtInversionMask inversion = LookAtInversionMask::None);
+        const LookAtTarget& GetLookAtTarget() const;
+        LookAtInversionMask GetLookAtInversion() const;
+
         /// @brief Returns the widget's name
         const std::string& GetName() const final override;
 
@@ -407,6 +416,17 @@ namespace RetroFuturaGUI
         /// @brief The matrix that tilts the widget's untilted layout by its rotation around its center. The identity remains unrotated
         glm::mat4 getTilt() const;
 
+        /// @brief Whether a container re-places the widget each frame. It has motions, follows a widget or looks at something
+        static bool isPlacedEachFrame(const IWidget& widget);
+
+        /// @brief Whether the widget looks at something (LookAt)
+        static bool isLooking(const IWidget& widget);
+
+        /// @brief The rotation in degrees that turns a widget's front along the direction, mirrored along the inversion's axes,
+        ///        upright, with its own rotation turned inside that. Both in its container's frame. Its own rotation alone
+        ///        without a direction
+        static glm::vec3 getLookingRotation(const glm::vec3& direction, const glm::vec3& ownRotation, const LookAtInversionMask inversion);
+
         /// @brief The angle in degrees the widget's shape leans by (IWidgetDecoration::SetSkew), so presses land on the shape as
         ///        drawn. 0 unless the widget gives its background's
         virtual f32 getShapeSkew() const;
@@ -532,6 +552,8 @@ namespace RetroFuturaGUI
     //Motions
         Motions _motions {};
         WidgetFollow _follow {};
+        LookAtTarget _lookAtTarget {};
+        LookAtInversionMask _lookAtInversion { LookAtInversionMask::None };
 
     //Border gap: _borderGap is what shows, the background is drawn inside _backgroundInset (the border's width and the gap)
         Background* _gapBackground { nullptr };

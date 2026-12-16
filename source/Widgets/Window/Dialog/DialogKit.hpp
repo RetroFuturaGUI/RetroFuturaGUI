@@ -14,6 +14,7 @@ namespace RetroFuturaGUI
 {
     class Button;
     class CheckBox;
+    class ComboBox;
     class Label;
     class MenuBar;
     class Scene;
@@ -107,6 +108,9 @@ namespace RetroFuturaGUI
 
         /// @brief A square box in the popups' colors, the accent's blue while checked
         static void styleCheckBox(CheckBox& checkBox, const f32 side);
+
+        /// @brief A drop-down in the popups' colors including its open list. Items left aligned in the font
+        static void styleComboBox(ComboBox& comboBox, const glm::vec3& size, const ViewFont& font);
 
         /// @brief The message and value popups' font. The default family at 16 points
         static ViewFont popupFont(const PlatformBridge::Fonts::Weight weight);

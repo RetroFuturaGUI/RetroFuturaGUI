@@ -157,6 +157,16 @@ namespace RetroFuturaGUI
         /// @brief Returns how far the eye is moved away from where SetPerspective puts it (in pixels)
         const glm::vec3& GetEyeOffset() const;
 
+        /// @brief Keeps the room level while its window leans back by degrees, around the window's level line at axisHeight (pixels
+        ///        from its bottom). Everything inside turns the other way around that line, so the room is seen as through a
+        ///        leaning window. What cuts around the Environment stays where the window is. Fishtank VR sets it from the main
+        ///        screen's Tilt. 0 by default
+        /// @bechaml internal
+        void SetWindowTilt(const f32 degrees, const f32 axisHeight);
+
+        /// @brief Returns how many degrees the room's window leans back, which the room turns against
+        f32 GetWindowTilt() const;
+
         /// @brief Shows the Environment flat, whatever its window shows: what lies further back keeps its size, and parallel edges
         ///        stay parallel. As with SetPerspective, the Environment clears the depth buffer before and after its widgets
         void SetOrthographic();
@@ -221,9 +231,13 @@ namespace RetroFuturaGUI
         void applyTransform();
         void placeWidget(const EnvironmentEntry& entry) const;
 
-        /// @brief The placement a widget shows now. Its own, on the widget it follows if any, with its motions on top.
-        ///        depth stops a ring of widgets following each other
+        /// @brief The placement a widget shows now. Its own, on the widget it follows if any, turned toward what it looks at,
+        ///        with its motions on top. depth stops a ring of widgets following or looking at each other
         EnvironmentPlacement getShownPlacement(const EnvironmentEntry& entry, const uSize depth = 0) const;
+
+        /// @brief The direction from where the widget shows, in units, toward what it looks at, in the Environment's frame. Zero
+        ///        while there is nothing to look at
+        glm::vec3 getLookDirection(const EnvironmentEntry& entry, const glm::vec3& position, const uSize depth) const;
         void drawDebugBox();
 
         /// @brief Brings the projection the widgets inside draw through up-to-date. the window's, or the Environment's own at the
@@ -233,12 +247,19 @@ namespace RetroFuturaGUI
         /// @brief Puts the eye of the Environment's own perspective in front of its center, moved by the eye offset
         void applyPerspective();
 
+        /// @brief The frame its widgets draw and take the pointer in, which turns the level room into the leaning window. The
+        ///        identity without a window tilt
+        glm::mat4 getWindowTiltFrame() const;
+
         static constexpr f32 _farDistanceFactor { 10.0f }; //how far the room reaches past the eye, in viewing distances
 
         Projection _viewProjection; //declared before the widgets which point at it (so it outlives them)
         bool _hasOwnProjection { false }; //a perspective or a flat projection of its own, whatever its window shows
         f32 _viewingDistance { 1000.0f }; //pixels from the eye at rest to the Environment's center.
         glm::vec3 _eyeOffset { 0.0f }; //pixels from the eye at rest.
+        f32
+            _windowTilt { 0.0f }, //degrees the window leans back
+            _windowTiltHeight { 0.0f }; //pixels from the window's bottom to the line it leans back around
         std::vector<EnvironmentEntry> _entries {};
         std::vector<std::unique_ptr<IWidget>> _removedWidgets {}; //destroyed at the start of the next Interact
         std::vector<EnvironmentView*> _views {}; //showing this Environment, each adding and removing itself

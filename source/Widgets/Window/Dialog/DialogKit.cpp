@@ -1,6 +1,7 @@
 #include "DialogKit.hpp"
 #include "Button.hpp"
 #include "CheckBox.hpp"
+#include "ComboBox.hpp"
 #include "Label.hpp"
 #include "MenuBar.hpp"
 #include "PlatformBridge.hpp"
@@ -318,6 +319,27 @@ void RetroFuturaGUI::DialogKit::styleCheckBox(CheckBox& checkBox, const f32 side
     checkBox.GetBorder().SetBuiltInCornerRadii(styleKey(), glm::vec4(6.0f));
     checkBox.SetInnerPadding(4.0f);
 }
+
+void RetroFuturaGUI::DialogKit::styleComboBox(ComboBox& comboBox, const glm::vec3& size, const ViewFont& font)
+{
+    comboBox.GetItemText().SetBuiltInFontFamily(styleKey(), font._Family, font._Size, FontSizeUnit::Pixels, font._Slant, font._Weight);
+    comboBox.SetSize(size);
+    comboBox.GetItemText().SetBuiltInAlignment(styleKey(), TextAlignment::Left);
+    comboBox.GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.2f, 0.2f, 0.2f, 1.0f) }, ColorState::Enabled);
+    comboBox.GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.3f, 0.3f, 0.3f, 1.0f) }, ColorState::Hover);
+    comboBox.GetBackground().SetBuiltInCornerRadii(styleKey(), glm::vec4(8.0f));
+    comboBox.GetBorder().SetBuiltInCornerRadii(styleKey(), glm::vec4(8.0f));
+    comboBox.GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Enabled);
+    comboBox.GetBorder().SetBuiltInWidth(styleKey(), 1.0f);
+    //The open list shows its box's state, hovered or clicked while it is open
+    for(const ColorState state : { ColorState::Enabled, ColorState::Hover, ColorState::Clicked })
+    {
+        comboBox.GetList().GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.14f, 0.14f, 0.18f, 1.0f) }, state);
+        comboBox.GetList().GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, state);
+        comboBox.GetList().GetHighlight().SetBuiltInColors(styleKey(), std::array { _toggleOnColor }, state);
+    }
+}
+
 void RetroFuturaGUI::DialogKit::styleTextBox(TextBox& textBox, std::string_view placeholder, const glm::vec3& size, const ViewFont& font)
 {
     textBox.SetSize(size);
