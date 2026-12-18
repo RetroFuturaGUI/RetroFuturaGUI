@@ -26,6 +26,7 @@ RetroFuturaGUI::ITextBox::ITextBox(std::string_view name, Projection* projection
      }
 {
     _lines = lines;
+    _isSelectableFlag = true;
     _placeholder.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Enabled);
     _border.SetBuiltInColors(styleKey(), std::array { glm::vec4(1.0f, 0.35f, 0.35f, 1.0f) }, ColorState::Invalid); //a text that doesn't read as its value's type.
     _text.SetTransitionSettings(&_transitionSettings);
@@ -103,6 +104,10 @@ void RetroFuturaGUI::ITextBox::interact()
     if(_editor.IsEditing() && !_mouseEnteredFlag && !_editor.IsMarking() && isMouseTextBoxPressed)
         _editor.EndEditing();
 
+    //Escape ends the edit, as B does on a controller, so the keys can move the selection again
+    if(_editor.HasKeyboardFocus() && 0 < PlatformBridge::Input::GetKeyStrokeCount(PB_KEY_ESCAPE))
+        stopEditing();
+
     _editor.Interact();
 
     if(pointer._IsCaptured)
@@ -128,9 +133,13 @@ void RetroFuturaGUI::ITextBox::interact()
     //Followed before the pointer is checked, so a press carried in from elsewhere is no click here!
     const PressEdges press { followPress(isMouseTextBoxPressed) };
 
-    if(!_isEnabledFlag || !isMouseInside) //no action and mouse leave
+    //Selected by the keys or a controller, it shows as hovered, and their confirm button starts the edit
+    const bool hasSelection { isSelected() };
+    const SelectionPress selectionPress { readSelectionPress() };
+
+    if(!_isEnabledFlag || (!isMouseInside && !hasSelection)) //no action and mouse leave
     {
-        if(press._IsRelease)
+        if(press._IsRelease || selectionPress._IsRelease)
             _pressStartedInside = false; //let go elsewhere, so there is no release here
 
         if(_mouseEnteredFlag)
@@ -147,10 +156,12 @@ void RetroFuturaGUI::ITextBox::interact()
         return;
     }
 
-    bool isHovering = _isEnabledFlag && isMouseInside;
+    bool isHovering = _isEnabledFlag && (isMouseInside || hasSelection);
     if(isHovering) // hover
     {
-        requestCursorIcon(PlatformBridge::CursorIcon::Text);
+        if(isMouseInside)
+            requestCursorIcon(PlatformBridge::CursorIcon::Text);
+
         _whileHoverAsync.EmitAsync();
         _whileHover.Emit();
     }
@@ -172,7 +183,22 @@ void RetroFuturaGUI::ITextBox::interact()
         _editor.BeginEditing();
         _editor.StartMarking(_text.GetElement().GetBoundaryAtPosition(glm::vec2(_editor.ClampToTextBounds(mousePos.x), mousePos.y)));
     }
-    else if(press._IsRelease && _pressStartedInside) //release
+    else if(selectionPress._IsStart) //confirm. Starts the edit with the caret after the text, or ends it, as a controller has no Enter
+    {
+        _pressStartedInside = true;
+        _onClickAsync.EmitAsync();
+        _onClick.Emit();
+        setColors(ColorState::Clicked);
+
+        if(_editor.IsEditing())
+            stopEditing();
+        else
+        {
+            _editor.BeginEditing();
+            _editor.PlaceCaretAfterText();
+        }
+    }
+    else if((press._IsRelease || selectionPress._IsRelease) && _pressStartedInside) //release
     {
         _pressStartedInside = false;
         _onReleaseAsync.EmitAsync();
@@ -184,6 +210,31 @@ void RetroFuturaGUI::ITextBox::interact()
             setColors(getRestingColorState());
     }
 
+}
+
+bool RetroFuturaGUI::ITextBox::takeSelectionDirection(const SelectionDirection direction)
+{
+    //All of them while it is edited, so the selection stays until Back. A controller's step the caret, as the arrow keys do
+    if(!_editor.IsEditing())
+        return false;
+
+    _editor.StepCaret(direction);
+    return true;
+}
+
+bool RetroFuturaGUI::ITextBox::takeSelectionBack()
+{
+    if(!_editor.IsEditing())
+        return false;
+
+    stopEditing();
+    return true;
+}
+
+void RetroFuturaGUI::ITextBox::stopEditing()
+{
+    _editor.EndEditing();
+    _editor.ReleaseKeyboardFocus();
 }
 
 void RetroFuturaGUI::ITextBox::scrollText(const PointerState& pointer, const bool isPointerInside)

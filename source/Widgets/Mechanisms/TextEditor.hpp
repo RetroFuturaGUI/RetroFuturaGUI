@@ -2,6 +2,7 @@
 #include "IncludeHelper.hpp"
 #include "Caret.hpp"
 #include "SelectedArea.hpp"
+#include "Selection.hpp"
 #include "Signal.hpp"
 #include "Text.hpp"
 #include <chrono>
@@ -12,7 +13,7 @@
 
 namespace RetroFuturaGUI
 {
-    /// @brief Whether edited text holds several lines: Up and Down move between them, Enter breaks the line and pasted line breaks stay
+    /// @brief Whether edited text holds several lines. Up and Down move between them, Enter breaks the line and pasted line breaks stay
     enum class TextLines
     {
         Single,
@@ -162,6 +163,10 @@ namespace RetroFuturaGUI
         /// @brief Puts the caret after the last character and drops the selection, for text set by code rather than typed. No
         ///        keystroke placed them, and the old place may lie past the new text's end
         void PlaceCaretAfterText();
+
+        /// @brief Steps the caret once in the direction, as an arrow key does. For a controller's directions while the text is
+        ///        edited. The arrow keys reach it on their own
+        void StepCaret(const SelectionDirection direction);
 
         /// @brief Lays the caret and the selection out again where the text is now, after the widget moved, resized or scrolled
         void FollowText();
@@ -384,5 +389,7 @@ namespace RetroFuturaGUI
         std::vector<SelectedArea::LineArea> _selectedLineAreas {};
 
         inline static const TextEditor* _keyboardFocus { nullptr }; //the text the keystrokes go to: the one clicked last, in any window
+
+        friend class Window; //leaves the arrow keys and Enter to the text that has the keystrokes instead of moving the selection
     };
 }

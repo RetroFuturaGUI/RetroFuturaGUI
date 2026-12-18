@@ -7,6 +7,7 @@ RetroFuturaGUI::Knob::Knob(std::string_view name, Projection* projection, IWidge
    : IRangedSingleValue(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::Knob;
+    _isSelectableFlag = true;
     _indicator.SetType(IndicatorType::Circle);
     _indicator.SetSize(glm::vec2(18.0f, 18.0f), ElementSizing::Percent);
 }
@@ -72,9 +73,10 @@ void RetroFuturaGUI::Knob::interact()
     if(pointer._IsCaptured)
         return; //ScrollView above has taken the pointer
 
+    //Selected by the keys or a controller, it shows as hovered. Left and Right turn it (see takeSelectionDirection)
     const bool
         isInside { pointer._HasPosition && isPointOnDisc(pointer._Position) },
-        isHovering { _isEnabledFlag && isInside };
+        isHovering { _isEnabledFlag && (isInside || isSelected()) };
 
     if(isHovering)
     {
@@ -139,6 +141,15 @@ void RetroFuturaGUI::Knob::interact()
     }
 
     turnByWheel(pointer);
+}
+
+bool RetroFuturaGUI::Knob::takeSelectionDirection(const SelectionDirection direction)
+{
+    if(SelectionDirection::Left != direction && SelectionDirection::Right != direction)
+        return false;
+
+    stepAlongTrack(SelectionDirection::Right == direction);
+    return true;
 }
 
 bool RetroFuturaGUI::Knob::turnToward(const glm::vec2& point)

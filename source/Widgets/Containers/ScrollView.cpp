@@ -623,6 +623,38 @@ bool RetroFuturaGUI::ScrollView::isScrollEnabled(const ScrollEnable axis) const
     return 0 != (static_cast<u32>(_enableMask) & static_cast<u32>(axis));
 }
 
+void RetroFuturaGUI::ScrollView::bringChildIntoView(const IWidget& child)
+{
+    const auto cell { std::ranges::find_if(_items, [&child](const ScrollViewCell& item) { return &child == item._Widget.get(); }) };
+
+    if(_items.end() == cell)
+        return;
+
+    const glm::vec3 viewSize { getInnerSize() };
+    glm::vec3 scrollPosition { _scrollPosition };
+
+    for(glm::length_t axis = 0; 3 > axis; ++axis)
+    {
+        if(!canScrollAlong(static_cast<ScrollEnable>(1u << axis))) //the bits run X, Y, Z, as glm indexes a vector's components
+            continue;
+
+        const f32
+            start { cell->_Position[axis] },
+            end { start + cell->_Size[axis] };
+
+        if(end > scrollPosition[axis] + viewSize[axis])
+            scrollPosition[axis] = end - viewSize[axis];
+
+        if(start < scrollPosition[axis])
+            scrollPosition[axis] = start; //its start wins over its end when it is larger than the view
+    }
+
+    if(scrollPosition == _scrollPosition)
+        return;
+
+    applyScrollPosition(scrollPosition);
+}
+
 void RetroFuturaGUI::ScrollView::EnableBackground(const bool enable)
 {
     _showBackground = enable;

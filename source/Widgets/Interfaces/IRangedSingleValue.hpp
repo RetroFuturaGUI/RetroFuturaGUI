@@ -144,6 +144,10 @@ namespace RetroFuturaGUI
         /// @brief Where along the track the value is drawn, 0 at the track's start. Positioning uses this; nothing else should.
         f32 getTrackFraction() const;
 
+        /// @brief Moves the value one step toward the track's end or its start, whichever end the minimum sits at, and emits
+        ///        OnValueChanged. For the keys and controllers, whose directions point along the track as it is drawn
+        void stepAlongTrack(const bool towardEnd);
+
         Signal<>
             _onValueChanged,
             _onValueChangedAsync,

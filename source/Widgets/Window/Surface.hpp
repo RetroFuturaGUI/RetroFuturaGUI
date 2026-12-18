@@ -108,6 +108,9 @@ namespace RetroFuturaGUI
         void Maximize();
         void Restore();
 
+        /// @brief Brings the window to the front and gives it the keyboard focus. On the one screen it does nothing
+        void Focus();
+
         bool IsVisible() const;
         bool IsMinimized() const;
         bool IsMaximized() const;

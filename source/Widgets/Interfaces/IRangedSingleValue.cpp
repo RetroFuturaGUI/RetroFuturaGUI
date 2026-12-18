@@ -45,6 +45,12 @@ void RetroFuturaGUI::IRangedSingleValue::StepDown(const bool emitSignal)
     StepValue(false, emitSignal);
 }
 
+void RetroFuturaGUI::IRangedSingleValue::stepAlongTrack(const bool towardEnd)
+{
+    const bool isInverted { TrackDirection::Inverted == GetTrackDirection() }; //the minimum at the track's end.
+    StepValue(towardEnd != isInverted, true);
+}
+
 void RetroFuturaGUI::IRangedSingleValue::StepValue(const bool increase, const bool emitSignal)
 {
     switch(_valueType)

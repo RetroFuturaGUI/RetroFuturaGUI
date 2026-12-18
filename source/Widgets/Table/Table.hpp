@@ -690,6 +690,23 @@ namespace RetroFuturaGUI
         void interactTableText(const MouseState& mouse);
         void interactTableCheckBox(const MouseState& mouse);
 
+        /// @brief Flips a checkbox cell and emits OnClick and OnCheckBoxChange
+        void toggleCheckBox(const uSize row, const uSize column);
+
+        /// @brief Up and Down, or Left and Right for a table of columns, move the cursor row until the first or last hands the
+        ///        direction on. Every direction is kept while a cell is edited
+        bool takeSelectionDirection(const SelectionDirection direction) override;
+
+        /// @brief Cancels the edit of a cell, when one is edited
+        bool takeSelectionBack() override;
+
+        /// @brief The confirm button. Edits or flips the first cell of the cursor row that takes it, the first row's without
+        ///        one. While a cell is edited, it keeps the edit, as a controller has no Enter
+        void confirmSelection();
+
+        /// @brief Gives the keys back to the selection when its confirm button opened the edit, now that it ended
+        void releaseSelectionFocus();
+
         /// @brief Returns whether a press on the text cell would place a caret in it, rather than only select its row.
         bool pressEditsTextCell(const uSize row, const uSize column) const;
 
@@ -1064,7 +1081,8 @@ namespace RetroFuturaGUI
         uSize _cursorRow { 0 }; // the row the keys move from
         bool
             _hasCursorRow { false },
-            _hadKeyboardFocus { false };
+            _hadKeyboardFocus { false },
+            _hasFocusFromSelection { false }; //the confirm button opened the edit, so its end gives the keys back to the selection
         std::array<KeyRepeat, 6> _navigationKeys
         {{
             { ._Key = PB_KEY_UP, ._PressCountSeen = 0 },

@@ -10,6 +10,7 @@ RetroFuturaGUI::Slider::Slider(std::string_view name, Projection* projection, IW
    : IRangedSingleValue(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::Slider;
+    _isSelectableFlag = true;
 }
 
 void  RetroFuturaGUI::Slider::Draw()
@@ -32,6 +33,21 @@ bool RetroFuturaGUI::Slider::isInsideIndicator(const glm::vec2& mousePos)
     return isPointInsideRect(mousePos, glm::vec3(_indicator.GetDrawnSize(), 0.0f), _indicator.GetPosition(), _indicator.GetRotation());
 }
 
+bool RetroFuturaGUI::Slider::takeSelectionDirection(const SelectionDirection direction)
+{
+    //Along the track a step of the value, also at its end, so the selection only leaves across it. A vertical track ends at the top
+    const bool isHorizontal { Orientation::Horizontal == GetOrientation() };
+    const SelectionDirection
+        towardEnd { isHorizontal ? SelectionDirection::Right : SelectionDirection::Up },
+        towardStart { isHorizontal ? SelectionDirection::Left : SelectionDirection::Down };
+
+    if(towardEnd != direction && towardStart != direction)
+        return false;
+
+    stepAlongTrack(towardEnd == direction);
+    return true;
+}
+
 void RetroFuturaGUI::Slider::interact()
 {
     const PointerState pointer { readPointer() };
@@ -48,10 +64,12 @@ void RetroFuturaGUI::Slider::interact()
     bool
         isMouseButtonPressed { pointer._LeftButtonPressed },
         isMouseInside { pointer._HasPosition && isPointInsideRect(mousePos, _size, _position, glm::vec3(0.0f)) },
-        isMouseInsideIndicator { isPointInsideRect(mousePos, glm::vec3(_indicator.GetDrawnSize(), 0.0f), _indicator.GetPosition(), _indicator.GetRotation()) };
-    const bool isDragHeld { _isEnabledFlag && _isDraggingIndicator && pointer._HasPosition };
+        isMouseInsideIndicator { pointer._HasPosition && isPointInsideRect(mousePos, glm::vec3(_indicator.GetDrawnSize(), 0.0f), _indicator.GetPosition(), _indicator.GetRotation()) };
+    const bool
+        isDragHeld { _isEnabledFlag && _isDraggingIndicator && pointer._HasPosition },
+        hasSelection { isSelected() }; //shown as hovered. The directions along it step the value, see takeSelectionDirection
 
-    if(!isDragHeld && (!_isEnabledFlag || !isMouseInside)) //no action and mouse leave
+    if(!isDragHeld && (!_isEnabledFlag || (!isMouseInside && !hasSelection))) //no action and mouse leave
     {
         if(_mouseEnteredFlag)
         {
@@ -74,7 +92,7 @@ void RetroFuturaGUI::Slider::interact()
         return;
     }
 
-    bool isHovering = _isEnabledFlag && isMouseInside;
+    bool isHovering = _isEnabledFlag && (isMouseInside || hasSelection);
 
     if(isHovering) // hover
     {

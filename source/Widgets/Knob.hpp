@@ -35,6 +35,7 @@ namespace RetroFuturaGUI
     private:
         void interact() override;
         void applyColors(const ColorState state) override;
+        bool takeSelectionDirection(const SelectionDirection direction) override;
 
         /// @brief Turns the knob toward the point, as far as its sweep goes. A point in the gap keeps the end the knob is nearer. A point close to the middle, where the direction jumps, changes nothing
         /// @return Whether the value changed

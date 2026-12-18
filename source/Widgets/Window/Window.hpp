@@ -15,7 +15,11 @@
 #include "CursorIcon.hpp"
 #include "Surface.hpp"
 #include "ScreenManager.hpp"
+#include "Selection.hpp"
+#include "WidgetReference.hpp"
+#include "Controllers.hpp"
 #include <algorithm>
+#include <chrono>
 #include <filesystem>
 #include <list>
 #include <memory>
@@ -165,6 +169,25 @@ namespace RetroFuturaGUI
         void Connect_OnFilesDropped(const typename Signal<std::vector<std::string>, glm::vec2>::Slot& slot, const bool async);
 
         void Disconnect_OnFilesDropped(const typename Signal<std::vector<std::string>, glm::vec2>::Slot& slot);
+
+    //Selection
+        /// @brief Returns the widget the keys or a controller selected in this window's docking group, or nullptr. While the
+        ///        mouse is in the foreground it stays selected (only hidden)
+        IWidget* GetSelectedWidget() const;
+
+        /// @brief Returns the kind of device that took the last input
+        static InputDevice GetForegroundInputDevice();
+
+        /// @brief Returns the ID of the controller that took the last input (PlatformBridge::Controllers::GetController()), while
+        ///        GetForegroundInputDevice() returns InputDevice::Controller
+        static u32 GetForegroundControllerId();
+
+        /// @brief Connects a slot called when another kind of device or another controller took the input, so an app can show
+        ///        that device's button pictures
+        /// @param async If true, the slot is invoked asynchronously
+        static void Connect_OnForegroundInputDeviceChanged(const typename Signal<>::Slot& slot, const bool async);
+
+        static void Disconnect_OnForegroundInputDeviceChanged(const typename Signal<>::Slot& slot);
 
     //Layout and drawing
         /// @brief Returns the window's background. Docking squares the corners of the radii set on it where windows meet, see
@@ -426,6 +449,45 @@ namespace RetroFuturaGUI
             WindowTab* _Tab { nullptr }; //set when it drops into one of the target's WindowTabs instead, at _Index
         };
 
+        /// @brief A widget the selection can reach as it interacted in a frame. As well as where it lies on the screen (y running downward)
+        struct SelectionCandidate
+        {
+            WidgetReference<IWidget> _Widget {};
+            const Window* _Group { nullptr }; //the root of its window's docking group
+            const Window* _Window { nullptr }; //the window its keys arrive at
+            u32 _Priority { 0 }; //Tab's order, lower first. The window's own widgets, its scenes in their order, then those docked to an edge, like a title bar
+            glm::vec2
+                _Min { 0.0f },
+                _Max { 0.0f };
+        };
+
+        /// @brief What the keys and controllers did this frame
+        struct SelectionInput
+        {
+            SelectionDirection _Direction { SelectionDirection::None };
+            InputDevice _Device { InputDevice::Mouse };
+            u32 _ControllerId { 0 };
+            i32 _WindowStep { 0 }; //1: next window, -1: previous one
+            bool
+                _IsUsed { false }, //a direction, Tab, a window button, confirm or Back pressed
+                _IsNextWidget { false }, //Tab.
+                _IsFromWiiRemote { false }, //the direction which moves on into another window past the group's edge
+                _IsConfirmStart { false },
+                _IsConfirmDown { false },
+                _IsBackPressed { false }; //Escape or B
+        };
+
+        /// @brief One controller's buttons and stick as the selection reads them, by what is printed on them
+        struct ControllerReading
+        {
+            SelectionDirection _Direction { SelectionDirection::None };
+            bool
+                _IsConfirmDown { false }, //A.
+                _IsBackPressed { false }, //B, this frame.
+                _IsNextWindowPressed { false }, //Y, this frame.
+                _IsPreviousWindowPressed { false }; //X, this frame.
+        };
+
     //Native window
         /// @brief Creates a window in the given role.
         Window(std::string_view name, const i32 width, const i32 height, const WindowRole role);
@@ -484,6 +546,112 @@ namespace RetroFuturaGUI
 
         /// @brief Has the root Lasagna react to the frame's input, when the window has one.
         void interactLasagna();
+
+    //Selection
+        /// @brief Reads the frame's selection input once before any widget interacts. Puts the device used last in the foreground,
+        ///        moves the selection of the docking group in front and follows the confirm button. Called from the first window's Interact
+        static void followSelection();
+
+        /// @brief The window the keys and controllers act on. The app's window in front or the top popup's window over it.
+        ///        nullptr while another program is in front
+        static Window* findFrontWindow();
+
+        /// @brief Whether the mouse was used this frame. Moved, pressed or turned its wheel. A held button keeps it in the foreground
+        static bool isMouseUsed();
+
+        /// @brief Whether the cursor moved on the screen since the frame before
+        static bool isCursorMoved();
+
+        /// @brief The arrow key pressed this frame, or repeated by the system while held. None without one
+        static SelectionDirection readKeyDirection();
+
+        /// @brief Reads the selection keys, when keysAllowed, and the controllers, when controllersAllowed. Keeps the state of
+        ///        the confirm keys and buttons whether or not they are allowed, so a key held from typing never counts as a press.
+        ///        Escape counts as Back only while backKeyAllowed. A popup in front takes it itself, see IPopup::takeBack
+        static SelectionInput readSelectionInput(const bool keysAllowed, const bool controllersAllowed, const bool backKeyAllowed);
+
+        /// @brief Reads a controller's directional pad, stick and the buttons labelled A, B, X and Y, wherever its kind has them. A Wii Remote has no X and Y
+        static ControllerReading readController(const PlatformBridge::Controller& controller);
+
+        /// @brief The direction a stick is pushed in snapped to its larger axis. None within the dead zone
+        static SelectionDirection snapStick(const glm::vec2& stick);
+
+        /// @brief The direction of the first of a directional pad's arrows held down. None without one
+        static SelectionDirection toDirection(const bool up, const bool down, const bool left, const bool right);
+
+        /// @brief Offers the direction to the group's selected widget, which may use it itself. Otherwise moves the selection,
+        ///        and a Wii Remote's on into another window when nothing in the group lies that way
+        void followDirection(const SelectionDirection direction, const bool isFromWiiRemote);
+
+        /// @brief Offers Back to the group's selected widget. When it doesn't take it and front is a popup's window, the popup
+        ///        takes it as it takes Escape
+        void followBack(Window* front);
+
+        /// @brief The popup whose window this is, when it is the top one of its stack. nullptr otherwise
+        IPopup* findTopPopupOfWindow() const;
+
+        /// @brief The group's selected widget while it interacted last frame, so it can be seen and used. nullptr otherwise.
+        IWidget* findOfferedSelectedWidget() const;
+
+        /// @brief Moves the group's selection one step in the direction. With nothing selected, or the selected widget gone, it
+        ///        selects the candidate nearest the group's top left instead
+        /// @return false when no candidate lies that way.
+        bool moveSelection(const SelectionDirection direction);
+
+        /// @brief Selects the group's next candidate: by their scenes' priority, then in reading order, rows from the top, each
+        ///        from the left. The first one again after the last
+        void selectNextWidget();
+
+        /// @brief Makes the candidate the group's selected widget, and brings it into view
+        void select(const SelectionCandidate& candidate);
+
+        /// @brief Has every container around the widget bring it into view, see IWidget::bringChildIntoView
+        static void bringIntoView(IWidget* widget);
+
+        /// @brief The windows the window buttons step through, in the window list's order: shown, neither in a tab nor a popup's
+        static std::vector<Window*> getSelectionStops();
+
+        /// @brief Brings the next or previous stop after the window in front to the front, with its selection. Not while a popup is in front
+        static void stepToWindow(const Window* front, const i32 step);
+
+        /// @brief Moves the selection on into the window lying that way on the screen from the group's selected widget, past
+        ///        the group's edge, as a Wii Remote's directions do
+        void moveToWindowAhead(const SelectionDirection direction);
+
+        /// @brief Brings this window to the front. Its group keeps the widget it had selected in it, else selects the candidate
+        ///        of this window ahead of the point, or the one nearest its top left
+        void enterWindow(const glm::vec2& from, const SelectionDirection direction);
+
+        /// @brief The group's candidate ahead in the direction from the point, the one straight ahead winning over a nearer one
+        ///        off to the side. Only those of the given window, unless it is nullptr. nullptr when there is none
+        const SelectionCandidate* findCandidateAhead(const glm::vec2& from, const SelectionDirection direction, const Window* inWindow) const;
+
+        /// @brief The group's candidate nearest its top left, or that of the given window's candidates, unless it is nullptr. Also
+        ///        nullptr when there is none
+        const SelectionCandidate* findFirstCandidate(const Window* inWindow) const;
+
+        /// @brief The group's candidate of its selected widget, nullptr when it didn't interact last frame
+        const SelectionCandidate* findSelectedCandidate() const;
+
+        /// @brief The direction as a step on the screen, y running downward. None has no length
+        static glm::vec2 getDirectionAxis(const SelectionDirection direction);
+
+        /// @brief How far a rectangle on the screen lies to the side of the point, along the across axis. To its nearest edge,
+        ///        0 while it spans the point
+        static f32 getDistanceAcross(const glm::vec2& from, const glm::vec2& min, const glm::vec2& max, const glm::vec2& across);
+
+        /// @brief Adds a widget that interacts this frame to its docking group's candidates. Called by IWidget::Interact with its
+        ///        scene, nullptr for none, and its rectangle's corners in its window's pixels, y running upward. Not for a widget under a popup
+        static void addSelectionCandidate(IWidget& widget, const Scene* scene, const glm::vec2& windowMin, const glm::vec2& windowMax);
+
+        /// @brief Whether the widget is the selected one of the group in front and the selection shows
+        static bool isSelectionShownOn(const IWidget& widget);
+
+        /// @brief The confirm button's changes this frame for the widget (see SelectionPress)
+        static SelectionPress readSelectionPress(const IWidget& widget);
+
+        /// @brief Whether the keys or a controller are in the foreground, so the pointer hovers nothing
+        static bool isPointerHidden();
 
     //Layout and drawing
         /// @brief Takes a strip of `thickness` off the given edge of `client` and returns it,
@@ -917,6 +1085,34 @@ namespace RetroFuturaGUI
         Signal<std::vector<std::string>, glm::vec2>
             _onFilesDropped,
             _onFilesDroppedAsync;
+
+    //Selection
+        WidgetReference<IWidget> _selectedWidget {}; //kept by a docking group's root for the whole group
+        glm::vec2 _selectedCenter { 0.0f }; //where the selected widget last lay on the screen, so a direction moves on from there once it stops interacting
+        static inline std::vector<SelectionCandidate>
+            _selectionCandidates {}, //this frame's, as the widgets interact
+            _lastSelectionCandidates {}; //last frame's, which the directions choose from
+        static inline const IWidget* _shownSelectedWidget { nullptr }; //the selected widget of the group in front, while the keys or a controller are in the foreground
+        static inline WidgetReference<IWidget> _confirmedWidget {}; //the widget that took the confirm button's press, until it is let go
+        static inline InputDevice _foregroundInputDevice { InputDevice::Mouse };
+        static inline u32 _foregroundControllerId { 0 };
+        static inline SelectionDirection _heldControllerDirection { SelectionDirection::None };
+        static inline std::chrono::steady_clock::time_point _nextControllerRepeat {};
+        static inline glm::ivec2 _lastCursorPosition { 0 };
+        static inline u32 _escapePressCountSeen { 0 }; //once per press, so a held Escape doesn't repeat Back
+        static inline bool
+            _wasConfirmKeyDown { false },
+            _wasConfirmButtonDown { false },
+            _isConfirmHeld { false }, //confirm was pressed on a selected widget and hasn't been let go yet
+            _isConfirmStart { false }, //this frame's, for the selected widget
+            _isConfirmRelease { false }; //this frame's, for _confirmedWidget
+        static inline Signal<>
+            _onForegroundInputDeviceChanged,
+            _onForegroundInputDeviceChangedAsync;
+        static constexpr f32 _stickDeadZone { 0.5f };
+        static constexpr std::chrono::milliseconds
+            _controllerRepeatDelay { 400 },
+            _controllerRepeatInterval { 100 };
 
     //Layout and drawing
         Lasagna* _lasagna { nullptr };

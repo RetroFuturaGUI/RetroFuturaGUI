@@ -14,6 +14,7 @@ RetroFuturaGUI::ComboBox::ComboBox(std::string_view name, Projection* projection
       _itemText([this](const ItemTextLayout& layout) { applyItemLayout(layout); })
 {
     _widgetTypeID = WidgetTypeID::ComboBox;
+    _isSelectableFlag = true;
     useSubPartFlavors(_itemText, StylePart::ItemText);
     setColors(ColorState::Enabled);
 }
@@ -285,14 +286,21 @@ void RetroFuturaGUI::ComboBox::interact()
     _wasClicked = isMousePressed;
     scrollListByWheel(pointer, isInsideDropDown); //before the hovered row is found, so it is the one now under the pointer
 
+    //Selected by the keys or a controller, it shows as hovered. Confirm opens the list and picks its highlighted row, which
+    //the directions move, see IDropDown::takeSelectionDirection
+    const bool hasSelection { isSelected() };
+    const SelectionPress selectionPress { readSelectionPress() };
+
     //the open dropDown belongs to the widget, so hovering a row still counts as hovering the ComboBox. A disabled row is
     //neither highlighted nor picked, and a press on it leaves the list open.
-    const bool isHovering { _isEnabledFlag && (isInsideBox || isInsideDropDown) };
-    _dropDownItemHovered = isHovering && isInsideDropDown && hoveredItemIndex(mousePos, _nthItemHovered) && IsItemEnabled(_nthItemHovered);
+    const bool isHovering { _isEnabledFlag && (isInsideBox || isInsideDropDown || hasSelection) };
+
+    if(!hasSelection)
+        _dropDownItemHovered = isHovering && isInsideDropDown && hoveredItemIndex(mousePos, _nthItemHovered) && IsItemEnabled(_nthItemHovered);
 
     if(isHovering) // hover
     {
-        if(isInsideBox || _dropDownItemHovered)
+        if(!hasSelection && (isInsideBox || _dropDownItemHovered))
             requestCursorIcon(PlatformBridge::CursorIcon::Hand); //a disabled row can't be picked, so it keeps the arrow
 
         _whileHoverAsync.EmitAsync();
@@ -314,7 +322,7 @@ void RetroFuturaGUI::ComboBox::interact()
         setColors(getRestingColorState());
     }
 
-    if(releasedThisFrame) //release, wherever the button came up, because the press belonged to this widget
+    if(releasedThisFrame || selectionPress._IsRelease) //release, wherever the button came up, because the press belonged to this widget
     {
         _onReleaseAsync.EmitAsync();
         _onRelease.Emit();
@@ -336,7 +344,7 @@ void RetroFuturaGUI::ComboBox::interact()
         return;
     }
 
-    if(!pressedThisFrame)
+    if(!pressedThisFrame && !selectionPress._IsStart)
         return;
 
     //click
@@ -355,8 +363,23 @@ void RetroFuturaGUI::ComboBox::interact()
         return;
     }
 
+    if(selectionPress._IsStart)
+    {
+        if(_showDropDown)
+            setListOpen(false); //no row can be picked
+        else
+            openListForSelection();
+
+        return;
+    }
+
     if(isInsideBox)
         setListOpen(!_showDropDown);
+}
+
+bool RetroFuturaGUI::ComboBox::canPickItem(const uSize index) const
+{
+    return IsItemEnabled(index);
 }
 
 void RetroFuturaGUI::ComboBox::selectItem(const uSize index)

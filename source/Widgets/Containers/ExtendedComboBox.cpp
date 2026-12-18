@@ -8,6 +8,7 @@ RetroFuturaGUI::ExtendedComboBox::ExtendedComboBox(std::string_view name, Projec
     : IDropDown(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::ExtendedComboBox;
+    _isSelectableFlag = true;
     _preview.SetTransitionSettings(&_transitionSettings);
     useSubPartFlavors(_preview, StylePart::Preview);
 
@@ -303,14 +304,21 @@ void RetroFuturaGUI::ExtendedComboBox::followPointer()
     _wasClicked = isMousePressed;
     scrollListByWheel(pointer, isInsideDropDown && !isInsideItemDropDown); //a row's own list takes its own wheel
 
+    //Selected by the keys or a controller, it shows as hovered. Confirm opens the list and picks its highlighted row, which
+    //the directions move, see IDropDown::takeSelectionDirection
+    const bool hasSelection { isSelected() };
+    const SelectionPress selectionPress { readSelectionPress() };
+
     //the open dropDown belongs to the widget, so hovering a row, or a list that row opened, still counts as hovering the ComboBox
-    const bool isHovering { _isEnabledFlag && (isInsideBox || isInsideDropDown || isInsideItemDropDown) };
+    const bool isHovering { _isEnabledFlag && (isInsideBox || isInsideDropDown || isInsideItemDropDown || hasSelection) };
+
     //a row's own list stands on top, so the highlight must not follow the pointer through it
-    _dropDownItemHovered = isHovering && isInsideDropDown && !isInsideItemDropDown && hoveredItemIndex(mousePos, _nthItemHovered);
+    if(!hasSelection)
+        _dropDownItemHovered = isHovering && isInsideDropDown && !isInsideItemDropDown && hoveredItemIndex(mousePos, _nthItemHovered);
 
     if(isHovering) // hover
     {
-        if(isInsideBox || _dropDownItemHovered)
+        if(!hasSelection && (isInsideBox || _dropDownItemHovered))
             requestCursorIcon(PlatformBridge::CursorIcon::Hand);
 
         _whileHoverAsync.EmitAsync();
@@ -332,7 +340,7 @@ void RetroFuturaGUI::ExtendedComboBox::followPointer()
         setColors(getRestingColorState());
     }
 
-    if(releasedThisFrame) //release, wherever the button came up, because the press belonged to this widget
+    if(releasedThisFrame || selectionPress._IsRelease) //release, wherever the button came up, because the press belonged to this widget
     {
         _onReleaseAsync.EmitAsync();
         _onRelease.Emit();
@@ -354,12 +362,12 @@ void RetroFuturaGUI::ExtendedComboBox::followPointer()
         return;
     }
 
-    if(!pressedThisFrame)
+    if(!pressedThisFrame && !selectionPress._IsStart)
         return;
 
     /* The row's own list is what was pressed, so the row deals with it. This box stays out of the way: it neither
        selects nor toggles, and above all it does not read the press as one landing outside itself and close. */
-    if(isInsideItemDropDown)
+    if(isInsideItemDropDown && !selectionPress._IsStart)
         return;
 
     //click
@@ -372,6 +380,12 @@ void RetroFuturaGUI::ExtendedComboBox::followPointer()
         selectItem(_nthItemHovered);
         //_showDropDown = false;
         _dropDownItemHovered = false;
+        return;
+    }
+
+    if(selectionPress._IsStart && !_showDropDown)
+    {
+        openListForSelection();
         return;
     }
 

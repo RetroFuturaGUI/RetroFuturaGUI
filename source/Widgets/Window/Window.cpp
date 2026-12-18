@@ -144,6 +144,7 @@ void RetroFuturaGUI::Window::Interact()
     {
         loadLayoutOnce();
         saveLayoutIfChanged();
+        followSelection();
     }
 
     if(IsInTab())

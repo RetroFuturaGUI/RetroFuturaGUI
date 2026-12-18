@@ -465,6 +465,51 @@ void RetroFuturaGUI::IDropDown::setListOpen(const bool open)
     _showDropDown = open;
 }
 
+bool RetroFuturaGUI::IDropDown::takeSelectionDirection(const SelectionDirection direction)
+{
+    if(!_showDropDown)
+        return false;
+
+    if(SelectionDirection::Up != direction && SelectionDirection::Down != direction)
+        return true;
+
+    //From the highlighted row, else the selected item's, on to the next one that can be picked
+    const bool isDown { SelectionDirection::Down == direction };
+    uSize index { _dropDownItemHovered ? _nthItemHovered : _currentIndex };
+
+    while(isDown ? index + 1 < _itemCount : 0 < index)
+    {
+        index = isDown ? index + 1 : index - 1;
+
+        if(!canPickItem(index))
+            continue;
+
+        _nthItemHovered = index;
+        _dropDownItemHovered = true;
+        scrollItemIntoView(index);
+        break;
+    }
+
+    return true;
+}
+
+bool RetroFuturaGUI::IDropDown::takeSelectionBack()
+{
+    if(!_showDropDown)
+        return false;
+
+    setListOpen(false);
+    _dropDownItemHovered = false;
+    return true;
+}
+
+void RetroFuturaGUI::IDropDown::openListForSelection()
+{
+    setListOpen(true);
+    _nthItemHovered = _currentIndex;
+    _dropDownItemHovered = _currentIndex < _itemCount && canPickItem(_currentIndex);
+}
+
 void RetroFuturaGUI::IDropDown::scrollListByWheel(const PointerState& pointer, const bool isOverList)
 {
     if(!_showDropDown || !isOverList || (0.0f == pointer._Wheel.y && 0.0f == pointer._Drag.y))

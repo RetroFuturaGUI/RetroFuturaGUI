@@ -162,6 +162,12 @@ namespace RetroFuturaGUI
         /// @brief Sets the size of the whole strip and content area together
         void applySize(const glm::vec3& size) override;
 
+        /// @brief Left and Right show the field beside the shown one, until the strip's first or last
+        bool takeSelectionDirection(const SelectionDirection direction) override;
+
+        /// @brief The strip of fields. The content area is left to the shown page's own widgets
+        glm::vec4 getSelectionArea() const override;
+
     //Hooks for the derived class
         /// @brief The field was selected. Emits the selection signal when emitSignal is set
         virtual void fieldSelected(IHierarchyNode* item, const bool emitSignal) = 0;

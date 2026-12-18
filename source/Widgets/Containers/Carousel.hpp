@@ -164,6 +164,9 @@ namespace RetroFuturaGUI
         /// @brief Turns the ring so the widget the given number of places on comes to the front
         void turnBy(const i32 places, const bool emitSignal);
 
+        /// @brief Turns the child to the front, the shorter way round, and emits OnFrontChanged
+        void bringChildIntoView(const IWidget& child) override;
+
         /// @brief The placement a widget shows now. Its own with its motions on top
         static EnvironmentPlacement getShownPlacement(const EnvironmentEntry& entry);
 

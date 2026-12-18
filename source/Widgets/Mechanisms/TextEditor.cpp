@@ -1226,6 +1226,27 @@ void RetroFuturaGUI::TextEditor::moveOverwriteCaret(Text& text, const glm::vec3&
     _caret.MoveTo(glm::vec3(clippedLeftX + clippedWidth * 0.5f, bottomY, caretPosition.z), glm::vec2(clippedWidth, thickness));
 }
 
+void RetroFuturaGUI::TextEditor::StepCaret(const SelectionDirection direction)
+{
+    switch(direction)
+    {
+        case SelectionDirection::Left:
+            moveCaretLeft();
+        break;
+        case SelectionDirection::Right:
+            moveCaretRight();
+        break;
+        case SelectionDirection::Up:
+            moveCaretUp();
+        break;
+        case SelectionDirection::Down:
+            moveCaretDown();
+        break;
+        default:
+        break;
+    }
+}
+
 void RetroFuturaGUI::TextEditor::FollowText()
 {
     updateCaretPosition();

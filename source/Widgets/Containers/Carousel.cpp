@@ -5,6 +5,7 @@
 #include <cmath>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/euler_angles.hpp>
+#include <iterator>
 #include <numbers>
 
 RetroFuturaGUI::Carousel::Carousel(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
@@ -100,6 +101,16 @@ void RetroFuturaGUI::Carousel::SetAxis(const Axis axis)
 RetroFuturaGUI::Carousel::Axis RetroFuturaGUI::Carousel::GetAxis() const
 {
     return _axis;
+}
+
+void RetroFuturaGUI::Carousel::bringChildIntoView(const IWidget& child)
+{
+    const auto entry { std::ranges::find_if(_entries, [&child](const EnvironmentEntry& candidate) { return &child == candidate._Widget.get(); }) };
+
+    if(_entries.end() == entry)
+        return;
+
+    SetFrontIndex(static_cast<uSize>(std::distance(_entries.begin(), entry)), true);
 }
 
 void RetroFuturaGUI::Carousel::SetFrontIndex(const uSize index, const bool emitSignal)

@@ -600,6 +600,10 @@ bool RetroFuturaGUI::Surface::IsFocused() const
     return _native->_IsScreen;
 }
 
+void RetroFuturaGUI::Surface::Focus()
+{
+}
+
 void RetroFuturaGUI::Surface::SetTitle(std::string_view)
 {
 }

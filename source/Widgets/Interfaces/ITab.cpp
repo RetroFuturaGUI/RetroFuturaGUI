@@ -11,6 +11,8 @@
 RetroFuturaGUI::ITab::ITab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
+    _isSelectableFlag = true; //its strip, see getSelectionArea
+
     //The field elements draw once per field, in its colors, so they switch at once
     _background.SetTransitionSettings(&_transitionSettings);
     _border.SetTransitionSettings(&_transitionSettings);
@@ -334,6 +336,42 @@ void RetroFuturaGUI::ITab::reselectAfterErase(const uSize index)
     selectField(std::min(index, _fields.size() - 1), true);
 }
 
+bool RetroFuturaGUI::ITab::takeSelectionDirection(const SelectionDirection direction)
+{
+    if(SelectionDirection::Left != direction && SelectionDirection::Right != direction)
+        return false;
+
+    //The field beside the shown one, in the order the strip shows them. Past the first or last the selection moves on
+    const uSize shown { indexOf(_selectedItem) };
+
+    if(_kNoField == shown)
+        return false;
+
+    const bool isRight { SelectionDirection::Right == direction };
+    const uSize slot { getFieldSlot(shown) };
+
+    if(!isRight && 0 == slot)
+        return false;
+
+    const uSize targetSlot { isRight ? slot + 1 : slot - 1 };
+
+    for(uSize index = 0; index < _fields.size(); ++index)
+    {
+        if(targetSlot != getFieldSlot(index))
+            continue;
+
+        selectField(index, true);
+        return true;
+    }
+
+    return false;
+}
+
+glm::vec4 RetroFuturaGUI::ITab::getSelectionArea() const
+{
+    return getStripRect();
+}
+
 uSize RetroFuturaGUI::ITab::indexOf(const IHierarchyNode* item) const
 {
     if(!item)
@@ -366,7 +404,7 @@ void RetroFuturaGUI::ITab::followPointer()
 
     if(pointer._IsCaptured || !pointer._HasPosition)
     {
-        _hoveredField = _kNoField;
+        _hoveredField = isSelected() ? indexOf(_selectedItem) : _kNoField; //selected by the keys or a controller, the shown field looks hovered
         _hoveredCloseButton = _kNoField;
         _hoveredScrollButton = ScrollSide::None;
         return; //a ScrollView above has taken the pointer, or a popup lies over the window

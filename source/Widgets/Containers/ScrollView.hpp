@@ -244,6 +244,9 @@ namespace RetroFuturaGUI
         /// @brief True when the axis is enabled and holds more content than fits, so a drag along it can scroll.
         bool canScrollAlong(const ScrollEnable axis) const;
 
+        /// @brief Scrolls the least that shows the child's whole cell along the axes that scroll, its start when the cell is larger than the view
+        void bringChildIntoView(const IWidget& child) override;
+
         /// @brief Whether a cell lies within the view's depth. Neither scrolled past its front nor beyond its back. (Always true
         ///        while nothing scrolls along Z)
         bool isCellInDepth(const ScrollViewCell& cell) const;

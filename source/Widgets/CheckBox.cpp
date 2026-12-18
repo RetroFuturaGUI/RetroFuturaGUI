@@ -10,6 +10,7 @@ RetroFuturaGUI::CheckBox::CheckBox(std::string_view name, Projection* projection
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::CheckBox;
+    _isSelectableFlag = true;
     _inheritFill = std::make_unique<Plane>(projection);
     useTransitions({ _inheritFill.get() });
     _background.SetTransitionSettings(&_transitionSettings);
@@ -293,9 +294,13 @@ void RetroFuturaGUI::CheckBox::interact()
     //Followed before the pointer is checked, so a press carried in from elsewhere is no click here!
     const PressEdges press { followPress(isMouseButtonPressed) };
 
-    if(!_isEnabledFlag || !isMouseInside) //no action and mouse leave
+    //Selected by the keys or a controller, it shows as hovered, and their confirm button clicks it
+    const bool hasSelection { isSelected() };
+    const SelectionPress selectionPress { readSelectionPress() };
+
+    if(!_isEnabledFlag || (!isMouseInside && !hasSelection)) //no action and mouse leave
     {
-        if(press._IsRelease)
+        if(press._IsRelease || selectionPress._IsRelease)
             _pressStartedInside = false; //let go elsewhere, so there is no release here
 
         if(_mouseEnteredFlag)
@@ -309,11 +314,13 @@ void RetroFuturaGUI::CheckBox::interact()
         return;
     }
     
-    bool isHovering = _isEnabledFlag && isMouseInside;
+    bool isHovering = _isEnabledFlag && (isMouseInside || hasSelection);
 
     if(isHovering) // hover
     {
-        requestCursorIcon(PlatformBridge::CursorIcon::Hand);
+        if(isMouseInside)
+            requestCursorIcon(PlatformBridge::CursorIcon::Hand);
+
         _whileHoverAsync.EmitAsync();
         _whileHover.Emit();
     }
@@ -326,7 +333,7 @@ void RetroFuturaGUI::CheckBox::interact()
         setColors(ColorState::Hover);
     }
 
-    if (press._IsStart) //click
+    if (press._IsStart || selectionPress._IsStart) //click
     {
         _pressStartedInside = true;
         _onClickAsync.EmitAsync();
@@ -336,7 +343,7 @@ void RetroFuturaGUI::CheckBox::interact()
         _onValueChanged.Emit();
         setColors(ColorState::Clicked);
     }
-    else if(press._IsRelease && _pressStartedInside) //release
+    else if((press._IsRelease || selectionPress._IsRelease) && _pressStartedInside) //release
     {
         _pressStartedInside = false;
         _onReleaseAsync.EmitAsync();

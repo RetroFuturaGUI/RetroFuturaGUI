@@ -109,6 +109,15 @@ namespace RetroFuturaGUI
         /// @brief Ends the edit once disabled, so the keys don't reach the box any more. The text stays as typed
         void enabledChanged() override;
 
+        /// @brief Keeps every direction while the text is being edited
+        bool takeSelectionDirection(const SelectionDirection direction) override;
+
+        /// @brief Ends the edit if the text is edited
+        bool takeSelectionBack() override;
+
+        /// @brief Ends the edit. The text staying as typed, and gives up the keystrokes
+        void stopEditing();
+
         /// @brief Called when the text's string, font or padding change, before OnTextChange fires
         virtual void textChanged(const WidgetTextChange change);
 

@@ -78,6 +78,9 @@ namespace RetroFuturaGUI
         /// @brief Makes the given item the selected one and emits what changed.
         void selectItem(const uSize index) override;
 
+        /// @brief Whether the item is enabled, so the keys and controllers skip a disabled one
+        bool canPickItem(const uSize index) const override;
+
         void drawDropDown() override;
         void applyColors(const ColorState state) override;
         void updateItemGeometry();

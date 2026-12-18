@@ -21,6 +21,7 @@
 #include <cmath>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/euler_angles.hpp>
+#include <limits>
 #include <memory>
 
 
@@ -632,6 +633,63 @@ bool RetroFuturaGUI::IWidget::IsInvalid() const
     return _isInvalidFlag;
 }
 
+void RetroFuturaGUI::IWidget::SetSelectable(const bool selectable)
+{
+    _isSelectableFlag = selectable;
+}
+
+bool RetroFuturaGUI::IWidget::IsSelectable() const
+{
+    return _isSelectableFlag;
+}
+
+bool RetroFuturaGUI::IWidget::isSelected() const
+{
+    return Window::isSelectionShownOn(*this);
+}
+
+RetroFuturaGUI::SelectionPress RetroFuturaGUI::IWidget::readSelectionPress() const
+{
+    return Window::readSelectionPress(*this);
+}
+
+glm::vec4 RetroFuturaGUI::IWidget::getSelectionArea() const
+{
+    const glm::vec2 size { _size };
+    return glm::vec4(glm::vec2(_position) - size * 0.5f, size);
+}
+
+void RetroFuturaGUI::IWidget::offerForSelection()
+{
+    if(!_isSelectableFlag || !IsEnabled())
+        return;
+
+    //Its corners as the window shows them, through the frame it is drawn in, tilt and perspective included
+    const glm::mat4 toClip { _projection.GetProjectionMatrix() * _frame };
+    const glm::vec4 area { getSelectionArea() };
+    const glm::vec2
+        resolution { _projection.GetResolution() },
+        lower { area.x, area.y },
+        upper { area.x + area.z, area.y + area.w };
+    glm::vec2
+        windowMin { std::numeric_limits<f32>::max() },
+        windowMax { std::numeric_limits<f32>::lowest() };
+
+    for(const glm::vec2& corner : { lower, glm::vec2(upper.x, lower.y), glm::vec2(lower.x, upper.y), upper })
+    {
+        const glm::vec4 clip { toClip * glm::vec4(corner, _position.z, 1.0f) };
+
+        if(0.0f >= clip.w)
+            return; //behind the eye.
+
+        const glm::vec2 windowPoint { (glm::vec2(clip) / clip.w * 0.5f + 0.5f) * resolution };
+        windowMin = glm::min(windowMin, windowPoint);
+        windowMax = glm::max(windowMax, windowPoint);
+    }
+
+    Window::addSelectionCandidate(*this, findScene(), windowMin, windowMax);
+}
+
 bool RetroFuturaGUI::IWidget::isPointInsideRect(const glm::vec2& point, const glm::vec3& size, const glm::vec3& position, const glm::vec3& rotation) const
 {
     // The point is in the widget's untilted layout (readPointer), so only a part's own turn within it applies here
@@ -682,8 +740,9 @@ RetroFuturaGUI::PointerState RetroFuturaGUI::IWidget::readPointer() const
     }
 
     // The widget sees the point where the pointer meets its untilted layout. For an untilted widget in an orthographic view, it's the same point
+    //While the keys or a controller are in the foreground the selection shows instead, and the pointer hovers nothing
     const std::optional<glm::vec2> layoutPoint { toOwnLayoutPoint(pointer._WindowPosition) };
-    pointer._HasPosition = pointer._HasPosition && layoutPoint.has_value();
+    pointer._HasPosition = pointer._HasPosition && layoutPoint.has_value() && !Window::isPointerHidden();
     pointer._Position = layoutPoint.value_or(pointer._WindowPosition);
     pointer._LeftButtonPressed = PlatformBridge::Input::IsMouseButtonDown(PlatformBridge::MouseButton::Left);
     pointer._RightButtonPressed = PlatformBridge::Input::IsMouseButtonDown(PlatformBridge::MouseButton::Right);
@@ -704,7 +763,7 @@ RetroFuturaGUI::PointerState RetroFuturaGUI::IWidget::readPointerThroughView(con
     PointerState pointer {};
     pointer._WindowPosition = windowPoint;
     const std::optional<glm::vec2> layoutPoint { toOwnLayoutPoint(windowPoint) }; //through the projection the camera stands in for
-    pointer._HasPosition = layoutPoint.has_value();
+    pointer._HasPosition = layoutPoint.has_value() && !Window::isPointerHidden();
     pointer._Position = layoutPoint.value_or(windowPoint);
     pointer._LeftButtonPressed = PlatformBridge::Input::IsMouseButtonDown(PlatformBridge::MouseButton::Left);
     pointer._RightButtonPressed = PlatformBridge::Input::IsMouseButtonDown(PlatformBridge::MouseButton::Right);
@@ -781,6 +840,7 @@ void RetroFuturaGUI::IWidget::Interact()
     followSceneEnabled(); //before the input, so a widget in a scene disabled this frame takes none
     const Shader::FrameScope frame { getTilt(), Shader::FrameComposition::Inside };
     _frame = Shader::GetDrawFrame();
+    offerForSelection(); //where this frame shows it, so the next frame's directions choose among what can be seen
     updateTooltip();
     interact();
 }

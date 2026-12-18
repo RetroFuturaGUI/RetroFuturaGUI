@@ -14,6 +14,7 @@
 #include "Transition.hpp"
 #include "Motion.hpp"
 #include "StylingManager.hpp"
+#include "Selection.hpp"
 #include <initializer_list>
 
 namespace RetroFuturaGUI
@@ -38,6 +39,7 @@ namespace RetroFuturaGUI
         template<typename> friend class WidgetReference;
         friend class WidgetRegistry; //keeps the path hash up to date
         friend class DynamicLibWidgetManager; //styles a in DYNLIB_MODE
+        friend class Window; //offers the selected widget the directions and Back before it moves the selection
 
     public:
         /// @brief Constructs a widget with the given name, under the given parent widget/window.
@@ -240,6 +242,13 @@ namespace RetroFuturaGUI
         /// @brief Returns whether the widget is marked invalid
         bool IsInvalid() const;
 
+        /// @brief Sets whether the keys and controllers can select the widget. Each widget type sets its own default: A Button
+        ///        can be selected, a Label can't
+        void SetSelectable(const bool selectable);
+
+        /// @brief Returns whether the keys and controllers can select the widget
+        bool IsSelectable() const;
+
         /// @brief Returns the parent widget, cast to the given type
         template<typename T> T* GetParentWidget() const
         {
@@ -323,7 +332,8 @@ namespace RetroFuturaGUI
         bool
             _isEnabledFlag { true },
             _isOwnEnabled { true },
-            _isInvalidFlag { false };
+            _isInvalidFlag { false },
+            _isSelectableFlag { false };
 
     // stuff
         std::unique_ptr<Tooltip> _tooltip; //no { nullptr }: with Tooltip only declared here, MSVC can't compile the initializer's cleanup
@@ -345,6 +355,13 @@ namespace RetroFuturaGUI
         ///        ancestor that is an IPointerFilter may hold the press back, replay it, or take the pointer away while it scrolls
         ///        In a world an EnvironmentView passes the pointer to, it is the pointer over the view, cast through its camera
         PointerState readPointer() const;
+
+        /// @brief Whether the keys or a controller selected the widget and the selection shows. The widget shows it as hover
+        bool isSelected() const;
+
+        /// @brief This frame's changes of the confirm button for the widget, see SelectionPress. Its press is a click, as the
+        ///        left mouse button's is
+        SelectionPress readSelectionPress() const;
 
         /// @brief Whether node is one of the widget's ancestors
         bool isInside(const IHierarchyNode* node) const;
@@ -376,6 +393,22 @@ namespace RetroFuturaGUI
 
         /// @brief The widget's own per-frame work. A container calls its widgets' Update here, hidden ones included.
         virtual void update() {}
+
+        /// @brief Offered a direction of the keys or a controller while the widget is selected, before the selection moves.
+        /// @return Whether the widget used it itself, a Slider stepping its value for instance, so the selection stays
+        virtual bool takeSelectionDirection([[maybe_unused]] const SelectionDirection direction) { return false; }
+
+        /// @brief Offered the Back button while the widget is selected: Escape, or B on a controller
+        /// @return Whether the widget used it, a ComboBox closing its list for instance
+        virtual bool takeSelectionBack() { return false; }
+
+        /// @brief Called on a container when the keys or a controller selected the given child of its, or a widget inside
+        ///        that child. A ScrollView scrolls the child's cell into view, a Carousel turns it to the front
+        virtual void bringChildIntoView([[maybe_unused]] const IWidget& child) {}
+
+        /// @brief The part of the widget the selection reaches, in its own layout. x and y its lower left corner, z and w its
+        ///        size. The whole widget by default. A Tab's strip of fields, so its pages' widgets lie outside it
+        virtual glm::vec4 getSelectionArea() const;
 
         /// @brief Takes the settings a widget type adds of its own through its flavors again. Its own value, else its first
         ///        flavor's, else the built-in one. Called whenever its flavors or a flavor changed, like the border gap
@@ -446,6 +479,9 @@ namespace RetroFuturaGUI
 
         void updateTooltip();
         void updateContextMenu();
+
+        /// @brief Offers the widget to its docking group's selection with its rectangle as the window shows it, while it is selectable and enabled
+        void offerForSelection();
 
         /// @brief Takes the state the widget's own and its scene's give it, when that changed since it last did
         void followSceneEnabled();

@@ -11,6 +11,7 @@ RetroFuturaGUI::Button::Button(std::string_view name, Projection* projection, IW
    : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::Button;
+    _isSelectableFlag = true;
     _text.SetTransitionSettings(&_transitionSettings);
     _background.SetTransitionSettings(&_transitionSettings);
     _border.SetTransitionSettings(&_transitionSettings);
@@ -115,9 +116,13 @@ void RetroFuturaGUI::Button::interact()
         isRelease { !isMouseButtonPressed && _wasClicked };
     _wasClicked = isMouseButtonPressed;
 
-    if(!_isEnabledFlag || !isMouseInside) //no action and mouse leave
+    //Selected by the keys or a controller, it shows as hovered, and their confirm button clicks it
+    const bool hasSelection { isSelected() };
+    const SelectionPress selectionPress { readSelectionPress() };
+
+    if(!_isEnabledFlag || (!isMouseInside && !hasSelection)) //no action and mouse leave
     {
-        if(isRelease)
+        if(isRelease || selectionPress._IsRelease)
             _pressStartedInside = false;
 
         if(_mouseEnteredFlag)
@@ -131,10 +136,12 @@ void RetroFuturaGUI::Button::interact()
         return;
     }
     
-    bool isHovering = _isEnabledFlag && isMouseInside;
+    bool isHovering = _isEnabledFlag && (isMouseInside || hasSelection);
     if(isHovering) // hover
     {
-        requestCursorIcon(PlatformBridge::CursorIcon::Hand);
+        if(isMouseInside)
+            requestCursorIcon(PlatformBridge::CursorIcon::Hand);
+
         _whileHoverAsync.EmitAsync();
         _whileHover.Emit();
     }
@@ -147,14 +154,14 @@ void RetroFuturaGUI::Button::interact()
         setColors(ColorState::Hover);
     }
 
-    if(isPressStart) //click
+    if(isPressStart || selectionPress._IsStart) //click
     {
         _pressStartedInside = true;
         _onClickAsync.EmitAsync();
         _onClick.Emit();
         setColors(ColorState::Clicked);
     }
-    else if(isRelease && _pressStartedInside) //release
+    else if((isRelease || selectionPress._IsRelease) && _pressStartedInside) //release
     {
         _pressStartedInside = false;
         _onReleaseAsync.EmitAsync();

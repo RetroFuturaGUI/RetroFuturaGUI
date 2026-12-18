@@ -88,6 +88,9 @@ namespace RetroFuturaGUI
         ///        is the top popup, before its window takes the input
         void followKeys();
 
-        friend class Window; //calls emitClosed, restoreOpenerContext, allowsSystemClose, takeKeys and followKeys, and sets _isOnStack.
+        /// @brief Escape's work and a controller's B-Button closes the open lists, or dismisses the popup when none is open (unless it takes Escape itself)
+        void takeBack();
+
+        friend class Window; //calls emitClosed, restoreOpenerContext, allowsSystemClose, takeKeys, followKeys and takeBack and sets _isOnStack
     };
 }

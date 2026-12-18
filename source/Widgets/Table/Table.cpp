@@ -31,6 +31,7 @@ RetroFuturaGUI::Table::Table(std::string_view name, Projection* projection, IWid
       }
 {
     _widgetTypeID = WidgetTypeID::Table;
+    _isSelectableFlag = true;
     _highlightedBackgroundCell = std::make_unique<Plane>(projection);
     _highlightedCellBorder = std::make_unique<Frame>(projection);
     _trackColoringOverlay = std::make_unique<Plane>(projection);
@@ -1282,6 +1283,7 @@ void RetroFuturaGUI::Table::followEditKeys()
     if(isCancelled)
     {
         endEdit(EditEnd::Cancelled);
+        releaseSelectionFocus();
         return;
     }
 
@@ -1289,6 +1291,7 @@ void RetroFuturaGUI::Table::followEditKeys()
         return;
 
     endEdit(EditEnd::Kept);
+    releaseSelectionFocus();
 }
 
 void RetroFuturaGUI::Table::Connect_OnCellEditEnded(const typename Signal<TrackIndex, EditEnd, std::string>::Slot& slot, const bool async)
@@ -1576,9 +1579,11 @@ void RetroFuturaGUI::Table::interact()
         ._PressedThisFrame = isMousePressed && !_wasClicked // every cell kind shares IClickable's _wasClicked, so the press edge is resolved here, once
     };
 
+    //Selected by the keys or a controller, it counts as hovered. Their directions move the cursor row, see takeSelectionDirection
+    const SelectionPress selectionPress { readSelectionPress() };
     const bool
-        wasReleasedThisFrame { !isMousePressed && _wasClicked },
-        isHovering { _isEnabledFlag && mouse._IsInside };
+        wasReleasedThisFrame { (!isMousePressed && _wasClicked) || selectionPress._IsRelease },
+        isHovering { _isEnabledFlag && (mouse._IsInside || isSelected()) };
     _wasClicked = isMousePressed;
 
     if(isHovering)
@@ -1612,6 +1617,9 @@ void RetroFuturaGUI::Table::interact()
     scrollByWheel(pointer, mouse);
     followTabKey();
     navigateByKeys();
+
+    if(selectionPress._IsStart)
+        confirmSelection();
 
     if(wasReleasedThisFrame) // a release belongs to the table, not to whichever cell kind happens to run last
     {
@@ -1716,6 +1724,11 @@ void RetroFuturaGUI::Table::interactTableCheckBox(const MouseState& mouse)
     if(!isInteractive || !mouse._PressedThisFrame)
         return;
 
+    toggleCheckBox(row, column);
+}
+
+void RetroFuturaGUI::Table::toggleCheckBox(const uSize row, const uSize column)
+{
     BodyCell* cell { cellAt(row, column) };
 
     if(!cell)
@@ -1726,6 +1739,99 @@ void RetroFuturaGUI::Table::interactTableCheckBox(const MouseState& mouse)
     _onClick.Emit();
     _onCheckBoxChangeAsync.EmitAsync();
     _onCheckBoxChange.Emit();
+}
+
+bool RetroFuturaGUI::Table::takeSelectionDirection(const SelectionDirection direction)
+{
+    //Kept while a cell is edited, so the selection stays until Back
+    if(_hasEditCell)
+        return true;
+
+    if(RowSelection::None == _rowSelection)
+        return false;
+
+    const bool isRowOrientation { TableOrientation::Row == _tableOrientation };
+    const SelectionDirection
+        forward { isRowOrientation ? SelectionDirection::Down : SelectionDirection::Right },
+        backward { isRowOrientation ? SelectionDirection::Up : SelectionDirection::Left };
+    const uSize rowCount { getSelectableRowCount() };
+
+    if((forward != direction && backward != direction) || 0 == rowCount)
+        return false;
+
+    //Without a cursor row yet, forward starts at the first row and backward at the last
+    const bool isForward { forward == direction };
+    uSize target { isForward ? 0 : rowCount - 1 };
+
+    if(_hasCursorRow && _cursorRow < rowCount)
+    {
+        const bool isAtEnd { isForward ? rowCount <= _cursorRow + 1 : 0 == _cursorRow };
+
+        if(isAtEnd)
+            return false;
+
+        target = isForward ? _cursorRow + 1 : _cursorRow - 1;
+    }
+
+    moveCursorTo(target, false);
+    return true;
+}
+
+bool RetroFuturaGUI::Table::takeSelectionBack()
+{
+    if(!_hasEditCell)
+        return false;
+
+    endEdit(EditEnd::Cancelled);
+    releaseSelectionFocus();
+    return true;
+}
+
+void RetroFuturaGUI::Table::confirmSelection()
+{
+    if(_hasEditCell)
+    {
+        endEdit(EditEnd::Kept);
+        releaseSelectionFocus();
+        return;
+    }
+
+    //Along the cursor row, the first text cell that can be edited or checkbox that can be flipped
+    const bool isRowOrientation { TableOrientation::Row == _tableOrientation };
+    const uSize
+        track { _hasCursorRow ? _cursorRow : 0 },
+        cellCount { isRowOrientation ? _columnDefinition.size() : _rowDefinition.size() };
+
+    for(uSize along = 0; along < cellCount; ++along)
+    {
+        const uSize
+            row { isRowOrientation ? track : along },
+            column { isRowOrientation ? along : track };
+
+        if(isEditableTextCell(row, column))
+        {
+            _hasFocusFromSelection = true;
+            tabToCell(row, column);
+            return;
+        }
+
+        const BodyCell* cell { cellAt(row, column) };
+
+        if(!cell || ITableWidget::TableWidgetTypeID::TableCheckBox != cell->_Type || IsTrackReadOnly(along))
+            continue;
+
+        toggleCheckBox(row, column);
+        return;
+    }
+}
+
+void RetroFuturaGUI::Table::releaseSelectionFocus()
+{
+    if(!_hasFocusFromSelection)
+        return;
+
+    _hasFocusFromSelection = false;
+    _editor.ReleaseKeyboardFocus();
 }
 
 bool RetroFuturaGUI::Table::isPointOnCheckBox(const glm::vec2& point, const uSize row, const uSize column)
@@ -2606,6 +2712,7 @@ void RetroFuturaGUI::Table::syncKeyCounts()
 
 void RetroFuturaGUI::Table::TakeKeyboardFocus()
 {
+    _hasFocusFromSelection = false; //a press or code wants the keys kept
     _editor.TakeKeyboardFocus();
     syncKeyCounts();
     _hadKeyboardFocus = true;

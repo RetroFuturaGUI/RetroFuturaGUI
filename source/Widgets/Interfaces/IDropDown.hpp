@@ -174,6 +174,19 @@ namespace RetroFuturaGUI
         /// @brief Whether the dropdown's label should be hidden in its current state.
         bool isLabelHidden() const { return _hideLabelWhenOpen && _showDropDown; }
 
+        /// @brief Keeps every direction while the list is open, so the selection doesn't leave it open behind. Up and Down
+        ///        move the highlight to the next row that can be picked, stopping at the list's ends
+        bool takeSelectionDirection(const SelectionDirection direction) override;
+
+        /// @brief Closes the open list.
+        bool takeSelectionBack() override;
+
+        /// @brief Opens the list with the selected item highlighted, for the confirm button, which picks the highlighted row next
+        void openListForSelection();
+
+        /// @brief Whether the row can be picked. Every one by default; a ComboBox's disabled ones can't
+        virtual bool canPickItem([[maybe_unused]] const uSize index) const { return true; }
+
         virtual void selectItem(const uSize index) = 0;
 
         /// @brief Draws the open list. DrawShown calls it at the end of the frame.

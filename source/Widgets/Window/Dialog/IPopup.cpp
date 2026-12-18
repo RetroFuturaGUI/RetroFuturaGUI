@@ -110,7 +110,11 @@ void RetroFuturaGUI::IPopup::followKeys()
         return;
 
     _escapePressCountSeen = escapePressCount;
+    takeBack();
+}
 
+void RetroFuturaGUI::IPopup::takeBack()
+{
     if(!dismissesOnEscape())
         return;
 

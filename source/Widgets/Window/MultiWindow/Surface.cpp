@@ -284,6 +284,16 @@ void RetroFuturaGUI::Surface::Show()
     glfwShowWindow(window);
 }
 
+void RetroFuturaGUI::Surface::Focus()
+{
+    GLFWwindow* window { SurfaceAccess::WindowOf(this) };
+
+    if(!window)
+        return;
+
+    glfwFocusWindow(window);
+}
+
 void RetroFuturaGUI::Surface::Hide()
 {
     GLFWwindow* window { SurfaceAccess::WindowOf(this) };
