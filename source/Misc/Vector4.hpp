@@ -1,5 +1,8 @@
 #pragma once
 #include "config.hpp"
+#if defined(RFG_RENDERER_LIBOGC)
+    #include <ogc/gu.h>
+#endif
 #if defined(_MSC_VER)
     #pragma warning(push)
     #pragma warning(disable: 4201)
@@ -36,10 +39,16 @@ namespace RetroFuturaGUI
             };
 
             f32 _Data[4];
+#if defined(RFG_RENDERER_LIBOGC)
+            guQuaternion _GuQuaternion; //four-float-type used for quaternions
+#endif
         };
 
         Vector4() : _X(0.0f), _Y(0.0f), _Z(0.0f), _W(0.0f) {}
         Vector4(f32 x, f32 y, f32 z, f32 w) : _X(x), _Y(y), _Z(z), _W(w) {}
+#if defined(RFG_RENDERER_LIBOGC)
+        Vector4(const guQuaternion& quaternion) : _GuQuaternion(quaternion) {}
+#endif
     };
 }
 

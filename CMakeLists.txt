@@ -264,7 +264,8 @@ endif()
 # lies in a folder next to them named after the variant, and every .cpp in such a folder anywhere under source/ is compiled
 # for the variant chosen here:
 # - RFG_WINDOW_MODEL: MultiWindow (desktop: native windows through GLFW) or SingleScreen (Android: the one screen, through EGL)
-# - RFG_RENDERER: OpenGL (desktop GL 3.3 core, loaded through glad) or OpenGL_ES (GLES 3.0)
+# - RFG_RENDERER: OpenGL (desktop GL 3.3 core, loaded through glad), OpenGL_ES (GLES 3.0) or libogc (GameCube and Wii, not
+#   finished: only the matrices have it so far)
 string(TOLOWER "${TARGETPLATFORM}" TARGETPLATFORM_LOWER)
 
 if(NOT DEFINED RFG_WINDOW_MODEL)
@@ -289,12 +290,18 @@ file(GLOB_RECURSE RetroFuturaGuiVariantSources CONFIGURE_DEPENDS "${CMAKE_CURREN
 list(FILTER RetroFuturaGuiVariantSources INCLUDE REGEX "/(${RFG_WINDOW_MODEL}|${RFG_RENDERER})/[^/]+\\.cpp$")
 list(APPEND RetroFuturaGuiSources ${RetroFuturaGuiVariantSources})
 
-# The matrices on glm, which both OpenGL renderers share
+# The matrices: on glm, which both OpenGL renderers share, or on libogc's gu functions
 if(RFG_RENDERER MATCHES "^OpenGL")
     list(APPEND RetroFuturaGuiSources
         "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix2OpenGL.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix3OpenGL.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4OpenGL.cpp"
+    )
+elseif(RFG_RENDERER STREQUAL "libogc")
+    list(APPEND RetroFuturaGuiSources
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix2Libogc.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix3Libogc.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4Libogc.cpp"
     )
 endif()
 
@@ -312,8 +319,10 @@ if(RFG_RENDERER STREQUAL "OpenGL")
     target_compile_definitions("RetroFuturaGUI" PUBLIC RFG_RENDERER_OPENGL)
 elseif(RFG_RENDERER STREQUAL "OpenGL_ES")
     target_compile_definitions("RetroFuturaGUI" PUBLIC RFG_RENDERER_OPENGL_ES)
+elseif(RFG_RENDERER STREQUAL "libogc")
+    target_compile_definitions("RetroFuturaGUI" PUBLIC RFG_RENDERER_LIBOGC)
 else()
-    message(FATAL_ERROR "RFG_RENDERER is ${RFG_RENDERER}: OpenGL or OpenGL_ES")
+    message(FATAL_ERROR "RFG_RENDERER is ${RFG_RENDERER}: OpenGL, OpenGL_ES or libogc")
 endif()
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/PlatformBridge")
 

@@ -3,6 +3,8 @@
 #include "Vector3.hpp"
 #if defined(RFG_RENDERER_OPENGL) || defined(RFG_RENDERER_OPENGL_ES)
     #include <glm/glm.hpp>
+#elif defined(RFG_RENDERER_LIBOGC)
+    #include <ogc/gu.h>
 #endif
 
 namespace RetroFuturaGUI
@@ -12,6 +14,12 @@ namespace RetroFuturaGUI
     {
     public:
         Matrix4() = default;
+#if defined(RFG_RENDERER_LIBOGC)
+        Matrix4(const Mtx44& matrix);
+
+        /// @brief The 3 by 4 matrix with 0, 0, 0, 1 as its last row
+        Matrix4(const Mtx& matrix);
+#endif
 
         /// @brief The matrix that moves by the offset
         static Matrix4 Translation(const Vector3& offset);
@@ -26,12 +34,27 @@ namespace RetroFuturaGUI
         Matrix4 operator*(const Matrix4& right) const;
         Vector4 operator*(const Vector4& vector) const;
 
-        /// @brief The 16 values in the order the renderer's shaders take them: column by column for OpenGL
+        /// @brief The 16 values in the order the renderer's shaders take them: column by column for OpenGL, row by row for libogc
         const f32* GetData() const;
+
+#if defined(RFG_RENDERER_LIBOGC)
+        /// @brief The matrix as libogc's functions take an Mtx44 or an Mtx, to read it or to write into it. As an Mtx only the
+        ///        upper three rows count, so a projection has to go where an Mtx44 is taken
+        MtxP GetMtx();
+        const f32 (*GetMtx() const)[4];
+#endif
 
     private:
 #if defined(RFG_RENDERER_OPENGL) || defined(RFG_RENDERER_OPENGL_ES)
         glm::mat4 _matrix { 1.0f };
+#elif defined(RFG_RENDERER_LIBOGC)
+        Mtx44 _matrix
+        {
+            { 1.0f, 0.0f, 0.0f, 0.0f },
+            { 0.0f, 1.0f, 0.0f, 0.0f },
+            { 0.0f, 0.0f, 1.0f, 0.0f },
+            { 0.0f, 0.0f, 0.0f, 1.0f }
+        };
 #endif
     };
 }
