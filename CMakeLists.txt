@@ -13,6 +13,63 @@ message(STATUS "Target Platform: ${TARGETPLATFORM}")
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/source/config.hpp.in" "${CMAKE_CURRENT_SOURCE_DIR}/source/config.hpp" @ONLY)
 message(STATUS "Configured file: ${CMAKE_CURRENT_SOURCE_DIR}/source/config.hpp")
 
+# The two axes a platform differs on. A header stays where it is and its shared .cpp next to it; what differs per platform
+# lies in a folder next to them named after the variant, and every .cpp in such a folder anywhere under source/ is compiled
+# for the variant chosen here:
+# - RFG_WINDOW_MODEL: MultiWindow (desktop: native windows through GLFW) or SingleScreen (Android: the one screen, through EGL.
+#   GameCube: the TV)
+# - RFG_RENDERER: OpenGL (desktop GL 3.3 core, loaded through glad), OpenGL_ES (GLES 3.0) or libogc (GameCube: GX)
+string(TOLOWER "${TARGETPLATFORM}" TARGETPLATFORM_LOWER)
+
+if(NOT DEFINED RFG_WINDOW_MODEL)
+    if(TARGETPLATFORM_LOWER MATCHES "android|gamecube")
+        set(RFG_WINDOW_MODEL "SingleScreen")
+    else()
+        set(RFG_WINDOW_MODEL "MultiWindow")
+    endif()
+endif()
+
+if(NOT DEFINED RFG_RENDERER)
+    if(TARGETPLATFORM_LOWER MATCHES "android")
+        set(RFG_RENDERER "OpenGL_ES")
+    elseif(TARGETPLATFORM_LOWER MATCHES "gamecube")
+        set(RFG_RENDERER "libogc")
+    else()
+        set(RFG_RENDERER "OpenGL")
+    endif()
+endif()
+
+message(STATUS "RetroFuturaGUI window model: ${RFG_WINDOW_MODEL}, renderer: ${RFG_RENDERER}")
+
+# Every folder holding headers, so they're included by their names
+set(RetroFuturaGuiIncludeDirectories
+    "${CMAKE_CURRENT_SOURCE_DIR}/source"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Borders"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Scenes"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Styling"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Label"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/Dialog"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/Dialog/FileExplorer"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Prefabs"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/${RFG_RENDERER}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Svg"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture"
+)
+
 # The GameCube takes a part of the library and none of vcpkg's libraries
 if(RFG_RENDERER STREQUAL "libogc")
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/Libogc.cmake")
@@ -31,10 +88,11 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation/Transition.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation/Motion.cpp"
 
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FontManager.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FontManagerShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FreeTypeGlyphSource.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/ColorGlyphPainter.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/Text.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/BitmapGlyphSource.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/TextShared.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/AudioDecodeThread.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/AudioMetadataReader.cpp"
@@ -84,28 +142,29 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ShadowRectangle.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/GlowRectangle.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/InnerGlowRectangle.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/IRectangle.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/Plane.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/IRectangleShared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/PlaneShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ShapeCut.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/WavePlane.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Scenes/Scene.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Scenes/SceneLoader.cpp"
 
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FillStyle.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FillStyleShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FogStyle.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/DropShadow.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/Flash.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/Glow.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/InnerGlow.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/StateFillStyle.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/Shader.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/ShaderShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/ShaderManager.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Svg/SvgMeshBuilder.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Svg/SvgReader.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/ITexture.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/StbImage.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/Texture.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/VideoTexture.cpp"
 
@@ -117,7 +176,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/EnvironmentView.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Histogram.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Image.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Label.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Label/LabelShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Line3dGraph.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Surface3dGraph.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/LineDiagram.cpp"
@@ -199,7 +258,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table/TableImage.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table/TableText.cpp"
 
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/Window.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowDockDrag.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowDocking.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowInput.cpp"
@@ -266,50 +325,24 @@ if(DEFINED RETROFUTURAGUI_GENERATED_DIR)
     list(APPEND RetroFuturaGuiSources ${RetroFuturaGuiGeneratedSources})
 endif()
 
-# The two axes a platform differs on. A header stays where it is and its shared .cpp next to it; what differs per platform
-# lies in a folder next to them named after the variant, and every .cpp in such a folder anywhere under source/ is compiled
-# for the variant chosen here:
-# - RFG_WINDOW_MODEL: MultiWindow (desktop: native windows through GLFW) or SingleScreen (Android: the one screen, through EGL)
-# - RFG_RENDERER: OpenGL (desktop GL 3.3 core, loaded through glad), OpenGL_ES (GLES 3.0) or libogc (GameCube and Wii, not
-#   finished: only the matrices have it so far)
-string(TOLOWER "${TARGETPLATFORM}" TARGETPLATFORM_LOWER)
-
-if(NOT DEFINED RFG_WINDOW_MODEL)
-    if(TARGETPLATFORM_LOWER MATCHES "android")
-        set(RFG_WINDOW_MODEL "SingleScreen")
-    else()
-        set(RFG_WINDOW_MODEL "MultiWindow")
-    endif()
-endif()
-
-if(NOT DEFINED RFG_RENDERER)
-    if(TARGETPLATFORM_LOWER MATCHES "android")
-        set(RFG_RENDERER "OpenGL_ES")
-    else()
-        set(RFG_RENDERER "OpenGL")
-    endif()
-endif()
-
-message(STATUS "RetroFuturaGUI window model: ${RFG_WINDOW_MODEL}, renderer: ${RFG_RENDERER}")
-
 file(GLOB_RECURSE RetroFuturaGuiVariantSources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/source/*.cpp")
 list(FILTER RetroFuturaGuiVariantSources INCLUDE REGEX "/(${RFG_WINDOW_MODEL}|${RFG_RENDERER})/[^/]+\\.cpp$")
 list(APPEND RetroFuturaGuiSources ${RetroFuturaGuiVariantSources})
 
-# The matrices: on glm, which both OpenGL renderers share, or on libogc's gu functions
-if(RFG_RENDERER MATCHES "^OpenGL")
-    list(APPEND RetroFuturaGuiSources
-        "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix2OpenGL.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix3OpenGL.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4OpenGL.cpp"
-    )
-elseif(RFG_RENDERER STREQUAL "libogc")
-    list(APPEND RetroFuturaGuiSources
-        "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix2Libogc.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix3Libogc.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4Libogc.cpp"
-    )
-endif()
+# What's the same for both OpenGL renderers but not for libogc: the matrices, on glm or on libogc's gu functions, and the
+# drawing of what is split into Shared.cpp, OpenGL.cpp and Libogc.cpp files
+list(APPEND RetroFuturaGuiSources
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FontManagerOpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/TextOpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix2OpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix3OpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4OpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/IRectangleOpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/PlaneOpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FillStyleOpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/ShaderOpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowOpenGL.cpp"
+)
 
 add_library("RetroFuturaGUI" STATIC "${RetroFuturaGuiSources}")
 
@@ -325,8 +358,6 @@ if(RFG_RENDERER STREQUAL "OpenGL")
     target_compile_definitions("RetroFuturaGUI" PUBLIC RFG_RENDERER_OPENGL)
 elseif(RFG_RENDERER STREQUAL "OpenGL_ES")
     target_compile_definitions("RetroFuturaGUI" PUBLIC RFG_RENDERER_OPENGL_ES)
-elseif(RFG_RENDERER STREQUAL "libogc")
-    target_compile_definitions("RetroFuturaGUI" PUBLIC RFG_RENDERER_LIBOGC)
 else()
     message(FATAL_ERROR "RFG_RENDERER is ${RFG_RENDERER}: OpenGL, OpenGL_ES or libogc")
 endif()
@@ -340,32 +371,8 @@ if(DEFINED RETROFUTURAGUI_GENERATED_DIR)
     )
 endif()
 
-target_include_directories("RetroFuturaGUI" PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/source"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Borders"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Scenes"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Styling"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/Dialog"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/Dialog/FileExplorer"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Prefabs"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/${RFG_RENDERER}"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Svg"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture"
-)
+
+target_include_directories("RetroFuturaGUI" PUBLIC ${RetroFuturaGuiIncludeDirectories})
 
 if(TARGETPLATFORM STREQUAL "x64-osx")
     message(FATAL_ERROR "macOS not yet supported")
@@ -495,6 +502,10 @@ target_link_libraries("RetroFuturaGUI" PUBLIC
     ${FFMPEG_LIBRARIES}
     PlatformBridge
 )
+
+# Fonts of any size through FreeType, shaped by HarfBuzz and SheenBidi, SVGs through lunasvg, and audio and video through
+# FFmpeg and miniaudio. The GameCube has none of them (cmake/Libogc.cmake), so bitmap fonts are all there is
+target_compile_definitions("RetroFuturaGUI" PUBLIC RETROFUTURAGUI_FREETYPE=1 RETROFUTURAGUI_SVG=1 RETROFUTURAGUI_MEDIA=1)
 
 # FFmpeg's x86 assembly reaches its own tables by PC-relative addresses, which a shared library allows only when its
 # references to its own symbols bind inside it: -Bsymbolic, as FFmpeg links its own shared libraries. Without it, a
