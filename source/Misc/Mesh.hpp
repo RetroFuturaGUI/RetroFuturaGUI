@@ -1,8 +1,4 @@
 #pragma once
-#if defined(_MSC_VER)
-    #pragma warning(push)
-    #pragma warning(disable: 4201)
-#endif
 #include <vector>
 #include <string>
 #include <glm/glm.hpp>
@@ -12,6 +8,8 @@
 #include "SvgMeshBuilder.hpp"
 #include "SvgPathFill.hpp"
 #include "Transition.hpp"
+#include "Vector2.hpp"
+#include "Vector3.hpp"
 #include <memory>
 #include <optional>
 #include <span>
@@ -21,68 +19,12 @@ namespace RetroFuturaGUI
 {
     class Shader;
 
-    //Move these Vecs to it's own file later, once another graphics API is implemented
-    struct Vec3
-    {
-        union
-        {
-            struct
-            {
-                f32 _X;
-                f32 _Y;
-                f32 _Z;
-            };
-
-            struct
-            {
-                f32 _R;
-                f32 _G;
-                f32 _B;
-            };
-
-            struct
-            {
-                f32 _S;
-                f32 _T;
-                f32 _P;
-            };
-
-            f32 _Data[3];
-        };
-
-        Vec3() : _X(0.0f), _Y(0.0f), _Z(0.0f) {}
-        Vec3(f32 x, f32 y, f32 z) : _X(x), _Y(y), _Z(z) {}
-    };
-
-    struct Vec2
-    {
-        union
-        {
-            struct
-            {
-                f32 _X;
-                f32 _Y;
-            };
-
-            struct
-            {
-                f32 _S;
-                f32 _T;
-            };
-
-            f32 _Data[2];
-        };
-
-        Vec2() : _X(0.0f), _Y(0.0f) {}
-        Vec2(f32 x, f32 y) : _X(x), _Y(y) {}
-    };
-
     struct Vertex
     {
-        Vec3 
+        Vector3 
             _Position,
             _Normal;
-        Vec2 _TextureCoordinate;
+        Vector2 _TextureCoordinate;
     };
 
     // non-owning view used purely to pick which texture to bind when drawing so a video can be a material as well as an image
@@ -206,7 +148,3 @@ namespace RetroFuturaGUI
         StepClock _stepClock {}; //the time between draws, which a gradient fill moves on by
     };
 }
-
-#if defined(_MSC_VER)
-    #pragma warning(pop)
-#endif

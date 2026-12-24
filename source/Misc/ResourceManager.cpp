@@ -265,7 +265,7 @@ RetroFuturaGUI::ResourceManager::PreparedMesh RetroFuturaGUI::ResourceManager::p
     for(u32 i = 0; i < unprocessedMesh->mNumVertices; ++i)
     {
         Vertex vertex;
-        Vec3 vector;
+        Vector3 vector;
 
         // positions
         vector._X = unprocessedMesh->mVertices[i].x;
@@ -285,13 +285,13 @@ RetroFuturaGUI::ResourceManager::PreparedMesh RetroFuturaGUI::ResourceManager::p
         // texture coordinates
         if(unprocessedMesh->mTextureCoords[0]) // does the mesh contain texture coordinates?
         {
-            Vec2 vec;
+            Vector2 vec;
             vec._X = unprocessedMesh->mTextureCoords[0][i].x;
             vec._Y = unprocessedMesh->mTextureCoords[0][i].y;
             vertex._TextureCoordinate = vec;
         }
         else
-            vertex._TextureCoordinate = Vec2(0.0f, 0.0f);
+            vertex._TextureCoordinate = Vector2(0.0f, 0.0f);
 
         mesh._Vertices.push_back(vertex);
     }

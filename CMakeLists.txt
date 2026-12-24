@@ -289,6 +289,15 @@ file(GLOB_RECURSE RetroFuturaGuiVariantSources CONFIGURE_DEPENDS "${CMAKE_CURREN
 list(FILTER RetroFuturaGuiVariantSources INCLUDE REGEX "/(${RFG_WINDOW_MODEL}|${RFG_RENDERER})/[^/]+\\.cpp$")
 list(APPEND RetroFuturaGuiSources ${RetroFuturaGuiVariantSources})
 
+# The matrices on glm, which both OpenGL renderers share
+if(RFG_RENDERER MATCHES "^OpenGL")
+    list(APPEND RetroFuturaGuiSources
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix2OpenGL.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix3OpenGL.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4OpenGL.cpp"
+    )
+endif()
+
 add_library("RetroFuturaGUI" STATIC "${RetroFuturaGuiSources}")
 
 if(RFG_WINDOW_MODEL STREQUAL "MultiWindow")

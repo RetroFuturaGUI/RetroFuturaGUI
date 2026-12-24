@@ -255,8 +255,8 @@ namespace RetroFuturaGUI
         ///        without a geometry shader no vertex sees the others
         struct WireframeVertex
         {
-            Vec3 _Triangle[6]; //the corners at 0, 2 and 4, each followed by what lies beyond its edge to the next
-            Vec2 _TextureCoordinate;
+            Vector3 _Triangle[6]; //the corners at 0, 2 and 4, each followed by what lies beyond its edge to the next
+            Vector2 _TextureCoordinate;
             f32
                 _Corner, //0, 1 or 2
                 _InnerEdges; //a bit per edge that splits a polygon
@@ -335,7 +335,7 @@ namespace RetroFuturaGUI
                 for(GLuint point { 0 }; 6 > point; ++point)
                 {
                     glEnableVertexAttribArray(point);
-                    glVertexAttribPointer(point, 3, GL_FLOAT, GL_FALSE, sizeof(WireframeVertex), reinterpret_cast<void*>(offsetof(WireframeVertex, _Triangle) + point * sizeof(Vec3)));
+                    glVertexAttribPointer(point, 3, GL_FLOAT, GL_FALSE, sizeof(WireframeVertex), reinterpret_cast<void*>(offsetof(WireframeVertex, _Triangle) + point * sizeof(Vector3)));
                 }
 
                 glEnableVertexAttribArray(6);
