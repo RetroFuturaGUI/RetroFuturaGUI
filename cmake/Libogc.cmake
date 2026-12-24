@@ -1,0 +1,130 @@
+# RetroFuturaGUI for the GameCube, drawn with libogc's GX. Included by CMakeLists.txt in place of everything the desktop and
+# Android need. The library moves over class by class: a class is listed here once its drawing has a Libogc.cpp file, and what
+# the listed classes reach of the others is in source/Libogc/NotConverted.cpp
+
+list(APPEND RetroFuturaGuiSources
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation/Motion.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Animation/Transition.cpp"
+
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/BitmapGlyphSource.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FontManagerLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FontManagerShared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/TextLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/TextShared.cpp"
+
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/BackgroundWork.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/DoubleEncodedString.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/FormulaGrid.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Math.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix2Libogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix3Libogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4Libogc.cpp"
+
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/Projection.cpp"
+
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/IRectangleLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/IRectangleShared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/PlaneLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/PlaneShared.cpp"
+
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Scenes/Scene.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Scenes/SceneLoader.cpp"
+
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/DropShadow.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FillStyleLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FillStyleShared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/Flash.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FogStyle.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/Glow.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/InnerGlow.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/ShaderLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/ShaderShared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/StateFillStyle.cpp"
+
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Styling/Flavor.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Styling/StyledPart.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Styling/StylingManager.cpp"
+
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/StbImage.cpp"
+
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/Lasagna.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/IHierarchyNode.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/IWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Label/LabelShared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/WidgetRegistry.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Background.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Border.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/IWidgetDecoration.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Outline.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/WidgetText.cpp"
+
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/ScreenManager.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/SurfaceLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowInput.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowLayout.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowScreens.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowSelection.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowShared.cpp"
+
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/EmbeddedFiles.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/GxDraw.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/NotConverted.cpp"
+)
+
+# The library's flavors, which Roux generates. Its prefabs are made of widgets the GameCube doesn't have yet
+if(DEFINED RETROFUTURAGUI_GENERATED_DIR)
+    file(GLOB RetroFuturaGuiGeneratedSources CONFIGURE_DEPENDS "${RETROFUTURAGUI_GENERATED_DIR}/Styles/*.cpp")
+    list(APPEND RetroFuturaGuiSources ${RetroFuturaGuiGeneratedSources})
+endif()
+
+add_library("RetroFuturaGUI" STATIC ${RetroFuturaGuiSources})
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/PlatformBridge")
+target_link_libraries("RetroFuturaGUI" PUBLIC PlatformBridge)
+target_include_directories("RetroFuturaGUI" PUBLIC ${RetroFuturaGuiIncludeDirectories} "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc")
+
+if(DEFINED RETROFUTURAGUI_GENERATED_DIR)
+    target_include_directories("RetroFuturaGUI" PUBLIC "${RETROFUTURAGUI_GENERATED_DIR}/Styles")
+endif()
+
+# What the GameCube goes without so far: scalable fonts, SVGs, Fishtank VR, and playing audio and video
+target_compile_definitions("RetroFuturaGUI" PUBLIC
+    RFG_SINGLE_SCREEN
+    RFG_RENDERER_LIBOGC
+    RETROFUTURAGUI_FREETYPE=0
+    RETROFUTURAGUI_SVG=0
+    RETROFUTURAGUI_MEDIA=0
+    RETROFUTURAGUI_FISHTANK_VR=0
+    RETROFUTURAGUI_TRACKER_MODULES=0
+    RETROFUTURAGUI_ROYALTY_FREE_CODECS_ONLY=1
+)
+
+# glm and stb are headers only, so the console takes them from this computer's vcpkg. Copied into a folder of their own:
+# vcpkg's holds the headers of this computer's libraries too, which would hide the console's
+set(RetroFuturaGuiHeaderLibraries "${CMAKE_CURRENT_BINARY_DIR}/HeaderLibraries")
+
+if(NOT EXISTS "${RetroFuturaGuiHeaderLibraries}/glm/glm.hpp" OR NOT EXISTS "${RetroFuturaGuiHeaderLibraries}/stb_image.h")
+    if(NOT DEFINED ENV{VCPKG_ROOT})
+        message(FATAL_ERROR "The GameCube build takes glm's and stb's headers from this computer's vcpkg, but VCPKG_ROOT isn't set")
+    endif()
+
+    file(TO_CMAKE_PATH "$ENV{VCPKG_ROOT}" RetroFuturaGuiVcpkgRoot)
+    file(GLOB RetroFuturaGuiVcpkgHeaders "${RetroFuturaGuiVcpkgRoot}/installed/*/include")
+
+    foreach(headers IN LISTS RetroFuturaGuiVcpkgHeaders)
+        if(EXISTS "${headers}/glm/glm.hpp" AND EXISTS "${headers}/stb_image.h")
+            file(COPY "${headers}/glm" "${headers}/stb_image.h" DESTINATION "${RetroFuturaGuiHeaderLibraries}")
+            message(STATUS "glm and stb copied from: ${headers}")
+            break()
+        endif()
+    endforeach()
+
+    if(NOT EXISTS "${RetroFuturaGuiHeaderLibraries}/glm/glm.hpp")
+        message(FATAL_ERROR "glm or stb isn't installed in ${RetroFuturaGuiVcpkgRoot}. Install both for this computer: vcpkg install glm stb")
+    endif()
+endif()
+
+target_include_directories("RetroFuturaGUI" SYSTEM PUBLIC "${RetroFuturaGuiHeaderLibraries}")
+
+# The console has 24 MB of memory, so what the program never reaches is left out
+target_link_options("RetroFuturaGUI" INTERFACE "LINKER:--gc-sections")
