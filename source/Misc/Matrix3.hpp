@@ -13,7 +13,14 @@ namespace RetroFuturaGUI
     {
     public:
         Matrix3() = default;
-#if defined(RFG_RENDERER_LIBOGC)
+#if defined(RFG_RENDERER_OPENGL) || defined(RFG_RENDERER_OPENGL_ES)
+        Matrix3(const glm::mat3& matrix) : _matrix(matrix) {}
+
+        operator const glm::mat3&() const
+        {
+            return _matrix;
+        }
+#elif defined(RFG_RENDERER_LIBOGC)
         Matrix3(const Mtx33& matrix);
 #endif
 

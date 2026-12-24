@@ -9,7 +9,9 @@
 #include <string_view>
 #include <vector>
 #include <memory>
-#include <lunasvg.h>
+#if RETROFUTURAGUI_SVG
+    #include <lunasvg.h>
+#endif
 
 namespace RetroFuturaGUI
 {
@@ -86,7 +88,9 @@ namespace RetroFuturaGUI
         struct PathLayer
         {
             std::string _Name;
+#if RETROFUTURAGUI_SVG
             lunasvg::Element _Element;
+#endif
             u32 _MaskTextureId { 0 };
             bool _HasActiveOverride { false };
             SvgPathFill _Fill {};
@@ -96,7 +100,9 @@ namespace RetroFuturaGUI
         void discoverNamedPaths();
         void rasterizeBaseLayer(glm::i32vec2 targetResolution);
         void materializeMask(PathLayer& layer, glm::i32vec2 targetResolution);
+#if RETROFUTURAGUI_SVG
         lunasvg::Matrix computeScaleMatrix(glm::i32vec2 targetResolution) const;
+#endif
         void uploadBaseLayer(const std::vector<u8>& rgba, glm::i32vec2 resolution);
         void uploadMask(PathLayer& layer, const std::vector<u8>& alphaOnly, glm::i32vec2 resolution);
         void setupQuad();
@@ -105,7 +111,9 @@ namespace RetroFuturaGUI
         PathLayer* findLayer(std::string_view name);
         void releaseGPUResources();
 
+#if RETROFUTURAGUI_SVG
         std::unique_ptr<lunasvg::Document> _document;
+#endif
         glm::vec2 _documentIntrinsicSize { 0.0f };
         std::vector<PathLayer> _layers;
         StepClock _stepClock {}; //the time between draws, which the layers' gradients move on by.

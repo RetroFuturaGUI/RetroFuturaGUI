@@ -1,5 +1,23 @@
 #include "Matrix4.hpp"
 
+RetroFuturaGUI::Matrix4::Matrix4(const glm::mat4& matrix)
+{
+    for(glm::length_t row { 0 }; 4 > row; ++row)
+        for(glm::length_t column { 0 }; 4 > column; ++column)
+            _matrix[row][column] = matrix[column][row];
+}
+
+RetroFuturaGUI::Matrix4::operator glm::mat4() const
+{
+    glm::mat4 matrix { 1.0f };
+
+    for(glm::length_t row { 0 }; 4 > row; ++row)
+        for(glm::length_t column { 0 }; 4 > column; ++column)
+            matrix[column][row] = _matrix[row][column];
+
+    return matrix;
+}
+
 RetroFuturaGUI::Matrix4::Matrix4(const Mtx44& matrix)
 {
     guMtx44Copy(matrix, _matrix);

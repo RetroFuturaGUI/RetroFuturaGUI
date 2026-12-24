@@ -362,7 +362,7 @@ std::optional<glm::vec3> RetroFuturaGUI::FishtankVR::findMouseEyeOffset(const En
 
     //The pointer comes top-down, the layout runs bottom-up.
     const glm::vec2 pointer { static_cast<f32>(mouseX), static_cast<f32>(height - mouseY) };
-    return glm::vec3(pointer - glm::vec2(world.GetPosition()), 0.0f);
+    return Vector3(pointer - world.GetPosition().GetXY(), 0.0f);
 }
 
 const PlatformBridge::Controller* RetroFuturaGUI::FishtankVR::findTrackingController() const
@@ -474,7 +474,7 @@ glm::vec3 RetroFuturaGUI::FishtankVR::toEyeOffset(const glm::vec3& eye, const Wi
 {
     //The window lies in the main screen's picture, which leans back by its tilt. The eye is seen from there.
     const glm::vec3 inWindow { toWindow(DeskPlacement::TiltBack(eye, -_mainTilt), screen) };
-    return glm::vec3(glm::vec2(inWindow) - glm::vec2(world.GetPosition()), inWindow.z - world.GetPerspective());
+    return Vector3(glm::vec2(inWindow) - world.GetPosition().GetXY(), inWindow.z - world.GetPerspective());
 }
 
 glm::vec3 RetroFuturaGUI::FishtankVR::toWorld(const glm::vec3& point, const WindowScreen& screen, const Environment& world)
@@ -484,7 +484,7 @@ glm::vec3 RetroFuturaGUI::FishtankVR::toWorld(const glm::vec3& point, const Wind
 
 glm::vec3 RetroFuturaGUI::FishtankVR::limitEyeOffset(const glm::vec3& offset, const Environment& world) const
 {
-    const glm::vec2 reach { glm::vec2(world.GetSize()) * _eyeLimit };
+    const glm::vec2 reach { world.GetSize().GetXY() * _eyeLimit };
     const f32 viewingDistance { world.GetPerspective() };
     return glm::vec3(glm::clamp(glm::vec2(offset), -reach, reach), std::max(offset.z, (_closestDistance - 1.0f) * viewingDistance));
 }
@@ -498,7 +498,7 @@ void RetroFuturaGUI::FishtankVR::followOtherScreens(Environment& world, const Wi
     const f32 scale { std::max(world.GetScale(), 0.001f) };
     const glm::vec3
         eyeOffset { world.GetEyeOffset() },
-        inWindow { world.GetPosition() + glm::vec3(glm::vec2(eyeOffset), world.GetPerspective() + eyeOffset.z - world.GetPosition().z) },
+        inWindow { world.GetPosition() + glm::vec3(glm::vec2(eyeOffset), world.GetPerspective() + eyeOffset.z - world.GetPosition()._Z) },
         axisPoint { 0.0f, toWindow(glm::vec3(0.0f), screen).y, 0.0f },
         eye { (axisPoint + DeskPlacement::TiltBack(inWindow - axisPoint, _mainTilt) - world.GetPosition()) / scale };
 

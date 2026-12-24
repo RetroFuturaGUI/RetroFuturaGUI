@@ -377,11 +377,11 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the area the text lays itself out in. Called by the widget as it is laid out
         /// @bechaml internal
-        void SetSize(const glm::vec2& size);
+        void SetSize(const Vector2& size);
 
         /// @brief Places the text. Called by the widget as it is laid out
         /// @bechaml internal
-        void SetPosition(const glm::vec3& position);
+        void SetPosition(const Vector3& position);
 
         /// @brief Shows the colors of the given state. Called by the widget when it is hovered, pressed, selected, enabled or disabled.
         /// @bechaml internal

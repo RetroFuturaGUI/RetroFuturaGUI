@@ -36,17 +36,17 @@ void RetroFuturaGUI::RadioButton::Draw()
     _indicator->Draw();
 }
 
-void RetroFuturaGUI::RadioButton::applySize(const glm::vec3& size)
+void RetroFuturaGUI::RadioButton::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
 
-    _background.SetSize(size);
-    _border.SetSize(size);
+    _background.SetSize(size.GetXY());
+    _border.SetSize(size.GetXY());
 
     SetIndicatorPadding(_indicatorPadding);
 }
 
-void RetroFuturaGUI::RadioButton::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::RadioButton::applyPosition(const Vector3& position)
 {
     if(!_indicator)
         return;
@@ -311,10 +311,10 @@ void RetroFuturaGUI::RadioButton::SetIndicatorPadding(const f32 pixels)
         return;
 
     _indicatorPadding = pixels;
-    glm::vec3 size { _size - glm::vec3(_border.GetWidth() * 2, _border.GetWidth() * 2, 0.0f) };
+    Vector3 size { _size - glm::vec3(_border.GetWidth() * 2, _border.GetWidth() * 2, 0.0f) };
     size -= glm::vec3(_indicatorPadding * 2,  _indicatorPadding * 2, 0.0f);
 
-    _indicator->SetSize(size);
+    _indicator->SetSize(size.GetXY());
     updateIndicatorShape();
 }
 

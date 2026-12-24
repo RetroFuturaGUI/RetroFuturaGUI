@@ -115,10 +115,10 @@ namespace RetroFuturaGUI
 
     protected:
         /// @brief Sets the size of the CheckBox.
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
         /// @brief Sets the world position of the CheckBox.
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
     private:
         void applyColors(const ColorState state) override;

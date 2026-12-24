@@ -39,15 +39,15 @@ void RetroFuturaGUI::CheckBox::Draw()
     _checkmark.Draw();
 }
 
-void RetroFuturaGUI::CheckBox::applySize(const glm::vec3& size)
+void RetroFuturaGUI::CheckBox::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
-    _background.SetSize(size);
-    _border.SetSize(size);
+    _background.SetSize(size.GetXY());
+    _border.SetSize(size.GetXY());
     SetInnerPadding(_innerPadding);
 }
 
-void RetroFuturaGUI::CheckBox::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::CheckBox::applyPosition(const Vector3& position)
 {
     if(!_inheritFill)
         return;
@@ -374,11 +374,11 @@ void RetroFuturaGUI::CheckBox::SetInnerPadding(const f32 pixels)
         return;
 
     _innerPadding = pixels;
-    glm::vec3 size { _size - glm::vec3(_border.GetWidth() * 2.0f, _border.GetWidth() * 2.0f, 0.0f) };
+    Vector3 size { _size - glm::vec3(_border.GetWidth() * 2.0f, _border.GetWidth() * 2.0f, 0.0f) };
 
-    _inheritFill->SetSize(size);
+    _inheritFill->SetSize(size.GetXY());
     size -= glm::vec3( _innerPadding * 2.0f,  _innerPadding * 2.0f, 0.0f);
-    _checkmark.SetSize(size);
+    _checkmark.SetSize(size.GetXY());
 }
 
 f32 RetroFuturaGUI::CheckBox::GetInnerPadding() const

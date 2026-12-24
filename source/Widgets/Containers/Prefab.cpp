@@ -70,7 +70,7 @@ void RetroFuturaGUI::Prefab::Disconnect_OnUpdate(const typename Signal<>::Slot& 
     _onUpdateAsync.Disconnect(slot);
 }
 
-void RetroFuturaGUI::Prefab::applySize(const glm::vec3& size)
+void RetroFuturaGUI::Prefab::applySize(const Vector3& size)
 {
     if(!_rootContainer)
         return;
@@ -81,7 +81,7 @@ void RetroFuturaGUI::Prefab::applySize(const glm::vec3& size)
     _rootContainer->SetSize(size);
 }
 
-void RetroFuturaGUI::Prefab::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::Prefab::applyPosition(const Vector3& position)
 {
     if(!_rootContainer)
         return;

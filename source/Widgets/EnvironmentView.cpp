@@ -57,7 +57,7 @@ void RetroFuturaGUI::EnvironmentView::Draw()
     if(!_framebuffer)
         return;
 
-    if(0.0f >= _size.x || 0.0f >= _size.y)
+    if(0.0f >= _size._X || 0.0f >= _size._Y)
         return;
 
     if(!isWorldSeen())
@@ -82,16 +82,16 @@ glm::i32vec2 RetroFuturaGUI::EnvironmentView::getPictureSize() const
     //The view's corners where they land in the window, through its tilt and the window's perspective. Counterclockwise from the bottom left
     const glm::mat4 toClip { _projection.GetProjectionMatrix() * Shader::GetDrawFrame() };
     const glm::vec2
-        halfSize { glm::vec2(_size) * 0.5f },
+        halfSize { _size.GetXY() * 0.5f },
         resolution { _projection.GetResolution() };
     const f32 contentScale { Surface::GetCurrentContentScale() }; //in the framebuffer's pixels, more of them on a dense screen
-    const glm::i32vec2 laidOutSize { std::max(1L, std::lround(_size.x * contentScale)), std::max(1L, std::lround(_size.y * contentScale)) };
+    const glm::i32vec2 laidOutSize { std::max(1L, std::lround(_size._X * contentScale)), std::max(1L, std::lround(_size._Y * contentScale)) };
     std::array<glm::vec2, 4> corners {};
     const std::array<glm::vec2, 4> offsets { glm::vec2(-1.0f, -1.0f), glm::vec2(1.0f, -1.0f), glm::vec2(1.0f, 1.0f), glm::vec2(-1.0f, 1.0f) };
 
     for(uSize corner = 0; 4 > corner; ++corner)
     {
-        const glm::vec4 clip { toClip * glm::vec4(glm::vec2(_position) + offsets[corner] * halfSize, _position.z, 1.0f) };
+        const glm::vec4 clip { toClip * glm::vec4(glm::vec3(_position) + glm::vec3(offsets[corner] * halfSize, 0.0f), 1.0f) };
 
         if(1e-6f >= clip.w)
             return laidOutSize; //a corner behind the eye: the laid out size is as good a guess as any
@@ -200,17 +200,17 @@ bool RetroFuturaGUI::EnvironmentView::IsDrawingWorld()
     return _isDrawingWorld;
 }
 
-void RetroFuturaGUI::EnvironmentView::applySize(const glm::vec3& size)
+void RetroFuturaGUI::EnvironmentView::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
 
     if(!_plane)
         return;
 
-    _plane->SetSize(glm::vec2(size));
+    _plane->SetSize(size.GetXY());
 }
 
-void RetroFuturaGUI::EnvironmentView::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::EnvironmentView::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
 
@@ -227,7 +227,7 @@ bool RetroFuturaGUI::EnvironmentView::interactWorld(const bool isPressHeld)
     if(!world)
         return false;
 
-    if(!_isEnabledFlag || 0.0f >= _size.x || 0.0f >= _size.y)
+    if(!_isEnabledFlag || 0.0f >= _size._X || 0.0f >= _size._Y)
         return false;
 
     if(!isWorldSeen())
@@ -242,7 +242,7 @@ bool RetroFuturaGUI::EnvironmentView::interactWorld(const bool isPressHeld)
     //The world's widgets cast this point back through their projection, which the camera stands in for meanwhile
     const glm::vec2 resolution { glm::max(world->_viewProjection.GetResolution(), glm::vec2(1.0f)) };
     _viewPointer = ViewPointer { ._World = world, ._WindowPoint = (*onView * 0.5f + 0.5f) * resolution, ._Window = _parentWindow, ._ViewWindowPoint = viewWindowPoint };
-    world->interactThrough(getCamera(_size.x / _size.y, *world));
+    world->interactThrough(getCamera(_size._X / _size._Y, *world));
     _viewPointer.reset();
     return true;
 }
@@ -258,7 +258,7 @@ std::optional<glm::vec2> RetroFuturaGUI::EnvironmentView::getPointerOnView(const
     if(!anywhere && !isPointInside(pointer._Position))
         return std::nullopt;
 
-    return (pointer._Position - glm::vec2(_position)) / (glm::vec2(_size) * 0.5f);
+    return (pointer._Position - _position.GetXY()) / (_size.GetXY() * 0.5f);
 }
 
 void RetroFuturaGUI::EnvironmentView::renderWorld(Environment& world, const glm::i32vec2& pixelSize)
@@ -286,7 +286,7 @@ void RetroFuturaGUI::EnvironmentView::renderWorld(Environment& world, const glm:
         const Shader::OpacityScope opacity { 1.0f, Shader::FrameComposition::Instead };
         const Shader::UnclippedScope unclipped {};
         _isDrawingWorld = true;
-        world.drawThrough(getCamera(_size.x / _size.y, world)); //the view's own shape. The picture is stretched back onto it
+        world.drawThrough(getCamera(_size._X / _size._Y, world)); //the view's own shape. The picture is stretched back onto it
         _isDrawingWorld = false;
     }
 

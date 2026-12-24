@@ -268,13 +268,13 @@ void RetroFuturaGUI::GraphHolder::Draw()
     drawAxisTexts();
 }
 
-void RetroFuturaGUI::GraphHolder::applySize(const glm::vec3& size)
+void RetroFuturaGUI::GraphHolder::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
     placeWidgets();
 }
 
-void RetroFuturaGUI::GraphHolder::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::GraphHolder::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     placeWidgets();
@@ -413,8 +413,8 @@ glm::vec2 RetroFuturaGUI::GraphHolder::getShownRange(const glm::length_t axis) c
 
 bool RetroFuturaGUI::GraphHolder::isInsideBox(const glm::vec3& layoutPoint) const
 {
-    const glm::vec3 fromCenter { glm::abs(layoutPoint - _position) };
-    return glm::all(glm::lessThanEqual(fromCenter, _size + glm::vec3(_cutTolerance)));
+    const glm::vec3 fromCenter { glm::abs(layoutPoint - glm::vec3(_position)) };
+    return glm::all(glm::lessThanEqual(fromCenter, glm::vec3(_size) + _cutTolerance));
 }
 
 void RetroFuturaGUI::GraphHolder::placeWidgets() const
@@ -459,10 +459,10 @@ glm::mat4 RetroFuturaGUI::GraphHolder::getViewTurn() const
 {
     //Around the box's own up axis first, then tilted toward or away from the viewer, both around its center
     const glm::vec2 radians { glm::radians(_viewRotation) };
-    return glm::translate(glm::mat4(1.0f), _position)
+    return glm::translate(glm::mat4(1.0f), glm::vec3(_position))
         * glm::rotate(glm::mat4(1.0f), radians.x, glm::vec3(1.0f, 0.0f, 0.0f))
         * glm::rotate(glm::mat4(1.0f), radians.y, glm::vec3(0.0f, 1.0f, 0.0f))
-        * glm::translate(glm::mat4(1.0f), -_position);
+        * glm::translate(glm::mat4(1.0f), glm::vec3(-_position));
 }
 
 void RetroFuturaGUI::GraphHolder::followDrag(const PointerState& pointer, const bool isPressStart)
@@ -661,7 +661,7 @@ void RetroFuturaGUI::GraphHolder::drawBoxFace(const glm::length_t axis, const f3
 {
     //A plane lies across x and y; turned so it lies across the face: an X face across z and y, a Y face across x and z
     static constexpr std::array<glm::vec3, 3> faceRotations { glm::vec3(0.0f, -90.0f, 0.0f), glm::vec3(90.0f, 0.0f, 0.0f), glm::vec3(0.0f) };
-    const std::array<glm::vec2, 3> faceSizes { glm::vec2(_size.z, _size.y), glm::vec2(_size.x, _size.z), glm::vec2(_size.x, _size.y) };
+    const std::array<glm::vec2, 3> faceSizes { glm::vec2(_size._Z, _size._Y), glm::vec2(_size._X, _size._Z), glm::vec2(_size._X, _size._Y) };
 
     glm::vec3 center { _position };
     center[axis] += side * _size[axis];

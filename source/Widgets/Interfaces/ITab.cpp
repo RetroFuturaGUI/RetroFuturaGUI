@@ -33,7 +33,7 @@ RetroFuturaGUI::ITab::ITab(std::string_view name, Projection* projection, IHiera
     setFieldStyleDefaults();
 }
 
-void RetroFuturaGUI::ITab::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::ITab::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     _background.SetPosition(position);
@@ -41,11 +41,11 @@ void RetroFuturaGUI::ITab::applyPosition(const glm::vec3& position)
     contentAreaChanged();
 }
 
-void RetroFuturaGUI::ITab::applySize(const glm::vec3& size)
+void RetroFuturaGUI::ITab::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
-    _background.SetSize(glm::vec2(size));
-    _border.SetSize(glm::vec2(size));
+    _background.SetSize(size.GetXY());
+    _border.SetSize(size.GetXY());
     contentAreaChanged();
 }
 
@@ -589,17 +589,17 @@ RetroFuturaGUI::ColorState RetroFuturaGUI::ITab::fieldState(const uSize index) c
 glm::vec4 RetroFuturaGUI::ITab::getStripRect() const
 {
     const f32
-        height { std::min(std::max(_stripHeight, 0.0f), std::max(_size.y, 0.0f)) },
-        left { _position.x - _size.x * 0.5f },
-        top { _position.y + _size.y * 0.5f };
+        height { std::min(std::max(_stripHeight, 0.0f), std::max(_size._Y, 0.0f)) },
+        left { _position._X - _size._X * 0.5f },
+        top { _position._Y + _size._Y * 0.5f };
 
-    return glm::vec4(left, top - height, _size.x, height);
+    return glm::vec4(left, top - height, _size._X, height);
 }
 
 glm::vec4 RetroFuturaGUI::ITab::getContentRect() const
 {
     const glm::vec4 strip { getStripRect() };
-    const f32 bottom { _position.y - _size.y * 0.5f };
+    const f32 bottom { _position._Y - _size._Y * 0.5f };
     return glm::vec4(strip.x, bottom, strip.z, std::max(strip.y - bottom, 0.0f));
 }
 
@@ -833,7 +833,7 @@ void RetroFuturaGUI::ITab::drawFields()
         std::optional<Shader::ClipScope> clip {};
 
         if(isOverflowing())
-            clip.emplace(getFieldArea(), _position.z, _projection);
+            clip.emplace(getFieldArea(), _position._Z, _projection);
 
         const uSize dragged { _isDraggingField ? indexOf(_pressedItem) : _kNoField };
 
@@ -842,14 +842,14 @@ void RetroFuturaGUI::ITab::drawFields()
             if(index == dragged)
                 continue;
 
-            drawField(index, _position.z + _zStep * 2.0f);
+            drawField(index, _position._Z + _zStep * 2.0f);
         }
 
         if(_kNoField != dragged)
-            drawField(dragged, _position.z + _zStep * 5.0f); //over the others
+            drawField(dragged, _position._Z + _zStep * 5.0f); //over the others
     }
 
-    drawScrollButtons(_position.z + _zStep * 2.0f);
+    drawScrollButtons(_position._Z + _zStep * 2.0f);
 }
 
 void RetroFuturaGUI::ITab::drawScrollButtons(const f32 z)

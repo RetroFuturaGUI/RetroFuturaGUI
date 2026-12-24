@@ -227,7 +227,7 @@ void RetroFuturaGUI::DynamicLibWidgetManager::SetSize(const char *id, const f32 
     if(!widget)
         return;
 
-    widget->SetSize(glm::vec3(width, height, widget->GetSize().z));
+    widget->SetSize(glm::vec3(width, height, widget->GetSize()._Z));
 }
 
 void RetroFuturaGUI::DynamicLibWidgetManager::SetEnabled(const char* id, const bool enable, const bool emitSignal)

@@ -94,8 +94,8 @@ namespace RetroFuturaGUI
         const ItemTextStyle& GetItemText() const;
 
     protected:
-        void applySize(const glm::vec3& size) override;
-        void applyPosition(const glm::vec3& position) override;
+        void applySize(const Vector3& size) override;
+        void applyPosition(const Vector3& position) override;
 
     private:
         void applyColors(const ColorState state) override;

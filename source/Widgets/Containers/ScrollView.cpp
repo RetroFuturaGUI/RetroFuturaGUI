@@ -40,7 +40,7 @@ void RetroFuturaGUI::ScrollView::Draw()
     };
 
     {
-        const Shader::ClipScope clip { glm::vec4(_position.x - viewSize.x * 0.5f, _position.y - viewSize.y * 0.5f, viewSize.x, viewSize.y), _position.z, _projection }; //content scrolled past the border is cut away.
+        const Shader::ClipScope clip { glm::vec4(_position._X - viewSize.x * 0.5f, _position._Y - viewSize.y * 0.5f, viewSize.x, viewSize.y), _position._Z, _projection }; //content scrolled past the border is cut away.
 
         // A stack along Z draws from the back, so a cell's see-through edges blend over the cells behind it
         if(ScrollAxis::Z == _alignmentDirection)
@@ -90,9 +90,9 @@ bool RetroFuturaGUI::ScrollView::isCellInDepth(const ScrollViewCell& cell) const
 
     // Scrolled past the view's front, a cell would come toward the viewer. Beyond its back it lies outside the view
     const f32
-        depth { cell._Widget->GetPosition().z },
+        depth { cell._Widget->GetPosition()._Z },
         halfDepth { getInnerSize().z * 0.5f };
-    return _position.z - halfDepth <= depth && _position.z + halfDepth >= depth;
+    return _position._Z - halfDepth <= depth && _position._Z + halfDepth >= depth;
 }
 
 void RetroFuturaGUI::ScrollView::findPointerCell()
@@ -293,15 +293,15 @@ const RetroFuturaGUI::ScrollView::ScrollViewCell* RetroFuturaGUI::ScrollView::fi
     return &*cellIterator;
 }
 
-void RetroFuturaGUI::ScrollView::applySize(const glm::vec3& size)
+void RetroFuturaGUI::ScrollView::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
-    _background.SetSize(size);
-    _border.SetSize(size);
+    _background.SetSize(size.GetXY());
+    _border.SetSize(size.GetXY());
     layoutCells();
 }
 
-void RetroFuturaGUI::ScrollView::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::ScrollView::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     _background.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.01f));
@@ -745,7 +745,7 @@ glm::vec3 RetroFuturaGUI::ScrollView::getInnerSize() const
 
     // The border is drawn inside the widget's rectangle, so the cells scroll through what is left inside it
     const f32 inset { 2.0f * _border.GetWidth() };
-    return glm::vec3(std::max(_size.x - inset, 0.0f), std::max(_size.y - inset, 0.0f), _size.z);
+    return glm::vec3(std::max(_size._X - inset, 0.0f), std::max(_size._Y - inset, 0.0f), _size._Z);
 }
 
 glm::vec3 RetroFuturaGUI::ScrollView::contentToWindow(const glm::vec3& point) const
@@ -755,9 +755,9 @@ glm::vec3 RetroFuturaGUI::ScrollView::contentToWindow(const glm::vec3& point) co
     const glm::vec3 viewSize { getInnerSize() };
     const glm::vec3 scrolledPoint { point - _scrollPosition };
 
-    return glm::vec3(_position.x - viewSize.x * 0.5f + scrolledPoint.x,
-                     _position.y + viewSize.y * 0.5f - scrolledPoint.y,
-                     _position.z + viewSize.z * 0.5f - scrolledPoint.z);
+    return glm::vec3(_position._X - viewSize.x * 0.5f + scrolledPoint.x,
+                     _position._Y + viewSize.y * 0.5f - scrolledPoint.y,
+                     _position._Z + viewSize.z * 0.5f - scrolledPoint.z);
 }
 
 glm::vec3 RetroFuturaGUI::ScrollView::getSpanAlignmentFactors() const

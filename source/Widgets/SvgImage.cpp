@@ -35,13 +35,13 @@ RetroFuturaGUI::SvgImage::SvgImage(std::string_view name, Projection* projection
     _drawingAspectRatio = _svgTexture->GetAspectRatio();
 }
 
-void RetroFuturaGUI::SvgImage::applySize(const glm::vec3& size)
+void RetroFuturaGUI::SvgImage::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
     FitGeometryToTexture();
 }
 
-void RetroFuturaGUI::SvgImage::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::SvgImage::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
 
@@ -53,7 +53,7 @@ void RetroFuturaGUI::SvgImage::applyPosition(const glm::vec3& position)
 
 void RetroFuturaGUI::SvgImage::FitGeometryToTexture()
 {
-    const glm::vec2 widgetSize { _size.x, _size.y };
+    const glm::vec2 widgetSize { _size._X, _size._Y };
     _quadSize = widgetSize;
 
     //The size the widget's height gives at the drawing's proportions, and the one its width gives: Fit takes the one that stays
@@ -186,7 +186,7 @@ void RetroFuturaGUI::SvgImage::drawMeshes()
     buildGlowAtShownSize();
 
     const glm::mat4
-        position { glm::translate(glm::mat4(1.0f), _position) },
+        position { glm::translate(glm::mat4(1.0f), glm::vec3(_position)) },
         scaling { glm::scale(glm::mat4(1.0f), glm::vec3(_quadSize, 1.0f)) };
 
     glDisable(GL_DEPTH_TEST);

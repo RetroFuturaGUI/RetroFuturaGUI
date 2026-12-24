@@ -99,9 +99,9 @@ namespace RetroFuturaGUI
         const std::list<std::unique_ptr<IWidget>>& GetItems() const;
 
     protected:
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
     private:
         /// @brief Sweeps the removed items, follows the pointer for the box and its list, then passes the input on to the rows while the list is open

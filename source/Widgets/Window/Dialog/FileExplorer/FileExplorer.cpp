@@ -303,7 +303,7 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
     built._Files->GetSelectedArea().SetBuiltInColors(styleKey(), renameSelectionColors);
 
     //The header cells come with the columns, so they are named once these exist
-    built._Files->SetTrackDefinitions(std::vector<Table::TrackDefinition> {}, columnDefinition(_cellFont, _showThumbnails, built._Files->GetSize().x));
+    built._Files->SetTrackDefinitions(std::vector<Table::TrackDefinition> {}, columnDefinition(_cellFont, _showThumbnails, built._Files->GetSize()._X));
     built._Files->GetHeaderStyle().SetBuiltInFontFamily(styleKey(), _font._Family, _font._Size, FontSizeUnit::Pixels, _font._Slant, _font._Weight);
     built._Files->GetHeaderStyle().SetBuiltInTextAlignment(styleKey(), TextAlignment::Left);
     built._Files->GetHeaderStyle().SetBuiltInTextPadding(styleKey(), 6.0f);
@@ -1325,7 +1325,7 @@ RetroFuturaGUI::FileExplorer::TableLook RetroFuturaGUI::FileExplorer::tableLook(
 {
     return TableLook
     {
-        ._Columns = _widgets._Files ? columnDefinition(_cellFont, _showThumbnails, _widgets._Files->GetSize().x) : std::vector<Table::TrackDefinition> {},
+        ._Columns = _widgets._Files ? columnDefinition(_cellFont, _showThumbnails, _widgets._Files->GetSize()._X) : std::vector<Table::TrackDefinition> {},
         ._RowHeight = getListRowHeight(),
         ._ShowsExtensions = _showExtensions
     };

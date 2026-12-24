@@ -28,7 +28,7 @@ void RetroFuturaGUI::TableColor::Draw()
         return;
 
     _rectangle->SetColors(_color);
-    _rectangle->SetSize(_size);
+    _rectangle->SetSize(glm::vec2(_size));
     _rectangle->SetPosition(_position);
     _rectangle->SetRotation(_rotation);
     _rectangle->Draw();

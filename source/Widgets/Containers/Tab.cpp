@@ -184,8 +184,8 @@ void RetroFuturaGUI::Tab::layoutPage(IWidget& page) const
 {
     const Transitions::InstantScope instant { true }; //layout moves at once, as in every container
     const glm::vec4 content { getContentRect() };
-    page.SetSize(glm::vec3(content.z, content.w, _size.z));
-    page.SetPosition(glm::vec3(content.x + content.z * 0.5f, content.y + content.w * 0.5f, _position.z + _zStep));
+    page.SetSize(glm::vec3(content.z, content.w, _size._Z));
+    page.SetPosition(glm::vec3(content.x + content.z * 0.5f, content.y + content.w * 0.5f, _position._Z + _zStep));
     page.SetRotation(glm::vec3(0.0f)); //the Tab's frame turns it with the Tab.
 }
 

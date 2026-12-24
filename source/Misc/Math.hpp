@@ -19,6 +19,12 @@ namespace RetroFuturaGUI
             Euler { 2.71828182845904523536 },
             GoldenRatio { 1.618033988749 };
 
+        /// @brief The angle in radians, for drawing. The other functions take degrees
+        static constexpr f32 DegreesToRadians(const f32 degrees)
+        {
+            return degrees * static_cast<f32>(Pi / 180.0);
+        }
+
         /// @brief The sine of an angle in degrees, any angle, exact at multiples of 90° (Sine(180) is 0)
         static f64 Sine(const f64 degrees);
 

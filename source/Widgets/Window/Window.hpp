@@ -669,6 +669,15 @@ namespace RetroFuturaGUI
         /// @brief Draws the corner radii, background, root Lasagna, scenes, frame and tooltip into whatever framebuffer and viewport are set.
         void drawContent();
 
+        /// @brief Sets what stays the same for every frame: depth test, blending, the clear color and the drawn area.
+        void setUpContext();
+
+        /// @brief Has the window's content drawn over the whole window, in the pixels of its framebuffer.
+        void applyViewport();
+
+        /// @brief Clears the last frame and sets the blending the window's content is drawn with.
+        void beginFrame();
+
         /// @brief Draws the border over the scenes, when it has a width.
         void drawFrame();
 

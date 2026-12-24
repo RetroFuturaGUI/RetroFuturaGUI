@@ -20,14 +20,14 @@ void RetroFuturaGUI::Label::applyColors(const ColorState state)
     _text.SetColorState(ColorState::Selected == state ? ColorState::Enabled : state); //a label can't be selected.
 }
 
-void RetroFuturaGUI::Label::applySize(const glm::vec3& size)
+void RetroFuturaGUI::Label::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
 
-    _text.SetSize(glm::vec2(size.x, size.y));
+    _text.SetSize(size.GetXY());
 }
 
-void RetroFuturaGUI::Label::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::Label::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
 

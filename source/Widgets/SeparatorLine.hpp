@@ -50,9 +50,9 @@ namespace RetroFuturaGUI
 
 
     protected:
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
     private:
         /// @brief Sizes and places the gap the text sits in, as the text is aligned, and makes the gap the text's box

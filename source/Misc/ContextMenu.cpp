@@ -326,7 +326,7 @@ void RetroFuturaGUI::ContextMenu::open(const PointerState& pointer)
     const bool isThroughView { viewPointer && _widget->isInside(viewPointer->_World) };
     _hostWindow = isThroughView ? viewPointer->_Window : _widget->GetParentWindow();
     _pointerPosition = isThroughView ? viewPointer->_ViewWindowPoint : pointer._WindowPosition;
-    _depth = isThroughView ? 0.0f : _widget->GetPosition().z;
+    _depth = isThroughView ? 0.0f : _widget->GetPosition()._Z;
 
     if(_hostWindow != _itemsWindow)
         buildItems(_hostWindow); //its rows read the mouse of the window they belong to

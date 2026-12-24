@@ -20,13 +20,13 @@ RetroFuturaGUI::Image::Image(std::string_view name, Projection* projection, IWid
     showTexture(ResourceManager::GetTexture(imagePath));
 }
 
-void RetroFuturaGUI::Image::applySize(const glm::vec3& size)
+void RetroFuturaGUI::Image::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
     FitGeometryToTexture();
 }
 
-void RetroFuturaGUI::Image::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::Image::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
 
@@ -60,7 +60,7 @@ void RetroFuturaGUI::Image::FitGeometryToTexture()
         return;
 
     //As wide as the box allows, then as tall as that width makes it, so a picture wider than the box shrinks instead of spilling out
-    const f32 width { std::min(_size.x, _size.y * _textureAspectRatio) };
+    const f32 width { std::min(_size._X, _size._Y * _textureAspectRatio) };
     _plane->SetSize(glm::vec2(width, width / _textureAspectRatio));
 }
 

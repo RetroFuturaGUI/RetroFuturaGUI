@@ -73,13 +73,13 @@ void RetroFuturaGUI::ColorPreview::SetPreviewColor(const glm::vec4& color)
     _opaqueColorRect->SetColors(std::span<const glm::vec4>(&_opaquePreviewColor, 1));
 }
 
-void RetroFuturaGUI::ColorPreview::applySize(const glm::vec3& size)
+void RetroFuturaGUI::ColorPreview::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
     alignColorPreview();
 }
 
-void RetroFuturaGUI::ColorPreview::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::ColorPreview::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     alignColorPreview();
@@ -118,20 +118,20 @@ void RetroFuturaGUI::ColorPreview::alignColorPreview()
     if(!_opaqueColorRect)
         return;
 
-    _border.SetSize(_size);
+    _border.SetSize(_size.GetXY());
     _border.SetPosition(_position + glm::vec3(0.0f, 0.0f, 0.02f));
 
     if(!_isDualPreviewEnabled)
     {
-        _checkeredBackground->SetSize(glm::vec2(_size.x, _size.y));
+        _checkeredBackground->SetSize(glm::vec2(_size._X, _size._Y));
         _checkeredBackground->SetPosition(_position);
-        _colorRect->SetSize(_size);
+        _colorRect->SetSize(_size.GetXY());
         _colorRect->SetPosition(_position + glm::vec3(0.0f, 0.0f, 0.01f));
         return;
     }
 
     const bool horizontal { _previewAlignment == DualPreviewAlignment::Horizontal };
-    const glm::vec2 halfSize { horizontal ? glm::vec2(_size.x * 0.5f, _size.y) : glm::vec2(_size.x, _size.y * 0.5f) };
+    const glm::vec2 halfSize { horizontal ? glm::vec2(_size._X * 0.5f, _size._Y) : glm::vec2(_size._X, _size._Y * 0.5f) };
 
     const glm::vec3 checkeredOffset { horizontal
         ? glm::vec3(-halfSize.x * 0.5f, 0.0f, 0.0f)

@@ -11,6 +11,10 @@
 #include "InnerGlow.hpp"
 #include "IncludeHelper.hpp"
 #include "Projection.hpp"
+#include "Vector2.hpp"
+#include "Vector3.hpp"
+#include "Vector4.hpp"
+#include "Matrix4.hpp"
 #include "ContextObjects.hpp"
 #include <memory>
 #include <string>
@@ -33,7 +37,7 @@ namespace RetroFuturaGUI
     /// @brief A box of selected text in world space, one per stretch that is selected without a break on its line
     struct TextSelectionArea
     {
-        glm::vec2 _Center { 0.0f },
+        Vector2 _Center { 0.0f },
             _Size { 0.0f };
     };
 
@@ -71,13 +75,13 @@ namespace RetroFuturaGUI
         TextAlignment GetTextAlignment() const;
 
         /// @brief Sets the glyph size
-        void SetSize(const glm::vec2& glyphSize);
+        void SetSize(const Vector2& glyphSize);
 
         /// @brief Sets the world position of the text
-        void SetPosition(const glm::vec3& position);
+        void SetPosition(const Vector3& position);
 
         /// @brief Sets the rotation of the text
-        void SetRotation(const glm::vec3& rotation);
+        void SetRotation(const Vector3& rotation);
 
     //Fill, glass and raster, from FillStyle, and fog, from FogStyle. White until colors are set
         using FillStyle::SetColors;
@@ -113,7 +117,7 @@ namespace RetroFuturaGUI
         using FogStyle::SetFogNoise;
 
         /// @brief Sets the size of the parent widget, used for alignment
-        void SetParentSize(const glm::vec2 size);
+        void SetParentSize(const Vector2 size);
 
         /// @brief Sets the padding applied around the text when aligning
         void SetTextPadding(const f32 padding);
@@ -197,10 +201,10 @@ namespace RetroFuturaGUI
         /// @param boundary The glyph boundary index
         /// @param caretSize The width to offset by so the caret sits on the correct side of the boundary
         /// @return The world position of the boundary
-        glm::vec3 GetBoundaryPosition(const uSize boundary, const f32 caretSize) const;
+        Vector3 GetBoundaryPosition(const uSize boundary, const f32 caretSize) const;
 
         /// @brief Returns the glyph boundary closest to the given world position: the line under its Y first, then the closest X on that line
-        uSize GetBoundaryAtPosition(const glm::vec2& worldPosition) const;
+        uSize GetBoundaryAtPosition(const Vector2& worldPosition) const;
         uSize GetBoundaryAtPosition(const f32 worldX) const;
 
         /// @brief Returns the glyph boundary on the given line closest to the given world X, or the end of the text if there is no such line
@@ -318,7 +322,7 @@ namespace RetroFuturaGUI
         {
             GlyphMesh _Mesh {};
             f32 _Width { 0.0f }; // the blur or width they were rendered at
-            glm::vec2 _Offset { 0.0f }; // and the inner glow's offset
+            Vector2 _Offset { 0.0f }; // and the inner glow's offset
             f32 _Progress { 0.0f }; // how far the new glyphs had faded in when last drawn
             bool _IsShown { false };
         };
@@ -344,6 +348,10 @@ namespace RetroFuturaGUI
         /// @brief Draws the glyphs at the size the text shows. Under perspective, a text nearer the eye than the screen plane
         ///        shows larger than its font size, and glyphs drawn at the font size would be stretched soft
         void followShownSize();
+
+        /// @brief Moves a point to the closest whole pixel of the screen when the text shows glyphs of a bitmap font. They're
+        ///        drawn unsmoothed, so half a pixel off would lose a row or column of them. Other text keeps its exact place.
+        Vector2 snapToPixels(const Vector2& point) const;
 
         /// @brief Wraps the scroll distance into the stretch from entering the parent's box to having left it, and moves the
         ///        aligned position by it along the flow. Called by alignPosition, before the hand-set scroll offset
@@ -375,11 +383,11 @@ namespace RetroFuturaGUI
         glm::ivec2 getScrollCopies() const;
 
         /// @brief Places the text the given number of repeats further along its flow from where it was laid out
-        void placeScrollCopy(const glm::vec2& laidOutPosition, const i32 copy);
+        void placeScrollCopy(const Vector2& laidOutPosition, const i32 copy);
 
         /// @brief Returns the box the text is cut off at, in window coordinates (left, bottom, right, top). The parent's box,
         ///        while it scrolls brought in by the padding at the edges it runs through, so it stays clear of a border there
-        glm::vec4 getClipBox() const;
+        Vector4 getClipBox() const;
         void calculateTextSpan();
 
         /// @brief Brings the layout up to date with what the setters changed. Shapes the lines, places the text and builds
@@ -417,14 +425,14 @@ namespace RetroFuturaGUI
         /// @param lineCenter The middle of the glyph's line across it (y for a line, x for a column), which a mask per line is laid by
         /// @param cluster The middle of the glyph's cluster, which the jitter scales and turns it around, and the cluster's
         ///        index in the text, which picks its poses
-        void appendGlyphQuad(const Glyph& glyph, const glm::vec2& pen, const f32 scale, const f32 lineCenter, const glm::vec3& cluster, GlyphMesh* mesh) const;
+        void appendGlyphQuad(const Glyph& glyph, const Vector2& pen, const f32 scale, const f32 lineCenter, const Vector3& cluster, GlyphMesh* mesh) const;
 
         /// @brief The box a glyph's quad covers at the pen: left, bottom, right, top
-        static glm::vec4 getGlyphBox(const Glyph& glyph, const glm::vec2& pen, const f32 scale);
+        static Vector4 getGlyphBox(const Glyph& glyph, const Vector2& pen, const f32 scale);
 
         /// @brief Per character of a line, the middle of the box the glyphs of the cluster it starts cover; 0 where it starts
         ///        none, or a cluster without ink
-        std::vector<glm::vec2> getClusterMiddles(const uSize line, const f32 scale) const;
+        std::vector<Vector2> getClusterMiddles(const uSize line, const f32 scale) const;
 
         /// @brief Moves the jitter on to the pose due by now. She next one once its interval has passed, at once when the
         ///        glyphs were at rest. Called once per draw
@@ -437,10 +445,10 @@ namespace RetroFuturaGUI
         static bool isJittering(const GlyphJitter& jitter);
 
         /// @brief How far a jitter's settings move the glyphs along X and Y, in pixels, and scale them along X and Y, as fractions
-        static glm::vec4 getJitterRanges(const GlyphJitter& jitter);
+        static Vector4 getJitterRanges(const GlyphJitter& jitter);
 
         /// @brief How far a jitter's settings turn the glyphs, in radians, and 1 when they scale X and Y individually
-        static glm::vec2 getJitterTurn(const GlyphJitter& jitter);
+        static Vector2 getJitterTurn(const GlyphJitter& jitter);
 
         /// @brief The middle of a line across it: halfway between its lowest and highest glyph, or a column's middle.
         f32 getLineCenter(const uSize line) const;
@@ -451,7 +459,7 @@ namespace RetroFuturaGUI
         f32 getLineStart(const uSize line) const;
 
         /// @brief Uses the shader and uploads where the text is and the span its fill runs across
-        void uploadPlacement(Shader& shader, const glm::mat4& translation) const;
+        void uploadPlacement(Shader& shader, const Matrix4& translation) const;
         static void drawMesh(Shader& shader, GlyphMesh* mesh);
 
         /// @brief Draws the shadow, the glow, the outline, the glyphs and the inner glow where the text is placed now, then
@@ -470,7 +478,7 @@ namespace RetroFuturaGUI
         void beginEffectFades();
 
         /// @brief Fades out an effect's glyphs at the values its mesh was built with, unless the change takes no time
-        static void beginFade(EffectFade* fade, const f32 progress, const f32 width, const glm::vec2& offset);
+        static void beginFade(EffectFade* fade, const f32 progress, const f32 width, const Vector2& offset);
 
         /// @brief Draws an effect's glyphs, crossfading from the glyphs at its old values while the change runs
         static void drawFading(Shader& shader, GlyphMesh* mesh, EffectFade* fade, const f32 progress);
@@ -482,13 +490,13 @@ namespace RetroFuturaGUI
         f32 getAdvance(const Glyph& glyph, const f32 scale) const;
 
         /// @brief The baseline origin of a placed glyph so far along a line: from its shaped offsets, or as getPen places one unshaped
-        glm::vec2 getPlacedPen(const uSize line, const f32 along, const PlacedGlyph& placed, const Glyph* glyph, const f32 scale) const;
+        Vector2 getPlacedPen(const uSize line, const f32 along, const PlacedGlyph& placed, const Glyph* glyph, const f32 scale) const;
 
         /// @brief How far a placed glyph moves the pen along its line.
         f32 getPlacedAdvance(const PlacedGlyph& placed, const Glyph* glyph, const f32 scale) const;
 
         /// @brief The baseline origin of a glyph so far along a line; in a column the glyph is centered across it
-        glm::vec2 getPen(const uSize line, const f32 along, const f32 horizontalAdvance) const;
+        Vector2 getPen(const uSize line, const f32 along, const f32 horizontalAdvance) const;
 
         /// @brief The left edge of a line's column, from the text's left edge
         f32 getColumnLeft(const uSize line) const;
@@ -501,7 +509,7 @@ namespace RetroFuturaGUI
         bool isInsideCluster(const uSize boundary) const;
 
         Projection& _projection;
-        glm::vec2 _glyphSize { 16.0f };
+        Vector2 _glyphSize { 16.0f };
         f32
             _fontSize { 16.0f },
             _rasterSize { 16.0f }; //the glyphs' size in the atlas (_fontKey). The font size, larger where perspective shows it larger
@@ -530,19 +538,21 @@ namespace RetroFuturaGUI
             _isMeshStale { false }, //the outline or an effect changed: the glyphs' quads are built again
             _isPlacementStale { false }, //the position, the parent, the alignment, the scroll offset or the rotation changed
             _isScrollRepeatEnabled { false },
-            _isScrollWhenCutEnabled { false };
+            _isScrollWhenCutEnabled { false },
+            _hasUnsmoothedGlyphs { false }; //some glyphs come from a bitmap font, see snapToPixels
 
     // geometry
-        glm::vec3 _position { 0.0f };
-        glm::vec2 _positionAligned { 0.0f },
+        Vector3 _position { 0.0f };
+        Vector2 _positionAligned { 0.0f },
             _parentSize { 0.0f },
             _textSpan { 0.0f };
-        glm::vec3 _rotation { 0.0f };
+        Vector3 _rotation { 0.0f };
         f32 _ascender { 0.0f }, // the font's line metrics at the glyph size
             _descender { 0.0f },
             _lineHeight { 0.0f };
-        glm::mat4 _translationMatrix { 1.0f },
-            _rotationMatrix { 1.0f };
+        Matrix4
+            _translationMatrix {},
+            _rotationMatrix {};
         static inline constinit const f32 _1emFraction { 0.00390625f };
         static constexpr f32 _sameSpotDistance { 0.01f }; //boundaries closer than this along a line are at the same spot
         static inline const glm::vec4 _defaultColor { 1.0f }; //what a text shows before it is given colors
@@ -552,7 +562,7 @@ namespace RetroFuturaGUI
         std::vector<f32> _lineWidths {}; //per line, how far it reaches across
         std::vector<f32> _glyphPositions {}; //where each boundary sits along its line
         std::vector<uSize> _glyphLines {};
-        std::vector<glm::vec2> _characterSpans {}; //per boundary, the stretch along the line its character's glyphs cover
+        std::vector<Vector2> _characterSpans {}; //per boundary, the stretch along the line its character's glyphs cover
         std::vector<bool> _isInsideCluster {}; //per boundary, whether it sits between the characters of one cluster
         TextAnchor _anchor { TextAnchor::Center };
 
@@ -588,7 +598,7 @@ namespace RetroFuturaGUI
     // inner glow
         InnerGlow _innerGlow {};
         f32 _innerGlowMeshWidth { 0.0f }; //the width the inner glow mesh was built with
-        glm::vec2 _innerGlowMeshOffset { 0.0f }; //and the offset
+        Vector2 _innerGlowMeshOffset { 0.0f }; //and the offset
         bool _hasInnerGlowMesh { false }; //whether the mesh was built with the inner glow shown
         static constexpr f32 _innerGlowDepthOffset { 0.0005f }; //just in front of the glyphs, which it lies over
 

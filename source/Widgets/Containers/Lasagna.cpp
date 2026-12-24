@@ -9,7 +9,7 @@ RetroFuturaGUI::Lasagna::Lasagna(std::string_view name, Projection* projection, 
 {
     _widgetTypeID = WidgetTypeID::Lasagna;
     _size = glm::vec3(_projection.GetResolution().x, _projection.GetResolution().y, _projection.GetDepth());
-    _position = glm::vec3(_size.x * 0.5f, _size.y * 0.5f, 0.0f);
+    _position = glm::vec3(_size._X * 0.5f, _size._Y * 0.5f, 0.0f);
 
     if(_axisDefinition._RowDefinition.size() > _maxCountPerAxis)
         _axisDefinition._RowDefinition.resize(_maxCountPerAxis);
@@ -28,7 +28,7 @@ RetroFuturaGUI::Lasagna::Lasagna(std::string_view name, Projection* projection, 
         return;
 
     _debugBorder->SetPosition(glm::vec3(0.0f));
-    _debugBorder->SetSize(glm::vec3(0.0f));
+    _debugBorder->SetSize(Vector2());
     _debugBorder->SetRotation(glm::vec3(0.0f));
     _debugBorder->SetColors(_debugBorderColor);
     _debugBorder->SetBorderWidth(5.0f);
@@ -268,7 +268,7 @@ bool RetroFuturaGUI::Lasagna::AreDebugLinesShown() const
     return _drawDebugLines;
 }
 
-void RetroFuturaGUI::Lasagna::applySize(const glm::vec3& size)
+void RetroFuturaGUI::Lasagna::applySize(const Vector3& size)
 {
     _size = size;
     resizeCells();
@@ -388,7 +388,7 @@ void RetroFuturaGUI::Lasagna::buildCells()
     resizeCells();
 }
 
-void RetroFuturaGUI::Lasagna::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::Lasagna::applyPosition(const Vector3& position)
 {
     _position = position;
     moveWidgets();
@@ -397,7 +397,7 @@ void RetroFuturaGUI::Lasagna::applyPosition(const glm::vec3& position)
 glm::vec3 RetroFuturaGUI::Lasagna::getTopLeftCorner() const
 {
     // _position is the Lasagna's center, as it is for every other widget; cells run rightward and downward from the top-left
-    return glm::vec3(_position.x - _size.x * 0.5f, _position.y + _size.y * 0.5f, _position.z);
+    return glm::vec3(_position._X - _size._X * 0.5f, _position._Y + _size._Y * 0.5f, _position._Z);
 }
 
 void RetroFuturaGUI::Lasagna::drawDebugLines(const LasagnaCell& cell)
@@ -445,7 +445,7 @@ f32 RetroFuturaGUI::Lasagna::getLayerDepth(const uSize layer) const
     if(layer >= _axisDefinition._LayerDefinition.size())
         return _minimumLayerDepth;
 
-    const f32 share { _axisDefinition._LayerDefinition[layer] * _size.z };
+    const f32 share { _axisDefinition._LayerDefinition[layer] * _size._Z };
 
     //A single layer has no neighbour to mix with, so it keeps its share, even none (a scene's root lies flat at depth 0)
     if(2 > _axisDefinition._LayerDefinition.size())
@@ -464,7 +464,7 @@ void RetroFuturaGUI::Lasagna::resizeCells()
     for(uSize layer = 0; layer < _axisDefinition._LayerDefinition.size(); ++layer)
         layersDepth += getLayerDepth(layer);
 
-    const f32 forward { std::max(layersDepth - _size.z, 0.0f) };
+    const f32 forward { std::max(layersDepth - _size._Z, 0.0f) };
 
     for(uSize row = 0; row < _axisDefinition._RowDefinition.size(); ++row)
     {
@@ -478,10 +478,10 @@ void RetroFuturaGUI::Lasagna::resizeCells()
                     posZ { 0.0f };
 
                 for(uSize i = 0; i < column; ++i)
-                    posX += _axisDefinition._ColumnDefinition[i] * _size.x;
+                    posX += _axisDefinition._ColumnDefinition[i] * _size._X;
 
                 for(uSize i = 0; i < row; ++i)
-                    posY += _axisDefinition._RowDefinition[i] * _size.y;
+                    posY += _axisDefinition._RowDefinition[i] * _size._Y;
 
                 for(uSize i = 0; i < layer; ++i)
                     posZ += getLayerDepth(i);
@@ -489,8 +489,8 @@ void RetroFuturaGUI::Lasagna::resizeCells()
                 posZ = forward - posZ; // Higher layer indices sit further from the camera (behind lower layers),
 
                 _lasagna[row][column][layer]._PositionPixels = glm::vec3(posX, posY, posZ);
-                _lasagna[row][column][layer]._PositionNormalized = glm::vec3(posX / _size.x, posY / _size.y, posZ / _size.z);
-                _lasagna[row][column][layer]._SizePixels = glm::vec3(_axisDefinition._ColumnDefinition[column] * _size.x, _axisDefinition._RowDefinition[row] * _size.y, getLayerDepth(layer));
+                _lasagna[row][column][layer]._PositionNormalized = glm::vec3(posX / _size._X, posY / _size._Y, posZ / _size._Z);
+                _lasagna[row][column][layer]._SizePixels = glm::vec3(_axisDefinition._ColumnDefinition[column] * _size._X, _axisDefinition._RowDefinition[row] * _size._Y, getLayerDepth(layer));
                 _lasagna[row][column][layer]._SizeNormalized = glm::vec3(_axisDefinition._ColumnDefinition[column], _axisDefinition._RowDefinition[row], _axisDefinition._LayerDefinition[layer]);
             }
         }
@@ -527,16 +527,16 @@ void RetroFuturaGUI::Lasagna::resizeWidget(const LasagnaCell& cell)
             cell._Widget->SetSize(filledSize);
         break;
         case SizingMode::FILL_X:
-            cell._Widget->SetSize(glm::vec3(filledSize.x, cell._Widget->GetSize().y, cell._Widget->GetSize().z));
+            cell._Widget->SetSize(glm::vec3(filledSize.x, cell._Widget->GetSize()._Y, cell._Widget->GetSize()._Z));
         break;
         case SizingMode::FILL_Y:
-            cell._Widget->SetSize(glm::vec3(cell._Widget->GetSize().x, filledSize.y, cell._Widget->GetSize().z));
+            cell._Widget->SetSize(glm::vec3(cell._Widget->GetSize()._X, filledSize.y, cell._Widget->GetSize()._Z));
         break;
         case SizingMode::FILL_Z:
-            cell._Widget->SetSize(glm::vec3(cell._Widget->GetSize().x, cell._Widget->GetSize().y, filledSize.z));
+            cell._Widget->SetSize(glm::vec3(cell._Widget->GetSize()._X, cell._Widget->GetSize()._Y, filledSize.z));
         break;
         case SizingMode::FILL_XY:
-            cell._Widget->SetSize(glm::vec3(filledSize.x, filledSize.y, cell._Widget->GetSize().z));
+            cell._Widget->SetSize(glm::vec3(filledSize.x, filledSize.y, cell._Widget->GetSize()._Z));
         break;
         case SizingMode::FIXED:
         default:

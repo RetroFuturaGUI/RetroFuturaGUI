@@ -13,6 +13,12 @@ message(STATUS "Target Platform: ${TARGETPLATFORM}")
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/source/config.hpp.in" "${CMAKE_CURRENT_SOURCE_DIR}/source/config.hpp" @ONLY)
 message(STATUS "Configured file: ${CMAKE_CURRENT_SOURCE_DIR}/source/config.hpp")
 
+# The GameCube takes a part of the library and none of vcpkg's libraries
+if(RFG_RENDERER STREQUAL "libogc")
+    include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/Libogc.cmake")
+    return()
+endif()
+
 if(DEFINED ENV{VCPKG_ROOT})
     message(STATUS "VCPKG_ROOT is set to: $ENV{VCPKG_ROOT}")
 else()

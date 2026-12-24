@@ -99,13 +99,13 @@ const RetroFuturaGUI::ItemTextStyle& RetroFuturaGUI::StringList::GetItemText() c
     return _itemText;
 }
 
-void RetroFuturaGUI::StringList::applySize(const glm::vec3& size)
+void RetroFuturaGUI::StringList::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
     placeItems();
 }
 
-void RetroFuturaGUI::StringList::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::StringList::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     placeItems();
@@ -188,8 +188,8 @@ void RetroFuturaGUI::StringList::placeItems()
         return;
 
     const glm::vec2
-        cellSize { _size.x / static_cast<f32>(_columnCount), _size.y / static_cast<f32>(rowCount) },
-        topLeft { _position.x - _size.x * 0.5f, _position.y + _size.y * 0.5f }; //y runs up the layout.
+        cellSize { _size._X / static_cast<f32>(_columnCount), _size._Y / static_cast<f32>(rowCount) },
+        topLeft { _position._X - _size._X * 0.5f, _position._Y + _size._Y * 0.5f }; //y runs up the layout.
 
     for(uSize index = 0; _items.size() > index; ++index)
     {
@@ -203,7 +203,7 @@ void RetroFuturaGUI::StringList::placeItems()
             column { ItemFlow::Down == _flow ? index / rowCount : index % _columnCount };
 
         item->SetParentSize(cellSize);
-        item->SetPosition(glm::vec3(topLeft.x + (static_cast<f32>(column) + 0.5f) * cellSize.x, topLeft.y - (static_cast<f32>(row) + 0.5f) * cellSize.y, _position.z));
+        item->SetPosition(glm::vec3(topLeft.x + (static_cast<f32>(column) + 0.5f) * cellSize.x, topLeft.y - (static_cast<f32>(row) + 0.5f) * cellSize.y, _position._Z));
         item->SetTextAlignment(_alignment);
         item->SetTextPadding(_padding);
     }

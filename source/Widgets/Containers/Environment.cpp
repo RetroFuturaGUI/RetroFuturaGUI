@@ -17,7 +17,7 @@ RetroFuturaGUI::Environment::Environment(std::string_view name, Projection* proj
 {
     _widgetTypeID = WidgetTypeID::Environment;
     _size = glm::vec3(_projection.GetResolution().x, _projection.GetResolution().y, _projection.GetDepth());
-    _position = glm::vec3(_size.x * 0.5f, _size.y * 0.5f, 0.0f);
+    _position = glm::vec3(_size._X * 0.5f, _size._Y * 0.5f, 0.0f);
 
     if(!SetExtent(glm::vec3(1.0f)))
     {
@@ -192,7 +192,7 @@ void RetroFuturaGUI::Environment::applyPerspective()
 {
     //The far end stays where it lies at rest, so an eye coming closer still sees all of the room
     const f32 viewingDistance { std::max(_viewingDistance + _eyeOffset.z, 1.0f) };
-    _viewProjection.SetPerspective(viewingDistance, glm::vec2(_position) + glm::vec2(_eyeOffset), _viewingDistance * _farDistanceFactor + _eyeOffset.z);
+    _viewProjection.SetPerspective(viewingDistance, _position.GetXY() + Vector2(_eyeOffset.x, _eyeOffset.y), _viewingDistance * _farDistanceFactor + _eyeOffset.z);
 }
 
 void RetroFuturaGUI::Environment::SetOrthographic()
@@ -232,7 +232,7 @@ void RetroFuturaGUI::Environment::Draw()
         clipView.emplace(_viewProjection); //what cuts around the Environment, such as its window, cuts as its own eye sees it
 
     if(_clippingOn)
-        clip.emplace(glm::vec4(_position.x - _size.x * 0.5f, _position.y - _size.y * 0.5f, _size.x, _size.y), _position.z, _viewProjection); //its own box, tilted with it.
+        clip.emplace(glm::vec4(_position._X - _size._X * 0.5f, _position._Y - _size._Y * 0.5f, _size._X, _size._Y), _position._Z, _viewProjection); //its own box, tilted with it.
 
     //Under a perspective the window's layers lie a pixel apart, so a model reaching back would vanish behind the layers behind
     //this one. Those are drawn already, since containers draw back to front, so the widgets here only test against each other
@@ -293,7 +293,7 @@ void RetroFuturaGUI::Environment::interactThrough(const glm::mat4& camera)
 
 glm::mat4 RetroFuturaGUI::Environment::getUnitsFromLayout() const
 {
-    return glm::scale(glm::mat4(1.0f), glm::vec3(1.0f / _scale)) * glm::translate(glm::mat4(1.0f), -_position);
+    return glm::scale(glm::mat4(1.0f), glm::vec3(1.0f / _scale)) * glm::translate(glm::mat4(1.0f), glm::vec3(-_position));
 }
 
 void RetroFuturaGUI::Environment::interact()
@@ -380,19 +380,19 @@ void RetroFuturaGUI::Environment::update()
     }
 }
 
-void RetroFuturaGUI::Environment::applySize(const glm::vec3& size)
+void RetroFuturaGUI::Environment::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
     applyTransform();
 }
 
-void RetroFuturaGUI::Environment::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::Environment::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     applyTransform();
 }
 
-void RetroFuturaGUI::Environment::applyRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::Environment::applyRotation(const Vector3& rotation)
 {
     IWidget::applyRotation(rotation);
     applyTransform();
@@ -416,8 +416,8 @@ const RetroFuturaGUI::EnvironmentEntry* RetroFuturaGUI::Environment::findEntry(s
 void RetroFuturaGUI::Environment::applyTransform()
 {
     const f32
-        widthScale { _size.x / (2.0f * _extent.x) },
-        heightScale { _size.y / (2.0f * _extent.y) };
+        widthScale { _size._X / (2.0f * _extent.x) },
+        heightScale { _size._Y / (2.0f * _extent.y) };
 
     switch(_fit)
     {
@@ -437,7 +437,7 @@ void RetroFuturaGUI::Environment::applyTransform()
     }
 
     // glm builds a quaternion from Euler angles as Z * Y * X, the same order every widget composes its rotation matrix in.
-    _orientation = glm::quat(glm::radians(_rotation));
+    _orientation = glm::quat(glm::radians(glm::vec3(_rotation)));
 
     for(const EnvironmentEntry& entry : _entries)
         placeWidget(entry);
@@ -508,7 +508,7 @@ glm::vec3 RetroFuturaGUI::Environment::getLookDirection(const EnvironmentEntry& 
     //The eye is known through the frame the widgets last drew in, so the direction to it is brought back into the untilted
     //layout they are placed in. If flat, the eye looks straight out of the screen
     const glm::mat4 frame { getFrame() * getWindowTiltFrame() };
-    const glm::vec3 drawn { frame * glm::vec4(_position + position * _scale, 1.0f) };
+    const glm::vec3 drawn { frame * glm::vec4(glm::vec3(_position) + position * _scale, 1.0f) };
     const glm::vec3 towardEye { _viewProjection.GetEyePosition() ? _viewProjection.GetTowardEye(drawn) : glm::vec3(0.0f, 0.0f, 1.0f) };
     return glm::inverse(glm::mat3(frame)) * towardEye;
 }

@@ -78,6 +78,9 @@ namespace RetroFuturaGUI
         /// @brief The frame of the FrameScopes around what is drawn now or the identity outside every one
         static const glm::mat4& GetDrawFrame();
 
+        /// @brief The product of the OpacityScopes around what is drawn now, 1 outside every one
+        static f32 GetDrawOpacity();
+
         /// @brief While one lives, everything drawn is cut to a rectangle of the untilted layout of the frame around it (just as like as the
         ///        eye sees it). Additionally also to the ClipScopes around it. That frame however is tilted. Every shader program in use takes the
         ///        cut as uClipPlanes: four planes from the eye through the rectangle's edges which under perspective also cut what
@@ -278,6 +281,9 @@ namespace RetroFuturaGUI
         /// @brief Switches the clip distances in use on and the rest off
         static void enableClipPlanes(const u32 count, const u32 previousCount);
 
+        /// @brief Clears the whole window's depth buffer.
+        static void clearDepthBuffer();
+
         u32 _programId = 0;
         i32 _projectionLocation = -1;
         mutable std::unordered_map<std::string, i32, NameHash, std::equal_to<>> _uniformLocations {}; //asked from GL once per name
@@ -294,6 +300,6 @@ namespace RetroFuturaGUI
         static inline f32 _clipBoxDepth { 0.0f };
         static inline std::array<glm::vec4, 6> _volumePlanes {}; //the innermost VolumeClipScope's planes in the window before the projection
         static inline u32 _volumePlaneCount { 0 };
-        static inline std::function<void()> _depthClear {}; //the innermost DepthClearScope's reset. Empty: glClear
+        static inline std::function<void()> _depthClear {}; //the innermost DepthClearScope's reset. Empty: clearDepthBuffer
     };
 }

@@ -25,14 +25,14 @@ void RetroFuturaGUI::SeparatorLine::Draw()
     _text.Draw();
 }
 
-void RetroFuturaGUI::SeparatorLine::applySize(const glm::vec3& size)
+void RetroFuturaGUI::SeparatorLine::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
-    _background.SetSize(size);
+    _background.SetSize(size.GetXY());
     updateLayout();
 }
 
-void RetroFuturaGUI::SeparatorLine::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::SeparatorLine::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     _background.SetPosition(position);
@@ -74,7 +74,7 @@ void RetroFuturaGUI::SeparatorLine::updateLayout()
 
     //The text and its padding, but never more than the line, nor the edge padding more than the line leaves beside the gap
     const f32
-        lineLength { std::max(isVertical ? _size.y : _size.x, 0.0f) },
+        lineLength { std::max(isVertical ? _size._Y : _size._X, 0.0f) },
         captionLength { isVertical ? _text.GetElement().GetSpanHeight() : _text.GetWidth() },
         gapLength { std::min(captionLength + _text.GetPadding() * 2.0f, lineLength) },
         edgePadding { std::clamp(_textEdgePadding, 0.0f, lineLength - gapLength) };
@@ -99,8 +99,8 @@ void RetroFuturaGUI::SeparatorLine::updateLayout()
 
         //The gap is the text's box, so its own alignment places it there, and a caption longer than the line is cut at the line's ends
         _text.GetElement().SetAnchor(TextAnchor::Center);
-        _text.SetSize(glm::vec2(gapLength, std::max<f32>(_size.y, _text.GetElement().GetSpanHeight())));
-        _text.SetPosition(glm::vec3(_position.x - lineLength * 0.5f + gapStart + gapLength * 0.5f, _position.y, _position.z + 0.01f));
+        _text.SetSize(glm::vec2(gapLength, std::max<f32>(_size._Y, _text.GetElement().GetSpanHeight())));
+        _text.SetPosition(glm::vec3(_position._X - lineLength * 0.5f + gapStart + gapLength * 0.5f, _position._Y, _position._Z + 0.01f));
         return;
     }
 
@@ -118,7 +118,7 @@ void RetroFuturaGUI::SeparatorLine::updateLayout()
 
     _text.GetElement().SetAnchor(anchor);
     _text.SetSize(glm::vec2(_text.GetWidth() + _text.GetPadding() * 2.0f, gapLength));
-    _text.SetPosition(glm::vec3(_position.x, _position.y + lineLength * 0.5f - gapStart - gapLength * 0.5f, _position.z + 0.01f));
+    _text.SetPosition(glm::vec3(_position._X, _position._Y + lineLength * 0.5f - gapStart - gapLength * 0.5f, _position._Z + 0.01f));
 }
 
 RetroFuturaGUI::Background& RetroFuturaGUI::SeparatorLine::GetBackground()

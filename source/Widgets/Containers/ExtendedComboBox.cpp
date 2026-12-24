@@ -178,7 +178,7 @@ glm::vec2 RetroFuturaGUI::ExtendedComboBox::contentSize(const f32 width) const
     return glm::vec2
     (
         0.0f < width - inset ? width - inset : 0.0f,
-        0.0f < _size.y - inset ? _size.y - inset : 0.0f
+        0.0f < _size._Y - inset ? _size._Y - inset : 0.0f
     );
 }
 
@@ -220,17 +220,17 @@ void RetroFuturaGUI::ExtendedComboBox::updatePreviewTextGeometry()
     _preview.SetPadding(_textPadding);
 }
 
-void RetroFuturaGUI::ExtendedComboBox::applySize(const glm::vec3& size)
+void RetroFuturaGUI::ExtendedComboBox::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
 
-    _background.SetSize(size);
-    _border.SetSize(size);
+    _background.SetSize(size.GetXY());
+    _border.SetSize(size.GetXY());
 
     updateDropDownGeometry();
 }
 
-void RetroFuturaGUI::ExtendedComboBox::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::ExtendedComboBox::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
 

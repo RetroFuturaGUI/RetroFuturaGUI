@@ -157,10 +157,10 @@ namespace RetroFuturaGUI
         };
 
         /// @brief Sets the center of the whole strip and content area together
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
         /// @brief Sets the size of the whole strip and content area together
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
         /// @brief Left and Right show the field beside the shown one, until the strip's first or last
         bool takeSelectionDirection(const SelectionDirection direction) override;

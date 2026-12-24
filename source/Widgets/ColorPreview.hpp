@@ -55,10 +55,10 @@ namespace RetroFuturaGUI
 
     protected:
         /// @brief Sets the size of the whole widget. While the dual preview is on, its two halves split it
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
         /// @brief Sets the world position, stacking the previewed colors and the border in front of the checkerboard
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
     private:
         /// @brief Sizes and places the checkerboard, both previewed colors and the border for the current split

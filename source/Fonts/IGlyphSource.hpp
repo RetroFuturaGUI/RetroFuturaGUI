@@ -12,6 +12,13 @@ namespace RetroFuturaGUI
         Color // four bytes per pixel, red, green, blue and alpha, the colors premultiplied by alpha: a color emoji keeps its own colors
     };
 
+    /// @brief How a source's glyphs look when they're drawn at another size than their own.
+    enum class GlyphFilter : u32
+    {
+        Smooth, // neighboring pixels blend into each other
+        Nearest // every pixel stays a sharp square, as pixel fonts are meant to look
+    };
+
     /// @brief One glyph rendered by a glyph source, rows packed tightly.
     struct GlyphBitmap
     {
@@ -51,8 +58,8 @@ namespace RetroFuturaGUI
             _LineHeight { 0.0f }; // from one baseline to the next: ascender, descender and the font's gap between lines
     };
 
-    /// @brief Where a font's glyphs come from: a scalable font file rendered at any size (FreeType), or later a bitmap font
-    ///        offering a few fixed sizes. FontManager packs whatever it renders into its glyph pages
+    /// @brief Where a font's glyphs come from: a scalable font file rendered at any size (FreeType), or a bitmap font
+    ///        baked at one fixed size. FontManager packs whatever it renders into its glyph pages
     class IGlyphSource
     {
     public:
@@ -70,6 +77,9 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the line metrics at the size set
         virtual FontMetrics GetMetrics() const = 0;
+
+        /// @brief Returns how the glyphs are to be drawn at another size than theirs.
+        virtual GlyphFilter GetFilter() const = 0;
 
         /// @brief Returns whether some glyphs come out in color (GlyphPixelFormat::Color), as an emoji font's do
         virtual bool HasColorGlyphs() const = 0;

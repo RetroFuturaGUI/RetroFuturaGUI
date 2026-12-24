@@ -4,6 +4,10 @@
 #include "FillStyle.hpp"
 #include "Shader.hpp"
 #include "Projection.hpp"
+#include "Vector2.hpp"
+#include "Vector3.hpp"
+#include "Vector4.hpp"
+#include "Matrix4.hpp"
 #include <memory>
 #include <span>
 #include <vector>
@@ -49,22 +53,22 @@ namespace RetroFuturaGUI
         virtual void Draw() = 0;
 
         /// @brief Sets the size of the rectangle.
-        void SetSize(const glm::vec2& size);
+        void SetSize(const Vector2& size);
 
         /// @brief Sets the world position of the rectangle.
-        void SetPosition(const glm::vec3& position);
+        void SetPosition(const Vector3& position);
 
         /// @brief Sets the rotation of the rectangle.
-        void SetRotation(const glm::vec3& rotation);
+        void SetRotation(const Vector3& rotation);
 
         /// @brief Returns the current size of the rectangle.
-        const glm::vec2& GetSize() const;
+        const Vector2& GetSize() const;
 
         /// @brief Returns the current world position of the rectangle.
-        const glm::vec3& GetPosition() const;
+        const Vector3& GetPosition() const;
 
         /// @brief Returns the current world rotation of the rectangle.
-        const glm::vec3& GetRotation() const;
+        const Vector3& GetRotation() const;
 
         /// @brief Returns the projection the rectangle draws with.
         Projection& GetProjection() const;
@@ -72,11 +76,11 @@ namespace RetroFuturaGUI
     protected:
         /// @brief Sets the per-corner rounding radii. Any radius above 0 rounds the corners. With transition settings the
         ///        corners move to them over the corner radii transition. Public on Plane and Frame.
-        void SetCornerRadii(const glm::vec4& radii);
-        const glm::vec4& GetCornerRadii() const;
+        void SetCornerRadii(const Vector4& radii);
+        const Vector4& GetCornerRadii() const;
 
         /// @brief Returns the corner radii drawn now. On the way to GetCornerRadii while a transition runs. Public on Plane and Frame
-        const glm::vec4& GetShownCornerRadii() const;
+        const Vector4& GetShownCornerRadii() const;
 
         /// @brief Sets which corners are cut off straight instead of rounded, by their corner radius. Switches at once, while the
         ///        radii themselves may still be moving. Public on Plane and Frame
@@ -114,17 +118,17 @@ namespace RetroFuturaGUI
 
     //Geometry
         Projection& _projection;
-        glm::mat4
-            _scalingMatrix { 1.0f },
-            _translationMatrix { 1.0f },
-            _rotationMatrix { 1.0f };
-        glm::vec2 _scale { 0.01f };
-        glm::vec3
+        Matrix4
+            _scalingMatrix {},
+            _translationMatrix {},
+            _rotationMatrix {};
+        Vector2 _scale { 0.01f };
+        Vector3
             _position { 0.0f },
             _rotation { 0.0f };
         CutCorners _cutCorners { CutCorners::None };
         f32 _skew { 0.0f };
-        glm::vec4 _cornerRadii { 0.0f };
+        Vector4 _cornerRadii { 0.0f };
 
     //Edge cutouts
         static constexpr uSize _maxEdgeCutoutCount { 8 }; //as MAX_EDGE_CUTOUTS in EdgeCutout.glsl.
@@ -133,7 +137,7 @@ namespace RetroFuturaGUI
 
     private:
     //Corner radii transition
-        glm::vec4
+        Vector4
             _fromCornerRadii { 0.0f },
             _shownCornerRadii { 0.0f };
         std::chrono::steady_clock::time_point _cornerRadiiTransitionStart {};
@@ -148,7 +152,7 @@ namespace RetroFuturaGUI
         void setRoundedCornersFeature(const bool rounded);
 
         /// @brief Whether any of the radii is above 0.
-        static bool isRounded(const glm::vec4& radii);
+        static bool isRounded(const Vector4& radii);
 
     //The quad every rectangle draws, made with the first rectangle and deleted with the last
         static constexpr f32 _quadVertices[3 * 4] =

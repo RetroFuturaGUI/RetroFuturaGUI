@@ -141,7 +141,7 @@ namespace RetroFuturaGUI
     };
 
     /// @brief One value carried to its target over a transition, worked out from the clock whenever it is read. Works for every
-    ///        type glm::mix blends: f32, glm::vec2, glm::vec3 and glm::vec4.
+    ///        type with an Interpolate (Vector2, Vector3 and Vector4) or that glm::mix blends (f32 and glm's vectors)
     RFG_EXPORT template<typename T> class TransitionValue
     {
     public:
@@ -201,7 +201,10 @@ namespace RetroFuturaGUI
             if(1.0f <= progress)
                 return _target;
 
-            return glm::mix(_from, _target, progress);
+            if constexpr(requires { T::Interpolate(_from, _target, progress); })
+                return T::Interpolate(_from, _target, progress);
+            else
+                return glm::mix(_from, _target, progress);
         }
 
         T

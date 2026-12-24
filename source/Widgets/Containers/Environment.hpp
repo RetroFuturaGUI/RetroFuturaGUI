@@ -189,13 +189,13 @@ namespace RetroFuturaGUI
 
     protected:
         /// @brief Sets the size of the Environment's rectangle, in window pixels, and refits everything inside.
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
         /// @brief Sets the window position of the box's center, moving everything inside along.
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
         /// @brief Sets the rotation of the box, in degrees, turning everything inside around the box's center.
-        void applyRotation(const glm::vec3& rotation) override;
+        void applyRotation(const Vector3& rotation) override;
 
     private:
         friend class EnvironmentView; //draws the widgets through its camera, and passes them the pointer over it

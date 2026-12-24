@@ -60,10 +60,10 @@ namespace RetroFuturaGUI
 
         protected:
             /// @brief Sets the size (scale) of the model.
-            void applySize(const glm::vec3& size) override;
+            void applySize(const Vector3& size) override;
 
             /// @brief Sets the world position of the model.
-            void applyPosition(const glm::vec3& position) override;
+            void applyPosition(const Vector3& position) override;
 
             /// @brief Hovers and clicks the model as a Button is, where the view through the pointer passes through the box
             ///        around one of its shown meshes, so it takes the pointer whichever way it's turned. The mesh whose box the view

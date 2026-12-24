@@ -133,10 +133,10 @@ namespace RetroFuturaGUI
     protected:
         /// @brief Sets the Carousel's size in window pixels: the ring's width, height and depth. The ring runs along the two
         ///        that aren't its axis. The height is the widgets' unit too. Places the widgets anew
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
         /// @brief Sets the window position of the ring's center, moving the widgets along
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
     private:
         /// @brief Sweeps the removed widgets, then passes the frame's input on to the shown widgets on the ring's near half

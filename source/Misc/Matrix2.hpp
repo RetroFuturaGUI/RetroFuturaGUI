@@ -11,6 +11,14 @@ namespace RetroFuturaGUI
     {
     public:
         Matrix2() = default;
+#if defined(RFG_RENDERER_OPENGL) || defined(RFG_RENDERER_OPENGL_ES)
+        Matrix2(const glm::mat2& matrix) : _matrix(matrix) {}
+
+        operator const glm::mat2&() const
+        {
+            return _matrix;
+        }
+#endif
 
         /// @brief Both in one: what it's applied to goes through right first, then through this
         Matrix2 operator*(const Matrix2& right) const;

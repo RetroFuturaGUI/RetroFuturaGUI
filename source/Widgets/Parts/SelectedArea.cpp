@@ -100,7 +100,7 @@ void RetroFuturaGUI::SelectedArea::Draw(std::span<const LineArea> areas)
     const f32
         gradientOffset { _plane.GetGradientOffset() },
         gradientDegree { _plane.GetGradientDegree() },
-        z { _plane.GetPosition().z };
+        z { _plane.GetPosition()._Z };
 
     for(const LineArea& area : areas)
     {

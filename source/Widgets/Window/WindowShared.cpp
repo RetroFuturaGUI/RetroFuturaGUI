@@ -4,11 +4,13 @@
 #include "WindowTab.hpp"
 #include "ContextObjects.hpp"
 #include "ShaderManager.hpp"
-#include "AudioPlayback.hpp"
 #include "FormulaGrid.hpp"
 #include "Math.hpp"
 #include "FontManager.hpp"
 #include <print>
+#if RETROFUTURAGUI_MEDIA
+    #include "AudioPlayback.hpp"
+#endif
 
 RetroFuturaGUI::Window::Window(std::string_view name, const i32 width, const i32 height)
 : Window(name, width, height, WindowRole::Normal)
@@ -180,7 +182,9 @@ void RetroFuturaGUI::Window::Update()
     if(!getAllWindows().empty() && this == getAllWindows().front())
     {
         Math::startFrame();
+#if RETROFUTURAGUI_MEDIA
         AudioPlayback::UpdateAll();
+#endif
         FormulaGrid::updateAll();
     }
 
@@ -214,13 +218,7 @@ void RetroFuturaGUI::Window::Draw()
     Surface::MakeCurrent(_window);
     ContextObject::DeletePending(_window); //VAOs and framebuffers of objects destroyed while another window's context was current
 
-    //A popup over the one screen (Android) draws over the window under it, so it keeps its colors and starts with a fresh depth only
-    glClear(_window->IsOverlay() ? GL_DEPTH_BUFFER_BIT : GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-    //Color blends as usual. Alpha only ever adds up, so a semi-transparent widget on the opaque background leaves the window
-    //opaque there, instead of lowering its alpha and letting the desktop show through. The result is premultiplied by alpha,
-    //which is what the compositor expects of a transparent framebuffer.
-    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    beginFrame();
 
     updateProjection();
 
@@ -466,15 +464,7 @@ void RetroFuturaGUI::Window::createWindow()
 
     Surface::MakeCurrent(_window);
 
-    glEnable(GL_DEPTH_TEST);
-    glEnable(GL_BLEND);
-    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    glClearColor(0.0f, 0.0f, 0.0f, 0.0f); //what is left where nothing draws, the corners outside the background: invisible
-    i32
-        framebufferWidth { _width },
-        framebufferHeight { _height };
-    _window->GetFramebufferSize(framebufferWidth, framebufferHeight);
-    glViewport(0, 0, framebufferWidth, framebufferHeight);
+    setUpContext();
 
     static bool shadersInitialized = false;
     if (!shadersInitialized)

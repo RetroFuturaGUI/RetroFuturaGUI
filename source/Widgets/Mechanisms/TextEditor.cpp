@@ -992,11 +992,11 @@ void RetroFuturaGUI::TextEditor::updateSelectedArea()
     for(const TextSelectionArea& area : text->GetSelectionAreas(left, right, getCaretHeight()))
     {
         const f32
-            clippedLeftX { ClampToTextBounds(area._Center.x - area._Size.x * 0.5f) },
-            clippedRightX { ClampToTextBounds(area._Center.x + area._Size.x * 0.5f) },
+            clippedLeftX { ClampToTextBounds(area._Center._X - area._Size._X * 0.5f) },
+            clippedRightX { ClampToTextBounds(area._Center._X + area._Size._X * 0.5f) },
             width { clippedRightX - clippedLeftX },
-            clippedTopY { clampToTextBoundsY(area._Center.y + area._Size.y * 0.5f) },
-            clippedBottomY { clampToTextBoundsY(area._Center.y - area._Size.y * 0.5f) },
+            clippedTopY { clampToTextBoundsY(area._Center._Y + area._Size._Y * 0.5f) },
+            clippedBottomY { clampToTextBoundsY(area._Center._Y - area._Size._Y * 0.5f) },
             height { clippedTopY - clippedBottomY };
 
         if(0.0f >= width || 0.0f >= height) //skip whatever is outside the visible text area

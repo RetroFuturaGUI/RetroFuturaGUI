@@ -184,10 +184,10 @@ namespace RetroFuturaGUI
 
     protected:
         /// @brief Sets the size of the Lasagna, resizing and repositioning all attached widgets.
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
         /// @brief Sets the world position of the Lasagna, repositioning all attached widgets.
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
     private:
         /// @brief Passes the frame's input on to the shown widgets, in the order they draw.

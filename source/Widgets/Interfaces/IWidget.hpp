@@ -4,6 +4,9 @@
 #include <optional>
 #include <utility>
 #include "Projection.hpp"
+#include "Vector3.hpp"
+#include "Vector4.hpp"
+#include "Matrix4.hpp"
 #include <span>
 #include <string>
 #include <string_view>
@@ -85,24 +88,24 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the size of the widget, moving to it over the widget's size transition when one is set (SetTransition).
         ///        A container laying the widget out sets it at once
-        void SetSize(const glm::vec3& size);
+        void SetSize(const Vector3& size);
 
         /// @brief Returns the current size of the widget, midway while a transition runs
-        glm::vec3 GetSize() const;
+        Vector3 GetSize() const;
 
         /// @brief Sets the world position of the widget, moving to it over the widget's position transition when one is set.
         ///        A container laying the widget out sets it at once
-        void SetPosition(const glm::vec3& position);
+        void SetPosition(const Vector3& position);
 
         /// @brief Returns the current world position of the widget, midway while a transition runs
-        glm::vec3 GetPosition() const;
+        Vector3 GetPosition() const;
 
         /// @brief Sets the rotation of the widget in degrees. Turning to it over the widget's rotation transition when one is set. The 
         //         widget turns around its center, with everything in it. A container turns its widgets along
-        void SetRotation(const glm::vec3& rotation);
+        void SetRotation(const Vector3& rotation);
 
         /// @brief Returns the current rotation of the widget, midway while a transition runs
-        glm::vec3 GetRotation() const;
+        Vector3 GetRotation() const;
 
         /// @brief Turn the widget around one of its own axes between two angles, in degrees, run after run. RotateZ({ ._From = 0.0f,
         ///        ._To = 360.0f, ._Speed = 20.0f }) spins it for ever. The angles count from the rotation the widget was given,
@@ -317,10 +320,10 @@ namespace RetroFuturaGUI
 
     //Geometry
         Projection& _projection;
-        glm::vec3
+        Vector3
             _position { 0.0f },
             _size { 0.0f };
-        glm::vec3 _rotation { 0.0f };
+        Vector3 _rotation { 0.0f };
 
     //Logic
         ColorState _colorState { ColorState::Enabled };
@@ -343,12 +346,12 @@ namespace RetroFuturaGUI
 
         TransitionSettings _transitionSettings {}; //the elements registered by useTransitions read them, the tooltip and context menu too. The widget's own, its flavors' or .default's
 
-        bool isPointInside(const glm::vec2& point) const;
+        bool isPointInside(const Vector2& point) const;
 
         /// @brief Whether a point lies inside one of the widget's rectangles, such as a slider's indicator. Both are measured as
         ///        if the widget weren't tilted. Pass the point readPointer gives, aas well as the rectangle's own size, position and
         ///        rotation (a vertical slider's indicator is turned by 90 degrees). Never pass the widget's tilt here!
-        bool isPointInsideRect(const glm::vec2& point, const glm::vec3& size, const glm::vec3& position, const glm::vec3& rotation) const;
+        bool isPointInsideRect(const Vector2& point, const Vector3& size, const Vector3& position, const Vector3& rotation) const;
 
         /// @brief Reads the mouse as this widget should see it. _Position is where the pointer meets the widget's untilted
         ///        layout, so a tilted widget's math stays that of an untilted one. _WindowPosition is the window point. Every
@@ -437,14 +440,14 @@ namespace RetroFuturaGUI
         void useSubPartFlavors(IStyledPart& part, const StylePart stylePart);
 
         /// @brief Takes the size: stores it and fits whatever the widget draws to it. so what the widget resizes along with itself follows at once.
-        virtual void applySize(const glm::vec3& size);
+        virtual void applySize(const Vector3& size);
 
         /// @brief Takes the position as applySize does the size.
-        virtual void applyPosition(const glm::vec3& position);
+        virtual void applyPosition(const Vector3& position);
 
         /// @brief Takes the rotation on, as applySize does the size. The widget's parts never take it. They are laid out untilted
         ///        and the frame turns them with getTilt()
-        virtual void applyRotation(const glm::vec3& rotation);
+        virtual void applyRotation(const Vector3& rotation);
 
         /// @brief The matrix that tilts the widget's untilted layout by its rotation around its center. The identity remains unrotated
         glm::mat4 getTilt() const;
@@ -521,7 +524,7 @@ namespace RetroFuturaGUI
         void resolveFlavorMotions();
 
         /// @brief Moves to the size as SetSize does, without counting as setting it, so a flavor's size gives way to a later one
-        void resize(const glm::vec3& size);
+        void resize(const Vector3& size);
 
         /// @brief Applies the shown size, position, rotation and opacity while their transitions run, the targets once they arrive.
         void updateGeometry();
@@ -555,7 +558,7 @@ namespace RetroFuturaGUI
         std::shared_ptr<const bool> _lifetimeToken { std::make_shared<const bool>(true) };
 
     //Geometry transitions: _size, _position and _rotation hold what is shown, these where it is going
-        TransitionValue<glm::vec3>
+        TransitionValue<Vector3>
             _sizeTransition,
             _positionTransition,
             _rotationTransition;

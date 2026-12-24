@@ -1,8 +1,6 @@
 #pragma once
 #include "IncludeHelper.hpp"
 #include "IGlyphSource.hpp"
-#include <ft2build.h>
-#include FT_FREETYPE_H
 #include <unordered_map>
 #include <unordered_set>
 #include <span>
@@ -13,6 +11,8 @@
 #include <vector>
 #include "UnicodeBlocks.hpp"
 #include "Fonts.hpp"
+
+struct FT_LibraryRec_; //FreeType's library. Only FontManagerShared.cpp needs its headers.
 
 namespace RetroFuturaGUI
 {
@@ -51,7 +51,7 @@ namespace RetroFuturaGUI
     };
 
     /// @brief One texture of rendered glyphs, shared by every font and size, filled shelf by shelf. Gray glyphs (one byte per
-    ///        pixel) and color glyphs (four) have pages of their own.
+    ///        pixel), color glyphs (four) and bitmap fonts' glyphs (one, drawn unsmoothed) have pages of their own.
     struct GlyphPage
     {
         u32 _TextureID { 0 },
@@ -79,7 +79,7 @@ namespace RetroFuturaGUI
     {
         f32 _FontSize { 16.0f }; // the size the glyphs were rendered at, in pixels
         FontMetrics _Metrics {}; // of the font itself, not of the fonts extending it
-        std::unordered_map<u32, GlyphBlock> _GlyphBlocks; // keyed by first codepoint
+        std::unordered_map<u32, GlyphBlock> _GlyphBlocks; // keyed by first codepoint; a bitmap font's one block for all its characters by _wholeFontKey
         std::list<GlyphBlock> _FallbackBlocks {}; // fonts outside the fontset drawing what it lacks: the default font, opened when first needed
         std::unordered_map<u32, GlyphBlock*> _FallbackFor {}; // the block drawing a character its own block's font lacks, nullptr for none; found once
         std::unordered_set<u32> _CharsetBlocksTried {}; // the character sets' blocks it tried to add, by first code point, each tried once
@@ -124,9 +124,17 @@ namespace RetroFuturaGUI
         };
 
     public:
-        /// @brief Initializes the FontManager and the underlying FreeType library.
+        /// @brief Initializes the FontManager and the underlying FreeType library, where the build has it.
         /// @return 0 on success, or a non-zero FreeType error code.
         static i32 Init();
+
+        /// @brief Adds a font from a file of the app's own, found by its name from then on like an installed font by its
+        ///        family, and before an installed one of that name. So far that's a bitmap font baked by FontCartographer,
+        ///        given by its glyph table (<Name>.txt). Add it before a text names it: a font shown already keeps its look.
+        ///        A bitmap font has one style and one size (GetOfferedSizes) and is scaled to any other. It loads whole, so
+        ///        its blocks needn't be asked for. A file of a name added before takes its place.
+        /// @return false when the file isn't one, or is damaged; the reason is printed.
+        static bool AddFontFile(std::string_view path);
 
         /// @brief Loads a font face for the given family, size and style, for the given codepoint range. No glyph is rendered
         ///        yet: each one is rendered when it's first shown
@@ -199,10 +207,10 @@ namespace RetroFuturaGUI
 
         /// @brief Finds the glyph a placed glyph draws, rendering it the first time as FindGlyph does.
         /// @return nullptr when nothing covers it, or no context is there to render it with.
-        static const Glyph* FindPlacedGlyph(const FontInfo& font, const u32 sizeKey, const PlacedGlyph& placed);
+        static const Glyph* FindPlacedGlyph(const PlacedGlyph& placed);
 
         /// @brief Finds the glyph a placed glyph draws widened for a text outline, as FindGlyphOutline does.
-        static const Glyph* FindPlacedGlyphOutline(const FontInfo& font, const u32 sizeKey, const PlacedGlyph& placed, const f32 width);
+        static const Glyph* FindPlacedGlyphOutline(const PlacedGlyph& placed, const f32 width);
 
         /// @brief Finds the glyph a placed glyph casts as a drop shadow: its coverage (a color glyph's alpha), widened by the
         ///        outline width when the text has an outline, and blurred so its edges fade over blur pixels. Rendered into the
@@ -256,17 +264,22 @@ namespace RetroFuturaGUI
             return instance;
         }
 
-        ~FontManager()
-        {
-            if(_ft)
-                FT_Done_FreeType(_ft);
-        }
+        ~FontManager();
 
         static i32 initFreeTypeLibrary();
         static bool isFontLoaded(std::string_view fontFamily, const u32 sizeKey, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight weight);
 
-        /// @brief The installed font file of a family closest to the style: the same slant first, then the closest weight.
-        /// @return false when the family isn't installed.
+        /// @brief Opens a font file with the reader for its kind: a bitmap font's glyph table, else a font FreeType reads,
+        ///        whose library is started with the first one.
+        /// @return nullptr when it can't be opened.
+        static std::unique_ptr<IGlyphSource> openSource(const PlatformBridge::Fonts::FontProperty& property, const PlatformBridge::Fonts::Weight weight);
+
+        /// @brief The font of a family closest to the style among the given ones: the same slant first, then the closest weight.
+        /// @return nullptr when none is of the family.
+        static const PlatformBridge::Fonts::FontProperty* findClosestStyle(std::span<const PlatformBridge::Fonts::FontProperty> fonts, std::string_view fontFamily, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight weight);
+
+        /// @brief The font file of a family closest to the style, among the ones the app added (AddFontFile), else the installed ones.
+        /// @return false when there's none of the family.
         static bool findFontProperty(std::string_view fontFamily, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight weight, PlatformBridge::Fonts::FontProperty* property);
 
         /// @brief The font file shown for a family: its own, or for a family that isn't installed the default font's, else the
@@ -285,8 +298,17 @@ namespace RetroFuturaGUI
         static UploadState beginUpload();
         static void endUpload(const UploadState& state);
 
+        /// @brief Has the GPU take what was uploaded so far, before another window's context draws with it.
+        static void flushUploads();
+
         /// @brief The first code point of the Unicode block holding the code point, which keys the font's glyph blocks; 0 when none holds it.
         static u32 blockKeyOf(const u32 codePoint);
+
+        /// @brief A block's glyph for a code point its source draws unshaped, rendered the first time.
+        static const Glyph* findBlockGlyph(GlyphBlock& block, const u32 codePoint);
+
+        /// @brief That glyph widened by width pixels for a text outline, rendered the first time.
+        static const Glyph* findBlockGlyphOutline(GlyphBlock& block, const u32 codePoint, const f32 width);
 
         /// @brief Renders one glyph of a block into its pages, and keeps it
         static const Glyph* loadGlyph(GlyphBlock& block, const u32 codePoint);
@@ -327,7 +349,8 @@ namespace RetroFuturaGUI
         /// @brief Blurs a coverage bitmap with a Gaussian of the given spread into a buffer grown by reach on every side
         static std::vector<f32> blurCoverage(const GlyphBitmap& bitmap, const f32 spread, const i32 reach);
 
-        /// @brief The block of the font covering a character, nullptr when none does.
+        /// @brief The block of the font covering a character: its Unicode block's, else the one of a font loaded whole.
+        ///        nullptr when none does.
         static GlyphBlock* findBlock(const GlyphAtlas& atlas, const u32 codePoint);
 
         /// @brief The block whose font draws a character: its own block's, if that font has it, else its character set's font's,
@@ -403,27 +426,50 @@ namespace RetroFuturaGUI
         /// @brief Finds room for a glyph this big on the pages of its pixel format: on a shelf of about its height, else on a
         ///        new shelf, else on a new page.
         /// @return false for a glyph bigger than the biggest page, which then draws nothing.
-        static bool findGlyphSlot(const u32 width, const u32 height, const GlyphPixelFormat format, GlyphSlot* slot);
+        static bool findGlyphSlot(const u32 width, const u32 height, const GlyphPixelFormat format, const GlyphFilter filter, GlyphSlot* slot);
 
-        /// @brief Adds an empty page of the pixel format, side pixels wide and high.
-        static void addGlyphPage(const u32 side, const GlyphPixelFormat format);
+        /// @brief The pages holding glyphs of the pixel format and filter. Color glyphs are always smoothed.
+        static std::vector<GlyphPage>& getPages(const GlyphPixelFormat format, const GlyphFilter filter);
+
+        /// @brief Adds an empty page of the pixel format and filter, side pixels wide and high.
+        static void addGlyphPage(const u32 side, const GlyphPixelFormat format, const GlyphFilter filter);
+
+        /// @brief Creates the texture of an empty page, all of it cleared.
+        static u32 createPageTexture(const u32 side, const GlyphPixelFormat format, const GlyphFilter filter);
+
+        /// @brief Copies a rendered glyph's pixels into its slot.
+        static void uploadGlyph(const GlyphSlot& slot, const GlyphBitmap& bitmap);
 
         static inline std::list<FontInfo> _fonts {};
+        static inline std::vector<PlatformBridge::Fonts::FontProperty> _addedFonts {}; // AddFontFile's
         static inline std::vector<Charset> _charsets {};
-        static inline FT_Library _ft { nullptr };
+        static inline FT_LibraryRec_* _ft { nullptr };
         static inline std::string _defaultFontFamily;
         static inline Surface* _uploadContext { nullptr };
         static inline bool _hasUnflushedUploads { false };
         static inline std::vector<GlyphPage>
             _pages {}, // one byte per pixel
+            _nearestPages {}, // one byte per pixel, drawn unsmoothed
             _colorPages {}; // four bytes per pixel, for color glyphs
+#if defined(RFG_RENDERER_LIBOGC)
+        static constexpr u32
+            _firstPageSide { 512 }, // 256 KB of the console's 24 MB
+            _pageSide { 512 },
+            _firstColorPageSide { 256 }, // 256 KB
+            _colorPageSide { 256 },
+            _maxPageSide { 1024 }; // the biggest texture GX takes
+#else
         static constexpr u32
             _firstPageSide { 1024 }, // 1 MB
             _pageSide { 2048 }, // 4 MB, for the pages after the first
             _firstColorPageSide { 512 }, // 1 MB
             _colorPageSide { 1024 }, // 4 MB
-            _maxPageSide { 8192 }, // for a single glyph bigger than a page
-            _shelfHeightStep { 4 }; // shelf heights are multiples of it
+            _maxPageSide { 8192 }; // for a single glyph bigger than a page
+#endif
+        static constexpr u32
+            _shelfHeightStep { 4 }, // shelf heights are multiples of it
+            _wholeFontKey { 0 }, // no Unicode block's key (blockKeyOf)
+            _lastCodePoint { 0x10FFFF };
         static constexpr f32
             _pixelsPerInch { 96.0f },
             _pointsPerInch { 72.0f };

@@ -599,9 +599,9 @@ namespace RetroFuturaGUI
         const Border& GetBorder() const;
 
     protected:
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
         /// @brief Ends a cell's edit once disabled, keeping what was typed, as EndEdit does
         void enabledChanged() override;

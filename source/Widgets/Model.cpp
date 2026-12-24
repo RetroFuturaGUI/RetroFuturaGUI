@@ -278,16 +278,16 @@ void RetroFuturaGUI::Model::applyColors(const ColorState state)
     _wireframe.SetColorState(state);
 }
 
-void RetroFuturaGUI::Model::applySize(const glm::vec3& size)
+void RetroFuturaGUI::Model::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
-    _scalingMatrix = glm::scale(glm::mat4(1.0f), size);
+    _scalingMatrix = glm::scale(glm::mat4(1.0f), glm::vec3(size));
 }
 
-void RetroFuturaGUI::Model::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::Model::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
-    _translationMatrix = glm::translate(glm::mat4(1.0f), position);
+    _translationMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(position));
 }
 
 void RetroFuturaGUI::Model::interact()
@@ -358,7 +358,7 @@ std::optional<uSize> RetroFuturaGUI::Model::findMeshAt(const glm::vec2& windowPo
     if(!_meshes)
         return std::nullopt;
 
-    if(glm::any(glm::equal(_size, glm::vec3(0.0f))))
+    if(0.0f == _size._X || 0.0f == _size._Y || 0.0f == _size._Z)
         return std::nullopt;
 
     //The model draws its file's units times its size around its position, so the view goes back to the file's units.

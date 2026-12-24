@@ -36,6 +36,7 @@ namespace RetroFuturaGUI
         f32 GetPixelSize() const override;
         std::vector<f32> GetPixelSizes() const override;
         FontMetrics GetMetrics() const override;
+        GlyphFilter GetFilter() const override;
         bool HasColorGlyphs() const override;
         bool HasGlyph(const u32 codePoint) const override;
         bool RenderGlyph(const u32 codePoint, GlyphBitmap* bitmap) override;

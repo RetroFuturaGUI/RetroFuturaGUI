@@ -1,0 +1,428 @@
+// The GameCube's Surface: the television is the one screen. The first Surface is the screen, any later one (a popup's, say)
+// draws over it and shows nothing of its own.
+//
+// GX draws into the console's own picture memory. EndFrame copies the finished picture to one of two in main memory, and the
+// television shows the one that isn't being written
+#include "Surface.hpp"
+#include "EmbeddedFiles.hpp"
+#include "Input.hpp"
+#include "Monitors.hpp"
+#include <array>
+#include <cstring>
+#include <gccore.h>
+#include <malloc.h>
+#include <print>
+
+struct RetroFuturaGUI::Surface::Native
+{
+    bool
+        _IsScreen { false },
+        _IsVisible { true },
+        _ShouldClose { false };
+};
+
+namespace
+{
+    constexpr u32 commandBufferSize { 256 * 1024 }; //GX's own default
+    constexpr f32 contentScale { 1.0f };
+
+    GXRModeObj* videoMode { nullptr };
+    std::array<void*, 2> pictures { nullptr, nullptr };
+    uSize nextPicture { 0 };
+    void* commandBuffer { nullptr };
+
+    RetroFuturaGUI::Surface
+        * screenSurface { nullptr },
+        * currentSurface { nullptr };
+
+    bool
+        isRunning { true }, //until the console's reset or power button is pressed
+        isSwapPending { false }; //the screen's window has drawn its frame, which shows at EndFrame, after the popups over it
+
+    /// @brief Copies the finished picture into the next one in main memory and clears GX's
+    void copyPicture()
+    {
+        GX_DrawDone();
+        GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE); //the copy clears only what may be written
+        GX_SetColorUpdate(GX_TRUE);
+        GX_CopyDisp(pictures[nextPicture], GX_TRUE);
+        GX_DrawDone();
+    }
+
+    /// @brief Starts GX with the video mode's sizes, filters and a black, farthest clear
+    bool startGx()
+    {
+        commandBuffer = memalign(32, commandBufferSize);
+
+        if(!commandBuffer)
+            return false;
+
+        std::memset(commandBuffer, 0, commandBufferSize);
+        GX_Init(commandBuffer, commandBufferSize);
+        GX_SetCopyClear(GXColor { .r = 0, .g = 0, .b = 0, .a = 255 }, GX_MAX_Z24);
+        GX_SetViewport(0.0f, 0.0f, videoMode->fbWidth, videoMode->efbHeight, 0.0f, 1.0f);
+        GX_SetScissor(0, 0, videoMode->fbWidth, videoMode->efbHeight);
+        GX_SetDispCopySrc(0, 0, videoMode->fbWidth, videoMode->efbHeight);
+        GX_SetDispCopyDst(videoMode->fbWidth, videoMode->xfbHeight);
+        GX_SetDispCopyYScale(GX_GetYScaleFactor(videoMode->efbHeight, videoMode->xfbHeight));
+        GX_SetCopyFilter(videoMode->aa, videoMode->sample_pattern, GX_TRUE, videoMode->vfilter);
+        GX_SetFieldMode(videoMode->field_rendering, videoMode->viHeight == 2 * videoMode->xfbHeight ? GX_ENABLE : GX_DISABLE);
+        GX_SetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
+        GX_SetDispCopyGamma(GX_GM_1_0);
+        return true;
+    }
+}
+
+namespace RetroFuturaGUI
+{
+    struct SurfaceAccess
+    {
+        static Surface::Native* NativeOf(const Surface* surface)
+        {
+            if(!surface)
+                return nullptr;
+
+            return surface->_native.get();
+        }
+    };
+}
+
+bool RetroFuturaGUI::Surface::InitPlatform()
+{
+    SYS_STDIO_Report(true); //what the library prints goes to the console's report port, which Dolphin shows in its log
+    EmbeddedFiles::Mount();
+
+    VIDEO_Init();
+    videoMode = VIDEO_GetPreferredMode(nullptr);
+
+    if(!videoMode)
+        return false;
+
+    for(void*& picture : pictures)
+    {
+        void* cached { SYS_AllocateFramebuffer(videoMode) };
+
+        if(!cached)
+            return false;
+
+        picture = MEM_K0_TO_K1(cached); //past the processor's cache, as the television reads it
+        VIDEO_ClearFrameBuffer(videoMode, picture, COLOR_BLACK);
+    }
+
+    VIDEO_Configure(videoMode);
+    VIDEO_SetNextFramebuffer(pictures[0]);
+    VIDEO_SetBlack(false);
+    VIDEO_Flush();
+    VIDEO_WaitVSync();
+
+    if(!startGx())
+    {
+        std::println("ERROR::SURFACE: no memory for GX's command buffer");
+        return false;
+    }
+
+    //The first copy clears GX's picture, whose content is random until then
+    nextPicture = 1;
+    copyPicture();
+
+    PlatformBridge::Monitors::SetScreen(videoMode->fbWidth, videoMode->efbHeight, contentScale);
+    return true;
+}
+
+void RetroFuturaGUI::Surface::TerminatePlatform()
+{
+    if(!commandBuffer)
+        return;
+
+    GX_DrawDone();
+    VIDEO_SetBlack(true);
+    VIDEO_Flush();
+    VIDEO_WaitVSync();
+}
+
+RetroFuturaGUI::Surface* RetroFuturaGUI::Surface::Create(const SurfaceSettings& settings, Surface*)
+{
+    if(!commandBuffer)
+    {
+        std::println("ERROR::SURFACE: Create before InitPlatform");
+        return nullptr;
+    }
+
+    Surface* surface { new Surface() };
+    Native* native { SurfaceAccess::NativeOf(surface) };
+
+    if(!native)
+        return surface;
+
+    native->_IsVisible = settings._IsVisible;
+
+    //The first surface is the screen
+    if(!screenSurface)
+    {
+        screenSurface = surface;
+        native->_IsScreen = true;
+        native->_IsVisible = true;
+    }
+
+    MakeCurrent(surface);
+    return surface;
+}
+
+void RetroFuturaGUI::Surface::Destroy(Surface* surface)
+{
+    if(!surface)
+        return;
+
+    if(screenSurface == surface)
+        screenSurface = nullptr;
+
+    if(currentSurface == surface)
+        currentSurface = nullptr;
+
+    delete surface;
+}
+
+RetroFuturaGUI::Surface::Surface()
+: _native(std::make_unique<Native>())
+{
+}
+
+RetroFuturaGUI::Surface::~Surface()
+{
+}
+
+void RetroFuturaGUI::Surface::MakeCurrent(Surface* surface)
+{
+    currentSurface = surface; //there is only one GX, so only which surface counts as current changes
+}
+
+RetroFuturaGUI::Surface* RetroFuturaGUI::Surface::GetCurrent()
+{
+    return currentSurface;
+}
+
+void RetroFuturaGUI::Surface::PollEvents()
+{
+    isRunning = SYS_MainLoop();
+}
+
+void RetroFuturaGUI::Surface::SwapBuffers()
+{
+    if(!_native)
+        return;
+
+    if(!_native->_IsScreen)
+        return;
+
+    //Shown at EndFrame, so the popups drawn over the screen after its window are in the same frame
+    isSwapPending = true;
+}
+
+void RetroFuturaGUI::Surface::EndFrame()
+{
+    if(!isSwapPending)
+        return;
+
+    isSwapPending = false;
+    copyPicture();
+    VIDEO_SetNextFramebuffer(pictures[nextPicture]);
+    VIDEO_Flush();
+    VIDEO_WaitVSync(); //the television has switched to it after this, so the other one is free
+    nextPicture = (nextPicture + 1) % pictures.size();
+}
+
+bool RetroFuturaGUI::Surface::FillsScreen() const
+{
+    return true; //the screen, and every popup over it
+}
+
+bool RetroFuturaGUI::Surface::IsOverlay() const
+{
+    if(!_native)
+        return false;
+
+    return !_native->_IsScreen;
+}
+
+bool RetroFuturaGUI::Surface::ShouldClose() const
+{
+    if(!_native)
+        return true;
+
+    if(_native->_IsScreen && !isRunning)
+        return true;
+
+    return _native->_ShouldClose;
+}
+
+void RetroFuturaGUI::Surface::SetShouldClose(const bool shouldClose)
+{
+    if(!_native)
+        return;
+
+    _native->_ShouldClose = shouldClose;
+}
+
+void RetroFuturaGUI::Surface::GetPosition(i32& x, i32& y) const
+{
+    x = 0;
+    y = 0;
+}
+
+void RetroFuturaGUI::Surface::SetPosition(const i32, const i32)
+{
+}
+
+void RetroFuturaGUI::Surface::GetSize(i32& width, i32& height) const
+{
+    GetFramebufferSize(width, height); //a pixel of the layout is one of GX's
+}
+
+void RetroFuturaGUI::Surface::GetFramebufferSize(i32& width, i32& height) const
+{
+    if(!videoMode)
+        return;
+
+    width = videoMode->fbWidth;
+    height = videoMode->efbHeight;
+}
+
+f32 RetroFuturaGUI::Surface::GetContentScale() const
+{
+    return contentScale;
+}
+
+f32 RetroFuturaGUI::Surface::GetCurrentContentScale()
+{
+    return contentScale;
+}
+
+void RetroFuturaGUI::Surface::SetSize(const i32, const i32)
+{
+}
+
+void RetroFuturaGUI::Surface::Show()
+{
+    if(!_native)
+        return;
+
+    _native->_IsVisible = true;
+}
+
+void RetroFuturaGUI::Surface::Hide()
+{
+    if(!_native)
+        return;
+
+    _native->_IsVisible = _native->_IsScreen;
+}
+
+void RetroFuturaGUI::Surface::Minimize()
+{
+}
+
+void RetroFuturaGUI::Surface::Maximize()
+{
+}
+
+void RetroFuturaGUI::Surface::Restore()
+{
+}
+
+bool RetroFuturaGUI::Surface::IsVisible() const
+{
+    if(!_native)
+        return false;
+
+    return _native->_IsVisible;
+}
+
+bool RetroFuturaGUI::Surface::IsMinimized() const
+{
+    return false;
+}
+
+bool RetroFuturaGUI::Surface::IsMaximized() const
+{
+    return false;
+}
+
+bool RetroFuturaGUI::Surface::IsFocused() const
+{
+    if(!_native)
+        return false;
+
+    return _native->_IsScreen;
+}
+
+void RetroFuturaGUI::Surface::Focus()
+{
+}
+
+void RetroFuturaGUI::Surface::SetTitle(std::string_view)
+{
+}
+
+void RetroFuturaGUI::Surface::SetOpacity(const f32)
+{
+}
+
+void RetroFuturaGUI::Surface::SetMousePassthrough(const bool)
+{
+}
+
+void RetroFuturaGUI::Surface::SetUserPointer(void* pointer)
+{
+    _userPointer = pointer;
+}
+
+void* RetroFuturaGUI::Surface::GetUserPointer() const
+{
+    return _userPointer;
+}
+
+void RetroFuturaGUI::Surface::SetDropCallback(DropCallback callback)
+{
+    _dropCallback = callback;
+}
+
+bool RetroFuturaGUI::Surface::GetMousePosition(i32& x, i32& y) const
+{
+    return PlatformBridge::Input::GetMouseWindowPosition(x, y);
+}
+
+bool RetroFuturaGUI::Surface::IsUnderMouse() const
+{
+    return false; //the console has no mouse
+}
+
+void RetroFuturaGUI::Surface::SetCursorIcon(const PlatformBridge::CursorIcon)
+{
+}
+
+void RetroFuturaGUI::Surface::TakeKeyboardInput() const
+{
+    PlatformBridge::Input::SetActiveWindow(GetNativeId());
+}
+
+u64 RetroFuturaGUI::Surface::GetNativeId() const
+{
+    return 1; //the one screen
+}
+
+void RetroFuturaGUI::Surface::ShowInTaskbar(const bool)
+{
+}
+
+void RetroFuturaGUI::Surface::SetOwner(const Surface*)
+{
+}
+
+bool RetroFuturaGUI::Surface::RegisterDropTarget(PlatformBridge::DragDrop::DropTargetEvents)
+{
+    return false;
+}
+
+void RetroFuturaGUI::Surface::RevokeDropTarget()
+{
+}

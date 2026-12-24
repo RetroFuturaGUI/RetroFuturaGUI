@@ -19,7 +19,7 @@ void RetroFuturaGUI::ShapeCut::Draw()
 
     for(uSize shape { 0 }; shape < _shapeCount; ++shape)
     {
-        boxes[shape] = glm::vec4(_shapes[shape]._Center - glm::vec2(_position), _shapes[shape]._Size * 0.5f);
+        boxes[shape] = Vector4(_shapes[shape]._Center - _position.GetXY(), _shapes[shape]._Size * 0.5f);
         cornerRadii[shape] = _shapes[shape]._CornerRadii;
         cutCorners |= static_cast<i32>(_shapes[shape]._CutCorners) << (4 * shape);
     }

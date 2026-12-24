@@ -40,8 +40,8 @@ void RetroFuturaGUI::Knob::alignElementsToTrack()
     //Round, as big as the smaller side, whatever the orientation turned the track to
     const f32 diameter { getDiameter() };
     const glm::vec4 radii { glm::vec4(diameter * 0.5f) };
-    _background.SetSize(glm::vec3(diameter, diameter, _size.z));
-    _border.SetSize(glm::vec3(diameter, diameter, _size.z));
+    _background.SetSize(glm::vec3(diameter, diameter, _size._Z));
+    _border.SetSize(glm::vec3(diameter, diameter, _size._Z));
     _background.SetCornerRadii(radii);
     _border.SetCornerRadii(radii);
 
@@ -154,7 +154,7 @@ bool RetroFuturaGUI::Knob::takeSelectionDirection(const SelectionDirection direc
 
 bool RetroFuturaGUI::Knob::turnToward(const glm::vec2& point)
 {
-    const glm::vec2 offset { point - glm::vec2(_position) };
+    const glm::vec2 offset { point - _position.GetXY() };
     const f32 diameter { getDiameter() };
 
     if(_deadZone * diameter * 0.5f > glm::length(offset))
@@ -198,10 +198,10 @@ void RetroFuturaGUI::Knob::turnByWheel(const PointerState& pointer)
 
 f32 RetroFuturaGUI::Knob::getDiameter() const
 {
-    return std::min(_size.x, _size.y);
+    return std::min(_size._X, _size._Y);
 }
 
 bool RetroFuturaGUI::Knob::isPointOnDisc(const glm::vec2& point) const
 {
-    return getDiameter() * 0.5f >= glm::length(point - glm::vec2(_position));
+    return getDiameter() * 0.5f >= (point - _position.GetXY()).GetLength();
 }

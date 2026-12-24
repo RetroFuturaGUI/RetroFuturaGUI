@@ -341,7 +341,8 @@ RetroFuturaGUI aims to break these barriers!
   <li>Smaller: indexed or instanced glyph quads, the depth function read back from GL for every mesh drawn, effect glyphs kept for every blur and width ever shown (no limit while one is animated), values kept twice in Glyph</li>
   </ul>
 </li>
-<li>Bitmap fonts for GameCube and Wii: an IGlyphSource that hands out fixed sizes (GetPixelSizes) and can't shape; FontManager, Text and the size conversions are ready for one</li>
+<li>Bitmap fonts (FontManager::AddFontFile, BitmapGlyphSource): encoded text on GameCube and Wii with an error for a font in another encoding, pages handed to GX as they are instead of unpacked (the test font takes 1.8 MB unpacked, beside the 1.1 MB in the program), and one set of glyphs for every size a bitmap font is shown at (each size uploads its own copy now)</li>
+<li>FontManager::AddFontFile for .ttf and .otf files, named by the family in the file (.bechaml plan 5.1)</li>
 <li>A fallback font collection compiled for the library, so that something is always rendered whatever fonts a system has installed: a font a project names but the system lacks, and characters no installed font covers, fall back to it (.bechaml plan 5.1)</li>
 - AudioPlayback / MediaSource / Decoder
   - Packet owns an AVPacket's lifetime, but MediaSource::ReadPacket still takes a raw AVPacket* and leaves the unref to the caller. A Frame wrapper and a reader that runs the send / receive / drain / flush-after-seek protocol behind one call aren't built yet, so every caller currently repeats it by hand

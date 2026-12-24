@@ -88,10 +88,10 @@ namespace RetroFuturaGUI
 
     protected:
         /// @brief Sets the Node's size in window pixels. Its Environment's units times its size factor. Places the widgets anew
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
         /// @brief Sets the window position of the Node's center, moving the widgets along
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
     private:
         /// @brief Sweeps the removed widgets, then passes the frame's input on to the shown ones in attachment order

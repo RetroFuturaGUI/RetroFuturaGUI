@@ -715,8 +715,8 @@ void RetroFuturaGUI::FishtankSettings::followPointer()
     //The pointer comes top-down, the layout runs bottom-up
     const glm::vec2
         point { static_cast<f32>(mouseX), static_cast<f32>(height - mouseY) },
-        previewMiddle { _preview->GetPosition() },
-        previewHalf { 0.5f * glm::vec2(_preview->GetSize()) };
+        previewMiddle { _preview->GetPosition().GetXY() },
+        previewHalf { 0.5f * _preview->GetSize().GetXY() };
     const bool isOverPreview { hasPointer && glm::all(glm::lessThanEqual(glm::abs(point - previewMiddle), previewHalf)) };
 
     //This runs before the widgets take the frame's input, so a box or the bar pressed now tells so by its OnClick later
@@ -781,7 +781,7 @@ void RetroFuturaGUI::FishtankSettings::showPreview()
     if(!_preview)
         return;
 
-    const glm::vec2 size { _preview->GetSize() };
+    const glm::vec2 size { _preview->GetSize().GetXY() };
 
     if(0.0f >= size.x || 0.0f >= size.y)
         return;
@@ -1159,7 +1159,7 @@ std::optional<RetroFuturaGUI::FishtankSettings::PointerRay> RetroFuturaGUI::Fish
 
     //The preview's plane through its middle spans its rectangle exactly, its camera in front of the middle
     const glm::vec3
-        onPlane { (windowPoint - glm::vec2(_preview->GetPosition())) / scale, 0.0f },
+        onPlane { glm::vec2(windowPoint - _preview->GetPosition().GetXY()) / scale, 0.0f },
         eye { 0.0f, 0.0f, getEyeDistance() };
     const glm::mat3 toDesk { glm::transpose(getViewTurn()) };
     return PointerRay { ._Origin = _target + toDesk * eye, ._Direction = glm::normalize(toDesk * (onPlane - eye)) };

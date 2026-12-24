@@ -53,9 +53,9 @@ namespace RetroFuturaGUI
         uSize GetFrequencyBandCount() const;
 
     protected:
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
     private:
         /// @brief Moves the picture on to the one due now, also while the Video is hidden or its window sits in a background tab.

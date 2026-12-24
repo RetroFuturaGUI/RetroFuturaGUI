@@ -29,7 +29,7 @@ void RetroFuturaGUI::Background::Draw()
     drawBorderGlow(false); //under the fill, showing in the gap
 
     if(!isGlowDrawnByBorder())
-        drawGlow(_backgroundPlane->GetPosition().z - _glowDepthOffset, true);
+        drawGlow(_backgroundPlane->GetPosition()._Z - _glowDepthOffset, true);
 
     _backgroundPlane->Draw();
     drawSvg();
@@ -490,7 +490,7 @@ void RetroFuturaGUI::Background::drawSvg()
         return;
 
     //Widgets place _backgroundPlane themselves, so the SVG follows it here. SvgTexture rebuilds a matrix only for a value that changed
-    const glm::vec2 size { glm::max(_backgroundPlane->GetSize() - glm::vec2(_shader._ImagePadding.GetShown().value_or(0.0f) * 2.0f), glm::vec2(0.0f)) };
+    const glm::vec2 size { Vector2::Maximum(_backgroundPlane->GetSize() - Vector2(_shader._ImagePadding.GetShown().value_or(0.0f) * 2.0f), Vector2()) };
     _backgroundSvg->SetSize(size);
     _backgroundSvg->SetPosition(_backgroundPlane->GetPosition() + glm::vec3(0.0f, 0.0f, 0.005f));
     _backgroundSvg->SetRotation(_backgroundPlane->GetRotation());
@@ -596,7 +596,7 @@ void RetroFuturaGUI::Background::drawGlow(const f32 depth, const bool isUnderFil
     if(!_glow.isDrawn())
         return;
 
-    const glm::vec3 position { glm::vec2(_backgroundPlane->GetPosition()), depth };
+    const Vector3 position { _backgroundPlane->GetPosition().GetXY(), depth };
     _glowRectangle->SetCaster(ShadowCaster
     {
         ._Size = _backgroundPlane->GetSize(),
@@ -621,7 +621,7 @@ void RetroFuturaGUI::Background::drawBorderGlow(const bool isOver)
     if(isOver != _linkedBorder->_isGlowOverBackground)
         return;
 
-    _linkedBorder->drawInwardGlow(_backgroundPlane->GetPosition().z + (isOver ? _coverDepthOffset : -_coverDepthOffset));
+    _linkedBorder->drawInwardGlow(_backgroundPlane->GetPosition()._Z + (isOver ? _coverDepthOffset : -_coverDepthOffset));
 }
 
 bool RetroFuturaGUI::Background::isGlowDrawnByBorder() const

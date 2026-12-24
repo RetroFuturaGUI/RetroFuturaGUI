@@ -72,11 +72,11 @@ void RetroFuturaGUI::ComboBox::drawDropDown()
     }
 }
 
-void RetroFuturaGUI::ComboBox::applySize(const glm::vec3& size)
+void RetroFuturaGUI::ComboBox::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
-    _background.SetSize(size);
-    _border.SetSize(size);
+    _background.SetSize(size.GetXY());
+    _border.SetSize(size.GetXY());
     updateDropDownGeometry();
 }
 
@@ -89,7 +89,7 @@ void RetroFuturaGUI::ComboBox::placeItemText(Text& item, const glm::vec3& center
         panelBorder { _list.GetBorder().GetWidth() },
         inset { (boxBorder > panelBorder ? boxBorder : panelBorder) * 2.0f },
         parentWidth { 0.0f < width - inset ? width - inset : 0.0f },
-        parentHeight { 0.0f < _size.y - inset ? _size.y - inset : 0.0f };
+        parentHeight { 0.0f < _size._Y - inset ? _size._Y - inset : 0.0f };
 
     item.SetParentSize(glm::vec2(parentWidth, parentHeight));
     item.SetPosition(center);
@@ -97,7 +97,7 @@ void RetroFuturaGUI::ComboBox::placeItemText(Text& item, const glm::vec3& center
     item.SetTextPadding(_textPadding);
 }
 
-void RetroFuturaGUI::ComboBox::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::ComboBox::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     _background.SetPosition(position);

@@ -194,10 +194,10 @@ namespace RetroFuturaGUI
 
     protected:
         /// @brief Sets half the box's size on each axis, in window pixels, and places the widgets anew
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
         /// @brief Sets the window position of the box's center, moving the widgets along
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
     private:
         friend class I3dGraph; //draws its data through valueToLayout, in the frame the box is turned in

@@ -80,13 +80,13 @@ void RetroFuturaGUI::Video::Draw()
     _plane->Draw();
 }
 
-void RetroFuturaGUI::Video::applySize(const glm::vec3& size)
+void RetroFuturaGUI::Video::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
     fitGeometryToTexture();
 }
 
-void RetroFuturaGUI::Video::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::Video::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
 
@@ -111,11 +111,11 @@ void RetroFuturaGUI::Video::fitGeometryToTexture()
 
     if(0.0f >= _textureAspectRatio)
     {
-        _plane->SetSize(glm::vec2(_size));
+        _plane->SetSize(_size.GetXY());
         return;
     }
 
-    const f32 width { std::min(_size.x, _size.y * _textureAspectRatio) };
+    const f32 width { std::min(_size._X, _size._Y * _textureAspectRatio) };
     _plane->SetSize(glm::vec2(width, width / _textureAspectRatio));
 }
 

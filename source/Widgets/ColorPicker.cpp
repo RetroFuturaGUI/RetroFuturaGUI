@@ -37,7 +37,7 @@ void RetroFuturaGUI::ColorPicker::Draw()
     _indicator.Draw();
 }
 
-void RetroFuturaGUI::ColorPicker::applySize(const glm::vec3& size)
+void RetroFuturaGUI::ColorPicker::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
 
@@ -45,14 +45,14 @@ void RetroFuturaGUI::ColorPicker::applySize(const glm::vec3& size)
         return;
 
     const bool isCircle { _colorPickerType == ColorPickerType::Circle };
-    const glm::vec2 fieldSize { isCircle ? glm::vec2(glm::min(_size.x, _size.y)) : glm::vec2(_size) };
+    const glm::vec2 fieldSize { isCircle ? glm::vec2(glm::min(_size._X, _size._Y)) : glm::vec2(_size._X, _size._Y) };
     _border.SetSize(fieldSize);
     _border.SetBuiltInCornerRadii(styleKey(), glm::vec4(isCircle ? 0.5f * fieldSize.x : 0.0f)); //0 turns rounding off for the square
     _colorPickerBackground->SetSize(fieldSize - 2.0f); //1 px in from the border's outer edge, so the field's edge stays under the 2 px border
     alignIndicator();
 }
 
-void RetroFuturaGUI::ColorPicker::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::ColorPicker::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
 
@@ -266,7 +266,7 @@ void RetroFuturaGUI::ColorPicker::alignIndicator()
 
 glm::vec2 RetroFuturaGUI::ColorPicker::toFieldSpace(const glm::vec2& point) const
 {
-    return point - glm::vec2(_position); //the point is already in the untilted layout (readPointer).
+    return point - _position.GetXY(); //the point is already in the untilted layout (readPointer).
 }
 
 bool RetroFuturaGUI::ColorPicker::isOnField(const glm::vec2& fieldPoint, const glm::vec2& fieldSize) const

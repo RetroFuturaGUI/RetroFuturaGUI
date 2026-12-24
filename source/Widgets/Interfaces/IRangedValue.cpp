@@ -58,7 +58,7 @@ const RetroFuturaGUI::Border& RetroFuturaGUI::IRangedValue::GetBorder() const
     return _border;
 }
 
-void RetroFuturaGUI::IRangedValue::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::IRangedValue::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     _background.SetPosition(position);
@@ -66,15 +66,15 @@ void RetroFuturaGUI::IRangedValue::applyPosition(const glm::vec3& position)
     alignElementsToTrack();
 }
 
-void RetroFuturaGUI::IRangedValue::applySize(const glm::vec3& size)
+void RetroFuturaGUI::IRangedValue::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
-    const glm::vec3 trackSize { _orientation == Orientation::Vertical
-        ? glm::vec3(size.y, size.x, size.z)
+    const Vector3 trackSize { _orientation == Orientation::Vertical
+        ? Vector3(size._Y, size._X, size._Z)
         : size };
 
-    _background.SetSize(trackSize);
-    _border.SetSize(trackSize);
+    _background.SetSize(trackSize.GetXY());
+    _border.SetSize(trackSize.GetXY());
     setIndicatorSize();
     alignElementsToTrack();
 }

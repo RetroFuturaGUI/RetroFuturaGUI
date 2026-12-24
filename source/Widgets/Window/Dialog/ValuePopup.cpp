@@ -265,7 +265,7 @@ void RetroFuturaGUI::ValueForm::FitChoiceList(const uSize row)
 
     //Each item is a row as tall as the box: below when they fit there, else above, else on the roomier side, the rest scrolled
     ComboBox& comboBox { *choiceRow._ComboBox };
-    const f32 itemHeight { std::max(comboBox.GetSize().y, 1.0f) };
+    const f32 itemHeight { std::max(comboBox.GetSize()._Y, 1.0f) };
     const uSize
         wantedCount { std::min(comboBox.GetItemCount(), comboBox.GetMaxVisibleItemCount()) },
         belowCount { static_cast<uSize>(choiceRow._SpaceBelow / itemHeight) },

@@ -77,9 +77,9 @@ namespace RetroFuturaGUI
         void Disconnect_OnColorChanged(const typename Signal<>::Slot& slot);
 
     protected:
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
     private:
         void interact() override;

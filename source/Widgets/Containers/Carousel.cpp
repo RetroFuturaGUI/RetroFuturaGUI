@@ -192,13 +192,13 @@ void RetroFuturaGUI::Carousel::Draw()
     }
 }
 
-void RetroFuturaGUI::Carousel::applySize(const glm::vec3& size)
+void RetroFuturaGUI::Carousel::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
     placeWidgets();
 }
 
-void RetroFuturaGUI::Carousel::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::Carousel::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     placeWidgets();
@@ -275,8 +275,8 @@ void RetroFuturaGUI::Carousel::placeWidgets()
         //Size goes first, because some widgets lay out their parts from their size when they are moved
         const auto [ringOffset, towardFront] { getRingOffset(index, turn) };
         const EnvironmentPlacement shown { getShownPlacement(entry) };
-        const glm::vec3 position { _position + ringOffset + shown._Position * _size.y };
-        entry._Widget->SetSize(shown._Size * _size.y);
+        const glm::vec3 position { _position + ringOffset + shown._Position * _size._Y };
+        entry._Widget->SetSize(shown._Size * _size._Y);
         entry._Widget->SetRotation(getFacingRotation(position, shown._Rotation));
         entry._Widget->SetPosition(position);
 

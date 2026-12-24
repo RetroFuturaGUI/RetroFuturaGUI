@@ -125,10 +125,10 @@ namespace RetroFuturaGUI
         virtual void textEdited();
 
         /// @brief Sets the size of the text box.
-        void applySize(const glm::vec3& size) final override;
+        void applySize(const Vector3& size) final override;
 
         /// @brief Sets the world position of the text box.
-        void applyPosition(const glm::vec3& position) final override;
+        void applyPosition(const Vector3& position) final override;
 
         TextEditArea getTextArea() const;
 

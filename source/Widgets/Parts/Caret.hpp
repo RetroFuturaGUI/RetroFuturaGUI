@@ -70,13 +70,13 @@ namespace RetroFuturaGUI
         glm::vec2 GetSize() const;
 
         /// @brief Places the caret in the text at once, as when the widget moves
-        void SetPosition(const glm::vec3& position);
+        void SetPosition(const Vector3& position);
 
         /// @brief Returns the caret's place, the one it glides to while it moves
         glm::vec3 GetPosition() const;
 
         /// @brief Moves the caret to a new place and size in the text, gliding over the move transition. The first move jumps
-        void MoveTo(const glm::vec3& position, const glm::vec2& size);
+        void MoveTo(const Vector3& position, const Vector2& size);
 
         /// @brief Has the colors move to new values over the widget's transitions
         void SetTransitionSettings(const TransitionSettings* settings);
@@ -97,8 +97,8 @@ namespace RetroFuturaGUI
 
     //Gliding
         Transition _moveTransition {};
-        TransitionValue<glm::vec3> _position;
-        TransitionValue<glm::vec2> _size;
+        TransitionValue<Vector3> _position;
+        TransitionValue<Vector2> _size;
         bool
             _hasPlace { false }, //moved once: the first move jumps
             _isMoving { false };

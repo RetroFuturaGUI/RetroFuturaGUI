@@ -43,10 +43,10 @@ namespace RetroFuturaGUI
 
     protected:
         /// @brief Sets the box the image is fitted into, its aspect ratio kept.
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
         /// @brief Sets the world position of the image.
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
     private:
         f32 _textureAspectRatio { 0.0f };

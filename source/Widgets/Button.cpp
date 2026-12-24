@@ -28,19 +28,19 @@ void RetroFuturaGUI::Button::Draw()
     _icon.Draw();
 }
 
-void RetroFuturaGUI::Button::applySize(const glm::vec3& size)
+void RetroFuturaGUI::Button::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
 
-    _background.SetSize(size);
-    _border.SetSize(size);
+    _background.SetSize(size.GetXY());
+    _border.SetSize(size.GetXY());
 
-    _text.SetSize(glm::vec2(size.x, size.y));
+    _text.SetSize(glm::vec2(size._X, size._Y));
     _text.SetPosition(_position + glm::vec3(0.0f, 0.0f, 0.02f));
     placeIcon();
 }
 
-void RetroFuturaGUI::Button::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::Button::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
 
@@ -86,7 +86,7 @@ void RetroFuturaGUI::Button::placeIcon()
     //As large as its share of the shorter side allows, the drawing's aspect ratio kept.
     const f32
         aspectRatio { std::max(_icon.GetAspectRatio(), 0.001f) },
-        side { std::min(_size.x, _size.y) * _iconScale };
+        side { std::min(_size._X, _size._Y) * _iconScale };
     const glm::vec2 size { 1.0f <= aspectRatio ? glm::vec2(side, side / aspectRatio) : glm::vec2(side * aspectRatio, side) };
 
     _icon.SetSize(size);

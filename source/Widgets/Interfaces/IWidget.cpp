@@ -1,5 +1,6 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include "IWidget.hpp"
+#include "Math.hpp"
 #include "Surface.hpp"
 #include "Scene.hpp"
 #include "EnvironmentView.hpp"
@@ -65,13 +66,13 @@ void RetroFuturaGUI::IWidget::Disconnect_OnDisable(const typename Signal<>::Slot
     _onDisableAsync.Disconnect(slot);
 }
 
-void RetroFuturaGUI::IWidget::SetSize(const glm::vec3& size)
+void RetroFuturaGUI::IWidget::SetSize(const Vector3& size)
 {
     _isSizeSet = true;
     resize(size);
 }
 
-void RetroFuturaGUI::IWidget::resize(const glm::vec3& size)
+void RetroFuturaGUI::IWidget::resize(const Vector3& size)
 {
     const Transition transition { Transitions::Resolve(_transitionSettings, TransitionProperty::Size) };
 
@@ -92,12 +93,12 @@ void RetroFuturaGUI::IWidget::resize(const glm::vec3& size)
     _isResizing = true;
 }
 
-glm::vec3 RetroFuturaGUI::IWidget::GetSize() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::IWidget::GetSize() const
 {
     return _size;
 }
 
-void RetroFuturaGUI::IWidget::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::IWidget::SetPosition(const Vector3& position)
 {
     const Transition transition { Transitions::Resolve(_transitionSettings, TransitionProperty::Position) };
 
@@ -117,12 +118,12 @@ void RetroFuturaGUI::IWidget::SetPosition(const glm::vec3& position)
     _isMoving = true;
 }
 
-glm::vec3 RetroFuturaGUI::IWidget::GetPosition() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::IWidget::GetPosition() const
 {
     return _position;
 }
 
-void RetroFuturaGUI::IWidget::SetRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::IWidget::SetRotation(const Vector3& rotation)
 {
     const Transition transition { Transitions::Resolve(_transitionSettings, TransitionProperty::Rotation) };
 
@@ -142,17 +143,17 @@ void RetroFuturaGUI::IWidget::SetRotation(const glm::vec3& rotation)
     _isTurning = true;
 }
 
-void RetroFuturaGUI::IWidget::applySize(const glm::vec3& size)
+void RetroFuturaGUI::IWidget::applySize(const Vector3& size)
 {
     _size = size;
 }
 
-void RetroFuturaGUI::IWidget::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::IWidget::applyPosition(const Vector3& position)
 {
     _position = position;
 }
 
-void RetroFuturaGUI::IWidget::applyRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::IWidget::applyRotation(const Vector3& rotation)
 {
     _rotation = rotation;
 }
@@ -162,7 +163,7 @@ void RetroFuturaGUI::IWidget::updateGeometry()
     //Each value is read before the InstantScope, inside which it would read as arrived
     if(_isResizing)
     {
-        const glm::vec3 size { _sizeTransition.Get() };
+        const Vector3 size { _sizeTransition.Get() };
         _isResizing = _sizeTransition.IsRunning();
         const Transitions::InstantScope instant { true };
         applySize(size);
@@ -170,7 +171,7 @@ void RetroFuturaGUI::IWidget::updateGeometry()
 
     if(_isMoving)
     {
-        const glm::vec3 position { _positionTransition.Get() };
+        const Vector3 position { _positionTransition.Get() };
         _isMoving = _positionTransition.IsRunning();
         const Transitions::InstantScope instant { true };
         applyPosition(position);
@@ -178,7 +179,7 @@ void RetroFuturaGUI::IWidget::updateGeometry()
 
     if(_isTurning)
     {
-        const glm::vec3 rotation { _rotationTransition.Get() };
+        const Vector3 rotation { _rotationTransition.Get() };
         _isTurning = _rotationTransition.IsRunning();
         const Transitions::InstantScope instant { true };
         applyRotation(rotation);
@@ -205,16 +206,11 @@ void RetroFuturaGUI::IWidget::DrawAtOpacity()
 
 glm::mat4 RetroFuturaGUI::IWidget::getTilt() const
 {
-    if(glm::vec3(0.0f) == _rotation)
+    if(Vector3() == _rotation)
         return glm::mat4(1.0f);
 
     // Turned around the center in the same Z * Y * X order every element composes its own rotation in
-    const glm::vec3 radians { glm::radians(_rotation) };
-    return glm::translate(glm::mat4(1.0f), _position)
-        * glm::rotate(glm::mat4(1.0f), radians.z, glm::vec3(0.0f, 0.0f, 1.0f))
-        * glm::rotate(glm::mat4(1.0f), radians.y, glm::vec3(0.0f, 1.0f, 0.0f))
-        * glm::rotate(glm::mat4(1.0f), radians.x, glm::vec3(1.0f, 0.0f, 0.0f))
-        * glm::translate(glm::mat4(1.0f), -_position);
+    return Matrix4::Translation(_position) * Matrix4::Rotation(_rotation) * Matrix4::Translation(-_position);
 }
 
 std::optional<glm::vec2> RetroFuturaGUI::IWidget::toLayoutPoint(const glm::vec2& windowPoint, const glm::mat4& frame) const
@@ -225,7 +221,7 @@ std::optional<glm::vec2> RetroFuturaGUI::IWidget::toLayoutPoint(const glm::vec2&
         return std::nullopt; //the layout's plane is edge-on to the view
 
     // Where the ray meets the layout's plane at the widget's depth
-    const f32 along { (_position.z - rayStart.z) / (rayEnd.z - rayStart.z) };
+    const f32 along { (_position._Z - rayStart.z) / (rayEnd.z - rayStart.z) };
     return glm::vec2(rayStart + (rayEnd - rayStart) * along);
 }
 
@@ -276,7 +272,7 @@ f32 RetroFuturaGUI::IWidget::GetOpacity() const
     return _opacity;
 }
 
-glm::vec3 RetroFuturaGUI::IWidget::GetRotation() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::IWidget::GetRotation() const
 {
     return _rotation;
 }
@@ -655,8 +651,8 @@ RetroFuturaGUI::SelectionPress RetroFuturaGUI::IWidget::readSelectionPress() con
 
 glm::vec4 RetroFuturaGUI::IWidget::getSelectionArea() const
 {
-    const glm::vec2 size { _size };
-    return glm::vec4(glm::vec2(_position) - size * 0.5f, size);
+    const Vector2 size { _size.GetXY() };
+    return Vector4(_position.GetXY() - size * 0.5f, size);
 }
 
 void RetroFuturaGUI::IWidget::offerForSelection()
@@ -677,7 +673,7 @@ void RetroFuturaGUI::IWidget::offerForSelection()
 
     for(const glm::vec2& corner : { lower, glm::vec2(upper.x, lower.y), glm::vec2(lower.x, upper.y), upper })
     {
-        const glm::vec4 clip { toClip * glm::vec4(corner, _position.z, 1.0f) };
+        const glm::vec4 clip { toClip * glm::vec4(corner, _position._Z, 1.0f) };
 
         if(0.0f >= clip.w)
             return; //behind the eye.
@@ -690,26 +686,27 @@ void RetroFuturaGUI::IWidget::offerForSelection()
     Window::addSelectionCandidate(*this, findScene(), windowMin, windowMax);
 }
 
-bool RetroFuturaGUI::IWidget::isPointInsideRect(const glm::vec2& point, const glm::vec3& size, const glm::vec3& position, const glm::vec3& rotation) const
+bool RetroFuturaGUI::IWidget::isPointInsideRect(const Vector2& point, const Vector3& size, const Vector3& position, const Vector3& rotation) const
 {
     // The point is in the widget's untilted layout (readPointer), so only a part's own turn within it applies here
-    glm::vec2 translatedPoint = point - glm::vec2(position.x, position.y);
-    f32 radians = glm::radians(- rotation.z);
-    glm::vec2 rotatedPoint(
-        translatedPoint.x * cos(radians) - translatedPoint.y * sin(radians),
-        translatedPoint.x * sin(radians) + translatedPoint.y * cos(radians)
-    );
-    return (rotatedPoint.x >= -size.x * 0.5f &&
-            rotatedPoint.x <= size.x * 0.5f &&
-            rotatedPoint.y >= -size.y * 0.5f &&
-            rotatedPoint.y <= size.y * 0.5f);
+    const Vector2 translatedPoint { point - position.GetXY() };
+    const f32 radians { Math::DegreesToRadians(-rotation._Z) };
+    const Vector2 rotatedPoint
+    {
+        translatedPoint._X * std::cos(radians) - translatedPoint._Y * std::sin(radians),
+        translatedPoint._X * std::sin(radians) + translatedPoint._Y * std::cos(radians)
+    };
+    return rotatedPoint._X >= -size._X * 0.5f &&
+           rotatedPoint._X <= size._X * 0.5f &&
+           rotatedPoint._Y >= -size._Y * 0.5f &&
+           rotatedPoint._Y <= size._Y * 0.5f;
 }
 
-bool RetroFuturaGUI::IWidget::isPointInside(const glm::vec2& point) const
+bool RetroFuturaGUI::IWidget::isPointInside(const Vector2& point) const
 {
     //A skewed shape leans its top to the right, so the point slides back along the lean, into the rectangle before the skew
-    const f32 lean { std::tan(glm::radians(getShapeSkew())) * (point.y - _position.y) };
-    return isPointInsideRect(glm::vec2(point.x - lean, point.y), _size, _position, glm::vec3(0.0f)); //the widget's own rotation is in its frame
+    const f32 lean { std::tan(Math::DegreesToRadians(getShapeSkew())) * (point._Y - _position._Y) };
+    return isPointInsideRect(Vector2(point._X - lean, point._Y), _size, _position, Vector3()); //the widget's own rotation is in its frame
 }
 
 f32 RetroFuturaGUI::IWidget::getShapeSkew() const

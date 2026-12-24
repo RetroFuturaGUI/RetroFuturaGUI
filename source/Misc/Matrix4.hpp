@@ -1,9 +1,8 @@
 #pragma once
 #include "Vector4.hpp"
 #include "Vector3.hpp"
-#if defined(RFG_RENDERER_OPENGL) || defined(RFG_RENDERER_OPENGL_ES)
-    #include <glm/glm.hpp>
-#elif defined(RFG_RENDERER_LIBOGC)
+#include <glm/glm.hpp>
+#if defined(RFG_RENDERER_LIBOGC)
     #include <ogc/gu.h>
 #endif
 
@@ -14,7 +13,18 @@ namespace RetroFuturaGUI
     {
     public:
         Matrix4() = default;
-#if defined(RFG_RENDERER_LIBOGC)
+#if defined(RFG_RENDERER_OPENGL) || defined(RFG_RENDERER_OPENGL_ES)
+        Matrix4(const glm::mat4& matrix) : _matrix(matrix) {}
+
+        operator const glm::mat4&() const
+        {
+            return _matrix;
+        }
+#elif defined(RFG_RENDERER_LIBOGC)
+        //From and to glm's columns, for the classes that still work with it
+        Matrix4(const glm::mat4& matrix);
+        operator glm::mat4() const;
+
         Matrix4(const Mtx44& matrix);
 
         /// @brief The 3 by 4 matrix with 0, 0, 0, 1 as its last row

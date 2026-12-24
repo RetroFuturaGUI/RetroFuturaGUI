@@ -474,7 +474,7 @@ void RetroFuturaGUI::Border::drawGlow()
     if(!_glow.isDrawn())
         return;
 
-    const glm::vec3 position { glm::vec2(_borderFrame->GetPosition()), _borderFrame->GetPosition().z - _glowDepthOffset };
+    const Vector3 position { _borderFrame->GetPosition().GetXY(), _borderFrame->GetPosition()._Z - _glowDepthOffset };
     _glowRectangle->SetCaster(ShadowCaster
     {
         ._Size = _borderFrame->GetSize(),
@@ -502,7 +502,7 @@ void RetroFuturaGUI::Border::drawInwardGlow(const f32 depth)
     if(!_hasBackgroundGap)
         return;
 
-    const glm::vec3 position { glm::vec2(_borderFrame->GetPosition()), depth };
+    const Vector3 position { _borderFrame->GetPosition().GetXY(), depth };
     _glowRectangle->SetCaster(ShadowCaster
     {
         ._Size = _borderFrame->GetSize(),
@@ -527,7 +527,7 @@ void RetroFuturaGUI::Border::drawBackgroundGlow()
     if(!_linkedBackground->_isGlowOverBorder)
         return;
 
-    _linkedBackground->drawGlow(_borderFrame->GetPosition().z + _coverDepthOffset, false); //the fill is drawn already
+    _linkedBackground->drawGlow(_borderFrame->GetPosition()._Z + _coverDepthOffset, false); //the fill is drawn already
 }
 
 RetroFuturaGUI::InnerGlow& RetroFuturaGUI::Border::GetInnerGlow()

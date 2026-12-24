@@ -131,7 +131,7 @@ void RetroFuturaGUI::Window::UpdateLayout()
     if(!_lasagna)
         return;
 
-    _lasagna->SetPosition(glm::vec3(client.GetCenter(), _lasagna->GetPosition().z));
+    _lasagna->SetPosition(glm::vec3(client.GetCenter(), _lasagna->GetPosition()._Z));
     _lasagna->SetSize(glm::vec3(client._Extent, _projection->GetDepth())); //the depth its layers spread over, flat under perspective.
 }
 
@@ -247,16 +247,7 @@ RetroFuturaGUI::ScreenRect RetroFuturaGUI::Window::reserveEdge(const DockEdge ed
 void RetroFuturaGUI::Window::updateProjection()
 {
     updateSize();
-
-    if(!_window)
-        return;
-
-    //The layout is in its own pixels, GL draws into the framebuffer's, more of them on a dense screen (Surface::GetContentScale)
-    i32
-        framebufferWidth { _width },
-        framebufferHeight { _height };
-    _window->GetFramebufferSize(framebufferWidth, framebufferHeight);
-    glViewport(0, 0, framebufferWidth, framebufferHeight);
+    applyViewport();
 }
 
 bool RetroFuturaGUI::Window::updateSize()
@@ -424,47 +415,6 @@ void RetroFuturaGUI::Window::cutToBackground()
     drawGapGlow();
 }
 
-void RetroFuturaGUI::Window::drawGapGlow()
-{
-    if(!_border)
-        return;
-
-    if(!_background)
-        return;
-
-    if(!_background->_backgroundPlane)
-        return;
-
-    if(!_border->_borderFrame)
-        return;
-
-    if(!_border->_hasBackgroundGap || !_border->GetGlow().IsShown())
-        return;
-
-    //The cut took the frame's inward glow out of the gap along with what the scenes drew there. Drawn again where the
-    //fill left no mark in the stencil, it shows in the gap only, as the background left it. At the frame's own depth, so
-    //under the window's perspective its edge lands on the frame's. One drawn deeper would come out smaller
-    Plane& fill { *_background->_backgroundPlane };
-    std::array<GLboolean, 4> colorMask { GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE };
-    glGetBooleanv(GL_COLOR_WRITEMASK, colorMask.data());
-
-    glEnable(GL_STENCIL_TEST);
-    glStencilMask(0xFF);
-    glClear(GL_STENCIL_BUFFER_BIT);
-    glStencilFunc(GL_ALWAYS, 1, 0xFF);
-    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
-    glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
-    Shader::ClearDepth();
-    fill.Draw(); //marks the fill alone
-    glColorMask(colorMask[0], colorMask[1], colorMask[2], colorMask[3]);
-
-    glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
-    glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
-    Shader::ClearDepth(); //the fill's depth would hide the glow, which lies in front of it now
-    _border->drawInwardGlow(_border->_borderFrame->GetPosition().z - Border::_glowDepthOffset); //where the frame draws its outward one
-    glDisable(GL_STENCIL_TEST);
-}
-
 void RetroFuturaGUI::Window::cutToOutline()
 {
     if(!isFrameDrawn())
@@ -525,7 +475,7 @@ RetroFuturaGUI::CutShape RetroFuturaGUI::Window::getBackgroundCutShape() const
         return wholeWindow;
 
     const Plane& fill { *_background->_backgroundPlane };
-    return CutShape { ._Center = glm::vec2(fill.GetPosition()), ._Size = fill.GetSize(), ._CornerRadii = fill.GetShownCornerRadii(), ._CutCorners = fill.GetCutCorners() };
+    return CutShape { ._Center = fill.GetPosition().GetXY(), ._Size = fill.GetSize(), ._CornerRadii = fill.GetShownCornerRadii(), ._CutCorners = fill.GetCutCorners() };
 }
 
 RetroFuturaGUI::CutShape RetroFuturaGUI::Window::getFrameCutShape() const
@@ -540,7 +490,7 @@ RetroFuturaGUI::CutShape RetroFuturaGUI::Window::getFrameCutShape() const
         return wholeWindow;
 
     const Frame& frame { *_border->_borderFrame };
-    return CutShape { ._Center = glm::vec2(frame.GetPosition()), ._Size = frame.GetSize(), ._CornerRadii = frame.GetShownCornerRadii(), ._CutCorners = frame.GetCutCorners() };
+    return CutShape { ._Center = frame.GetPosition().GetXY(), ._Size = frame.GetSize(), ._CornerRadii = frame.GetShownCornerRadii(), ._CutCorners = frame.GetCutCorners() };
 }
 
 void RetroFuturaGUI::Window::drawLasagna()

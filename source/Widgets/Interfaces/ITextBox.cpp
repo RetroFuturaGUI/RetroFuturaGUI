@@ -69,18 +69,18 @@ void RetroFuturaGUI::ITextBox::Draw()
     _editor.DrawCaret();
 }
 
-void RetroFuturaGUI::ITextBox::applySize(const glm::vec3& size)
+void RetroFuturaGUI::ITextBox::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
 
-    _background.SetSize(size);
-    _border.SetSize(size);
-    _text.SetSize(glm::vec2(size.x, size.y));
-    _placeholder.SetSize(glm::vec2(size.x, size.y));
+    _background.SetSize(size.GetXY());
+    _border.SetSize(size.GetXY());
+    _text.SetSize(glm::vec2(size._X, size._Y));
+    _placeholder.SetSize(glm::vec2(size._X, size._Y));
     _editor.FollowText(); //the area they are clipped to changed
 }
 
-void RetroFuturaGUI::ITextBox::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::ITextBox::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
 
@@ -248,7 +248,7 @@ void RetroFuturaGUI::ITextBox::scrollText(const PointerState& pointer, const boo
     //Across the lines only a box of several has room to scroll. Along them only a horizontal text, whose lines run sideways
     const f32
         maxLineScroll { TextLines::Multiple == _lines ? text.GetMaxLineScroll() : 0.0f },
-        alongOverflow { isHorizontal ? text.GetWidth() - (_size.x - 2.0f * text.GetPadding()) : 0.0f },
+        alongOverflow { isHorizontal ? text.GetWidth() - (_size._X - 2.0f * text.GetPadding()) : 0.0f },
         maxAlongScroll { 0.0f < alongOverflow ? alongOverflow : 0.0f };
 
     if(0.0f >= maxLineScroll && 0.0f >= maxAlongScroll) //all of it shows: the wheel stays for the containers around the box
@@ -256,7 +256,7 @@ void RetroFuturaGUI::ITextBox::scrollText(const PointerState& pointer, const boo
 
     const u32 linesPerNotch { PlatformBridge::Input::GetWheelScrollLines() };
     //0 lines means a page per notch: As far as the box shows
-    const f32 notchDistance { 0 == linesPerNotch ? (isHorizontal ? _size.y : _size.x) : static_cast<f32>(linesPerNotch) * text.GetLineHeight() };
+    const f32 notchDistance { 0 == linesPerNotch ? (isHorizontal ? _size._Y : _size._X) : static_cast<f32>(linesPerNotch) * text.GetLineHeight() };
     f32
         lineScroll { text.GetLineScrollOffset() },
         alongScroll { text.GetScrollOffset() };
@@ -350,7 +350,7 @@ const RetroFuturaGUI::Border& RetroFuturaGUI::ITextBox::GetBorder() const
 
 RetroFuturaGUI::TextEditArea RetroFuturaGUI::ITextBox::getTextArea() const
 {
-    return { ._Left = _position.x - _size.x * 0.5f, ._Bottom = _position.y - _size.y * 0.5f, ._Right = _position.x + _size.x * 0.5f, ._Top = _position.y + _size.y * 0.5f };
+    return { ._Left = _position._X - _size._X * 0.5f, ._Bottom = _position._Y - _size._Y * 0.5f, ._Right = _position._X + _size._X * 0.5f, ._Top = _position._Y + _size._Y * 0.5f };
 }
 
 RetroFuturaGUI::WidgetText& RetroFuturaGUI::ITextBox::GetText()

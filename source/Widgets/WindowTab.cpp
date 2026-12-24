@@ -268,7 +268,7 @@ void RetroFuturaGUI::WindowTab::interactSelectedWindow()
         ._ScreenPosition = glm::ivec2(screen.x, screen.y),
         ._CornerRadii = _contentCornerRadii,
         ._HostView = _projection.GetProjectionMatrix() * frame,
-        ._Depth = _position.z,
+        ._Depth = _position._Z,
         ._IsFlat = !isTurnedIn(frame)
     };
     selectedWindow->interactInHost(placement); //nothing of this WindowTab is used after it: the window's widgets may take it out
@@ -387,7 +387,7 @@ glm::ivec2 RetroFuturaGUI::WindowTab::toScreen(const glm::vec2& point) const
     //Turned, the point shows where the view through the frame takes it
     if(host && isTurnedIn(getFrame()))
     {
-        const glm::vec4 clip { _projection.GetProjectionMatrix() * getFrame() * glm::vec4(point, _position.z, 1.0f) };
+        const glm::vec4 clip { _projection.GetProjectionMatrix() * getFrame() * glm::vec4(point, _position._Z, 1.0f) };
 
         if(0.0f < clip.w)
             return host->windowPointToScreen((glm::vec2(clip) / clip.w * 0.5f + 0.5f) * _projection.GetResolution());
@@ -424,7 +424,7 @@ void RetroFuturaGUI::WindowTab::drawSelectedWindow()
         ._ScreenPosition = glm::ivec2(screen.x, screen.y),
         ._CornerRadii = _contentCornerRadii,
         ._HostView = _projection.GetProjectionMatrix() * frame,
-        ._Depth = _position.z,
+        ._Depth = _position._Z,
         ._IsFlat = !isTurnedIn(frame)
     };
     selectedWindow->drawInHost(placement); //nothing of this WindowTab is used after it: the window's widgets may take it out
@@ -455,7 +455,7 @@ void RetroFuturaGUI::WindowTab::drawDropPreview()
     for(glm::vec4& color : titleColors)
         color.a *= 0.6f;
 
-    const f32 z { _position.z + _zStep * 2.0f };
+    const f32 z { _position._Z + _zStep * 2.0f };
     _previewFieldStyle.GetBackground().SetColors(background, ColorState::Enabled);
     _previewFieldStyle.GetBackground().SetCornerRadii(_fieldStyle.GetBackground().GetCornerRadii());
     _previewFieldStyle.GetBorder().SetColors(_fieldStyle.GetBorder().GetShownColors(ColorState::Selected), ColorState::Enabled);

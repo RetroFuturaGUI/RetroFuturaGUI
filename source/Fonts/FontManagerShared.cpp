@@ -1,7 +1,6 @@
 #include "FontManager.hpp"
-#include "TextureSizes.hpp"
 #include "Surface.hpp"
-#include "FreeTypeGlyphSource.hpp"
+#include "BitmapGlyphSource.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -9,9 +8,19 @@
 #include <cstdlib>
 #include <limits>
 #include <print>
-#include "GlApi.hpp"
-#define STB_IMAGE_WRITE_IMPLEMENTATION
-#include "stb_image_write.h"
+#if RETROFUTURAGUI_FREETYPE
+    #include "FreeTypeGlyphSource.hpp"
+    #include <ft2build.h>
+    #include FT_FREETYPE_H
+#endif
+
+RetroFuturaGUI::FontManager::~FontManager()
+{
+#if RETROFUTURAGUI_FREETYPE
+    if(_ft)
+        FT_Done_FreeType(_ft);
+#endif
+}
 
 i32 RetroFuturaGUI::FontManager::Init()
 {
@@ -30,9 +39,54 @@ bool RetroFuturaGUI::FontManager::isFontLoaded(std::string_view fontFamily, cons
     return false;
 }
 
-bool RetroFuturaGUI::FontManager::findFontProperty(std::string_view fontFamily, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight weight, PlatformBridge::Fonts::FontProperty* property)
+bool RetroFuturaGUI::FontManager::AddFontFile(std::string_view path)
 {
-    const std::vector<PlatformBridge::Fonts::FontProperty>& fonts { PlatformBridge::Fonts::GetFontProperties() };
+    if(!BitmapGlyphSource::IsGlyphTable(path))
+    {
+        std::println("ERROR::FONTMANAGER: {}: only a bitmap font's glyph table (.txt) can be added", path);
+        return false;
+    }
+
+    const std::unique_ptr<BitmapGlyphSource> source { BitmapGlyphSource::Open(path) };
+
+    if(!source)
+        return false;
+
+    const std::string& name { source->GetName() };
+    std::erase_if(_addedFonts, [&name](const PlatformBridge::Fonts::FontProperty& font) { return name == font._Name; });
+    _addedFonts.push_back(PlatformBridge::Fonts::FontProperty
+    {
+        ._Name = name,
+        ._Path = std::string(path),
+        ._Style = {},
+        ._Weight = PlatformBridge::Fonts::Weight::Normal,
+        ._Slant = PlatformBridge::Fonts::Slant::Roman,
+        ._FaceIndex = 0
+    });
+
+    return true;
+}
+
+std::unique_ptr<RetroFuturaGUI::IGlyphSource> RetroFuturaGUI::FontManager::openSource(const PlatformBridge::Fonts::FontProperty& property, const PlatformBridge::Fonts::Weight weight)
+{
+    if(BitmapGlyphSource::IsGlyphTable(property._Path))
+        return BitmapGlyphSource::Open(property._Path);
+
+#if RETROFUTURAGUI_FREETYPE
+    if(!_ft)
+        initFreeTypeLibrary();
+
+    if(!_ft)
+        return nullptr;
+
+    return FreeTypeGlyphSource::Open(_ft, property._Path, property._FaceIndex, weight);
+#else
+    return nullptr; //this build reads bitmap fonts only.
+#endif
+}
+
+const PlatformBridge::Fonts::FontProperty* RetroFuturaGUI::FontManager::findClosestStyle(std::span<const PlatformBridge::Fonts::FontProperty> fonts, std::string_view fontFamily, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight weight)
+{
     const PlatformBridge::Fonts::FontProperty* closest { nullptr };
     i32 closestDistance { std::numeric_limits<i32>::max() };
 
@@ -54,6 +108,16 @@ bool RetroFuturaGUI::FontManager::findFontProperty(std::string_view fontFamily, 
         closest = &font;
         closestDistance = distance;
     }
+
+    return closest;
+}
+
+bool RetroFuturaGUI::FontManager::findFontProperty(std::string_view fontFamily, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight weight, PlatformBridge::Fonts::FontProperty* property)
+{
+    const PlatformBridge::Fonts::FontProperty* closest { findClosestStyle(_addedFonts, fontFamily, slant, weight) };
+
+    if(!closest)
+        closest = findClosestStyle(PlatformBridge::Fonts::GetFontProperties(), fontFamily, slant, weight);
 
     if(!closest)
         return false;
@@ -89,7 +153,12 @@ PlatformBridge::Fonts::FontProperty RetroFuturaGUI::FontManager::resolveFontProp
     }
 
     const std::vector<PlatformBridge::Fonts::FontProperty>& fonts { PlatformBridge::Fonts::GetFontProperties() };
-    return fonts.empty() ? PlatformBridge::Fonts::FontProperty {} : fonts.front();
+
+    if(!fonts.empty())
+        return fonts.front();
+
+    //A console has no installed fonts, only the ones the app added
+    return _addedFonts.empty() ? PlatformBridge::Fonts::FontProperty {} : _addedFonts.front();
 }
 
 RetroFuturaGUI::FontManager::LoadFontResult RetroFuturaGUI::FontManager::LoadFont(std::string_view fontFamily, const f32 size, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight weight, const u32 codePointFirst, const u32 codePointLast, const bool extendMode)
@@ -101,17 +170,6 @@ RetroFuturaGUI::FontManager::LoadFontResult RetroFuturaGUI::FontManager::LoadFon
         if(isFontLoaded(fontFamily, sizeKey, slant, weight))
             return LoadFontResult::FontAlreadyLoaded;
 
-    if(!_ft)
-    {
-        initFreeTypeLibrary();
-
-        if(!_ft)
-        {
-            std::println("ERROR::FREETYPE: FreeType Library not initialized");
-            return LoadFontResult::FreeTypeError;
-        }
-    }
-
     const PlatformBridge::Fonts::FontProperty fontProperty { resolveFontProperty(fontFamily, slant, weight) };
 
     if (fontProperty._Path.empty())
@@ -120,7 +178,7 @@ RetroFuturaGUI::FontManager::LoadFontResult RetroFuturaGUI::FontManager::LoadFon
         return LoadFontResult::FontNotFound;
     }
 
-    std::unique_ptr<IGlyphSource> source { FreeTypeGlyphSource::Open(_ft, fontProperty._Path, fontProperty._FaceIndex, weight) };
+    std::unique_ptr<IGlyphSource> source { openSource(fontProperty, weight) };
 
     if (!source || !source->SetPixelSize(pixels))
     {
@@ -138,11 +196,13 @@ RetroFuturaGUI::FontManager::LoadFontResult RetroFuturaGUI::FontManager::LoadFon
     atlas._Metrics = source->GetMetrics();
 
     //No glyph is rendered now: each one is rendered into the block's pages when it's first shown, so a block costs
-    //nothing until its characters are used
-    atlas._GlyphBlocks[codePointFirst] =
+    //nothing until its characters are used. A bitmap font holds only the characters it was baked with, so all of them are
+    //one block; as part of another fontset it draws just the block asked for
+    const bool isWhole { !extendMode && BitmapGlyphSource::IsGlyphTable(fontProperty._Path) };
+    atlas._GlyphBlocks[isWhole ? _wholeFontKey : codePointFirst] =
     {
-        ._CodePointFirst = codePointFirst,
-        ._CodePointLast = codePointLast,
+        ._CodePointFirst = isWhole ? 0 : codePointFirst,
+        ._CodePointLast = isWhole ? _lastCodePoint : codePointLast,
         ._Glyphs = {},
         ._OutlineGlyphs = {},
         ._IndexGlyphs = {},
@@ -159,6 +219,7 @@ RetroFuturaGUI::FontManager::LoadFontResult RetroFuturaGUI::FontManager::LoadFon
 
 i32 RetroFuturaGUI::FontManager::initFreeTypeLibrary()
 {
+#if RETROFUTURAGUI_FREETYPE
     i32 err = FT_Init_FreeType(&_ft);
 
     if (0 == err)
@@ -166,6 +227,9 @@ i32 RetroFuturaGUI::FontManager::initFreeTypeLibrary()
 
     std::println("ERROR::FREETYPE: Could not init FreeType Library");
     return -1;
+#else
+    return 0;
+#endif
 }
 
 const RetroFuturaGUI::FontInfo* RetroFuturaGUI::FontManager::GetFontInfo(std::string_view fontFamily, const f32 size, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight weight)
@@ -212,11 +276,8 @@ void RetroFuturaGUI::FontManager::SetDefaultFont(std::string_view fontFamily, co
 
 std::vector<f32> RetroFuturaGUI::FontManager::GetOfferedSizes(std::string_view fontFamily, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight weight, const FontSizeUnit sizeUnit)
 {
-    if(!_ft)
-        initFreeTypeLibrary();
-
     const PlatformBridge::Fonts::FontProperty fontProperty { resolveFontProperty(fontFamily, slant, weight) };
-    const std::unique_ptr<IGlyphSource> source { FreeTypeGlyphSource::Open(_ft, fontProperty._Path, fontProperty._FaceIndex, weight) };
+    const std::unique_ptr<IGlyphSource> source { openSource(fontProperty, weight) };
 
     if(!source)
         return {};
@@ -258,7 +319,7 @@ RetroFuturaGUI::FontManager::UploadContextScope::~UploadContextScope()
 
     //Flushed now, since FlushGlyphUploads may later run with no context current
     if(_hasUnflushedUploads)
-        glFlush();
+        flushUploads();
 
     _hasUnflushedUploads = false;
     Surface::MakeCurrent(nullptr);
@@ -288,17 +349,22 @@ const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindGlyph(const FontIn
     if(font._Atlasses.end() == atlas)
         return nullptr;
 
-    const auto block { atlas->second._GlyphBlocks.find(blockKeyOf(codePoint)) };
+    GlyphBlock* block { findBlock(atlas->second, codePoint) };
 
-    if(atlas->second._GlyphBlocks.end() == block)
+    if(!block)
         return nullptr;
 
-    const auto glyph { block->second._Glyphs.find(codePoint) };
+    return findBlockGlyph(*block, codePoint);
+}
 
-    if(block->second._Glyphs.end() != glyph)
+const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::findBlockGlyph(GlyphBlock& block, const u32 codePoint)
+{
+    const auto glyph { block._Glyphs.find(codePoint) };
+
+    if(block._Glyphs.end() != glyph)
         return &glyph->second;
 
-    return loadGlyph(const_cast<GlyphBlock&>(block->second), codePoint);
+    return loadGlyph(block, codePoint);
 }
 
 void RetroFuturaGUI::FontManager::FlushGlyphUploads()
@@ -309,28 +375,8 @@ void RetroFuturaGUI::FontManager::FlushGlyphUploads()
     if(!Surface::GetCurrent())
         return;
 
-    glFlush();
+    flushUploads();
     _hasUnflushedUploads = false;
-}
-
-RetroFuturaGUI::FontManager::UploadState RetroFuturaGUI::FontManager::beginUpload()
-{
-    UploadState state { ._Alignment = 4, ._RowLength = 0, ._Texture = 0 };
-    glGetIntegerv(GL_UNPACK_ALIGNMENT, &state._Alignment);
-    glGetIntegerv(GL_UNPACK_ROW_LENGTH, &state._RowLength);
-    glGetIntegerv(GL_TEXTURE_BINDING_2D, &state._Texture);
-
-    //Rows of single bytes, as long as the glyph is wide; a video upload may have left a longer row length set
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-    return state;
-}
-
-void RetroFuturaGUI::FontManager::endUpload(const UploadState& state)
-{
-    glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(state._Texture));
-    glPixelStorei(GL_UNPACK_ALIGNMENT, state._Alignment);
-    glPixelStorei(GL_UNPACK_ROW_LENGTH, state._RowLength);
 }
 
 u32 RetroFuturaGUI::FontManager::blockKeyOf(const u32 codePoint)
@@ -380,23 +426,26 @@ const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindGlyphOutline(const
     if(font._Atlasses.end() == atlas)
         return nullptr;
 
-    const auto block { atlas->second._GlyphBlocks.find(blockKeyOf(codePoint)) };
+    GlyphBlock* block { findBlock(atlas->second, codePoint) };
 
-    if(atlas->second._GlyphBlocks.end() == block)
+    if(!block)
         return nullptr;
 
-    const u64 outlineKey { static_cast<u64>(FontSizeToKey(width)) << 32 | codePoint };
-    const auto outline { block->second._OutlineGlyphs.find(outlineKey) };
+    return findBlockGlyphOutline(*block, codePoint, width);
+}
 
-    if(block->second._OutlineGlyphs.end() != outline)
+const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::findBlockGlyphOutline(GlyphBlock& block, const u32 codePoint, const f32 width)
+{
+    const u64 outlineKey { static_cast<u64>(FontSizeToKey(width)) << 32 | codePoint };
+    const auto outline { block._OutlineGlyphs.find(outlineKey) };
+
+    if(block._OutlineGlyphs.end() != outline)
         return &outline->second;
 
-    GlyphBlock& editableBlock { const_cast<GlyphBlock&>(block->second) };
-
-    if(!editableBlock._Source)
+    if(!block._Source)
         return nullptr;
 
-    if(editableBlock._CodePointFirst > codePoint || editableBlock._CodePointLast < codePoint)
+    if(block._CodePointFirst > codePoint || block._CodePointLast < codePoint)
         return nullptr;
 
     const UploadContextScope context {};
@@ -410,10 +459,10 @@ const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindGlyphOutline(const
 
     //Widened at the source's own size, so the outline is as wide as asked once the glyph is scaled to the font's size, kept
     //when it fails too, so it isn't tried again
-    if(renderOutlineShape(*editableBlock._Source, false, codePoint, width / editableBlock._Scale, &bitmap))
-        storeGlyph(editableBlock, bitmap, &glyph);
+    if(renderOutlineShape(*block._Source, false, codePoint, width / block._Scale, &bitmap))
+        storeGlyph(block, bitmap, &glyph);
 
-    return &editableBlock._OutlineGlyphs.emplace(outlineKey, glyph).first->second;
+    return &block._OutlineGlyphs.emplace(outlineKey, glyph).first->second;
 }
 
 void RetroFuturaGUI::FontManager::storeGlyph(GlyphBlock& block, const GlyphBitmap& bitmap, Glyph* glyph)
@@ -433,14 +482,10 @@ void RetroFuturaGUI::FontManager::storeGlyph(GlyphBlock& block, const GlyphBitma
 
     GlyphSlot slot {};
 
-    if(!findGlyphSlot(bitmap._Width, bitmap._Height, bitmap._Format, &slot))
+    if(!findGlyphSlot(bitmap._Width, bitmap._Height, bitmap._Format, block._Source ? block._Source->GetFilter() : GlyphFilter::Smooth, &slot))
         return;
 
-    const UploadState state { beginUpload() };
-    glBindTexture(GL_TEXTURE_2D, slot._TextureID);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, static_cast<GLint>(slot._X), static_cast<GLint>(slot._Y), static_cast<GLsizei>(bitmap._Width), static_cast<GLsizei>(bitmap._Height),
-        glyph->_IsColor ? GL_RGBA : GL_RED, GL_UNSIGNED_BYTE, bitmap._Pixels.data());
-    endUpload(state);
+    uploadGlyph(slot, bitmap);
     _hasUnflushedUploads = true;
 
     const f32 side { static_cast<f32>(slot._Side) };
@@ -457,13 +502,13 @@ void RetroFuturaGUI::FontManager::storeGlyph(GlyphBlock& block, const GlyphBitma
     glyph->_TextureID = slot._TextureID;
 }
 
-bool RetroFuturaGUI::FontManager::findGlyphSlot(const u32 width, const u32 height, const GlyphPixelFormat format, GlyphSlot* slot)
+bool RetroFuturaGUI::FontManager::findGlyphSlot(const u32 width, const u32 height, const GlyphPixelFormat format, const GlyphFilter filter, GlyphSlot* slot)
 {
     if(!slot)
         return false;
 
     const bool isColor { GlyphPixelFormat::Color == format };
-    std::vector<GlyphPage>& pages { isColor ? _colorPages : _pages };
+    std::vector<GlyphPage>& pages { getPages(format, filter) };
     GlyphPage* page { nullptr };
     GlyphShelf* shelf { nullptr };
 
@@ -515,7 +560,7 @@ bool RetroFuturaGUI::FontManager::findGlyphSlot(const u32 width, const u32 heigh
                 side <<= 1;
             }
 
-            addGlyphPage(side, format);
+            addGlyphPage(side, format, filter);
             page = &pages.back();
         }
 
@@ -533,24 +578,17 @@ bool RetroFuturaGUI::FontManager::findGlyphSlot(const u32 width, const u32 heigh
     return true;
 }
 
-void RetroFuturaGUI::FontManager::addGlyphPage(const u32 side, const GlyphPixelFormat format)
+std::vector<RetroFuturaGUI::GlyphPage>& RetroFuturaGUI::FontManager::getPages(const GlyphPixelFormat format, const GlyphFilter filter)
 {
-    const bool isColor { GlyphPixelFormat::Color == format };
+    if(GlyphPixelFormat::Color == format)
+        return _colorPages;
 
-    //Cleared, so the pixel left between glyphs stays empty. Shelves start a pixel in from the top and the left edge too:
-    //at the edge itself, filtering would repeat a glyph's own first row or column, and it would look different there.
-    const std::vector<u8> cleared(static_cast<uSize>(side) * side * (isColor ? 4 : 1));
-    u32 textureID { 0 };
-    glGenTextures(1, &textureID);
-    const UploadState state { beginUpload() };
-    glBindTexture(GL_TEXTURE_2D, textureID);
-    TextureSizes::Upload(isColor ? GL_RGBA8 : GL_R8, static_cast<GLsizei>(side), static_cast<GLsizei>(side), isColor ? GL_RGBA : GL_RED, GL_UNSIGNED_BYTE, cleared.data());
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    endUpload(state);
-    (isColor ? _colorPages : _pages).push_back(GlyphPage { ._TextureID = textureID, ._Side = side, ._NextShelfY = 1, ._Shelves = {} });
+    return GlyphFilter::Nearest == filter ? _nearestPages : _pages;
+}
+
+void RetroFuturaGUI::FontManager::addGlyphPage(const u32 side, const GlyphPixelFormat format, const GlyphFilter filter)
+{
+    getPages(format, filter).push_back(GlyphPage { ._TextureID = createPageTexture(side, format, filter), ._Side = side, ._NextShelfY = 1, ._Shelves = {} });
 }
 
 const std::list<RetroFuturaGUI::FontInfo>& RetroFuturaGUI::FontManager::GetFonts()
@@ -773,9 +811,12 @@ void RetroFuturaGUI::FontManager::ShapeText(const FontInfo& font, const u32 size
         {
             for(uSize character = start; character < end; ++character)
             {
+                //A joiner or variation selector the font lacks shows nothing, rather than a box for a missing character
+                GlyphBlock* drawingBlock { drawing[character] };
+                const bool isHidden { isAttaching(text[character]) && source && !source->HasGlyph(text[character]) };
                 run.push_back(PlacedGlyph
                 {
-                    ._Block = findBlock(atlas, text[character]),
+                    ._Block = isHidden ? nullptr : drawingBlock,
                     ._GlyphIndex = 0,
                     ._CodePoint = text[character],
                     ._Cluster = static_cast<u32>(character),
@@ -939,13 +980,14 @@ RetroFuturaGUI::GlyphBlock* RetroFuturaGUI::FontManager::getSystemFallbackBlock(
         return &block;
 
     block._FontFile = fontFile;
-    std::unique_ptr<IGlyphSource> source { FreeTypeGlyphSource::Open(_ft, property._Path, property._FaceIndex, font._Weight) };
+    block._CodePointLast = _lastCodePoint;
+    std::unique_ptr<IGlyphSource> source { openSource(property, font._Weight) };
 
     //Kept without a source when it can't be opened, so it isn't tried again
     if(!source || !source->SetPixelSize(atlas._FontSize))
         return &block;
 
-    //Glyphs it draws are found by shaping, by their index, and rendered into its own pages as they're first shown
+    //Glyphs it draws are found by shaping, by their index (a bitmap font's by their character), and rendered into its own pages as they're first shown
     block._Scale = atlas._FontSize / std::max(source->GetPixelSize(), 1.0f);
     block._Source = std::move(source);
     return &block;
@@ -976,17 +1018,17 @@ RetroFuturaGUI::GlyphBlock* RetroFuturaGUI::FontManager::getDefaultFontBlock(con
             return nullptr;
     }
 
-    std::unique_ptr<IGlyphSource> source { FreeTypeGlyphSource::Open(_ft, property._Path, property._FaceIndex, font._Weight) };
+    std::unique_ptr<IGlyphSource> source { openSource(property, font._Weight) };
 
     if(!source || !source->SetPixelSize(atlas._FontSize))
         return nullptr;
 
-    //Glyphs it draws are found by shaping, by their index, and rendered into its own pages as they're first shown
+    //Glyphs it draws are found by shaping, by their index (a bitmap font's by their character), and rendered into its own pages as they're first shown
     const f32 scale { atlas._FontSize / std::max(source->GetPixelSize(), 1.0f) };
     atlas._FallbackBlocks.push_back(GlyphBlock
     {
         ._CodePointFirst = 0,
-        ._CodePointLast = 0,
+        ._CodePointLast = _lastCodePoint,
         ._Glyphs = {},
         ._OutlineGlyphs = {},
         ._IndexGlyphs = {},
@@ -1001,15 +1043,16 @@ RetroFuturaGUI::GlyphBlock* RetroFuturaGUI::FontManager::getDefaultFontBlock(con
     return &atlas._FallbackBlocks.front();
 }
 
-const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindPlacedGlyph(const FontInfo& font, const u32 sizeKey, const PlacedGlyph& placed)
+const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindPlacedGlyph(const PlacedGlyph& placed)
 {
     if(!placed._Block)
         return nullptr;
 
-    if(!placed._IsShaped)
-        return FindGlyph(font, sizeKey, placed._CodePoint);
-
     GlyphBlock& block { *placed._Block };
+
+    if(!placed._IsShaped)
+        return findBlockGlyph(block, placed._CodePoint);
+
     const auto found { block._IndexGlyphs.find(placed._GlyphIndex) };
 
     if(block._IndexGlyphs.end() != found)
@@ -1034,15 +1077,16 @@ const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindPlacedGlyph(const 
     return &block._IndexGlyphs.emplace(placed._GlyphIndex, glyph).first->second;
 }
 
-const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindPlacedGlyphOutline(const FontInfo& font, const u32 sizeKey, const PlacedGlyph& placed, const f32 width)
+const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindPlacedGlyphOutline(const PlacedGlyph& placed, const f32 width)
 {
     if(!placed._Block)
         return nullptr;
 
-    if(!placed._IsShaped)
-        return FindGlyphOutline(font, sizeKey, placed._CodePoint, width);
-
     GlyphBlock& block { *placed._Block };
+
+    if(!placed._IsShaped)
+        return findBlockGlyphOutline(block, placed._CodePoint, width);
+
     const u64 outlineKey { static_cast<u64>(FontSizeToKey(width)) << 32 | placed._GlyphIndex };
     const auto found { block._IndexOutlineGlyphs.find(outlineKey) };
 
@@ -1070,7 +1114,10 @@ const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindPlacedGlyphOutline
 
 RetroFuturaGUI::GlyphBlock* RetroFuturaGUI::FontManager::findBlock(const GlyphAtlas& atlas, const u32 codePoint)
 {
-    const auto block { atlas._GlyphBlocks.find(blockKeyOf(codePoint)) };
+    auto block { atlas._GlyphBlocks.find(blockKeyOf(codePoint)) };
+
+    if(atlas._GlyphBlocks.end() == block)
+        block = atlas._GlyphBlocks.find(_wholeFontKey);
 
     if(atlas._GlyphBlocks.end() == block)
         return nullptr;

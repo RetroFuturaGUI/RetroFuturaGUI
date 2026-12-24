@@ -193,7 +193,7 @@ void RetroFuturaGUI::Tooltip::interact()
     const bool isThroughView { viewPointer && _widget->isInside(viewPointer->_World) };
     _hostWindow = isThroughView ? viewPointer->_Window : _widget->GetParentWindow();
     _pointerPosition = isThroughView ? viewPointer->_ViewWindowPoint : pointer._WindowPosition; //stays always flat!
-    _depth = isThroughView ? 0.0f : _widget->GetPosition().z;
+    _depth = isThroughView ? 0.0f : _widget->GetPosition()._Z;
 
     if(!_isHovering) //mouse entered, the delay starts
     {

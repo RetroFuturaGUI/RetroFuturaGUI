@@ -76,9 +76,9 @@ namespace RetroFuturaGUI
         static bool IsDrawingWorld();
 
     protected:
-        void applySize(const glm::vec3& size) override;
+        void applySize(const Vector3& size) override;
 
-        void applyPosition(const glm::vec3& position) override;
+        void applyPosition(const Vector3& position) override;
 
     private:
         friend class Environment; //passes its widgets the frame's input through the view the pointer is over

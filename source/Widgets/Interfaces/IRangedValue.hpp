@@ -314,10 +314,10 @@ namespace RetroFuturaGUI
 
     protected:
         /// @brief Sets the position
-        void applyPosition(const glm::vec3& position) override final;
+        void applyPosition(const Vector3& position) override final;
 
         /// @brief Sets the size
-        void applySize(const glm::vec3& size) override final;
+        void applySize(const Vector3& size) override final;
 
         /// @brief Shows the widget's own inner padding, else its flavors', else none, and lays the contents out again when it changed
         void resolveWidgetSettings() override;

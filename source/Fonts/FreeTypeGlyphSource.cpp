@@ -220,6 +220,11 @@ RetroFuturaGUI::FontMetrics RetroFuturaGUI::FreeTypeGlyphSource::GetMetrics() co
     };
 }
 
+RetroFuturaGUI::GlyphFilter RetroFuturaGUI::FreeTypeGlyphSource::GetFilter() const
+{
+    return GlyphFilter::Smooth;
+}
+
 bool RetroFuturaGUI::FreeTypeGlyphSource::HasColorGlyphs() const
 {
     if(!_face)

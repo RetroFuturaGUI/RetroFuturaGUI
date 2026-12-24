@@ -91,7 +91,7 @@ glm::vec2 RetroFuturaGUI::Caret::GetSize() const
     return _size.GetTarget();
 }
 
-void RetroFuturaGUI::Caret::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::Caret::SetPosition(const Vector3& position)
 {
     //The widget moved: no place in the text, so the next move jumps rather than gliding from here
     _hasPlace = false;
@@ -122,7 +122,7 @@ const RetroFuturaGUI::Transition& RetroFuturaGUI::Caret::GetMoveTransition() con
     return _moveTransition;
 }
 
-void RetroFuturaGUI::Caret::MoveTo(const glm::vec3& position, const glm::vec2& size)
+void RetroFuturaGUI::Caret::MoveTo(const Vector3& position, const Vector2& size)
 {
     const std::chrono::steady_clock::time_point now { std::chrono::steady_clock::now() };
     const std::chrono::steady_clock::time_point lastMoveTime { _lastMoveTime };

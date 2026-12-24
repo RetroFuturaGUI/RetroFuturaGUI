@@ -536,12 +536,12 @@ void RetroFuturaGUI::WidgetText::Draw()
     _text.Draw();
 }
 
-void RetroFuturaGUI::WidgetText::SetSize(const glm::vec2& size)
+void RetroFuturaGUI::WidgetText::SetSize(const Vector2& size)
 {
     _text.SetParentSize(size);
 }
 
-void RetroFuturaGUI::WidgetText::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::WidgetText::SetPosition(const Vector3& position)
 {
     _text.SetPosition(position);
 }

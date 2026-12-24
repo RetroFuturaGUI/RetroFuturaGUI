@@ -144,7 +144,7 @@ void RetroFuturaGUI::Table::Draw()
 
     {
         // clamp contents to viewport
-        const Shader::ClipScope contentClip { glm::vec4(contentOrigin.x, contentOrigin.y - _innerSize.y, _innerSize.x, _innerSize.y), _position.z, _projection };
+        const Shader::ClipScope contentClip { glm::vec4(contentOrigin.x, contentOrigin.y - _innerSize.y, _innerSize.x, _innerSize.y), _position._Z, _projection };
 
         // only draw cells overlapping the viewport
         const uSize
@@ -173,13 +173,13 @@ void RetroFuturaGUI::Table::Draw()
                 const bool isDropTarget { _hasDropTargetRow && _dropTargetRow == selectableRow };
                 const ColorState state { trackColorState(selectableRow) };
 
-                _trackColoringOverlay->SetSize(size);
+                _trackColoringOverlay->SetSize(glm::vec2(size));
                 _trackColoringOverlay->SetPosition(position - glm::vec3(0.0f, 0.0f, _widgetZOffset));
                 _trackColoringOverlay->SetColors(isDropTarget ? _cellStyle.ShownDropTargetColors() : _cellStyle.ShownBackgroundColors(track, state));
                 _trackColoringOverlay->Draw();
 
                 _innerBorder->SetBorderWidth(_cellStyle.GetInnerBorderWidth());
-                _innerBorder->SetSize(size);
+                _innerBorder->SetSize(glm::vec2(size));
                 _innerBorder->SetPosition(position - glm::vec3(0.0f, 0.0f, _widgetZOffset - 0.01f));
                 _innerBorder->SetColors(_cellStyle.ShownInnerBorderColors(track, state));
                 _innerBorder->Draw();
@@ -209,13 +209,13 @@ void RetroFuturaGUI::Table::Draw()
     }
 
     const f32
-        tableLeft { _position.x - _size.x * 0.5f },
-        tableBottom { _position.y - _size.y * 0.5f };
+        tableLeft { _position._X - _size._X * 0.5f },
+        tableBottom { _position._Y - _size._Y * 0.5f };
 
     if(_displayHorizontalHeader)
     {
         const uSize headerColumnEnd { _horizontalHeaderCells.size() < _displayedColumns[1] ? _horizontalHeaderCells.size() : _displayedColumns[1] };
-        const Shader::ClipScope headerClip { glm::vec4(contentOrigin.x, tableBottom, _innerSize.x, _size.y), _position.z, _projection };
+        const Shader::ClipScope headerClip { glm::vec4(contentOrigin.x, tableBottom, _innerSize.x, _size._Y), _position._Z, _projection };
         drawHeaderBand(_horizontalHeaderCells, _displayedColumns[0], headerColumnEnd);
         drawHeaderOuterBorder(_horizontalHeaderCells, std::min(_horizontalHeaderCells.size(), _resolvedColumnSizes.size()), true);
     }
@@ -223,7 +223,7 @@ void RetroFuturaGUI::Table::Draw()
     if(_displayVerticalHeader)
     {
         const uSize rowEnd2 { _verticalHeaderCells.size() < _displayedRows[1] ? _verticalHeaderCells.size() : _displayedRows[1] };
-        const Shader::ClipScope headerClip { glm::vec4(tableLeft, contentOrigin.y - _innerSize.y, _size.x, _innerSize.y), _position.z, _projection };
+        const Shader::ClipScope headerClip { glm::vec4(tableLeft, contentOrigin.y - _innerSize.y, _size._X, _innerSize.y), _position._Z, _projection };
         drawHeaderBand(_verticalHeaderCells, _displayedRows[0], rowEnd2);
         drawHeaderOuterBorder(_verticalHeaderCells, std::min(_verticalHeaderCells.size(), _resolvedRowSizes.size()), false);
     }
@@ -297,13 +297,13 @@ void RetroFuturaGUI::Table::drawHeaderBand(std::vector<TableCell>& cells, const 
         if(!cell._TableWidget)
             continue;
 
-        _trackColoringOverlay->SetSize(cell._SizePixels);
+        _trackColoringOverlay->SetSize(glm::vec2(cell._SizePixels));
         _trackColoringOverlay->SetPosition(cell._PositionPixels - glm::vec3(0.0f, 0.0f, _widgetZOffset));
         _trackColoringOverlay->SetColors(_headerStyle.ShownBackgroundColors(state));
         _trackColoringOverlay->Draw();
 
         _innerBorder->SetBorderWidth(_headerStyle.GetInnerBorderWidth());
-        _innerBorder->SetSize(cell._SizePixels);
+        _innerBorder->SetSize(glm::vec2(cell._SizePixels));
         _innerBorder->SetPosition(cell._PositionPixels - glm::vec3(0.0f, 0.0f, _widgetZOffset - 0.01f));
         _innerBorder->SetColors(_headerStyle.ShownInnerBorderColors(state));
         _innerBorder->Draw();
@@ -319,15 +319,15 @@ void RetroFuturaGUI::Table::drawHeaderBand(std::vector<TableCell>& cells, const 
     }
 }
 
-void RetroFuturaGUI::Table::applySize(const glm::vec3& size)
+void RetroFuturaGUI::Table::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
-    _background.SetSize(size);
-    _border.SetSize(size);
+    _background.SetSize(size.GetXY());
+    _border.SetSize(size.GetXY());
     layoutCells();
 }
 
-void RetroFuturaGUI::Table::applyPosition(const glm::vec3& position)
+void RetroFuturaGUI::Table::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     _background.SetPosition(position);
@@ -562,8 +562,8 @@ glm::vec2 RetroFuturaGUI::Table::getContentTopLeft() const
     const glm::vec2 headers { getHeaderExtents() };
 
     // Only a header sitting on that edge pushes the content inwards; Bottom/Right ones take their space off the far side
-    return glm::vec2(_position.x - _size.x * 0.5f + (_verticalHeaderPosition == HeaderPosition::Left ? headers.x : 0.0f),
-                     _position.y + _size.y * 0.5f - (_horizontalHeaderPosition == HeaderPosition::Top ? headers.y : 0.0f));
+    return glm::vec2(_position._X - _size._X * 0.5f + (_verticalHeaderPosition == HeaderPosition::Left ? headers.x : 0.0f),
+                     _position._Y + _size._Y * 0.5f - (_horizontalHeaderPosition == HeaderPosition::Top ? headers.y : 0.0f));
 }
 
 void RetroFuturaGUI::Table::resolveTrackSizes(const std::vector<TrackDefinition>& tracks, const f32 viewportExtent, std::vector<f32>& outSizes)
@@ -648,9 +648,9 @@ void RetroFuturaGUI::Table::layoutCells()
         return; //without rows the columns are still laid out, so their headers show over an empty table
 
     const glm::vec2 headers { getHeaderExtents() };
-    _innerSize = glm::vec3(_size.x > headers.x ? _size.x - headers.x : 0.0f,
-                           _size.y > headers.y ? _size.y - headers.y : 0.0f,
-                           _size.z);
+    _innerSize = glm::vec3(_size._X > headers.x ? _size._X - headers.x : 0.0f,
+                           _size._Y > headers.y ? _size._Y - headers.y : 0.0f,
+                           _size._Z);
 
     // size every track on its own
     resolveTrackSizes(_rowDefinition, _innerSize.y, _resolvedRowSizes);
@@ -709,10 +709,10 @@ void RetroFuturaGUI::Table::layoutHeaders()
         headers { getHeaderExtents() },
         contentOrigin { getContentTopLeft() };
     const f32
-        tableLeft { _position.x - _size.x * 0.5f },
-        tableRight { tableLeft + _size.x },
-        tableBottom { _position.y - _size.y * 0.5f },
-        tableTop { tableBottom + _size.y };
+        tableLeft { _position._X - _size._X * 0.5f },
+        tableRight { tableLeft + _size._X },
+        tableBottom { _position._Y - _size._Y * 0.5f },
+        tableTop { tableBottom + _size._Y };
 
     if(_displayHorizontalHeader)
     {
@@ -726,10 +726,10 @@ void RetroFuturaGUI::Table::layoutHeaders()
             const f32 cellSizeX { _resolvedColumnSizes[column] };
             TableCell& cell { _horizontalHeaderCells[column] };
 
-            cell._SizePixels = glm::vec3(cellSizeX, headers.y, _size.z);
+            cell._SizePixels = glm::vec3(cellSizeX, headers.y, _size._Z);
             cell._PositionPixels = glm::vec3(contentOrigin.x - _scrollPosition.x + accumX + cellSizeX * 0.5f,
                                              bandCentreY,
-                                             _position.z + _widgetZOffset);
+                                             _position._Z + _widgetZOffset);
 
             if(cell._TableWidget)
             {
@@ -753,10 +753,10 @@ void RetroFuturaGUI::Table::layoutHeaders()
             const f32 cellSizeY { _resolvedRowSizes[row] };
             TableCell& cell { _verticalHeaderCells[row] };
 
-            cell._SizePixels = glm::vec3(headers.x, cellSizeY, _size.z);
+            cell._SizePixels = glm::vec3(headers.x, cellSizeY, _size._Z);
             cell._PositionPixels = glm::vec3(bandCentreX,
                                              contentOrigin.y + _scrollPosition.y - accumY - cellSizeY * 0.5f,
-                                             _position.z + _widgetZOffset);
+                                             _position._Z + _widgetZOffset);
 
             if(cell._TableWidget)
             {
@@ -1147,7 +1147,7 @@ bool RetroFuturaGUI::Table::isEditedTrackReadOnly() const
 RetroFuturaGUI::TextEditArea RetroFuturaGUI::Table::getTextArea() const
 {
     if(!_hasEditCell || !cellAt(_editRow, _editColumn)) //nothing edited: fall back to the whole table
-        return { ._Left = _position.x - _size.x * 0.5f, ._Bottom = _position.y - _size.y * 0.5f, ._Right = _position.x + _size.x * 0.5f, ._Top = _position.y + _size.y * 0.5f };
+        return { ._Left = _position._X - _size._X * 0.5f, ._Bottom = _position._Y - _size._Y * 0.5f, ._Right = _position._X + _size._X * 0.5f, ._Top = _position._Y + _size._Y * 0.5f };
 
     glm::vec3
         position { 0.0f },
@@ -1403,10 +1403,10 @@ void RetroFuturaGUI::Table::cellRect(const uSize row, const uSize column, glm::v
         width { _columnOffsets[column + 1] - _columnOffsets[column] },
         height { _rowOffsets[row + 1] - _rowOffsets[row] };
 
-    outSize = glm::vec3(width, height, _size.z);
+    outSize = glm::vec3(width, height, _size._Z);
     outPosition = glm::vec3(contentOrigin.x - _scrollPosition.x + _columnOffsets[column] + width * 0.5f,
                             contentOrigin.y + _scrollPosition.y - _rowOffsets[row] - height * 0.5f,
-                            _position.z + _widgetZOffset);
+                            _position._Z + _widgetZOffset);
 }
 
 RetroFuturaGUI::TableText* RetroFuturaGUI::Table::bindText(const uSize row, const uSize column)
@@ -1695,7 +1695,7 @@ void RetroFuturaGUI::Table::drawHeaderOuterBorder(const std::vector<TableCell>& 
 
     const ColorState state { _isEnabledFlag ? ColorState::Enabled : ColorState::Disabled };
     _innerBorder->SetBorderWidth(width);
-    _innerBorder->SetSize(size);
+    _innerBorder->SetSize(glm::vec2(size));
     _innerBorder->SetPosition(position - glm::vec3(0.0f, 0.0f, _widgetZOffset - 0.02f)); //over the cells' own borders.
     _innerBorder->SetColors(_headerStyle.ShownOuterBorderColors(state));
     _innerBorder->Draw();
@@ -2547,7 +2547,7 @@ void RetroFuturaGUI::Table::drawSelectionBand()
         start { contentOrigin.x + _pressContentPoint.x - _scrollPosition.x, contentOrigin.y - _pressContentPoint.y + _scrollPosition.y },
         center { (start + _lastDragPoint) * 0.5f },
         size { glm::abs(_lastDragPoint - start) };
-    const f32 z { _position.z + _widgetZOffset + 0.02f }; //over the cells' text
+    const f32 z { _position._Z + _widgetZOffset + 0.02f }; //over the cells' text
 
     _selectionBand.Place(size, glm::vec3(center, z));
     _selectionBand.Draw();
@@ -3166,10 +3166,10 @@ bool RetroFuturaGUI::Table::findResizeLineAt(const glm::vec2& point, bool& outIs
         headers { getHeaderExtents() },
         contentOrigin { getContentTopLeft() };
     const f32
-        tableLeft { _position.x - _size.x * 0.5f },
-        tableBottom { _position.y - _size.y * 0.5f },
-        columnBandBottom { HeaderPosition::Bottom == _horizontalHeaderPosition ? tableBottom : tableBottom + _size.y - headers.y },
-        rowBandLeft { HeaderPosition::Right == _verticalHeaderPosition ? tableLeft + _size.x - headers.x : tableLeft };
+        tableLeft { _position._X - _size._X * 0.5f },
+        tableBottom { _position._Y - _size._Y * 0.5f },
+        columnBandBottom { HeaderPosition::Bottom == _horizontalHeaderPosition ? tableBottom : tableBottom + _size._Y - headers.y },
+        rowBandLeft { HeaderPosition::Right == _verticalHeaderPosition ? tableLeft + _size._X - headers.x : tableLeft };
     const bool
         isInColumnHeader { _displayHorizontalHeader && HasResizableTracks(_resizableTracks, ResizableTracks::Columns)
             && point.y >= columnBandBottom && point.y <= columnBandBottom + headers.y
