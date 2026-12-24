@@ -52,6 +52,7 @@ set(RetroFuturaGuiIncludeDirectories
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Scenes"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Styling"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Button"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Label"
@@ -138,7 +139,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/SvgTexture.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ColorField.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/Frame.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ShadowRectangle.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/GlowRectangle.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/InnerGlowRectangle.cpp"
@@ -168,7 +169,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/Texture.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/VideoTexture.cpp"
 
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Button.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Button/ButtonShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/CheckBox.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/ColorPicker.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/ColorPreview.cpp"
@@ -338,6 +339,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix3OpenGL.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4OpenGL.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/IRectangleOpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameOpenGL.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/PlaneOpenGL.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FillStyleOpenGL.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/ShaderOpenGL.cpp"

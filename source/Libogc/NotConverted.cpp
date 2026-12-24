@@ -1,11 +1,10 @@
 /* What the GameCube's classes reach of the ones that don't draw with GX yet. Each does nothing here, or answers as if there
-   were none of it: no popups, tabs, docked windows, tooltips, images or models. A class that gets its own Libogc.cpp file
-   leaves this one.
+   were none of it. No popups, tabs, docked windows, tooltips, images or models. A class that gets its own Libogc.cpp file
+   leaves this one
 */
 #include "ContextMenu.hpp"
 #include "ContextObjects.hpp"
 #include "EnvironmentView.hpp"
-#include "Frame.hpp"
 #include "GlowRectangle.hpp"
 #include "IDropDown.hpp"
 #include "InnerGlowRectangle.hpp"
@@ -24,13 +23,6 @@
 #include <cmath>
 
 //Rectangles
-RetroFuturaGUI::Frame::Frame(Projection* projection) : IRectangle(projection) {}
-void RetroFuturaGUI::Frame::Draw() {}
-void RetroFuturaGUI::Frame::SetBorderWidth(const f32 width) { _borderWidth = width; }
-f32 RetroFuturaGUI::Frame::GetBorderWidth() const { return _borderWidth; }
-void RetroFuturaGUI::Frame::SetBorderGaps(std::span<const BorderGap>) {}
-std::span<const glm::vec4> RetroFuturaGUI::Frame::GetPackedBorderGaps() const { return {}; }
-
 RetroFuturaGUI::GlowRectangle::GlowRectangle(Projection* projection, Glow* glow) : IRectangle(projection), _glow(glow) {}
 void RetroFuturaGUI::GlowRectangle::Draw() {}
 void RetroFuturaGUI::GlowRectangle::SetCaster(const ShadowCaster&, const GlowEdge) {}
@@ -65,6 +57,9 @@ void RetroFuturaGUI::SvgTexture::Draw() {}
 void RetroFuturaGUI::SvgTexture::SetSize(const glm::vec2&) {}
 void RetroFuturaGUI::SvgTexture::SetPosition(const glm::vec3&) {}
 void RetroFuturaGUI::SvgTexture::SetRotation(const glm::vec3&) {}
+void RetroFuturaGUI::SvgTexture::SetPathFill(std::string_view, const SvgPathFill&) {}
+void RetroFuturaGUI::SvgTexture::Rasterize(glm::i32vec2) {}
+f32 RetroFuturaGUI::SvgTexture::GetAspectRatio() const { return 0.0f; }
 
 RetroFuturaGUI::Texture* RetroFuturaGUI::ResourceManager::GetTexture(std::string_view) { return nullptr; }
 std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::CreateSvgTexture(std::string_view, Projection*, const glm::i32vec2) { return nullptr; }
@@ -84,7 +79,9 @@ RetroFuturaGUI::Tooltip::~Tooltip() {}
 void RetroFuturaGUI::Tooltip::Update() {}
 bool RetroFuturaGUI::Tooltip::DrawShown(Surface*) { return false; }
 void RetroFuturaGUI::IDropDown::DrawShown() {}
+void RetroFuturaGUI::IDropDown::CaptureUnderOpenList(const IHierarchyNode*, Surface*, PointerState&) {}
 RetroFuturaGUI::Surface* RetroFuturaGUI::EnvironmentView::redirectWindow(Surface* window) { return window; }
+const std::optional<RetroFuturaGUI::EnvironmentView::ViewPointer>& RetroFuturaGUI::EnvironmentView::getViewPointer() { return _viewPointer; }
 bool RetroFuturaGUI::TextEditor::HasKeyboardFocus() const { return false; }
 
 //The context menu's list of items. Never made, but a widget's destructor reaches it
@@ -107,7 +104,6 @@ void RetroFuturaGUI::ExtendedComboBox::interact() {}
 void RetroFuturaGUI::ExtendedComboBox::update() {}
 void RetroFuturaGUI::ExtendedComboBox::selectItem(const uSize) {}
 void RetroFuturaGUI::ExtendedComboBox::drawDropDown() {}
-void RetroFuturaGUI::Icon::restyle() {}
 
 //Popups
 RetroFuturaGUI::Window* RetroFuturaGUI::IPopup::GetWindow() const { return nullptr; }
@@ -126,7 +122,7 @@ void RetroFuturaGUI::Window::followDocking() {}
 void RetroFuturaGUI::Window::followMinimize() {}
 void RetroFuturaGUI::Window::updateDockSnap() {}
 void RetroFuturaGUI::Window::fadeDockPreview() {}
-glm::bvec4 RetroFuturaGUI::Window::getSquaredCorners() const { return glm::bvec4(false); }
+glm::bvec4 RetroFuturaGUI::Window::getSquaredCorners() const { return glm::bvec4(true); } //the television's corners aren't cut.
 
 RetroFuturaGUI::Window::DockRect RetroFuturaGUI::Window::getScreenRect() const
 {
@@ -144,6 +140,7 @@ bool RetroFuturaGUI::Window::IsInTab() const { return false; }
 bool RetroFuturaGUI::Window::isRegisteredWindowTab(const WindowTab*) { return false; }
 RetroFuturaGUI::Window* RetroFuturaGUI::Window::getTabHostWindow() const { return nullptr; }
 void RetroFuturaGUI::Window::resetShownTabs() {}
+bool RetroFuturaGUI::Window::readTurnedTabPointer(Surface*, PointerState&) { return false; }
 void RetroFuturaGUI::Window::followCursor() {}
 
 glm::ivec2 RetroFuturaGUI::Window::windowPointToScreen(const glm::vec2& windowPoint) const

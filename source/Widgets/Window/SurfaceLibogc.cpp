@@ -1,10 +1,9 @@
-// The GameCube's Surface: the television is the one screen. The first Surface is the screen, any later one (a popup's, say)
-// draws over it and shows nothing of its own.
-//
-// GX draws into the console's own picture memory. EndFrame copies the finished picture to one of two in main memory, and the
-// television shows the one that isn't being written
+/* The GameCube's Surface. The television is the one screen. The first Surface is the screen, any later one (a popup's, ...) draws over it and shows nothing of its own.
+ GX draws into the console's own picture memory. EndFrame copies the finished picture to one of two in main memory, and the television shows the one that isn't being written
+*/
 #include "Surface.hpp"
 #include "EmbeddedFiles.hpp"
+#include "GxDraw.hpp"
 #include "Input.hpp"
 #include "Monitors.hpp"
 #include <array>
@@ -60,8 +59,7 @@ namespace
         std::memset(commandBuffer, 0, commandBufferSize);
         GX_Init(commandBuffer, commandBufferSize);
         GX_SetCopyClear(GXColor { .r = 0, .g = 0, .b = 0, .a = 255 }, GX_MAX_Z24);
-        GX_SetViewport(0.0f, 0.0f, videoMode->fbWidth, videoMode->efbHeight, 0.0f, 1.0f);
-        GX_SetScissor(0, 0, videoMode->fbWidth, videoMode->efbHeight);
+        RetroFuturaGUI::GxDraw::SetViewport(videoMode->fbWidth, videoMode->efbHeight);
         GX_SetDispCopySrc(0, 0, videoMode->fbWidth, videoMode->efbHeight);
         GX_SetDispCopyDst(videoMode->fbWidth, videoMode->xfbHeight);
         GX_SetDispCopyYScale(GX_GetYScaleFactor(videoMode->efbHeight, videoMode->xfbHeight));
@@ -89,7 +87,7 @@ namespace RetroFuturaGUI
 
 bool RetroFuturaGUI::Surface::InitPlatform()
 {
-    SYS_STDIO_Report(true); //what the library prints goes to the console's report port, which Dolphin shows in its log
+    SYS_STDIO_Report(true); //what the library prints goes to the console's report port which Dolphin shows in its log
     EmbeddedFiles::Mount();
 
     VIDEO_Init();
@@ -225,6 +223,7 @@ void RetroFuturaGUI::Surface::EndFrame()
 
     isSwapPending = false;
     copyPicture();
+    GxDraw::EndFrame();
     VIDEO_SetNextFramebuffer(pictures[nextPicture]);
     VIDEO_Flush();
     VIDEO_WaitVSync(); //the television has switched to it after this, so the other one is free
@@ -233,7 +232,7 @@ void RetroFuturaGUI::Surface::EndFrame()
 
 bool RetroFuturaGUI::Surface::FillsScreen() const
 {
-    return true; //the screen, and every popup over it
+    return true; //the screen and every popup over it
 }
 
 bool RetroFuturaGUI::Surface::IsOverlay() const
@@ -393,7 +392,7 @@ bool RetroFuturaGUI::Surface::GetMousePosition(i32& x, i32& y) const
 
 bool RetroFuturaGUI::Surface::IsUnderMouse() const
 {
-    return false; //the console has no mouse
+    return false; //the console has no mouse. Might be used for custom Wii Remote over eithernet or EXI (or eyetracking)
 }
 
 void RetroFuturaGUI::Surface::SetCursorIcon(const PlatformBridge::CursorIcon)
@@ -407,7 +406,7 @@ void RetroFuturaGUI::Surface::TakeKeyboardInput() const
 
 u64 RetroFuturaGUI::Surface::GetNativeId() const
 {
-    return 1; //the one screen
+    return 1;
 }
 
 void RetroFuturaGUI::Surface::ShowInTaskbar(const bool)

@@ -181,6 +181,9 @@ namespace RetroFuturaGUI
         ///        gradient moves on by one step. Needs at least one color.
         void uploadFill(Shader& shader, const u32 extraFeatures);
 
+        /// @brief Moves the gradient on by the time since the last draw, as its animation and rotation speeds say
+        void advanceGradient(const f32 seconds);
+
         /// @brief Returns the colors to draw now: the colors given, or on the way to them while a transition runs.
         std::span<const glm::vec4> getShownColors();
 

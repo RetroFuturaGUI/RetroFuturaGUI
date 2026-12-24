@@ -15,9 +15,7 @@ void RetroFuturaGUI::FillStyle::uploadFill(Shader& shader, const u32 extraFeatur
     }
     else
     {
-        _gradientOffset = StepClock::Wrap(_gradientOffset, _gradientAnimationSpeed * seconds, 1.0f);
-        _gradientDegree = StepClock::Wrap(_gradientDegree, _gradientRotationSpeed * seconds, 360.0f);
-
+        advanceGradient(seconds);
         shader.SetUniformVec4("uColors", &colors[0][0], static_cast<u32>(colors.size()));
         shader.SetUniformInt("uNumColors", static_cast<i32>(colors.size()));
         shader.SetUniformFloat("uDegree", _gradientDegree);
@@ -38,7 +36,7 @@ void RetroFuturaGUI::FillStyle::uploadFill(Shader& shader, const u32 extraFeatur
         glBindTexture(GL_TEXTURE_2D, _windowBackgroundTextureID);
         glActiveTexture(GL_TEXTURE0);
 
-        //Its noise is measured in window pixels, so it needs the window's size.
+        //Its noise is measured in window pixels, so it needs the window's size
         GLint viewport[4] { 0, 0, 1, 1 };
         glGetIntegerv(GL_VIEWPORT, viewport);
         shader.SetUniformVec2("uWindowSize", glm::vec2(static_cast<f32>(viewport[2]), static_cast<f32>(viewport[3])));
@@ -108,11 +106,11 @@ glm::vec2 RetroFuturaGUI::FillStyle::getCoverage(const ImageFit fit, const glm::
 
     const glm::vec2 textureSize { static_cast<f32>(width), static_cast<f32>(height) };
 
-    //One texture pixel to one screen pixel, so a tile keeps the texture's own size whatever the area's.
+    //One texture pixel to one screen pixel, so a tile keeps the texture's own size whatever the area's
     if(ImageFit::Repeat == fit)
         return textureSize / size;
 
-    //Scaled by the same factor both ways: the larger one covers the area, the smaller one fits into it
+    //Scaled by the same factor both ways. The larger one covers the area, the smaller one fits into it
     const glm::vec2 factors { size / textureSize };
     const f32 factor { ImageFit::Fill == fit ? std::max(factors.x, factors.y) : std::min(factors.x, factors.y) };
     return textureSize * factor / size;
@@ -122,7 +120,7 @@ void RetroFuturaGUI::FillStyle::uploadRaster(Shader& shader, const f32 seconds)
 {
     _rasterAnimationOffset += _rasterAnimationSpeed * seconds;
 
-    // The width transfer, the cell size, the primary color, the angle and the animation drive every pattern, so they go up whichever one is selected. Each pattern then adds only the uniforms it owns.
+    // The width transfer, the cell size, the primary color, the angle and the animation drive every pattern, so they go up whichever one is selected. Each pattern then adds only the uniforms it owns
     shader.SetUniformInt("uRasterPattern", static_cast<i32>(_rasterPattern));
     shader.SetUniformVec4("uPrimaryRasterColor", _primaryRasterColor);
     shader.SetUniformFloat("uRasterDegree", _rasterDegree);
@@ -218,7 +216,7 @@ void RetroFuturaGUI::FillStyle::captureWindowBehind(const glm::mat4& placement)
     if(0 >= regionSize.x || 0 >= regionSize.y)
         return;
 
-    //Unit 4, apart from the glyphs, the image, the glass and the mask.
+    //Unit 4, apart from the glyphs, the image, the glass and the mask
     glActiveTexture(GL_TEXTURE4);
 
     if(0 == _windowBehindTextureID)

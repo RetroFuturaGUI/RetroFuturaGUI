@@ -1,10 +1,15 @@
-/* What the Libogc.cpp files draw with: colored quads and glyphs through GX, and the textures the glyphs lie in. GX keeps its
-   state between draws, so every draw here sets all it needs itself.
+/* What the Libogc.cpp files draw with. Rectangles and glyphs through GX and the textures the glyphs lie in. GX keeps its
+   state between draws, so every draw here sets all it needs itself
 */
 #pragma once
+#include "AlignedMemory.hpp"
 #include "IncludeHelper.hpp"
+#include "IRectangle.hpp"
 #include "Matrix4.hpp"
+#include "ShapeMesh.hpp"
+#include "Vector2.hpp"
 #include "Vector4.hpp"
+#include <array>
 #include <gccore.h>
 #include <memory>
 #include <span>
@@ -25,45 +30,77 @@ namespace RetroFuturaGUI
                 _V { 0.0f };
         };
 
+        /// @brief A rectangle's outline
+        struct Outline
+        {
+            Vector4 _CornerRadii { 0.0f };
+            CutCorners _CutCorners { CutCorners::None };
+            f32 _BorderWidth { 0.0f }; //0: filled
+        };
+
+        struct Fill
+        {
+            FillType _Type { FillType::Solid };
+            std::span<const glm::vec4> _Colors {};
+            f32
+                _Offset { 0.0f },
+                _Degree { 0.0f };
+        };
+
         /// @brief The widest and highest texture GX takes, in pixels
         static constexpr u32 _MaxTextureSide { 1024 };
 
     //Drawing
-        /// @brief Draws a rectangle of one color, 1 wide and high around its middle before the placement
+        /// @brief Draws a rectangle's background or border. The opacity of the OpacityScopes around it is applied here
         /// @param projection The projection's matrix, as OpenGL takes it
-        /// @param placement From the rectangle's own space into the projection's
-        /// @param color The opacity of the OpacityScopes around it is applied here
-        static void DrawRectangle(const Matrix4& projection, const Matrix4& placement, const Vector4& color);
+        /// @param placement From the rectangle's own space, in pixels around its middle, into the projection's
+        static void DrawShape(const Matrix4& projection, const Matrix4& placement, const Vector2& size, const Outline& outline, const Fill& fill);
 
         /// @brief Draws triangles of glyphs in one color, seen through as the page's coverage says
         static void DrawGlyphs(const Matrix4& projection, const Matrix4& placement, const Vector4& color, const u32 texture, std::span<const GlyphVertex> vertices);
 
+        /// @brief Has GX draw into the whole picture, with a layout pixel's middle where GX looks at a pixel
+        static void SetViewport(const u32 width, const u32 height);
+
         /// @brief Sets the whole screen's depth back to the farthest and leaves the colors
         static void ClearDepth();
+
+        /// @brief Frees what was kept for shapes and unused for a while. GX must have finished drawing
+        static void EndFrame();
 
     //Textures of one byte per pixel
         /// @brief Creates an empty texture. Its sides are multiples of 8, up to _MaxTextureSide
         /// @return Its number, 0 when there is no memory left or a side doesn't fit
         static u32 CreateCoverageTexture(const u32 width, const u32 height, const bool isSmoothed);
 
-        /// @brief Copies rows of pixels into a texture
+        /// @brief Copies rows of pixels into a texture. Its first row has to stay free, as markChanged writes there
         static void WriteCoverageTexture(const u32 texture, const u32 x, const u32 y, const u32 width, const u32 height, std::span<const u8> pixels);
 
     private:
-        /// @brief Frees what memalign gave
-        struct TexelDeleter
-        {
-            void operator()(u8* texels) const;
-        };
-
         struct Texture
         {
             GXTexObj _Object {};
-            std::unique_ptr<u8, TexelDeleter> _Texels { nullptr }; //in GX's blocks of 8 by 4 pixels
+            AlignedMemory _Texels { nullptr }; //in GX's blocks of 8 by 4 pixels
             u32
                 _Width { 0 },
-                _Height { 0 };
+                _Height { 0 },
+                _ChangeCount { 0 };
         };
+
+        /// @brief A gradient's colors in a row once around
+        struct ColorRamp
+        {
+            GXTexObj _Object {};
+            AlignedMemory _Texels { nullptr };
+            std::vector<GXColor> _Colors {}; //what it's found by
+            u32 _LastFrame { 0 };
+        };
+
+        static constexpr u32
+            _rampWidth { 256 },
+            _rampHeight { 4 }, //a row of GX's blocks
+            _rampSize { _rampWidth * _rampHeight * 4 },
+            _keptFrameCount { 60 };
 
         static constexpr u32
             _blockWidth { 8 },
@@ -71,14 +108,51 @@ namespace RetroFuturaGUI
             _blockSize { 32 }; //bytes, also what GX aligns textures to
         static constexpr uSize _verticesPerBatch { 65532 }; //GX_Begin counts in 16 bits. A multiple of 3
 
+        static constexpr f32 _pixelMiddleShift { 1.0f / 12.0f }; //GX looks at a pixel 7/12 of its width in, instead of at its middle
+        static inline const Vector2 _halfScreen { 320.0f, 240.0f }; //close enough to tell how large a pixel is
+
         static inline std::vector<Texture> _textures {}; //a texture's number is its index + 1
         static inline bool _areTexturesChanged { false };
+        static inline std::vector<std::unique_ptr<ColorRamp>> _ramps {};
+        static inline std::vector<GXColor> _drawnColors {}; //kept between draws to save the allocation
+        static inline u32 _frame { 0 };
 
-        /// @brief Loads the two matrices the way GX splits them: a projection without a rotation or an offset, and the rest
+        /// @brief Loads the projection and returns the other matrix the way GX splits them: a projection without a rotation or  an offset, and the rest
+        /// @param pull How much closer to the eye it's drawn, in GX's depth from -1 to 0
+        static void loadProjection(const Matrix4& projection, const Matrix4& placement, const f32 pull, Mtx modelView);
+
+        /// @brief Returns how much the depth of a tilted rectangle changes from one pixel to the next, 0 when it lies flat
+        static f32 getDepthPerPixel(const Matrix4& projection, const Matrix4& placement, const Vector2& size);
+
+        /// @brief Loads both matrices
         static void place(const Matrix4& projection, const Matrix4& placement);
 
-        /// @brief Draws the rectangle 1 wide and high around its middle, untextured, with the color set
-        static void drawQuad();
+        /// @brief Whether a rectangle lies flat and unturned, where a layout pixel is a screen pixel. As in Quad.vs
+        static bool isPixelAligned(const Matrix4& projection, const Matrix4& placement);
+
+        /// @brief Moves a place to the nearest whole pixels. Only for a pixel-aligned placement
+        static Vector2 snapToPixels(const Matrix4& placement, const Vector2& position);
+        static bool isWhole(const f32 value);
+
+        /// @brief Has the ramp's colors run over the shape with the fill's direction, angle and offset
+        static void placeGradient(const Fill& fill, const ShapeMesh::Kind kind, const Vector2& middle, const Vector2& size);
+
+        /// @brief Returns the ramp holding _drawnColors, made or rewritten now if there is none
+        /// @return nullptr when there is no memory left
+        static ColorRamp* findRamp();
+        static void writeRamp(ColorRamp& ramp);
+
+        /// @brief Has Dolphin notice new pixels. The console itself doesn't need it
+        static void markChanged(Texture& texture);
+
+        /// @brief Has GX read a texture from now on, with its latest pixels
+        static void useTexture(GXTexObj& texture);
+
+        /// @brief Sets the blending and depth every draw here shares
+        static void setBlending();
+        static u8 toByte(const f32 value);
+        static GXColor toGxColor(const glm::vec4& color);
+        static bool isSameColor(const GXColor& left, const GXColor& right);
 
         /// @brief Sets the color and the blending for what is drawn next
         /// @return false when it would be invisible

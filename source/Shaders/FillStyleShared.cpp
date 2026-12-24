@@ -98,6 +98,15 @@ void RetroFuturaGUI::FillStyle::SetGradientRotationSpeed(const f32 rotationSpeed
     _gradientRotationSpeed = rotationSpeed;
 }
 
+void RetroFuturaGUI::FillStyle::advanceGradient(const f32 seconds)
+{
+    if(FillType::Solid == _fillType)
+        return;
+
+    _gradientOffset = StepClock::Wrap(_gradientOffset, _gradientAnimationSpeed * seconds, 1.0f);
+    _gradientDegree = StepClock::Wrap(_gradientDegree, _gradientRotationSpeed * seconds, 360.0f);
+}
+
 f32 RetroFuturaGUI::FillStyle::GetGradientOffset() const
 {
     return _gradientOffset;

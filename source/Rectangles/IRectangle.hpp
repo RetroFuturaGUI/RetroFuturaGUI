@@ -112,6 +112,11 @@ namespace RetroFuturaGUI
         /// @brief Draws the shared quad with the shader in use.
         static void drawQuad();
 
+#if defined(RFG_RENDERER_LIBOGC)
+        /// @brief Draws the rectangle with its fill and the corner radii shown now, or its border when borderWidth is above 0
+        void drawShape(const f32 borderWidth);
+#endif
+
         /// @brief Draws the shared quad as an effect lying on its caster (a shadow, a glow). Without writing depth, and pulled
         ///        toward the eye by about a pixel's depth, so it neither covers nor loses to its caster when tilted
         static void drawEffectQuad();

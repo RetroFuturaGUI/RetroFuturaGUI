@@ -22,6 +22,8 @@ list(APPEND RetroFuturaGuiSources
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/Projection.cpp"
 
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/IRectangleLibogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/IRectangleShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/PlaneLibogc.cpp"
@@ -47,13 +49,16 @@ list(APPEND RetroFuturaGuiSources
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/StbImage.cpp"
 
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Button/ButtonShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/Lasagna.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/IClickable.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/IHierarchyNode.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/IWidget.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Label/LabelShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/WidgetRegistry.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Background.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Border.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Icon.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/IWidgetDecoration.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Outline.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/WidgetText.cpp"
@@ -70,6 +75,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/EmbeddedFiles.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/GxDraw.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/NotConverted.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/ShapeMesh.cpp"
 )
 
 # The library's flavors, which Roux generates. Its prefabs are made of widgets the GameCube doesn't have yet

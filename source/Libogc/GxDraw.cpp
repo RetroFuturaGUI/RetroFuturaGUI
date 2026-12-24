@@ -1,4 +1,5 @@
 #include "GxDraw.hpp"
+#include "Math.hpp"
 #include "Shader.hpp"
 #include <algorithm>
 #include <array>
@@ -7,18 +8,128 @@
 #include <malloc.h>
 #include <print>
 
-void RetroFuturaGUI::GxDraw::TexelDeleter::operator()(u8* texels) const
+void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4& placement, const Vector2& size, const Outline& outline, const Fill& fill)
 {
-    free(texels);
-}
-
-void RetroFuturaGUI::GxDraw::DrawRectangle(const Matrix4& projection, const Matrix4& placement, const Vector4& color)
-{
-    if(!useColor(color))
+    if(fill._Colors.empty())
         return;
 
-    place(projection, placement);
-    drawQuad();
+    const f32 opacity { Shader::GetDrawOpacity() };
+
+    if(0 == toByte(opacity))
+        return;
+
+    _drawnColors.clear();
+
+    for(const glm::vec4& color : fill._Colors)
+        _drawnColors.push_back(toGxColor(color));
+
+    //A gradient between equal colors is drawn as one color, which shares its mesh with every size
+    const bool isOneColor { FillType::Solid == fill._Type || std::ranges::all_of(_drawnColors, [](const GXColor& color) { return isSameColor(color, _drawnColors.front()); }) };
+    GXColor color { _drawnColors.front() };
+    color.a = toByte(isOneColor ? fill._Colors.front().a * opacity : opacity);
+
+    if(0 == color.a)
+        return;
+
+    //Edges along the pixels land on whole ones, so they stay sharp
+    std::array<Vector2, ShapeMesh::_CornerCount> corners {};
+    const bool isAligned { isPixelAligned(projection, placement) };
+
+    for(u32 corner { 0 }; corner < ShapeMesh::_CornerCount; ++corner)
+    {
+        corners[corner] = ShapeMesh::GetCornerPosition(corner, size);
+
+        if(isAligned)
+            corners[corner] = snapToPixels(placement, corners[corner]);
+    }
+
+    const Vector2
+        shownSize { corners[1] - corners[3] }, //top right and bottom left
+        middle { (corners[1] + corners[3]) * 0.5f };
+
+    if(0.0f >= shownSize._X || 0.0f >= shownSize._Y)
+        return;
+
+    ShapeMesh::Shape shape { ._CornerRadii = outline._CornerRadii, ._CutCorners = outline._CutCorners, ._BorderWidth = outline._BorderWidth };
+    const f32 (*matrix)[4] { placement.GetMtx() };
+    shape._IsCrisp = isAligned && Vector4(0.0f) == outline._CornerRadii && isWhole(outline._BorderWidth * matrix[0][0]) && isWhole(outline._BorderWidth * matrix[1][1]);
+
+    if(!isOneColor)
+        shape._Kind = FillType::RadialShift == fill._Type ? ShapeMesh::Kind::Radial : FillType::ConicShift == fill._Type ? ShapeMesh::Kind::Conic : ShapeMesh::Kind::Flat;
+
+    const ShapeMesh* mesh { ShapeMesh::Find(shape, shownSize) };
+
+    if(!mesh)
+        return;
+
+    ColorRamp* ramp { isOneColor ? nullptr : findRamp() };
+
+    if(!isOneColor && !ramp)
+        return;
+
+    //A border lies in its background's plane but has other triangles, whose depth is rounded differently once tilted. Pulled
+    //toward the eye by a pixel's depth, it stays in front
+    const f32 pull { 0.0f < outline._BorderWidth && !isAligned ? getDepthPerPixel(projection, placement, size) : 0.0f };
+
+    //One matrix per corner and one for the middle
+    Mtx modelView {};
+    loadProjection(projection, placement, pull, modelView);
+
+    for(u32 corner { 0 }; corner <= ShapeMesh::_MiddleMatrix; ++corner)
+    {
+        const Vector2 position { ShapeMesh::_MiddleMatrix == corner ? middle : corners[corner] };
+        Mtx cornerView {};
+        guMtxCopy(modelView, cornerView);
+
+        for(u32 row { 0 }; row < 3; ++row)
+            cornerView[row][3] += modelView[row][0] * position._X + modelView[row][1] * position._Y;
+
+        GX_LoadPosMtxImm(cornerView, GX_PNMTX0 + corner * ShapeMesh::_MatrixStep);
+    }
+
+    setBlending();
+    GX_SetNumChans(1);
+    GX_SetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHTNULL, GX_DF_NONE, GX_AF_NONE);
+    GX_SetTevColor(GX_TEVREG0, color);
+    GX_SetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GX_SetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+
+    if(!ramp)
+    {
+        //The color as it is. its alpha times how much of the pixel is covered
+        GX_SetNumTexGens(0);
+        GX_SetNumTevStages(1);
+        GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORDNULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+        GX_SetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
+        GX_SetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_A0, GX_CA_ZERO);
+    }
+    else
+    {
+        //The same with the ramp's color, and the opacity in a second step
+        placeGradient(fill, shape._Kind, middle, shownSize);
+        useTexture(ramp->_Object);
+        GX_SetNumTevStages(2);
+        GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+        GX_SetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+        GX_SetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
+        GX_SetTevOrder(GX_TEVSTAGE1, GX_TEXCOORDNULL, GX_TEXMAP_NULL, GX_COLORNULL);
+        GX_SetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
+        GX_SetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GX_SetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_APREV, GX_CA_A0, GX_CA_ZERO);
+        GX_SetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    }
+
+    //Pixels outside the shape leave the depth alone too
+    GX_SetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GX_SetZCompLoc(GX_FALSE);
+    mesh->Draw();
+}
+
+void RetroFuturaGUI::GxDraw::EndFrame()
+{
+    ShapeMesh::EndFrame();
+    std::erase_if(_ramps, [](const std::unique_ptr<ColorRamp>& ramp) { return _keptFrameCount < _frame - ramp->_LastFrame; });
+    ++_frame;
 }
 
 void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4& placement, const Vector4& color, const u32 texture, std::span<const GlyphVertex> vertices)
@@ -36,18 +147,11 @@ void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4
 
     place(projection, placement);
 
-    //GX keeps parts of textures in a memory of its own, which still holds the pixels from before
-    if(_areTexturesChanged)
-    {
-        GX_InvalidateTexAll();
-        _areTexturesChanged = false;
-    }
-
-    GX_LoadTexObj(&page->_Object, GX_TEXMAP0);
+    useTexture(page->_Object);
     GX_SetNumTexGens(1);
     GX_SetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
 
-    //The color as it is, its alpha times the page's coverage. GX_MODULATE would darken the edges too
+    //The color as it is. Its alpha times the page's coverage. GX_MODULATE would darken the edges too
     GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GX_SetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
     GX_SetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
@@ -80,13 +184,48 @@ void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4
     }
 }
 
+void RetroFuturaGUI::GxDraw::markChanged(Texture& texture)
+{
+    //Dolphin looks at a few pixels only to tell whether a texture changed (first 8 always among them. Counting in those
+    //shows it every change). Each holds 0 to 3 of 255, too faint to see
+    ++texture._ChangeCount;
+
+    for(u32 x { 0 }; x < _blockWidth; ++x)
+        texture._Texels.get()[x] = static_cast<u8>(texture._ChangeCount >> 2 * x & 3);
+
+    DCFlushRange(texture._Texels.get(), _blockSize);
+}
+
+void RetroFuturaGUI::GxDraw::SetViewport(const u32 width, const u32 height)
+{
+    GX_SetViewport(_pixelMiddleShift, _pixelMiddleShift, static_cast<f32>(width), static_cast<f32>(height), 0.0f, 1.0f);
+    GX_SetScissor(0, 0, width, height);
+}
+
 void RetroFuturaGUI::GxDraw::ClearDepth()
 {
     //GX clears only when it copies the picture out, so a rectangle over the screen at the farthest depth does it here
     place(Matrix4(), Matrix4::Translation(Vector3(0.0f, 0.0f, 1.0f)) * Matrix4::Scaling(Vector3(2.0f, 2.0f, 1.0f)));
     GX_SetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     GX_SetColorUpdate(GX_FALSE);
-    drawQuad();
+    GX_SetNumChans(1);
+    GX_SetNumTexGens(0);
+    GX_SetNumTevStages(1);
+    GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORDNULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GX_SetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GX_SetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GX_SetZCompLoc(GX_TRUE);
+
+    GX_ClearVtxDesc();
+    GX_SetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+
+    GX_Begin(GX_QUADS, GX_VTXFMT0, 4);
+    GX_Position3f32(-0.5f, -0.5f, 0.0f);
+    GX_Position3f32(-0.5f, 0.5f, 0.0f);
+    GX_Position3f32(0.5f, 0.5f, 0.0f);
+    GX_Position3f32(0.5f, -0.5f, 0.0f);
+    GX_End();
     GX_SetColorUpdate(GX_TRUE);
 }
 
@@ -155,36 +294,192 @@ void RetroFuturaGUI::GxDraw::WriteCoverageTexture(const u32 texture, const u32 x
         firstBlockRow { y / _blockHeight },
         lastBlockRow { (y + height - 1) / _blockHeight };
     DCFlushRange(texels + firstBlockRow * blockRowSize, (lastBlockRow - firstBlockRow + 1) * blockRowSize);
+    markChanged(*target);
     _areTexturesChanged = true;
 }
 
-void RetroFuturaGUI::GxDraw::drawQuad()
+bool RetroFuturaGUI::GxDraw::isPixelAligned(const Matrix4& projection, const Matrix4& placement)
 {
-    GX_SetNumTexGens(0);
-    GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORDNULL, GX_TEXMAP_NULL, GX_COLOR0A0);
-    GX_SetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
-    GX_SetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
-    GX_SetZCompLoc(GX_TRUE);
+    const f32
+        (*matrix)[4] { placement.GetMtx() },
+        (*lens)[4] { projection.GetMtx() };
+    const bool
+        isUnturned { 1e-5f > std::max({ std::abs(matrix[1][0]), std::abs(matrix[0][1]), std::abs(matrix[2][0]), std::abs(matrix[2][1]) }) },
+        isOrthographic { 1e-6f > std::abs(lens[3][0]) + std::abs(lens[3][1]) + std::abs(lens[3][2]) },
+        isAffine { 1e-6f > std::abs(matrix[3][0]) + std::abs(matrix[3][1]) + std::abs(matrix[3][2]) },
+        isFlattened { 0.0f == matrix[0][0] || 0.0f == matrix[1][1] };
+    return isUnturned && isOrthographic && isAffine && !isFlattened;
+}
 
-    GX_ClearVtxDesc();
-    GX_SetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+RetroFuturaGUI::Vector2 RetroFuturaGUI::GxDraw::snapToPixels(const Matrix4& placement, const Vector2& position)
+{
+    const f32 (*matrix)[4] { placement.GetMtx() };
+    const Vector2
+        scale { matrix[0][0], matrix[1][1] },
+        offset { matrix[0][3], matrix[1][3] },
+        placed { position * scale + offset };
+    return (Vector2(std::ceil(placed._X - 0.5f), std::ceil(placed._Y - 0.5f)) - offset) / scale;
+}
 
-    GX_Begin(GX_QUADS, GX_VTXFMT0, 4);
-    GX_Position3f32(-0.5f, -0.5f, 0.0f);
-    GX_Position3f32(-0.5f, 0.5f, 0.0f);
-    GX_Position3f32(0.5f, 0.5f, 0.0f);
-    GX_Position3f32(0.5f, -0.5f, 0.0f);
-    GX_End();
+bool RetroFuturaGUI::GxDraw::isWhole(const f32 value)
+{
+    return 1e-3f > std::abs(value - std::round(value));
+}
+
+void RetroFuturaGUI::GxDraw::placeGradient(const Fill& fill, const ShapeMesh::Kind kind, const Vector2& middle, const Vector2& size)
+{
+    GX_SetNumTexGens(1);
+
+    if(ShapeMesh::Kind::Flat != kind)
+    {
+        //The place comes multiplied by a second value, which GX divides by per pixel
+        const f32 turn { ShapeMesh::Kind::Conic == kind ? fill._Degree / 360.0f : 0.0f };
+        Mtx matrix { { 1.0f, fill._Offset + turn, 0.0f, 0.0f }, { 0.0f, 0.5f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f } };
+        GX_LoadTexMtxImm(matrix, GX_TEXMTX0, GX_MTX3x4);
+        GX_SetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX3x4, GX_TG_TEX0, GX_TEXMTX0);
+        return;
+    }
+
+    //LinearShift.glsl's formula. The vertices are relative to their corners, so each corner adds its own place
+    const f32 angle { Math::DegreesToRadians(fill._Degree) };
+    const Vector2 perPixel { Vector2(std::cos(angle), std::sin(angle)) * 0.5f / size };
+
+    for(u32 corner { 0 }; corner < ShapeMesh::_CornerCount; ++corner)
+    {
+        const f32 start { perPixel.DotProduct(ShapeMesh::GetCornerPosition(corner, size)) + 0.25f + fill._Offset };
+        Mtx matrix { { perPixel._X, perPixel._Y, 0.0f, start }, { 0.0f, 0.0f, 0.0f, 0.5f }, { 0.0f, 0.0f, 0.0f, 1.0f } };
+        GX_LoadTexMtxImm(matrix, GX_TEXMTX0 + corner * ShapeMesh::_MatrixStep, GX_MTX2x4);
+    }
+
+    GX_SetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0);
+}
+
+RetroFuturaGUI::GxDraw::ColorRamp* RetroFuturaGUI::GxDraw::findRamp()
+{
+    ColorRamp* oldest { nullptr };
+
+    for(const std::unique_ptr<ColorRamp>& ramp : _ramps)
+    {
+        if(std::ranges::equal(ramp->_Colors, _drawnColors, isSameColor))
+        {
+            ramp->_LastFrame = _frame;
+            return ramp.get();
+        }
+
+        //One drawn in this frame can't change anymore. GX reads it later than this writes
+        if(_frame != ramp->_LastFrame && (!oldest || _frame - oldest->_LastFrame < _frame - ramp->_LastFrame))
+            oldest = ramp.get();
+    }
+
+    if(!oldest)
+    {
+        std::unique_ptr<ColorRamp> ramp { std::make_unique<ColorRamp>() };
+        ramp->_Texels.reset(static_cast<u8*>(memalign(_blockSize, _rampSize)));
+
+        if(!ramp->_Texels)
+        {
+            std::println("ERROR::GX: no memory left for a gradient's colors");
+            return nullptr;
+        }
+
+        GX_InitTexObj(&ramp->_Object, ramp->_Texels.get(), _rampWidth, _rampHeight, GX_TF_RGBA8, GX_REPEAT, GX_CLAMP, GX_FALSE);
+        GX_InitTexObjFilterMode(&ramp->_Object, GX_LINEAR, GX_LINEAR);
+        oldest = ramp.get();
+        _ramps.push_back(std::move(ramp));
+    }
+
+    writeRamp(*oldest);
+    oldest->_LastFrame = _frame;
+    return oldest;
+}
+
+void RetroFuturaGUI::GxDraw::writeRamp(ColorRamp& ramp)
+{
+    ramp._Colors = _drawnColors;
+    const uSize colorCount { _drawnColors.size() };
+    u8* texels { ramp._Texels.get() };
+
+    for(u32 x { 0 }; x < _rampWidth; ++x)
+    {
+        //Gradient.glsl's stops. Evenly spread, the last one running back into the first
+        const f32 place { (static_cast<f32>(x) + 0.5f) / static_cast<f32>(_rampWidth) * static_cast<f32>(colorCount) };
+        const uSize stop { std::min(static_cast<uSize>(place), colorCount - 1) };
+        const f32 amount { place - static_cast<f32>(stop) };
+        const GXColor
+            & from { _drawnColors[stop] },
+            & to { _drawnColors[(stop + 1) % colorCount] };
+        const auto mix = [amount](const u8 first, const u8 second) { return static_cast<u8>(std::lround(std::lerp(static_cast<f32>(first), static_cast<f32>(second), amount))); };
+        const GXColor color { .r = mix(from.r, to.r), .g = mix(from.g, to.g), .b = mix(from.b, to.b), .a = mix(from.a, to.a) };
+
+        //GX_TF_RGBA8: blocks of 4 by 4 pixels, first alpha and red of all 16, then green and blue
+        u8* block { texels + x / 4 * 64 };
+
+        for(u32 y { 0 }; y < _rampHeight; ++y)
+        {
+            const u32 pixel { (y * 4 + x % 4) * 2 };
+            block[pixel] = color.a;
+            block[pixel + 1] = color.r;
+            block[pixel + 32] = color.g;
+            block[pixel + 33] = color.b;
+        }
+    }
+
+    DCFlushRange(texels, _rampSize);
+    _areTexturesChanged = true;
+}
+
+void RetroFuturaGUI::GxDraw::useTexture(GXTexObj& texture)
+{
+    //GX keeps parts of textures in a memory of its own, which still holds the pixels from before
+    if(_areTexturesChanged)
+    {
+        GX_InvalidateTexAll();
+        _areTexturesChanged = false;
+    }
+
+    GX_LoadTexObj(&texture, GX_TEXMAP0);
 }
 
 void RetroFuturaGUI::GxDraw::place(const Matrix4& projection, const Matrix4& placement)
 {
-    //GX's depth runs from -1 to 0 where OpenGL's runs from -1 to 1, so it's half of OpenGL's depth minus w.
+    Mtx modelView {};
+    loadProjection(projection, placement, 0.0f, modelView);
+    GX_LoadPosMtxImm(modelView, GX_PNMTX0);
+    GX_SetCurrentMtx(GX_PNMTX0);
+}
+
+f32 RetroFuturaGUI::GxDraw::getDepthPerPixel(const Matrix4& projection, const Matrix4& placement, const Vector2& size)
+{
+    const Matrix4 combined { projection * placement };
+    std::array<Vector3, 3> points {};
+
+    for(u32 corner { 0 }; corner < points.size(); ++corner)
+    {
+        const Vector4 clip { combined * Vector4(ShapeMesh::GetCornerPosition(corner, size), Vector2(0.0f, 1.0f)) };
+
+        if(0.0f >= clip._W)
+            return 0.0f; //behind the eye
+
+        points[corner] = Vector3(clip._X * _halfScreen._X, clip._Y * _halfScreen._Y, clip._Z * 0.5f) / clip._W;
+    }
+
+    const Vector3
+        first { points[1] - points[0] },
+        second { points[2] - points[0] };
+    const f32 area { first._X * second._Y - second._X * first._Y };
+
+    if(1e-3f > std::abs(area))
+        return 0.0f; //seen from its edge
+
+    return std::max(std::abs(first._Z * second._Y - second._Z * first._Y), std::abs(first._X * second._Z - second._X * first._Z)) / std::abs(area);
+}
+
+void RetroFuturaGUI::GxDraw::loadProjection(const Matrix4& projection, const Matrix4& placement, const f32 pull, Mtx modelView)
+{
+    //GX's depth runs from -1 to 0 where OpenGL's runs from -1 to 1, so it's half of OpenGL's depth minus w
     const Matrix4 combined { projection * placement };
     const f32 (*clip)[4] { combined.GetMtx() };
     const f32 (*lens)[4] { projection.GetMtx() };
-    Mtx modelView {};
     Mtx44 gxProjection {};
 
     const auto largest { std::max({ std::abs(lens[3][0]), std::abs(lens[3][1]), std::abs(lens[3][2]) }) };
@@ -204,6 +499,7 @@ void RetroFuturaGUI::GxDraw::place(const Matrix4& projection, const Matrix4& pla
         gxProjection[0][0] = 1.0f;
         gxProjection[1][1] = 1.0f;
         gxProjection[2][2] = 1.0f;
+        gxProjection[2][3] = -pull;
         gxProjection[3][3] = 1.0f;
         GX_LoadProjectionMtx(gxProjection, GX_ORTHOGRAPHIC);
     }
@@ -224,19 +520,15 @@ void RetroFuturaGUI::GxDraw::place(const Matrix4& projection, const Matrix4& pla
 
         gxProjection[0][0] = 1.0f;
         gxProjection[1][1] = 1.0f;
-        gxProjection[2][2] = (depthPerZ + 1.0f) * 0.5f;
+        gxProjection[2][2] = (depthPerZ + 1.0f) * 0.5f + pull; //divided by -z, so it's the same at every depth
         gxProjection[2][3] = depthOffset * 0.5f;
         gxProjection[3][2] = -1.0f;
         GX_LoadProjectionMtx(gxProjection, GX_PERSPECTIVE);
     }
-
-    GX_LoadPosMtxImm(modelView, GX_PNMTX0);
-    GX_SetCurrentMtx(GX_PNMTX0);
 }
 
 bool RetroFuturaGUI::GxDraw::useColor(const Vector4& color)
 {
-    const auto toByte = [](const f32 value) { return static_cast<u8>(std::lround(std::clamp(value, 0.0f, 1.0f) * 255.0f)); };
     const u8 alpha { toByte(color._W * Shader::GetDrawOpacity()) };
 
     if(0 == alpha)
@@ -247,10 +539,30 @@ bool RetroFuturaGUI::GxDraw::useColor(const Vector4& color)
     GX_SetNumTevStages(1);
     GX_SetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, GX_LIGHTNULL, GX_DF_NONE, GX_AF_NONE);
     GX_SetChanMatColor(GX_COLOR0A0, gxColor);
+    setBlending();
+    return true;
+}
+
+void RetroFuturaGUI::GxDraw::setBlending()
+{
     GX_SetCullMode(GX_CULL_NONE);
     GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GX_SetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    return true;
+}
+
+u8 RetroFuturaGUI::GxDraw::toByte(const f32 value)
+{
+    return static_cast<u8>(std::lround(std::clamp(value, 0.0f, 1.0f) * 255.0f));
+}
+
+bool RetroFuturaGUI::GxDraw::isSameColor(const GXColor& left, const GXColor& right)
+{
+    return left.r == right.r && left.g == right.g && left.b == right.b && left.a == right.a;
+}
+
+GXColor RetroFuturaGUI::GxDraw::toGxColor(const glm::vec4& color)
+{
+    return GXColor { .r = toByte(color.r), .g = toByte(color.g), .b = toByte(color.b), .a = toByte(color.a) };
 }
 
 RetroFuturaGUI::GxDraw::Texture* RetroFuturaGUI::GxDraw::findTexture(const u32 texture)

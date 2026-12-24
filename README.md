@@ -38,7 +38,7 @@ RetroFuturaGUI aims to break these barriers!
 | 9 | Aesthetics: Flat Design ✅, Frutiger Aero (Win Vista/7, 2000s video game platforms and games), Frutiger Metro, Y2K Futurism ✅, Vaporwave, Outrun/Synthwave ✅, Neumorphism, Glassmorphism/Liquid Glass, Constructivism, Comic/Anime/LoFi, Bauhaus, ... | 8 | | 
 | 10 | Android (without Android Studio) ✅, MacOS, iOS support | 8 | | 
 | 11 | dll/so/dylib compilation for C ✅, Rust ✅, Zig, Java, JavaScript, TypeScript, Go, Ruby, Lua, Swift, Carbon, Gleam, Goose ✅ | 8 | | 
-| 12 | GCN and RVL support (libogc (devkitPro)): GCN draws a Label (a flat background and bitmap text). Left: Button and the other widgets, controller focus, gradients, rounded corners, borders, glows, shadows and text effects, clipping to a container's edges, images, encodings, then RVL | 8 | | 
+| 12 | GCN and RVL support (libogc (devkitPro)): GCN draws Label and Button: bitmap text, and backgrounds and borders with rounded or cut corners and gradients. Buttons are selected with the stick or the d-pad and clicked with A. Left: the other widgets, gaps in backgrounds and borders, rasters, glows, shadows and text effects, clipping to a container's edges, images, encodings, then RVL | 8 | | 
 | 13 | XBox series Support (all XBox consoles, not just the Series series, du'h) (DirectX), DirectX for Windows | 8 | | 
 | 14 | Dreamcast support (OpenGL 1.5 + PVR APi) | 8 | | 
 | 15 | Café OS support (GX2 (devkitPro)) | 8 | | 
