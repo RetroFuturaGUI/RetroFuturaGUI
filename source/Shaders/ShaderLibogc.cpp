@@ -1,9 +1,12 @@
 #include "Shader.hpp"
 #include "GxDraw.hpp"
+#include <span>
 
-//GX has no clip planes, so a ClipScope cuts nothing yet. Text cuts its glyphs at its own box (TextLibogc.cpp)
-void RetroFuturaGUI::Shader::enableClipPlanes(const u32, const u32)
+//GX has no clip planes. Only one upright rectangle on the screen. A tilted ClipScope cuts at the box around it, so what it holds
+//can reach past its slanted edges. Text cuts its glyphs at its own box (TextLibogc.cpp)
+void RetroFuturaGUI::Shader::enableClipPlanes(const u32 count, const u32)
 {
+    GxDraw::SetClip(std::span<const glm::vec4>(_clipPlanes).first(count), _clipBoxView);
 }
 
 void RetroFuturaGUI::Shader::clearDepthBuffer()

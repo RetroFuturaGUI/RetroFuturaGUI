@@ -82,6 +82,7 @@ void RetroFuturaGUI::IDropDown::DrawShown() {}
 void RetroFuturaGUI::IDropDown::CaptureUnderOpenList(const IHierarchyNode*, Surface*, PointerState&) {}
 RetroFuturaGUI::Surface* RetroFuturaGUI::EnvironmentView::redirectWindow(Surface* window) { return window; }
 const std::optional<RetroFuturaGUI::EnvironmentView::ViewPointer>& RetroFuturaGUI::EnvironmentView::getViewPointer() { return _viewPointer; }
+bool RetroFuturaGUI::IDropDown::IsOpenListAt(Surface*, const glm::vec2&) { return false; }
 bool RetroFuturaGUI::TextEditor::HasKeyboardFocus() const { return false; }
 
 //The context menu's list of items. Never made, but a widget's destructor reaches it

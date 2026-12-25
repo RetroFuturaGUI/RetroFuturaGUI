@@ -62,6 +62,12 @@ namespace RetroFuturaGUI
         /// @brief Has GX draw into the whole picture, with a layout pixel's middle where GX looks at a pixel
         static void SetViewport(const u32 width, const u32 height);
 
+        /// @brief Cuts everything drawn from now on to rectangles on the screen. A tilted one cuts at the upright box around it,
+        ///        as GX cuts along whole rows and columns only
+        /// @param planes Four per rectangle, each through the eye and an edge, in order around it. None: the whole screen
+        /// @param projection The projection whose eye the planes run through
+        static void SetClip(std::span<const glm::vec4> planes, const glm::mat4& projection);
+
         /// @brief Sets the whole screen's depth back to the farthest and leaves the colors
         static void ClearDepth();
 
@@ -96,6 +102,16 @@ namespace RetroFuturaGUI
             u32 _LastFrame { 0 };
         };
 
+        /// @brief The part of the screen that is drawn, in pixels from the top left
+        struct ScreenArea
+        {
+            u32
+                _Left,
+                _Top,
+                _Width,
+                _Height;
+        };
+
         static constexpr u32
             _rampWidth { 256 },
             _rampHeight { 4 }, //a row of GX's blocks
@@ -108,6 +124,8 @@ namespace RetroFuturaGUI
             _blockSize { 32 }; //bytes, also what GX aligns textures to
         static constexpr uSize _verticesPerBatch { 65532 }; //GX_Begin counts in 16 bits. A multiple of 3
 
+        static constexpr uSize _planesPerBox { 4 };
+        static constexpr f32 _clipTolerance { 1e-3f }; //an edge at half a pixel mustn't round up for an error in its last digits
         static constexpr f32 _pixelMiddleShift { 1.0f / 12.0f }; //GX looks at a pixel 7/12 of its width in, instead of at its middle
         static inline const Vector2 _halfScreen { 320.0f, 240.0f }; //close enough to tell how large a pixel is
 
@@ -116,6 +134,13 @@ namespace RetroFuturaGUI
         static inline std::vector<std::unique_ptr<ColorRamp>> _ramps {};
         static inline std::vector<GXColor> _drawnColors {}; //kept between draws to save the allocation
         static inline u32 _frame { 0 };
+        static inline ScreenArea
+            _screen {},
+            _clip {};
+        static inline bool _isAllCut { false }; //GX takes no empty rectangle, so the draws themselves stop
+
+        /// @brief Has GX draw only inside an area
+        static void applyScissor(const ScreenArea& area);
 
         /// @brief Loads the projection and returns the other matrix the way GX splits them: a projection without a rotation or  an offset, and the rest
         /// @param pull How much closer to the eye it's drawn, in GX's depth from -1 to 0

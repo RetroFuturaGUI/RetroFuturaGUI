@@ -5,12 +5,16 @@
 #include <array>
 #include <cmath>
 #include <cstring>
+#include <limits>
 #include <malloc.h>
 #include <print>
 
 void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4& placement, const Vector2& size, const Outline& outline, const Fill& fill)
 {
     if(fill._Colors.empty())
+        return;
+
+    if(_isAllCut)
         return;
 
     const f32 opacity { Shader::GetDrawOpacity() };
@@ -142,6 +146,9 @@ void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4
     if(vertices.empty())
         return;
 
+    if(_isAllCut)
+        return;
+
     if(!useColor(color))
         return;
 
@@ -199,13 +206,84 @@ void RetroFuturaGUI::GxDraw::markChanged(Texture& texture)
 void RetroFuturaGUI::GxDraw::SetViewport(const u32 width, const u32 height)
 {
     GX_SetViewport(_pixelMiddleShift, _pixelMiddleShift, static_cast<f32>(width), static_cast<f32>(height), 0.0f, 1.0f);
-    GX_SetScissor(0, 0, width, height);
+    _screen = ScreenArea { ._Left = 0, ._Top = 0, ._Width = width, ._Height = height };
+    _clip = _screen;
+    _isAllCut = false;
+    applyScissor(_clip);
+}
+
+void RetroFuturaGUI::GxDraw::SetClip(std::span<const glm::vec4> planes, const glm::mat4& projection)
+{
+    const glm::vec2 screenSize { static_cast<f32>(_screen._Width), static_cast<f32>(_screen._Height) };
+    const glm::mat4 toScreen { glm::transpose(glm::inverse(projection)) }; //takes planes where the projection takes points.
+    glm::vec2
+        low { 0.0f },
+        high { screenSize };
+    _isAllCut = true; //until every rectangle turns out to show something
+
+    for(; _planesPerBox <= planes.size(); planes = planes.subspan(_planesPerBox))
+    {
+        //A plane through the eye is a line on the screen
+        std::array<glm::vec3, _planesPerBox> lines {};
+
+        for(uSize edge { 0 }; edge < _planesPerBox; ++edge)
+        {
+            if(glm::vec3(0.0f) == glm::vec3(planes[edge]))
+                return; //seen edge-on, so it shows nothing
+
+            const glm::vec4 placed { toScreen * planes[edge] };
+            lines[edge] = glm::normalize(glm::vec3(placed.x, placed.y, placed.w));
+        }
+
+        //Neighboring lines cross at the rectangle's corners
+        glm::vec2
+            boxLow { std::numeric_limits<f32>::max() },
+            boxHigh { std::numeric_limits<f32>::lowest() };
+
+        for(uSize edge { 0 }; edge < _planesPerBox; ++edge)
+        {
+            const glm::vec3 crossing { glm::cross(lines[edge], lines[(edge + 1) % _planesPerBox]) };
+
+            if(1e-6f > std::abs(crossing.z))
+                return; //all in one line, so it's seen edge-on too.
+
+            const glm::vec2 corner { (glm::vec2(crossing) / crossing.z * 0.5f + 0.5f) * screenSize };
+            boxLow = glm::min(boxLow, corner);
+            boxHigh = glm::max(boxHigh, corner);
+        }
+
+        low = glm::max(low, boxLow);
+        high = glm::min(high, boxHigh);
+    }
+
+    //To whole pixels as in snapToPixels, so what is cut ends where a border drawn there does
+    low = glm::ceil(low - 0.5f - _clipTolerance);
+    high = glm::ceil(high - 0.5f - _clipTolerance);
+
+    if(high.x <= low.x || high.y <= low.y)
+        return;
+
+    _isAllCut = false;
+    _clip = ScreenArea
+    {
+        ._Left = static_cast<u32>(low.x),
+        ._Top = static_cast<u32>(screenSize.y - high.y), //GX counts its rows downward.
+        ._Width = static_cast<u32>(high.x - low.x),
+        ._Height = static_cast<u32>(high.y - low.y)
+    };
+    applyScissor(_clip);
+}
+
+void RetroFuturaGUI::GxDraw::applyScissor(const ScreenArea& area)
+{
+    GX_SetScissor(area._Left, area._Top, area._Width, area._Height);
 }
 
 void RetroFuturaGUI::GxDraw::ClearDepth()
 {
     //GX clears only when it copies the picture out, so a rectangle over the screen at the farthest depth does it here
     place(Matrix4(), Matrix4::Translation(Vector3(0.0f, 0.0f, 1.0f)) * Matrix4::Scaling(Vector3(2.0f, 2.0f, 1.0f)));
+    applyScissor(_screen); //a clip around it cuts what is drawn, not the clearing.
     GX_SetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     GX_SetColorUpdate(GX_FALSE);
     GX_SetNumChans(1);
@@ -227,6 +305,7 @@ void RetroFuturaGUI::GxDraw::ClearDepth()
     GX_Position3f32(0.5f, -0.5f, 0.0f);
     GX_End();
     GX_SetColorUpdate(GX_TRUE);
+    applyScissor(_clip);
 }
 
 u32 RetroFuturaGUI::GxDraw::CreateCoverageTexture(const u32 width, const u32 height, const bool isSmoothed)
