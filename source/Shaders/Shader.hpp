@@ -1,5 +1,6 @@
 #pragma once
 #include "IncludeHelper.hpp"
+#include "Matrix2.hpp"
 #include "Projection.hpp"
 #include <array>
 #include <filesystem>
@@ -64,7 +65,7 @@ namespace RetroFuturaGUI
         class FrameScope
         {
         public:
-            FrameScope(const glm::mat4& frame, const FrameComposition composition);
+            FrameScope(const Matrix4& frame, const FrameComposition composition);
             FrameScope(const FrameScope&) = delete;
             FrameScope(FrameScope&&) = delete;
             auto operator =(const FrameScope&) = delete;
@@ -72,11 +73,11 @@ namespace RetroFuturaGUI
             ~FrameScope();
 
         private:
-            glm::mat4 _outerFrame { 1.0f };
+            Matrix4 _outerFrame {};
         };
 
         /// @brief The frame of the FrameScopes around what is drawn now or the identity outside every one
-        static const glm::mat4& GetDrawFrame();
+        static const Matrix4& GetDrawFrame();
 
         /// @brief The product of the OpacityScopes around what is drawn now, 1 outside every one
         static f32 GetDrawOpacity();
@@ -90,7 +91,7 @@ namespace RetroFuturaGUI
         {
         public:
             /// @brief Cuts to box: left, bottom, width and height in the untilted layout, lying at depth there, as projection's eye sees it
-            ClipScope(const glm::vec4& box, const f32 depth, const Projection& projection);
+            ClipScope(const Vector4& box, const f32 depth, const Projection& projection);
             ClipScope(const ClipScope&) = delete;
             ClipScope(ClipScope&&) = delete;
             auto operator =(const ClipScope&) = delete;
@@ -98,12 +99,12 @@ namespace RetroFuturaGUI
             ~ClipScope();
 
         private:
-            std::array<glm::vec4, 8> _outerPlanes {};
+            std::array<Vector4, 8> _outerPlanes {};
             u32 _outerPlaneCount { 0 };
-            glm::vec4 _outerBox { 0.0f };
-            glm::mat4
-                _outerBoxFrame { 1.0f },
-                _outerBoxView { 1.0f };
+            Vector4 _outerBox { 0.0f };
+            Matrix4
+                _outerBoxFrame {},
+                _outerBoxView {};
             f32 _outerBoxDepth { 0.0f };
         };
 
@@ -121,8 +122,8 @@ namespace RetroFuturaGUI
             ~ClipViewScope();
 
         private:
-            std::array<glm::vec4, 8> _outerPlanes {};
-            glm::mat4 _outerBoxView { 1.0f };
+            std::array<Vector4, 8> _outerPlanes {};
+            Matrix4 _outerBoxView {};
         };
 
         /// @brief While one lives, the ClipScopes around it cut nothing. For what draws in a space of its own such as a tabbed
@@ -148,7 +149,7 @@ namespace RetroFuturaGUI
         {
         public:
             /// @brief Cuts to the box around center, halfSize from it along each axis, in the untilted layout of the frame around it
-            VolumeClipScope(const glm::vec3& center, const glm::vec3& halfSize);
+            VolumeClipScope(const Vector3& center, const Vector3& halfSize);
             VolumeClipScope(const VolumeClipScope&) = delete;
             VolumeClipScope(VolumeClipScope&&) = delete;
             auto operator =(const VolumeClipScope&) = delete;
@@ -156,7 +157,7 @@ namespace RetroFuturaGUI
             ~VolumeClipScope();
 
         private:
-            std::array<glm::vec4, 6> _outerPlanes {};
+            std::array<Vector4, 6> _outerPlanes {};
             u32 _outerPlaneCount { 0 };
         };
 
@@ -203,7 +204,7 @@ namespace RetroFuturaGUI
         void SetUniformFloat(std::string_view name, const f32* values, const u32 count) const;
 
         /// @brief Sets a vec2 uniform.
-        void SetUniformVec2(std::string_view name, const glm::vec2& value) const;
+        void SetUniformVec2(std::string_view name, const Vector2& value) const;
 
         /// @brief Sets a vec2 (or vec2 array) uniform from raw float data.
         void SetUniformVec2(std::string_view name, const f32* value, const u32 count = 1) const;
@@ -212,7 +213,7 @@ namespace RetroFuturaGUI
         void SetUniformVec2(std::string_view name, f32 x, f32 y) const;
 
         /// @brief Sets a vec3 uniform.
-        void SetUniformVec3(std::string_view name, const glm::vec3& value) const;
+        void SetUniformVec3(std::string_view name, const Vector3& value) const;
 
         /// @brief Sets a vec3 (or vec3 array) uniform from raw float data.
         void SetUniformVec3(std::string_view name, const f32* value, const u32 count = 1) const;
@@ -221,7 +222,7 @@ namespace RetroFuturaGUI
         void SetUniformVec3(std::string_view name, f32 x, f32 y, f32 z) const;
 
         /// @brief Sets a vec4 uniform.
-        void SetUniformVec4(std::string_view name, const glm::vec4& value) const;
+        void SetUniformVec4(std::string_view name, const Vector4& value) const;
 
         /// @brief Sets a vec4 (or vec4 array) uniform from raw float data.
         void SetUniformVec4(std::string_view name, const f32* value, const u32 count = 1) const;
@@ -230,13 +231,13 @@ namespace RetroFuturaGUI
         void SetUniformVec4(std::string_view name, f32 x, f32 y, f32 z, f32 w) const;
 
         /// @brief Sets a mat2 uniform.
-        void SetUniformMat2(std::string_view name, const glm::mat2& mat) const;
+        void SetUniformMat2(std::string_view name, const Matrix2& mat) const;
 
         /// @brief Sets a mat3 uniform.
-        void SetUniformMat3(std::string_view name, const glm::mat3& mat) const;
+        void SetUniformMat3(std::string_view name, const Matrix3& mat) const;
 
         /// @brief Sets a mat4 uniform.
-        void SetUniformMat4(std::string_view name, const glm::mat4& mat) const;
+        void SetUniformMat4(std::string_view name, const Matrix4& mat) const;
 
         /// @brief Returns the OpenGL shader program ID.
         u32 GetProgramId() const;
@@ -276,7 +277,7 @@ namespace RetroFuturaGUI
 
         /// @brief The four planes from projection's eye through the edges of box (left, bottom, width, height) at depth in the
         ///        layout frame tilts into place (each keeping the side the box lies on)
-        static std::array<glm::vec4, 4> clipPlanesOf(const glm::vec4& box, const f32 depth, const glm::mat4& frame, const Projection& projection);
+        static std::array<Vector4, 4> clipPlanesOf(const Vector4& box, const f32 depth, const Matrix4& frame, const Projection& projection);
 
         /// @brief Switches the clip distances in use on and the rest off
         static void enableClipPlanes(const u32 count, const u32 previousCount);
@@ -289,16 +290,16 @@ namespace RetroFuturaGUI
         mutable std::unordered_map<std::string, i32, NameHash, std::equal_to<>> _uniformLocations {}; //asked from GL once per name
 
         static inline f32 _drawOpacity { 1.0f }; //the product of the OpacityScopes around what is drawn now
-        static inline glm::mat4 _drawFrame { 1.0f }; //the frame of the FrameScopes around what is drawn now
+        static inline Matrix4 _drawFrame {}; //the frame of the FrameScopes around what is drawn now
         static constexpr u32 _maxClipPlanes { 8 }; //as many as Clip.glsl measures. GL guarantees 8 clip distances
-        static inline std::array<glm::vec4, _maxClipPlanes> _clipPlanes {}; //the ClipScopes' planes in the window before the projection
+        static inline std::array<Vector4, _maxClipPlanes> _clipPlanes {}; //the ClipScopes' planes in the window before the projection
         static inline u32 _clipPlaneCount { 0 };
-        static inline glm::vec4 _clipBox { 0.0f }; //the innermost rectangle, in its frame's untilted layout: the last four planes
-        static inline glm::mat4
-            _clipBoxFrame { 1.0f },
-            _clipBoxView { 1.0f }; //the projection it was seen through
+        static inline Vector4 _clipBox { 0.0f }; //the innermost rectangle, in its frame's untilted layout: the last four planes
+        static inline Matrix4
+            _clipBoxFrame {},
+            _clipBoxView {}; //the projection it was seen through
         static inline f32 _clipBoxDepth { 0.0f };
-        static inline std::array<glm::vec4, 6> _volumePlanes {}; //the innermost VolumeClipScope's planes in the window before the projection
+        static inline std::array<Vector4, 6> _volumePlanes {}; //the innermost VolumeClipScope's planes in the window before the projection
         static inline u32 _volumePlaneCount { 0 };
         static inline std::function<void()> _depthClear {}; //the innermost DepthClearScope's reset. Empty: clearDepthBuffer
     };

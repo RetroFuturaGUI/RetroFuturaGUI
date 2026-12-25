@@ -175,10 +175,10 @@ namespace RetroFuturaGUI
 
         /// @brief Sets how the box is turned inside the holder, in degrees: x tilts it toward or away from the viewer, y turns it
         ///        around its own up axis. Over the holder's own rotation
-        void SetViewRotation(const glm::vec2& degrees);
+        void SetViewRotation(const Vector2& degrees);
 
         /// @brief Returns how the box is turned inside the holder, in degrees
-        glm::vec2 GetViewRotation() const;
+        Vector2 GetViewRotation() const;
 
         /// @brief Sets what the pointer can do with the box. Dragging it turns it (GraphInteractionMask::DragRotation): across the
         ///        screen around its up axis, up and down toward or away from the viewer. The wheel and a pinch over it zoom
@@ -212,10 +212,10 @@ namespace RetroFuturaGUI
         /// @brief Where an axis is drawn this frame. The edge of the box along it, in the box's layout, and the numbers along it
         struct AxisLayout
         {
-            glm::vec3
+            Vector3
                 _Start { 0.0f },
                 _End { 0.0f };
-            glm::vec2 _Outward { 0.0f, -1.0f }; //on the screen, away from the box
+            Vector2 _Outward { 0.0f, -1.0f }; //on the screen, away from the box
             std::vector<AxisNumber> _Numbers {};
         };
 
@@ -252,16 +252,16 @@ namespace RetroFuturaGUI
         static EnvironmentPlacement getShownPlacement(const EnvironmentEntry& entry);
 
         /// @brief A point of the data, in the axes' values, in the box's untilted layout
-        glm::vec3 valueToLayout(const glm::vec3& value) const;
+        Vector3 valueToLayout(const Vector3& value) const;
 
         /// @brief Where a value lies along the axis the box shows, from 0 at its start to 1 at its end
-        f32 getAxisFraction(const glm::length_t axis, const f32 value) const;
+        f32 getAxisFraction(const uSize axis, const f32 value) const;
 
         /// @brief The values the box shows along the axis: its set range, zoomed around its middle
-        glm::vec2 getShownRange(const glm::length_t axis) const;
+        Vector2 getShownRange(const uSize axis) const;
 
         /// @brief Whether a point of the box's untilted layout lies inside the box, where it isn't cut away
-        bool isInsideBox(const glm::vec3& layoutPoint) const;
+        bool isInsideBox(const Vector3& layoutPoint) const;
 
         /// @brief Places every widget anew, after the box or its ranges changed
         void placeWidgets() const;
@@ -269,12 +269,12 @@ namespace RetroFuturaGUI
         void emitAxisRangesChanged();
 
         /// @brief The axis along x (0), y (1) or z (2), for the loops over all three
-        DiagramAxis& getAxis(const glm::length_t axis);
+        DiagramAxis& getAxis(const uSize axis);
         
-        const DiagramAxis& getAxis(const glm::length_t axis) const;
+        const DiagramAxis& getAxis(const uSize axis) const;
 
         /// @brief Turns the box around its center by the view rotation
-        glm::mat4 getViewTurn() const;
+        Matrix4 getViewTurn() const;
 
         /// @brief Turns the box while the pointer drags it, once it moved past the drag threshold
         void followDrag(const PointerState& pointer, const bool isPressStart);
@@ -283,32 +283,32 @@ namespace RetroFuturaGUI
         void followZoom(const PointerState& pointer, const bool isPressStart);
 
         /// @brief Counts a press on the box toward a double-click, which zooms back to the set ranges
-        void followDoubleClick(const glm::vec2& windowPosition);
+        void followDoubleClick(const Vector2& windowPosition);
 
         /// @brief Whether the pointer lies over the box on the screen: inside the outline of its corners there
-        bool isOverBox(const glm::vec2& windowPoint) const;
+        bool isOverBox(const Vector2& windowPoint) const;
 
     //Drawn in the frame the box is turned in
         /// @brief A point of the layout, through the frame around the draw, as the projection gets it
-        static glm::vec3 toDrawn(const glm::vec3& layoutPoint);
+        static Vector3 toDrawn(const Vector3& layoutPoint);
 
         /// @brief A point as the projection gets it, on the window, in pixels from its bottom left. Nothing behind the eye
-        std::optional<glm::vec2> toWindow(const glm::vec3& drawnPoint) const;
+        std::optional<Vector2> toWindow(const Vector3& drawnPoint) const;
 
         /// @brief Whether the face of the box on the side of the axis (side -1 or 1) turns its back to the eye, so it is drawn
-        bool isBackFace(const glm::length_t axis, const f32 side) const;
+        bool isBackFace(const uSize axis, const f32 side) const;
 
         void drawBoxFaces();
-        void drawBoxFace(const glm::length_t axis, const f32 side);
+        void drawBoxFace(const uSize axis, const f32 side);
 
         /// @brief Picks the edge each shown axis is drawn along, and the numbers along it
         void layOutAxes();
 
         /// @brief The edge of the box the axis is drawn along: the lowest on the screen, or the leftmost for an axis running up it
-        void pickAxisEdge(const glm::length_t axis, AxisLayout& layout) const;
+        void pickAxisEdge(const uSize axis, AxisLayout& layout) const;
 
         /// @brief The numbers along the axis, as many as its length on the screen has room for
-        void pickAxisNumbers(const glm::length_t axis, AxisLayout& layout);
+        void pickAxisNumbers(const uSize axis, AxisLayout& layout);
 
         /// @brief The lines across the back faces at every number of the shown axes
         void drawRangeLines();
@@ -316,11 +316,11 @@ namespace RetroFuturaGUI
         void drawAxisTexts();
 
         /// @brief Draws text upright on the screen, its center at a point as the projection gets it
-        void drawUprightText(WidgetText& text, const std::string& string, const glm::vec3& drawnCenter);
+        void drawUprightText(WidgetText& text, const std::string& string, const Vector3& drawnCenter);
 
         /// @brief Takes the room for a text upright on the screen, unless a text drawn before this frame lies there
         /// @return false when the room is taken, and the text isn't to be drawn
-        bool takeTextBox(const glm::vec3& drawnCenter, const glm::vec2& halfSize);
+        bool takeTextBox(const Vector3& drawnCenter, const Vector2& halfSize);
 
         /// @brief The distance between two numbers: the axis' own step, or the smallest of 1, 2 or 5 times a power of ten whose
         ///        numbers keep apart over the axis' length on the screen, needed pixels each
@@ -330,7 +330,7 @@ namespace RetroFuturaGUI
         static u32 decimalsOf(const f64 step);
 
         /// @brief The first color a part shows, transparent when it has none
-        static glm::vec4 firstColorOf(const IWidgetDecoration& part);
+        static Vector4 firstColorOf(const IWidgetDecoration& part);
 
         static uSize indexOf(const GraphAxis axis);
 
@@ -348,13 +348,13 @@ namespace RetroFuturaGUI
         std::vector<EnvironmentEntry> _entries {};
         std::vector<std::unique_ptr<IWidget>> _removedWidgets {}; //destroyed at the start of the next Interact
 
-        std::array<glm::vec2, 3> _ranges { glm::vec2(-1.0f, 1.0f), glm::vec2(-1.0f, 1.0f), glm::vec2(-1.0f, 1.0f) };
+        std::array<Vector2, 3> _ranges { Vector2(-1.0f, 1.0f), Vector2(-1.0f, 1.0f), Vector2(-1.0f, 1.0f) };
         DiagramAxis
             _xAxis { &_projection },
             _yAxis { &_projection },
             _zAxis { &_projection };
         std::array<AxisLayout, 3> _axisLayouts {};
-        std::vector<glm::vec4> _drawnTextBoxes {}; //the numbers drawn this frame, as min x, min y, max x, max y
+        std::vector<Vector4> _drawnTextBoxes {}; //the numbers drawn this frame, as min x, min y, max x, max y
         Background _boxFaces { &_projection };
         Polyline3d _boxLine { &_projection }; //draws the lines across the faces and the axis lines one after another
         bool _areBoxFacesShown { true };
@@ -363,8 +363,8 @@ namespace RetroFuturaGUI
         bool _wasPressed { false };
 
     //Turning
-        glm::vec2 _viewRotation { 0.0f };
-        glm::vec2
+        Vector2 _viewRotation { 0.0f };
+        Vector2
             _pressPosition { 0.0f },
             _lastDragPosition { 0.0f };
         bool
@@ -373,9 +373,9 @@ namespace RetroFuturaGUI
 
     //Zooming
         f32 _zoom { 1.0f };
-        glm::vec2 _zoomLimits { 0.1f, 100.0f };
+        Vector2 _zoomLimits { 0.1f, 100.0f };
         std::chrono::steady_clock::time_point _lastClickTime {};
-        glm::vec2 _lastClickPosition { 0.0f };
+        Vector2 _lastClickPosition { 0.0f };
         bool _hasPendingDoubleClick { false }; //the last press on the box can be the first of a double-click
         Signal<>
             _onAxisRangesChanged,

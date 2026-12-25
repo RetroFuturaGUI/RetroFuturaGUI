@@ -1,9 +1,8 @@
 #include "ModelMesh.hpp"
 #include "StylingManager.hpp"
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/quaternion.hpp>
+#include "Math.hpp"
 
-RetroFuturaGUI::ModelMesh::ModelMesh(std::string_view name, const glm::vec3& center, const TransitionSettings* transitionSettings)
+RetroFuturaGUI::ModelMesh::ModelMesh(std::string_view name, const Vector3& center, const TransitionSettings* transitionSettings)
     : _name(name), _center(center)
 {
     _wireframe.SetTransitionSettings(transitionSettings);
@@ -25,32 +24,32 @@ bool RetroFuturaGUI::ModelMesh::IsShown() const
     return _isShown;
 }
 
-void RetroFuturaGUI::ModelMesh::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::ModelMesh::SetPosition(const Vector3& position)
 {
     _position = position;
 }
 
-const glm::vec3& RetroFuturaGUI::ModelMesh::GetPosition() const
+const RetroFuturaGUI::Vector3& RetroFuturaGUI::ModelMesh::GetPosition() const
 {
     return _position;
 }
 
-void RetroFuturaGUI::ModelMesh::SetRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::ModelMesh::SetRotation(const Vector3& rotation)
 {
     _rotation = rotation;
 }
 
-const glm::vec3& RetroFuturaGUI::ModelMesh::GetRotation() const
+const RetroFuturaGUI::Vector3& RetroFuturaGUI::ModelMesh::GetRotation() const
 {
     return _rotation;
 }
 
-void RetroFuturaGUI::ModelMesh::SetSize(const glm::vec3& size)
+void RetroFuturaGUI::ModelMesh::SetSize(const Vector3& size)
 {
     _size = size;
 }
 
-const glm::vec3& RetroFuturaGUI::ModelMesh::GetSize() const
+const RetroFuturaGUI::Vector3& RetroFuturaGUI::ModelMesh::GetSize() const
 {
     return _size;
 }
@@ -211,12 +210,12 @@ void RetroFuturaGUI::ModelMesh::FollowModelDrawMask()
     _drawMask.reset();
 }
 
-void RetroFuturaGUI::ModelMesh::SetColor(const glm::vec4& color)
+void RetroFuturaGUI::ModelMesh::SetColor(const Vector4& color)
 {
     _color = color;
 }
 
-const std::optional<glm::vec4>& RetroFuturaGUI::ModelMesh::GetColor() const
+const std::optional<RetroFuturaGUI::Vector4>& RetroFuturaGUI::ModelMesh::GetColor() const
 {
     return _color;
 }
@@ -226,16 +225,15 @@ void RetroFuturaGUI::ModelMesh::FollowModelColor()
     _color.reset();
 }
 
-glm::mat4 RetroFuturaGUI::ModelMesh::getPlacement() const
+RetroFuturaGUI::Matrix4 RetroFuturaGUI::ModelMesh::getPlacement() const
 {
     //Moves count from its position, absolute as a widget's in an Environment; scales are factors of its size.
-    const glm::vec3
+    const Vector3
         position { _motions.Apply(MotionKind::Move, _position, false) },
         size { _motions.Apply(MotionKind::Scale, _size, false) };
-    const glm::quat rotation { glm::radians(_motions.ApplyRotation(_rotation)) };
 
-    return glm::translate(glm::mat4(1.0f), position + _center) * glm::mat4_cast(rotation) * glm::scale(glm::mat4(1.0f), size)
-        * glm::translate(glm::mat4(1.0f), -_center);
+    return Matrix4::Translation(position + _center) * Matrix4::Rotation(_motions.ApplyRotation(_rotation)) * Matrix4::Scaling(size)
+        * Matrix4::Translation(-_center);
 }
 
 void RetroFuturaGUI::ModelMesh::followFlavors()

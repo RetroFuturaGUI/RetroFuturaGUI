@@ -6,7 +6,7 @@
 
 namespace RetroFuturaGUI
 {
-    Mesh::Mesh(std::string_view name, std::string_view objectName, std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<MeshTexture> textures, const bool hasSplitPolygons, const glm::vec4& color)
+    Mesh::Mesh(std::string_view name, std::string_view objectName, std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<MeshTexture> textures, const bool hasSplitPolygons, const Vector4& color)
         : _name(name), _objectName(objectName), _vertexLayout(MeshVertexLayout::Model), _hasSplitPolygons(hasSplitPolygons), _textures(std::move(textures)), _color(color)
     {
         setupMesh(vertices.data(), vertices.size() * sizeof(Vertex), indices);
@@ -14,18 +14,18 @@ namespace RetroFuturaGUI
         if(vertices.empty())
             return;
 
-        _boundsMin = glm::vec3(std::numeric_limits<f32>::max());
-        _boundsMax = glm::vec3(std::numeric_limits<f32>::lowest());
+        _boundsMin = Vector3(std::numeric_limits<f32>::max());
+        _boundsMax = Vector3(std::numeric_limits<f32>::lowest());
 
         for(const Vertex& vertex : vertices)
         {
-            const glm::vec3 position { vertex._Position._X, vertex._Position._Y, vertex._Position._Z };
-            _boundsMin = glm::min(_boundsMin, position);
-            _boundsMax = glm::max(_boundsMax, position);
+            const Vector3 position { vertex._Position._X, vertex._Position._Y, vertex._Position._Z };
+            _boundsMin = Vector3::Minimum(_boundsMin, position);
+            _boundsMax = Vector3::Maximum(_boundsMax, position);
         }
     }
 
-    Mesh::Mesh(SvgMeshData data, const glm::vec2& drawingSize)
+    Mesh::Mesh(SvgMeshData data, const Vector2& drawingSize)
         : _name(std::move(data._Name)), _vertexLayout(MeshVertexLayout::Svg), _drawingSize(drawingSize), _color(data._Color)
     {
         setupMesh(data._Vertices.data(), data._Vertices.size() * sizeof(SvgMeshVertex), data._Indices);
@@ -86,7 +86,7 @@ namespace RetroFuturaGUI
         glDeleteBuffers(1, &_wireframeVbo);
     }
 
-    void Mesh::Draw(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling)
+    void Mesh::Draw(const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling)
     {
         if(!_vertexArray)
             return;
@@ -97,7 +97,7 @@ namespace RetroFuturaGUI
             drawModel(projection, position, rotation, scaling, MeshPaint {});
     }
 
-    void Mesh::Draw(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling, const MeshPaint& paint)
+    void Mesh::Draw(const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling, const MeshPaint& paint)
     {
         if(!_vertexArray)
             return;
@@ -123,12 +123,12 @@ namespace RetroFuturaGUI
         return _vertexLayout;
     }
 
-    const glm::vec3& Mesh::GetBoundsMin() const
+    const Vector3& Mesh::GetBoundsMin() const
     {
         return _boundsMin;
     }
 
-    const glm::vec3& Mesh::GetBoundsMax() const
+    const Vector3& Mesh::GetBoundsMax() const
     {
         return _boundsMax;
     }
@@ -143,7 +143,7 @@ namespace RetroFuturaGUI
         _fill.reset();
     }
 
-    void Mesh::drawModel(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling, const MeshPaint& paint)
+    void Mesh::drawModel(const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling, const MeshPaint& paint)
     {
         Shader& shader = ShaderManager::GetTextureFillShader();
         shader.UseProgram();
@@ -169,7 +169,7 @@ namespace RetroFuturaGUI
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, 0);
             shader.SetUniformInt("uIsPlain", 1);
-            shader.SetUniformVec4("uPlainColor", paint._UsesTexture ? _color : glm::vec4(1.0f)); //a color alone shows as it is
+            shader.SetUniformVec4("uPlainColor", paint._UsesTexture ? _color : Vector4(1.0f)); //a color alone shows as it is
         }
 
         if(paint._Color)
@@ -183,10 +183,10 @@ namespace RetroFuturaGUI
             shader.SetUniformInt("uIsPlain", 0); //the program draws SVGs and textured meshes too, which don't set it
 
         if (paint._Color)
-            shader.SetUniformVec4("uTint", glm::vec4(1.0f));
+            shader.SetUniformVec4("uTint", Vector4(1.0f));
     }
 
-    void Mesh::drawSvg(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling)
+    void Mesh::drawSvg(const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling)
     {
         if(_fill && _fill->_Colors.empty())
             return;
@@ -214,7 +214,7 @@ namespace RetroFuturaGUI
         DrawWith(shader, projection, position, rotation, scaling);
     }
 
-    void Mesh::DrawWith(Shader& shader, const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling)
+    void Mesh::DrawWith(Shader& shader, const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling)
     {
         if(!_vertexArray)
             return;
@@ -229,7 +229,7 @@ namespace RetroFuturaGUI
         VertexArray::Unbind();
     }
 
-    void Mesh::DrawWireframeWith(Shader& shader, const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling)
+    void Mesh::DrawWireframeWith(Shader& shader, const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling)
     {
         if(MeshVertexLayout::Model != _vertexLayout)
             return;

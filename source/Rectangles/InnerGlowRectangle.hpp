@@ -25,7 +25,7 @@ namespace RetroFuturaGUI
 
     private:
         InnerGlow* _innerGlow { nullptr };
-        glm::vec2
+        Vector2
             _shapeSize { 0.0f },
             _offset { 0.0f };
         f32

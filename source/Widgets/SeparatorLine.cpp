@@ -99,8 +99,8 @@ void RetroFuturaGUI::SeparatorLine::updateLayout()
 
         //The gap is the text's box, so its own alignment places it there, and a caption longer than the line is cut at the line's ends
         _text.GetElement().SetAnchor(TextAnchor::Center);
-        _text.SetSize(glm::vec2(gapLength, std::max<f32>(_size._Y, _text.GetElement().GetSpanHeight())));
-        _text.SetPosition(glm::vec3(_position._X - lineLength * 0.5f + gapStart + gapLength * 0.5f, _position._Y, _position._Z + 0.01f));
+        _text.SetSize(Vector2(gapLength, std::max<f32>(_size._Y, _text.GetElement().GetSpanHeight())));
+        _text.SetPosition(Vector3(_position._X - lineLength * 0.5f + gapStart + gapLength * 0.5f, _position._Y, _position._Z + 0.01f));
         return;
     }
 
@@ -117,8 +117,8 @@ void RetroFuturaGUI::SeparatorLine::updateLayout()
         anchor = TextAnchor::Bottom;
 
     _text.GetElement().SetAnchor(anchor);
-    _text.SetSize(glm::vec2(_text.GetWidth() + _text.GetPadding() * 2.0f, gapLength));
-    _text.SetPosition(glm::vec3(_position._X, _position._Y + lineLength * 0.5f - gapStart - gapLength * 0.5f, _position._Z + 0.01f));
+    _text.SetSize(Vector2(_text.GetWidth() + _text.GetPadding() * 2.0f, gapLength));
+    _text.SetPosition(Vector3(_position._X, _position._Y + lineLength * 0.5f - gapStart - gapLength * 0.5f, _position._Z + 0.01f));
 }
 
 RetroFuturaGUI::Background& RetroFuturaGUI::SeparatorLine::GetBackground()

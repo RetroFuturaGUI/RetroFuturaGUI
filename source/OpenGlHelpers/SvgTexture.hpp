@@ -19,7 +19,7 @@ namespace RetroFuturaGUI
     struct SvgPathInfo
     {
         std::string _Name;
-        glm::vec4 _Bounds; // x, y, w, h in the SVG's intrinsic user-space units
+        Vector4 _Bounds; // x, y, w, h in the SVG's intrinsic user-space units
     };
 
     /// @brief Renders an SVG icon whose individually named (id-bearing) paths can be
@@ -32,7 +32,7 @@ namespace RetroFuturaGUI
         /// @param name Names the SVG in error messages, its path for a file.
         /// @param projection Only needed if this texture will draw itself as a standalone quad. Call SetProjection() later if there is no projection available yet
         /// @param initialResolution Target pixel size for the initial rasterization; {0,0} uses the SVG's intrinsic size.
-        SvgTexture(std::string_view source, std::string_view name, const bool flipVertically, Projection* projection = nullptr, glm::i32vec2 initialResolution = glm::i32vec2(0));
+        SvgTexture(std::string_view source, std::string_view name, const bool flipVertically, Projection* projection = nullptr, IntVector2 initialResolution = IntVector2(0));
         SvgTexture(const SvgTexture&) = delete;
         SvgTexture& operator=(const SvgTexture&) = delete;
         SvgTexture(SvgTexture&& other) noexcept;
@@ -46,19 +46,19 @@ namespace RetroFuturaGUI
         void SetProjection(Projection* projection);
 
         /// @brief Sets the size of the standalone quad. Pure GPU-side transform; never re-rasterizes. The same size again changes nothing.
-        void SetSize(const glm::vec2& size);
+        void SetSize(const Vector2& size);
 
         /// @brief Sets the world position of the standalone quad. The same position again changes nothing.
-        void SetPosition(const glm::vec3& position);
+        void SetPosition(const Vector3& position);
 
         /// @brief Sets the rotation of the standalone quad. The same rotation again changes nothing.
-        void SetRotation(const glm::vec3& rotation);
+        void SetRotation(const Vector3& rotation);
 
         /// @brief Re-rasterizes the base layer and every already-materialized path mask at
         /// targetResolution. The ONLY method that touches the CPU rasterizer or re-uploads
         /// pixel data - never called implicitly by SetSize/SetPosition/SetRotation. Callers
         /// should invoke this on resize-end, not on every resize-delta.
-        void Rasterize(glm::i32vec2 targetResolution);
+        void Rasterize(IntVector2 targetResolution);
 
         /// @brief Returns every named (id-bearing) path/shape discovered in the SVG.
         const std::vector<SvgPathInfo>& GetNamedPaths() const;
@@ -73,7 +73,7 @@ namespace RetroFuturaGUI
         void ClearPathFill(std::string_view name);
 
         /// @brief Returns the pixel resolution of the texture.
-        glm::i32vec2 GetResolution() const;
+        IntVector2 GetResolution() const;
 
         /// @brief Returns the width-to-height aspect ratio of the texture.
         f32 GetAspectRatio() const;
@@ -98,13 +98,13 @@ namespace RetroFuturaGUI
 
         void loadDocument(std::string_view source);
         void discoverNamedPaths();
-        void rasterizeBaseLayer(glm::i32vec2 targetResolution);
-        void materializeMask(PathLayer& layer, glm::i32vec2 targetResolution);
+        void rasterizeBaseLayer(IntVector2 targetResolution);
+        void materializeMask(PathLayer& layer, IntVector2 targetResolution);
 #if RETROFUTURAGUI_SVG
-        lunasvg::Matrix computeScaleMatrix(glm::i32vec2 targetResolution) const;
+        lunasvg::Matrix computeScaleMatrix(IntVector2 targetResolution) const;
 #endif
-        void uploadBaseLayer(const std::vector<u8>& rgba, glm::i32vec2 resolution);
-        void uploadMask(PathLayer& layer, const std::vector<u8>& alphaOnly, glm::i32vec2 resolution);
+        void uploadBaseLayer(const std::vector<u8>& rgba, IntVector2 resolution);
+        void uploadMask(PathLayer& layer, const std::vector<u8>& alphaOnly, IntVector2 resolution);
         void setupQuad();
         /// @param seconds The time since the last draw, which the layer's gradient moves on by.
         void drawMaskedLayer(PathLayer& layer, const f32 seconds);
@@ -114,14 +114,14 @@ namespace RetroFuturaGUI
 #if RETROFUTURAGUI_SVG
         std::unique_ptr<lunasvg::Document> _document;
 #endif
-        glm::vec2 _documentIntrinsicSize { 0.0f };
+        Vector2 _documentIntrinsicSize { 0.0f };
         std::vector<PathLayer> _layers;
         StepClock _stepClock {}; //the time between draws, which the layers' gradients move on by.
         std::vector<SvgPathInfo> _pathInfoCache;
 
         u32 _baseLayerTextureId { 0 };
         bool _verticallyFlipped = false;
-        glm::i32vec2 _resolution { 0 };
+        IntVector2 _resolution { 0 };
         f32 _aspectRatio { 0.0f };
         std::string _path {};
 
@@ -144,13 +144,13 @@ namespace RetroFuturaGUI
             _ebo { 0 };
         std::unique_ptr<VertexArray> _vertexArray { nullptr }; //one VAO per context that draws the quad, over the same buffers
         Projection* _projection { nullptr };
-        glm::vec2 _size { 1.0f };
-        glm::vec3
+        Vector2 _size { 1.0f };
+        Vector3
             _position { 0.0f },
             _rotation { 0.0f };
-        glm::mat4
-            _scalingMatrix { 1.0f },
-            _translationMatrix { 1.0f },
-            _rotationMatrix { 1.0f };
+        Matrix4
+            _scalingMatrix {},
+            _translationMatrix {},
+            _rotationMatrix {};
     };
 }

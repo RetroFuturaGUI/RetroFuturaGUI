@@ -37,28 +37,28 @@ bool RetroFuturaGUI::ColorGlyphPainter::Paint(FT_Face face, hb_font_t* font, con
     if(FT_Get_Color_Glyph_ClipBox(face, glyphIndex, &clipBox))
     {
         const std::array<FT_Vector, 4> corners { clipBox.bottom_left, clipBox.top_left, clipBox.top_right, clipBox.bottom_right };
-        painter._lowest = glm::vec2(corners[0].x, corners[0].y);
+        painter._lowest = toVector(corners[0]);
         painter._highest = painter._lowest;
 
         for(const FT_Vector& corner : corners)
         {
-            painter._lowest = glm::min(painter._lowest, glm::vec2(corner.x, corner.y));
-            painter._highest = glm::max(painter._highest, glm::vec2(corner.x, corner.y));
+            painter._lowest = Vector2::Minimum(painter._lowest, toVector(corner));
+            painter._highest = Vector2::Maximum(painter._highest, toVector(corner));
         }
 
         painter._hasBounds = true;
     }
     else
     {
-        painter._transforms = { glm::mat3(1.0f) };
+        painter._transforms = { Matrix3() };
         hb_font_paint_glyph(font, glyphIndex, getPaintFuncs(), &painter, 0, HB_COLOR(0, 0, 0, 255));
     }
 
     if(!painter._hasBounds)
     {
         const FT_Size_Metrics& metrics { face->size->metrics };
-        painter._lowest = glm::vec2(0.0f, metrics.descender);
-        painter._highest = glm::vec2(metrics.x_ppem * 64.0f, metrics.ascender);
+        painter._lowest = Vector2(0.0f, static_cast<f32>(metrics.descender));
+        painter._highest = Vector2(metrics.x_ppem * 64.0f, static_cast<f32>(metrics.ascender));
     }
 
     painter._isMeasuring = false;
@@ -72,7 +72,7 @@ bool RetroFuturaGUI::ColorGlyphPainter::Paint(FT_Face face, hb_font_t* font, con
     if(painter._groups.empty())
         return false;
 
-    const std::vector<glm::vec4>& glyph { painter._groups.front()._Colors };
+    const std::vector<Vector4>& glyph { painter._groups.front()._Colors };
     *bitmap = GlyphBitmap
     {
         ._Pixels = std::vector<u8>(glyph.size() * 4),
@@ -84,7 +84,7 @@ bool RetroFuturaGUI::ColorGlyphPainter::Paint(FT_Face face, hb_font_t* font, con
         ._Format = GlyphPixelFormat::Color
     };
 
-    const f32* channels { &glyph.data()->x };
+    const f32* channels { glyph.data()->_Data };
     u8* pixels { bitmap->_Pixels.data() };
 
     for(uSize channel = 0; channel < glyph.size() * 4; ++channel)
@@ -132,8 +132,8 @@ void RetroFuturaGUI::ColorGlyphPainter::pushTransform(hb_paint_funcs_t*, void* d
     if(!painter)
         return;
 
-    //x' = xx x + xy y + dx, y' = yx x + yy y + dy, in glm's columns
-    painter->_transforms.push_back(painter->_transforms.back() * glm::mat3(xx, yx, 0.0f, xy, yy, 0.0f, dx, dy, 1.0f));
+    //x' = xx x + xy y + dx, y' = yx x + yy y + dy, a column at a time
+    painter->_transforms.push_back(painter->_transforms.back() * Matrix3(Vector3(xx, yx, 0.0f), Vector3(xy, yy, 0.0f), Vector3(dx, dy, 1.0f)));
 }
 
 void RetroFuturaGUI::ColorGlyphPainter::popTransform(hb_paint_funcs_t*, void* data, void*)
@@ -169,26 +169,26 @@ void RetroFuturaGUI::ColorGlyphPainter::pushClipGlyph(hb_paint_funcs_t*, void* d
 
     //The outline at the face's size, unhinted, taken where the current transform puts it
     FT_Outline_Copy(&face->glyph->outline, &outline);
-    const glm::mat3& transform { painter->_transforms.back() };
+    const Matrix3& transform { painter->_transforms.back() };
     FT_Matrix matrix
     {
-        .xx = static_cast<FT_Fixed>(std::lround(transform[0][0] * 65536.0f)), //16.16 fixed point
-        .xy = static_cast<FT_Fixed>(std::lround(transform[1][0] * 65536.0f)),
-        .yx = static_cast<FT_Fixed>(std::lround(transform[0][1] * 65536.0f)),
-        .yy = static_cast<FT_Fixed>(std::lround(transform[1][1] * 65536.0f))
+        .xx = static_cast<FT_Fixed>(std::lround(transform.GetValue(0, 0) * 65536.0f)), //16.16 fixed point
+        .xy = static_cast<FT_Fixed>(std::lround(transform.GetValue(0, 1) * 65536.0f)),
+        .yx = static_cast<FT_Fixed>(std::lround(transform.GetValue(1, 0) * 65536.0f)),
+        .yy = static_cast<FT_Fixed>(std::lround(transform.GetValue(1, 1) * 65536.0f))
     };
     FT_Outline_Transform(&outline, &matrix);
-    FT_Outline_Translate(&outline, static_cast<FT_Pos>(std::lround(transform[2][0])), static_cast<FT_Pos>(std::lround(transform[2][1])));
+    FT_Outline_Translate(&outline, static_cast<FT_Pos>(std::lround(transform.GetValue(0, 2))), static_cast<FT_Pos>(std::lround(transform.GetValue(1, 2))));
 
     if(painter->_isMeasuring)
     {
         FT_BBox box {};
         FT_Outline_Get_CBox(&outline, &box);
-        const glm::vec2
-            lowest { box.xMin, box.yMin },
-            highest { box.xMax, box.yMax };
-        painter->_lowest = painter->_hasBounds ? glm::min(painter->_lowest, lowest) : lowest;
-        painter->_highest = painter->_hasBounds ? glm::max(painter->_highest, highest) : highest;
+        const Vector2
+            lowest { toVector(FT_Vector { .x = box.xMin, .y = box.yMin }) },
+            highest { toVector(FT_Vector { .x = box.xMax, .y = box.yMax }) };
+        painter->_lowest = painter->_hasBounds ? Vector2::Minimum(painter->_lowest, lowest) : lowest;
+        painter->_highest = painter->_hasBounds ? Vector2::Maximum(painter->_highest, highest) : highest;
         painter->_hasBounds = true;
     }
     else
@@ -205,23 +205,23 @@ void RetroFuturaGUI::ColorGlyphPainter::pushClipRectangle(hb_paint_funcs_t*, voi
         return;
 
     //The rectangle's corners where the current transform puts them, as an outline of one contour
-    const glm::mat3& transform { painter->_transforms.back() };
+    const Matrix3& transform { painter->_transforms.back() };
     std::array<FT_Vector, 4> points {};
-    const std::array<glm::vec2, 4> corners { glm::vec2(xMin, yMin), glm::vec2(xMax, yMin), glm::vec2(xMax, yMax), glm::vec2(xMin, yMax) };
+    const std::array<Vector2, 4> corners { Vector2(xMin, yMin), Vector2(xMax, yMin), Vector2(xMax, yMax), Vector2(xMin, yMax) };
 
     for(uSize corner = 0; corner < corners.size(); ++corner)
     {
-        const glm::vec3 placed { transform * glm::vec3(corners[corner], 1.0f) };
-        points[corner] = FT_Vector { .x = static_cast<FT_Pos>(std::lround(placed.x)), .y = static_cast<FT_Pos>(std::lround(placed.y)) };
+        const Vector3 placed { transform * Vector3(corners[corner], 1.0f) };
+        points[corner] = FT_Vector { .x = static_cast<FT_Pos>(std::lround(placed._X)), .y = static_cast<FT_Pos>(std::lround(placed._Y)) };
     }
 
     if(painter->_isMeasuring)
     {
         for(const FT_Vector& point : points)
         {
-            const glm::vec2 corner { point.x, point.y };
-            painter->_lowest = painter->_hasBounds ? glm::min(painter->_lowest, corner) : corner;
-            painter->_highest = painter->_hasBounds ? glm::max(painter->_highest, corner) : corner;
+            const Vector2 corner { toVector(point) };
+            painter->_lowest = painter->_hasBounds ? Vector2::Minimum(painter->_lowest, corner) : corner;
+            painter->_highest = painter->_hasBounds ? Vector2::Maximum(painter->_highest, corner) : corner;
             painter->_hasBounds = true;
         }
 
@@ -262,8 +262,8 @@ void RetroFuturaGUI::ColorGlyphPainter::paintColor(hb_paint_funcs_t*, void* data
     if(!painter)
         return;
 
-    const glm::vec4 premultiplied { toPremultiplied(color) };
-    const f32 solid[4] { premultiplied.r, premultiplied.g, premultiplied.b, premultiplied.a };
+    const Vector4 premultiplied { toPremultiplied(color) };
+    const f32 solid[4] { premultiplied._R, premultiplied._G, premultiplied._B, premultiplied._A };
     painter->fill([&solid](const f32, const f32, f32* pixel)
     {
         pixel[0] = solid[0];
@@ -282,13 +282,13 @@ void RetroFuturaGUI::ColorGlyphPainter::paintLinearGradient(hb_paint_funcs_t*, v
 
     //The colors run from p0 toward p1 but stay the same along lines parallel to p0-p2, so they run along the perpendicular
     //to p0-p2: p3 is p1 moved onto it
-    const glm::vec2
+    const Vector2
         start { x0, y0 },
-        toEnd { glm::vec2(x1, y1) - start },
-        toSide { glm::vec2(x2, y2) - start };
-    const f32 sideLengthSquared { glm::dot(toSide, toSide) };
-    const glm::vec2 direction { 0.0f == sideLengthSquared ? toEnd : toEnd - toSide * (glm::dot(toEnd, toSide) / sideLengthSquared) };
-    const f32 directionLengthSquared { glm::dot(direction, direction) };
+        toEnd { Vector2(x1, y1) - start },
+        toSide { Vector2(x2, y2) - start };
+    const f32 sideLengthSquared { toSide.DotProduct(toSide) };
+    const Vector2 direction { 0.0f == sideLengthSquared ? toEnd : toEnd - toSide * (toEnd.DotProduct(toSide) / sideLengthSquared) };
+    const f32 directionLengthSquared { direction.DotProduct(direction) };
 
     if(0.0f == directionLengthSquared)
         return;
@@ -296,8 +296,8 @@ void RetroFuturaGUI::ColorGlyphPainter::paintLinearGradient(hb_paint_funcs_t*, v
     //t is the point's distance along the direction, a fraction of its length
     const ColorLine line { readColorLine(colorLine) };
     const f32
-        stepX { direction.x / directionLengthSquared },
-        stepY { direction.y / directionLengthSquared };
+        stepX { direction._X / directionLengthSquared },
+        stepY { direction._Y / directionLengthSquared };
     painter->fill([&](const f32 x, const f32 y, f32* pixel) { colorAt(line, (x - x0) * stepX + (y - y0) * stepY, pixel); });
 }
 
@@ -360,7 +360,7 @@ void RetroFuturaGUI::ColorGlyphPainter::pushGroup(hb_paint_funcs_t*, void* data,
 
     if(painter->_spareGroups.empty())
     {
-        painter->_groups.push_back(Group { ._Colors = std::vector<glm::vec4>(static_cast<uSize>(painter->_width) * painter->_height, glm::vec4(0.0f)) });
+        painter->_groups.push_back(Group { ._Colors = std::vector<Vector4>(static_cast<uSize>(painter->_width) * painter->_height, Vector4(0.0f)) });
         return;
     }
 
@@ -394,8 +394,8 @@ void RetroFuturaGUI::ColorGlyphPainter::popGroup(hb_paint_funcs_t*, void* data, 
     }
 
     //Plain floats over the four of each pixel, as the fill does
-    f32* sourceColors { &source._Colors.data()->x };
-    f32* backdropColors { &backdrop._Colors.data()->x };
+    f32* sourceColors { source._Colors.data()->_Data };
+    f32* backdropColors { backdrop._Colors.data()->_Data };
     const Clip* clip { painter->_clips.empty() ? nullptr : &painter->_clips.back() };
 
     for(u32 row = area._Top; row < area._Bottom; ++row)
@@ -425,11 +425,11 @@ void RetroFuturaGUI::ColorGlyphPainter::popGroup(hb_paint_funcs_t*, void* data, 
                 continue;
             }
 
-            const glm::vec4
+            const Vector4
                 under { backdropColor[0], backdropColor[1], backdropColor[2], backdropColor[3] },
-                laid { glm::mix(under, composite(glm::vec4(sourceColor[0], sourceColor[1], sourceColor[2], sourceColor[3]), under, mode), coverage) };
+                laid { Vector4::Interpolate(under, composite(Vector4(sourceColor[0], sourceColor[1], sourceColor[2], sourceColor[3]), under, mode), coverage) };
 
-            for(glm::length_t channel = 0; channel < 4; ++channel)
+            for(uSize channel = 0; channel < 4; ++channel)
                 backdropColor[channel] = laid[channel];
         }
     }
@@ -445,13 +445,13 @@ void RetroFuturaGUI::ColorGlyphPainter::popGroup(hb_paint_funcs_t*, void* data, 
     painter->_spareGroups.push_back(std::move(source));
 }
 
-bool RetroFuturaGUI::ColorGlyphPainter::setBounds(const glm::vec2& lowest, const glm::vec2& highest)
+bool RetroFuturaGUI::ColorGlyphPainter::setBounds(const Vector2& lowest, const Vector2& highest)
 {
     const i32
-        left { static_cast<i32>(std::floor(lowest.x / 64.0f)) - 1 },
-        right { static_cast<i32>(std::ceil(highest.x / 64.0f)) + 1 },
-        bottom { static_cast<i32>(std::floor(lowest.y / 64.0f)) - 1 },
-        top { static_cast<i32>(std::ceil(highest.y / 64.0f)) + 1 };
+        left { static_cast<i32>(std::floor(lowest._X / 64.0f)) - 1 },
+        right { static_cast<i32>(std::ceil(highest._X / 64.0f)) + 1 },
+        bottom { static_cast<i32>(std::floor(lowest._Y / 64.0f)) - 1 },
+        top { static_cast<i32>(std::ceil(highest._Y / 64.0f)) + 1 };
 
     if(left >= right || bottom >= top)
         return false;
@@ -463,9 +463,9 @@ bool RetroFuturaGUI::ColorGlyphPainter::setBounds(const glm::vec2& lowest, const
     _top = top;
     _width = static_cast<u32>(right - left);
     _height = static_cast<u32>(top - bottom);
-    _transforms = { glm::mat3(1.0f) };
+    _transforms = { Matrix3() };
     _clips.clear();
-    _groups = { Group { ._Colors = std::vector<glm::vec4>(static_cast<uSize>(_width) * _height, glm::vec4(0.0f)) } };
+    _groups = { Group { ._Colors = std::vector<Vector4>(static_cast<uSize>(_width) * _height, Vector4(0.0f)) } };
     _spareGroups.clear();
     return true;
 }
@@ -546,9 +546,9 @@ void RetroFuturaGUI::ColorGlyphPainter::fill(const ColorAt& colorAt)
         return;
 
     //A transform squashing everything flat draws nothing
-    const glm::mat3& transform { _transforms.back() };
+    const Matrix3& transform { _transforms.back() };
 
-    if(0.0f == glm::determinant(transform))
+    if(0.0f == transform.GetDeterminant())
         return;
 
     const Clip area { getCurrentArea() };
@@ -560,17 +560,17 @@ void RetroFuturaGUI::ColorGlyphPainter::fill(const ColorAt& colorAt)
 
     //From the bitmap back into the paint's own space, x' = xx x + xy y + dx and y' = yx x + yy y + dy, so a pixel further
     //right is a fixed step further
-    const glm::mat3 inverse { glm::inverse(transform) };
+    const Matrix3 inverse { transform.GetInverse() };
     const f32
-        xx { inverse[0][0] },
-        yx { inverse[0][1] },
-        xy { inverse[1][0] },
-        yy { inverse[1][1] },
-        dx { inverse[2][0] },
-        dy { inverse[2][1] },
+        xx { inverse.GetValue(0, 0) },
+        yx { inverse.GetValue(1, 0) },
+        xy { inverse.GetValue(0, 1) },
+        yy { inverse.GetValue(1, 1) },
+        dx { inverse.GetValue(0, 2) },
+        dy { inverse.GetValue(1, 2) },
         stepX { xx * 64.0f },
         stepY { yx * 64.0f };
-    f32* colors { &_groups.back()._Colors.data()->x }; //each pixel's four floats in a row, as glm::vec4 keeps them
+    f32* colors { _groups.back()._Colors.data()->_Data }; //each pixel's four floats in a row, as Vector4 keeps them
     const Clip* clip { _clips.empty() ? nullptr : &_clips.back() };
     const u32 areaWidth { area._Right - area._Left };
     f32 color[4] {};
@@ -653,18 +653,18 @@ RetroFuturaGUI::ColorGlyphPainter::ColorLine RetroFuturaGUI::ColorGlyphPainter::
     hb_color_line_get_color_stops(colorLine, 0, &stopCount, stops.data());
 
     //In order of their offsets, a foreground stop coming with the foreground's color
-    std::vector<std::pair<f32, glm::vec4>> sorted {};
+    std::vector<std::pair<f32, Vector4>> sorted {};
 
     for(uint32_t stop = 0; stop < stopCount; ++stop)
         sorted.emplace_back(stops[stop].offset, toPremultiplied(stops[stop].color));
 
-    std::ranges::stable_sort(sorted, {}, &std::pair<f32, glm::vec4>::first);
+    std::ranges::stable_sort(sorted, {}, &std::pair<f32, Vector4>::first);
     line._Extend = hb_color_line_get_extend(colorLine);
 
     for(const auto& [offset, color] : sorted)
     {
         line._Offsets.push_back(offset);
-        line._Colors.insert(line._Colors.end(), { color.r, color.g, color.b, color.a });
+        line._Colors.insert(line._Colors.end(), { color._R, color._G, color._B, color._A });
     }
 
     if(sorted.empty())
@@ -735,10 +735,10 @@ void RetroFuturaGUI::ColorGlyphPainter::colorAt(const ColorLine& line, const f32
     color[3] = from[3] + (to[3] - from[3]) * mix;
 }
 
-glm::vec4 RetroFuturaGUI::ColorGlyphPainter::toPremultiplied(const hb_color_t color)
+RetroFuturaGUI::Vector4 RetroFuturaGUI::ColorGlyphPainter::toPremultiplied(const hb_color_t color)
 {
     const f32 alpha { hb_color_get_alpha(color) / 255.0f };
-    return glm::vec4(hb_color_get_red(color) / 255.0f * alpha, hb_color_get_green(color) / 255.0f * alpha, hb_color_get_blue(color) / 255.0f * alpha, alpha);
+    return Vector4(hb_color_get_red(color) / 255.0f * alpha, hb_color_get_green(color) / 255.0f * alpha, hb_color_get_blue(color) / 255.0f * alpha, alpha);
 }
 
 bool RetroFuturaGUI::ColorGlyphPainter::getRadialPosition(const f32 x, const f32 y, const f32 x0, const f32 y0, const f32 radius0, const f32 x1, const f32 y1, const f32 radius1, f32* t)
@@ -793,17 +793,17 @@ bool RetroFuturaGUI::ColorGlyphPainter::getRadialPosition(const f32 x, const f32
     return false;
 }
 
-glm::vec4 RetroFuturaGUI::ColorGlyphPainter::composite(const glm::vec4& source, const glm::vec4& backdrop, const hb_paint_composite_mode_t mode)
+RetroFuturaGUI::Vector4 RetroFuturaGUI::ColorGlyphPainter::composite(const Vector4& source, const Vector4& backdrop, const hb_paint_composite_mode_t mode)
 {
     const f32
-        sourceAlpha { source.a },
-        backdropAlpha { backdrop.a };
+        sourceAlpha { source._A },
+        backdropAlpha { backdrop._A };
 
     //Porter and Duff's operators on premultiplied colors, then the blend modes
     switch(mode)
     {
         case HB_PAINT_COMPOSITE_MODE_CLEAR:
-            return glm::vec4(0.0f);
+            return Vector4(0.0f);
         case HB_PAINT_COMPOSITE_MODE_SRC:
             return source;
         case HB_PAINT_COMPOSITE_MODE_DEST:
@@ -827,16 +827,16 @@ glm::vec4 RetroFuturaGUI::ColorGlyphPainter::composite(const glm::vec4& source, 
         case HB_PAINT_COMPOSITE_MODE_XOR:
             return source * (1.0f - backdropAlpha) + backdrop * (1.0f - sourceAlpha);
         case HB_PAINT_COMPOSITE_MODE_PLUS:
-            return glm::min(source + backdrop, glm::vec4(1.0f));
+            return Vector4::Minimum(source + backdrop, Vector4(1.0f));
         default:
             break;
     }
 
     //The blend mode mixes the colors themselves, not premultiplied, where both are; elsewhere each shows as it is
-    const glm::vec3
-        sourceColor { 0.0f < sourceAlpha ? glm::vec3(source) / sourceAlpha : glm::vec3(0.0f) },
-        backdropColor { 0.0f < backdropAlpha ? glm::vec3(backdrop) / backdropAlpha : glm::vec3(0.0f) };
-    glm::vec3 blended { 0.0f };
+    const Vector3
+        sourceColor { 0.0f < sourceAlpha ? source.GetXYZ() / sourceAlpha : Vector3(0.0f) },
+        backdropColor { 0.0f < backdropAlpha ? backdrop.GetXYZ() / backdropAlpha : Vector3(0.0f) };
+    Vector3 blended { 0.0f };
 
     switch(mode)
     {
@@ -847,13 +847,13 @@ glm::vec4 RetroFuturaGUI::ColorGlyphPainter::composite(const glm::vec4& source, 
             blended = blendNonSeparable(sourceColor, backdropColor, mode);
             break;
         default:
-            for(glm::length_t channel = 0; channel < 3; ++channel)
+            for(uSize channel = 0; channel < 3; ++channel)
                 blended[channel] = blendChannel(sourceColor[channel], backdropColor[channel], mode);
             break;
     }
 
-    const glm::vec3 color { glm::vec3(source) * (1.0f - backdropAlpha) + glm::vec3(backdrop) * (1.0f - sourceAlpha) + sourceAlpha * backdropAlpha * blended };
-    return glm::vec4(color, sourceAlpha + backdropAlpha - sourceAlpha * backdropAlpha);
+    const Vector3 color { source.GetXYZ() * (1.0f - backdropAlpha) + backdrop.GetXYZ() * (1.0f - sourceAlpha) + sourceAlpha * backdropAlpha * blended };
+    return Vector4(color, sourceAlpha + backdropAlpha - sourceAlpha * backdropAlpha);
 }
 
 f32 RetroFuturaGUI::ColorGlyphPainter::blendChannel(const f32 source, const f32 backdrop, const hb_paint_composite_mode_t mode)
@@ -899,7 +899,7 @@ f32 RetroFuturaGUI::ColorGlyphPainter::blendChannel(const f32 source, const f32 
     }
 }
 
-glm::vec3 RetroFuturaGUI::ColorGlyphPainter::blendNonSeparable(const glm::vec3& source, const glm::vec3& backdrop, const hb_paint_composite_mode_t mode)
+RetroFuturaGUI::Vector3 RetroFuturaGUI::ColorGlyphPainter::blendNonSeparable(const Vector3& source, const Vector3& backdrop, const hb_paint_composite_mode_t mode)
 {
     switch(mode)
     {
@@ -914,43 +914,48 @@ glm::vec3 RetroFuturaGUI::ColorGlyphPainter::blendNonSeparable(const glm::vec3& 
     }
 }
 
-f32 RetroFuturaGUI::ColorGlyphPainter::getLuminosity(const glm::vec3& color)
+RetroFuturaGUI::Vector2 RetroFuturaGUI::ColorGlyphPainter::toVector(const FT_Vector& point)
 {
-    return 0.3f * color.r + 0.59f * color.g + 0.11f * color.b;
+    return Vector2(static_cast<f32>(point.x), static_cast<f32>(point.y));
 }
 
-glm::vec3 RetroFuturaGUI::ColorGlyphPainter::setLuminosity(const glm::vec3& color, const f32 luminosity)
+f32 RetroFuturaGUI::ColorGlyphPainter::getLuminosity(const Vector3& color)
+{
+    return 0.3f * color._R + 0.59f * color._G + 0.11f * color._B;
+}
+
+RetroFuturaGUI::Vector3 RetroFuturaGUI::ColorGlyphPainter::setLuminosity(const Vector3& color, const f32 luminosity)
 {
     //Shifted to the luminosity, then pulled back toward it where a channel left the range from 0 to 1
-    glm::vec3 shifted { color + (luminosity - getLuminosity(color)) };
+    Vector3 shifted { color + (luminosity - getLuminosity(color)) };
     const f32
         shiftedLuminosity { getLuminosity(shifted) },
-        lowest { std::min({ shifted.r, shifted.g, shifted.b }) },
-        highest { std::max({ shifted.r, shifted.g, shifted.b }) };
+        lowest { std::min({ shifted._R, shifted._G, shifted._B }) },
+        highest { std::max({ shifted._R, shifted._G, shifted._B }) };
 
     if(0.0f > lowest && shiftedLuminosity > lowest)
-        shifted = shiftedLuminosity + (shifted - shiftedLuminosity) * shiftedLuminosity / (shiftedLuminosity - lowest);
+        shifted = (shifted - shiftedLuminosity) * shiftedLuminosity / (shiftedLuminosity - lowest) + shiftedLuminosity;
 
     if(1.0f < highest && highest > shiftedLuminosity)
-        shifted = shiftedLuminosity + (shifted - shiftedLuminosity) * (1.0f - shiftedLuminosity) / (highest - shiftedLuminosity);
+        shifted = (shifted - shiftedLuminosity) * (1.0f - shiftedLuminosity) / (highest - shiftedLuminosity) + shiftedLuminosity;
 
     return shifted;
 }
 
-f32 RetroFuturaGUI::ColorGlyphPainter::getSaturation(const glm::vec3& color)
+f32 RetroFuturaGUI::ColorGlyphPainter::getSaturation(const Vector3& color)
 {
-    return std::max({ color.r, color.g, color.b }) - std::min({ color.r, color.g, color.b });
+    return std::max({ color._R, color._G, color._B }) - std::min({ color._R, color._G, color._B });
 }
 
-glm::vec3 RetroFuturaGUI::ColorGlyphPainter::setSaturation(const glm::vec3& color, const f32 saturation)
+RetroFuturaGUI::Vector3 RetroFuturaGUI::ColorGlyphPainter::setSaturation(const Vector3& color, const f32 saturation)
 {
     //The lowest channel goes to 0, the highest to the saturation, the middle one keeps its place between them
     const f32
-        lowest { std::min({ color.r, color.g, color.b }) },
-        highest { std::max({ color.r, color.g, color.b }) };
+        lowest { std::min({ color._R, color._G, color._B }) },
+        highest { std::max({ color._R, color._G, color._B }) };
 
     if(highest <= lowest)
-        return glm::vec3(0.0f);
+        return Vector3(0.0f);
 
     return (color - lowest) * saturation / (highest - lowest);
 }

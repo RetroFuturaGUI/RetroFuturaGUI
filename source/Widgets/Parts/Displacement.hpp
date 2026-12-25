@@ -61,7 +61,7 @@ namespace RetroFuturaGUI
 
         /// @brief How far a point moves at its place across the grid, from 0 to 1 along a row and from 0 to 1 down the rows,
         ///        blended between the values around it, times the amount
-        f32 offsetAt(const glm::vec2& place) const;
+        f32 offsetAt(const Vector2& place) const;
 
     private:
         std::span<const f32> _values {};

@@ -46,12 +46,12 @@ void RetroFuturaGUI::Background::cutBorderGaps()
         return;
 
     const Frame* frame { (_linkedBorder && !_linkedBorder->_hasBackgroundGap) ? _linkedBorder->_borderFrame.get() : nullptr };
-    const std::span<const glm::vec4> gaps { frame ? frame->GetPackedBorderGaps() : std::span<const glm::vec4> {} };
+    const std::span<const Vector4> gaps { frame ? frame->GetPackedBorderGaps() : std::span<const Vector4> {} };
     _borderGapCutouts.clear();
 
     //Only the gaps marked to cut the background (BorderGap::_CutsBackground, bit 3 of the packed edge): a dashed border keeps it whole.
-    for(const glm::vec4& gap : gaps)
-        if(0 != (static_cast<i32>(gap.x + 0.5f) & 8))
+    for(const Vector4& gap : gaps)
+        if(0 != (static_cast<i32>(gap._X + 0.5f) & 8))
             _borderGapCutouts.push_back(gap);
 
     const f32 depth { frame ? frame->GetBorderWidth() : 0.0f };
@@ -80,19 +80,19 @@ void RetroFuturaGUI::Background::SetTransitionSettings(const TransitionSettings*
     _innerGlow.SetTransitionSettings(settings);
 }
 
-void RetroFuturaGUI::Background::SetSize(const glm::vec2& size)
+void RetroFuturaGUI::Background::SetSize(const Vector2& size)
 {
     _size = size;
     applyInset();
 }
 
-void RetroFuturaGUI::Background::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::Background::SetPosition(const Vector3& position)
 {
     _position = position;
     applyInset();
 }
 
-void RetroFuturaGUI::Background::SetRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::Background::SetRotation(const Vector3& rotation)
 {
     if(!_backgroundPlane)
         return;
@@ -100,20 +100,20 @@ void RetroFuturaGUI::Background::SetRotation(const glm::vec3& rotation)
     _backgroundPlane->SetRotation(rotation);
 }
 
-glm::vec2 RetroFuturaGUI::Background::GetSize() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Background::GetSize() const
 {
     return _size;
 }
 
-glm::vec3 RetroFuturaGUI::Background::GetPosition() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::Background::GetPosition() const
 {
     return _position;
 }
 
-glm::vec3 RetroFuturaGUI::Background::GetRotation() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::Background::GetRotation() const
 {
     if(!_backgroundPlane)
-        return glm::vec3(0.0f);
+        return Vector3(0.0f);
 
     return _backgroundPlane->GetRotation();
 }
@@ -162,7 +162,7 @@ f32 RetroFuturaGUI::Background::GetGradientRotationSpeed() const
     return _shader._GradientRotationSpeed.GetShownOr(ShaderLayers::DefaultGradientRotationSpeed);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::Background::GetColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::Background::GetColors(const ColorState state) const
 {
     return getOwnColors(state);
 }
@@ -211,24 +211,24 @@ RetroFuturaGUI::RasterPattern RetroFuturaGUI::Background::GetRasterPattern() con
     return _shader._RasterPattern.GetShownOr(ShaderLayers::DefaultRasterPattern);
 }
 
-void RetroFuturaGUI::Background::SetPrimaryRasterColor(const glm::vec4& color)
+void RetroFuturaGUI::Background::SetPrimaryRasterColor(const Vector4& color)
 {
     _shader._PrimaryRasterColor.Set(color);
     setShader();
 }
 
-const glm::vec4& RetroFuturaGUI::Background::GetPrimaryRasterColor() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::Background::GetPrimaryRasterColor() const
 {
     return _shader._PrimaryRasterColor.GetShownOr(ShaderLayers::DefaultPrimaryRasterColor);
 }
 
-void RetroFuturaGUI::Background::SetSecondaryRasterColor(const glm::vec4& color)
+void RetroFuturaGUI::Background::SetSecondaryRasterColor(const Vector4& color)
 {
     _shader._SecondaryRasterColor.Set(color);
     setShader();
 }
 
-const glm::vec4& RetroFuturaGUI::Background::GetSecondaryRasterColor() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::Background::GetSecondaryRasterColor() const
 {
     return _shader._SecondaryRasterColor.GetShownOr(ShaderLayers::DefaultSecondaryRasterColor);
 }
@@ -490,9 +490,9 @@ void RetroFuturaGUI::Background::drawSvg()
         return;
 
     //Widgets place _backgroundPlane themselves, so the SVG follows it here. SvgTexture rebuilds a matrix only for a value that changed
-    const glm::vec2 size { Vector2::Maximum(_backgroundPlane->GetSize() - Vector2(_shader._ImagePadding.GetShown().value_or(0.0f) * 2.0f), Vector2()) };
+    const Vector2 size { Vector2::Maximum(_backgroundPlane->GetSize() - Vector2(_shader._ImagePadding.GetShown().value_or(0.0f) * 2.0f), Vector2()) };
     _backgroundSvg->SetSize(size);
-    _backgroundSvg->SetPosition(_backgroundPlane->GetPosition() + glm::vec3(0.0f, 0.0f, 0.005f));
+    _backgroundSvg->SetPosition(_backgroundPlane->GetPosition() + Vector3(0.0f, 0.0f, 0.005f));
     _backgroundSvg->SetRotation(_backgroundPlane->GetRotation());
     _backgroundSvg->Draw();
 }
@@ -512,7 +512,7 @@ bool RetroFuturaGUI::Background::isSvgPath(std::string_view path)
         });
 }
 
-void RetroFuturaGUI::Background::setInset(const glm::vec4& inset)
+void RetroFuturaGUI::Background::setInset(const Vector4& inset)
 {
     _inset = inset;
     applyInset();
@@ -524,12 +524,12 @@ void RetroFuturaGUI::Background::applyInset()
         return;
 
     //The inset runs top, right, bottom, left, and y runs up, so a larger top inset moves the fill down
-    const glm::vec2
-        size { glm::max(_size - glm::vec2(_inset.y + _inset.w, _inset.x + _inset.z), glm::vec2(0.0f)) },
-        shift { (_inset.w - _inset.y) * 0.5f, (_inset.z - _inset.x) * 0.5f };
+    const Vector2
+        size { Vector2::Maximum(_size - Vector2(_inset._Y + _inset._W, _inset._X + _inset._Z), Vector2(0.0f)) },
+        shift { (_inset._W - _inset._Y) * 0.5f, (_inset._Z - _inset._X) * 0.5f };
 
     _backgroundPlane->SetSize(size);
-    _backgroundPlane->SetPosition(_position + glm::vec3(shift, 0.0f));
+    _backgroundPlane->SetPosition(_position + Vector3(shift, 0.0f));
 }
 
 RetroFuturaGUI::DropShadow& RetroFuturaGUI::Background::GetDropShadow()
@@ -653,7 +653,7 @@ void RetroFuturaGUI::Background::drawInnerGlow()
     _innerGlowRectangle->SetCaster(ShadowCaster
     {
         ._Size = _backgroundPlane->GetSize(),
-        ._Position = _backgroundPlane->GetPosition() + glm::vec3(0.0f, 0.0f, _innerGlowDepthOffset),
+        ._Position = _backgroundPlane->GetPosition() + Vector3(0.0f, 0.0f, _innerGlowDepthOffset),
         ._CornerRadii = _backgroundPlane->GetShownCornerRadii(),
         ._CutCorners = _backgroundPlane->GetCutCorners(),
         ._Skew = _backgroundPlane->GetSkew(),

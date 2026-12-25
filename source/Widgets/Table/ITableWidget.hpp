@@ -15,23 +15,23 @@ namespace RetroFuturaGUI
 
         virtual void Draw() = 0;
 
-        /// @brief Sets the size of the table widget.
-        virtual void SetSize(const glm::vec3& size);
+        /// @brief Sets the size of the table widget
+        virtual void SetSize(const Vector3& size);
 
-        /// @brief Sets the world position of the table widget.
-        virtual void SetPosition(const glm::vec3& position);
+        /// @brief Sets the world position of the table widget
+        virtual void SetPosition(const Vector3& position);
 
-        /// @brief Sets the rotation of the table widget.
-        virtual void SetRotation(const glm::vec3& rotation);
+        /// @brief Sets the rotation of the table widget
+        virtual void SetRotation(const Vector3& rotation);
 
-        /// @brief Returns the widget's own size, which can be smaller than the cell holding it.
-        glm::vec3 GetSize() const;
+        /// @brief Returns the widget's own size, which can be smaller than the cell holding it
+        Vector3 GetSize() const;
 
-        /// @brief Returns the widget's own world position.
-        glm::vec3 GetPosition() const;
+        /// @brief Returns the widget's own world position
+        Vector3 GetPosition() const;
 
-        /// @brief Returns the widget's own rotation.
-        glm::vec3 GetRotation() const;
+        /// @brief Returns the widget's own rotation
+        Vector3 GetRotation() const;
 
         enum class TableWidgetTypeID : u32
         {
@@ -49,13 +49,13 @@ namespace RetroFuturaGUI
 
     //Geometry
         Projection* _projection { nullptr };
-        glm::vec3
+        Vector3
             _position { 0.0f },
             _size { 0.0f },
             _rotation { 0.0f };
 
     //Logic
-        bool isPointInside(const glm::vec2& point) const;
-        bool isPointInsideRect(const glm::vec2& point, const glm::vec3& size, const glm::vec3& position, const glm::vec3& rotation) const;
+        bool isPointInside(const Vector2& point) const;
+        bool isPointInsideRect(const Vector2& point, const Vector3& size, const Vector3& position, const Vector3& rotation) const;
     };
 }

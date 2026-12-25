@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <limits>
+#include <cmath>
 
 RetroFuturaGUI::Surface3dGraph::Surface3dGraph(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : I3dGraph(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
@@ -13,12 +14,12 @@ RetroFuturaGUI::Surface3dGraph::Surface3dGraph(std::string_view name, Projection
     //Deep blue in the lows through teal to a warm yellow in the highs
     _colorMap.SetBuiltInColors(styleKey(), std::array
     {
-        glm::vec4(0.12f, 0.07f, 0.38f, 1.0f),
-        glm::vec4(0.10f, 0.42f, 0.86f, 1.0f),
-        glm::vec4(0.16f, 0.82f, 0.74f, 1.0f),
-        glm::vec4(0.98f, 0.90f, 0.38f, 1.0f)
+        Vector4(0.12f, 0.07f, 0.38f, 1.0f),
+        Vector4(0.10f, 0.42f, 0.86f, 1.0f),
+        Vector4(0.16f, 0.82f, 0.74f, 1.0f),
+        Vector4(0.98f, 0.90f, 0.38f, 1.0f)
     });
-    _gridLines.SetBuiltInColors(styleKey(), std::array { glm::vec4(1.0f, 1.0f, 1.0f, 0.35f) });
+    _gridLines.SetBuiltInColors(styleKey(), std::array { Vector4(1.0f, 1.0f, 1.0f, 0.35f) });
     _gridLines.SetBuiltInWidth(styleKey(), 1.0f);
     useSubPartFlavors(_colorMap, StylePart::ColorMap);
     useSubPartFlavors(_gridLines, StylePart::GridLines);
@@ -62,23 +63,23 @@ uSize RetroFuturaGUI::Surface3dGraph::GetRowCount() const
     return _heights.size() / _columnCount;
 }
 
-void RetroFuturaGUI::Surface3dGraph::SetGridRange(const glm::vec2& xRange, const glm::vec2& zRange)
+void RetroFuturaGUI::Surface3dGraph::SetGridRange(const Vector2& xRange, const Vector2& zRange)
 {
     _xRange = xRange;
     _zRange = zRange;
 }
 
-const glm::vec2& RetroFuturaGUI::Surface3dGraph::GetXRange() const
+const RetroFuturaGUI::Vector2& RetroFuturaGUI::Surface3dGraph::GetXRange() const
 {
     return _xRange;
 }
 
-const glm::vec2& RetroFuturaGUI::Surface3dGraph::GetZRange() const
+const RetroFuturaGUI::Vector2& RetroFuturaGUI::Surface3dGraph::GetZRange() const
 {
     return _zRange;
 }
 
-void RetroFuturaGUI::Surface3dGraph::SetColorRange(const glm::vec2& range)
+void RetroFuturaGUI::Surface3dGraph::SetColorRange(const Vector2& range)
 {
     _fixedColorRange = range;
 }
@@ -88,7 +89,7 @@ void RetroFuturaGUI::Surface3dGraph::FollowDataColorRange()
     _fixedColorRange.reset();
 }
 
-glm::vec2 RetroFuturaGUI::Surface3dGraph::GetColorRange() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Surface3dGraph::GetColorRange() const
 {
     return _fixedColorRange.value_or(_dataRange);
 }
@@ -154,21 +155,21 @@ void RetroFuturaGUI::Surface3dGraph::updateMesh()
     const uSize vertexCount { rowCount * columnCount };
     const bool isDisplaced { _displacement.isMoving() };
     _vertices.resize(vertexCount);
-    _dataRange = glm::vec2(std::numeric_limits<f32>::max(), std::numeric_limits<f32>::lowest());
+    _dataRange = Vector2(std::numeric_limits<f32>::max(), std::numeric_limits<f32>::lowest());
 
     for(uSize row { 0 }; row < rowCount; ++row)
     {
-        const f32 z { glm::mix(_zRange.x, _zRange.y, static_cast<f32>(row) / static_cast<f32>(rowCount - 1)) };
+        const f32 z { std::lerp(_zRange._X, _zRange._Y, static_cast<f32>(row) / static_cast<f32>(rowCount - 1)) };
 
         for(uSize column { 0 }; column < columnCount; ++column)
         {
             const uSize index { row * columnCount + column };
-            const glm::vec2 place { static_cast<f32>(column) / static_cast<f32>(columnCount - 1), static_cast<f32>(row) / static_cast<f32>(rowCount - 1) };
+            const Vector2 place { static_cast<f32>(column) / static_cast<f32>(columnCount - 1), static_cast<f32>(row) / static_cast<f32>(rowCount - 1) };
             const f32
-                x { glm::mix(_xRange.x, _xRange.y, place.x) },
+                x { std::lerp(_xRange._X, _xRange._Y, place._X) },
                 height { _heights[index] + (isDisplaced ? _displacement.offsetAt(place) : 0.0f) }; //raised as it is laid out, the data untouched.
-            _vertices[index] = SurfaceVertex { ._Position = valueToLayout(glm::vec3(x, height, z)), ._Height = height };
-            _dataRange = glm::vec2((std::min)(_dataRange.x, height), (std::max)(_dataRange.y, height));
+            _vertices[index] = SurfaceVertex { ._Position = valueToLayout(Vector3(x, height, z)), ._Height = height };
+            _dataRange = Vector2((std::min)(_dataRange._X, height), (std::max)(_dataRange._Y, height));
         }
     }
 
@@ -228,7 +229,7 @@ void RetroFuturaGUI::Surface3dGraph::drawSurface()
     if(0 == _indexCount)
         return;
 
-    const std::vector<glm::vec4>& colors { _colorMap.GetShownColors() };
+    const std::vector<Vector4>& colors { _colorMap.GetShownColors() };
 
     if(colors.empty())
         return;
@@ -258,7 +259,7 @@ void RetroFuturaGUI::Surface3dGraph::drawGridLines()
         return;
 
     _gridLines.followFlavors();
-    const std::vector<glm::vec4>& colors { _gridLines.GetShownColors() };
+    const std::vector<Vector4>& colors { _gridLines.GetShownColors() };
     const f32 width { _gridLines.GetWidth() };
 
     if(colors.empty() || 0.0f >= width)
@@ -274,7 +275,7 @@ void RetroFuturaGUI::Surface3dGraph::drawGridLines()
         drawGridLine(*_gridPolylines[_meshRowCount + column], column, _meshColumnCount, _meshRowCount, colors.front(), width);
 }
 
-void RetroFuturaGUI::Surface3dGraph::drawGridLine(Polyline3d& line, const uSize first, const uSize step, const uSize count, const glm::vec4& color, const f32 width)
+void RetroFuturaGUI::Surface3dGraph::drawGridLine(Polyline3d& line, const uSize first, const uSize step, const uSize count, const Vector4& color, const f32 width)
 {
     _linePoints.clear();
 

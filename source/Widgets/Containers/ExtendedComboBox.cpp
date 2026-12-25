@@ -64,20 +64,20 @@ const std::list<std::unique_ptr<RetroFuturaGUI::IWidget>>& RetroFuturaGUI::Exten
     return _itemWidgets;
 }
 
-void RetroFuturaGUI::ExtendedComboBox::placeItemWidget(IWidget* item, const glm::vec3& center) const
+void RetroFuturaGUI::ExtendedComboBox::placeItemWidget(IWidget* item, const Vector3& center) const
 {
     const Transitions::InstantScope instant { true }; //a container lays its widgets out at once, whatever transitions they have
-    const glm::vec2 available { contentSize(getDropDownWidth()) }; //the rows span the open list which can be wider than the box
+    const Vector2 available { contentSize(getDropDownWidth()) }; //the rows span the open list which can be wider than the box
     const f32
-        parentWidth { available.x },
-        parentHeight { available.y };
+        parentWidth { available._X },
+        parentHeight { available._Y };
 
     switch(item->GetWidgetTypeID())
     {
         case WidgetTypeID::Label:
         {
             Label* label = dynamic_cast<Label*>(item);
-            label->SetSize(glm::vec3(parentWidth, parentHeight, 0.01f));
+            label->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
             label->SetPosition(center);
             label->GetText().SetAlignment(_textAlignment);
             label->GetText().SetPadding(_textPadding);
@@ -85,7 +85,7 @@ void RetroFuturaGUI::ExtendedComboBox::placeItemWidget(IWidget* item, const glm:
         case WidgetTypeID::Button:
         {
             Button* button = dynamic_cast<Button*>(item);
-            button->SetSize(glm::vec3(parentWidth, parentHeight, 0.01f));
+            button->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
             button->SetPosition(center);
             button->GetText().SetAlignment(_textAlignment);
             button->GetText().SetPadding(_textPadding);
@@ -93,7 +93,7 @@ void RetroFuturaGUI::ExtendedComboBox::placeItemWidget(IWidget* item, const glm:
         case WidgetTypeID::TextBox:
         {
             TextBox* textBox = dynamic_cast<TextBox*>(item);
-            textBox->SetSize(glm::vec3(parentWidth, parentHeight, 0.01f));
+            textBox->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
             textBox->SetPosition(center);
             textBox->GetText().SetAlignment(_textAlignment);
             textBox->GetText().SetPadding(_textPadding);
@@ -101,31 +101,31 @@ void RetroFuturaGUI::ExtendedComboBox::placeItemWidget(IWidget* item, const glm:
         case WidgetTypeID::Image:
         {
             Image* image = dynamic_cast<Image*>(item);
-            image->SetSize(glm::vec3(parentWidth, parentHeight, 0.01f));
+            image->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
             image->SetPosition(center);
         } break;
         case WidgetTypeID::SvgImage:
         {
             SvgImage* svgImage = dynamic_cast<SvgImage*>(item);
-            svgImage->SetSize(glm::vec3(parentWidth, parentHeight, 0.01f));
+            svgImage->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
             svgImage->SetPosition(center);
         } break;
         case WidgetTypeID::CheckBox:
         {
             CheckBox* checkBox = dynamic_cast<CheckBox*>(item);
-            checkBox->SetSize(glm::vec3(parentWidth, parentHeight, 0.01f));
+            checkBox->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
             checkBox->SetPosition(center);
         } break;
         case WidgetTypeID::Slider:
         {
             Slider* slider = dynamic_cast<Slider*>(item);
-            slider->SetSize(glm::vec3(parentWidth, parentHeight, 0.01f));
+            slider->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
             slider->SetPosition(center);
         } break;
         case WidgetTypeID::ProgressBar:
         {
             ProgressBar* progressBar = dynamic_cast<ProgressBar*>(item);
-            progressBar->SetSize(glm::vec3(parentWidth, parentHeight, 0.01f));
+            progressBar->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
             progressBar->SetPosition(center);
         } break;
         case WidgetTypeID::Prefab:
@@ -135,7 +135,7 @@ void RetroFuturaGUI::ExtendedComboBox::placeItemWidget(IWidget* item, const glm:
             if(!prefab)
                 break;
 
-            prefab->SetSize(glm::vec3(parentWidth, parentHeight, 0.01f));
+            prefab->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
 
             const f32
                 imageWidth { std::min(parentHeight, parentWidth * 0.4f) },
@@ -149,7 +149,7 @@ void RetroFuturaGUI::ExtendedComboBox::placeItemWidget(IWidget* item, const glm:
         case WidgetTypeID::ComboBox:
         {
             ComboBox* comboBox = dynamic_cast<ComboBox*>(item);
-            comboBox->SetSize(glm::vec3(parentWidth, parentHeight, 0.01f));
+            comboBox->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
             comboBox->SetPosition(center);
             comboBox->SetTextAlignment(_textAlignment);
             comboBox->SetTextPadding(_textPadding);
@@ -157,7 +157,7 @@ void RetroFuturaGUI::ExtendedComboBox::placeItemWidget(IWidget* item, const glm:
         case WidgetTypeID::ExtendedComboBox:
         {
             ExtendedComboBox* extendedComboBox = dynamic_cast<ExtendedComboBox*>(item);
-            extendedComboBox->SetSize(glm::vec3(parentWidth, parentHeight, 0.01f));
+            extendedComboBox->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
             extendedComboBox->SetPosition(center);
             extendedComboBox->SetTextAlignment(_textAlignment);
             extendedComboBox->SetTextPadding(_textPadding);
@@ -168,21 +168,21 @@ void RetroFuturaGUI::ExtendedComboBox::placeItemWidget(IWidget* item, const glm:
     }
 }
 
-glm::vec2 RetroFuturaGUI::ExtendedComboBox::contentSize(const f32 width) const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::ExtendedComboBox::contentSize(const f32 width) const
 {
     const f32
         boxBorder { _border.GetWidth() },
         panelBorder { _list.GetBorder().GetWidth() },
         inset { (boxBorder > panelBorder ? boxBorder : panelBorder) * 2.0f };
 
-    return glm::vec2
+    return Vector2
     (
         0.0f < width - inset ? width - inset : 0.0f,
         0.0f < _size._Y - inset ? _size._Y - inset : 0.0f
     );
 }
 
-bool RetroFuturaGUI::ExtendedComboBox::IsPointInsideOpenDropDown(const glm::vec2& point) const
+bool RetroFuturaGUI::ExtendedComboBox::IsPointInsideOpenDropDown(const Vector2& point) const
 {
     if(!_showDropDown)
         return false;
@@ -190,7 +190,7 @@ bool RetroFuturaGUI::ExtendedComboBox::IsPointInsideOpenDropDown(const glm::vec2
     return isPointInsideDropDown(point) || isPointInsideItemDropDown(point);
 }
 
-bool RetroFuturaGUI::ExtendedComboBox::isPointInsideItemDropDown(const glm::vec2& point) const
+bool RetroFuturaGUI::ExtendedComboBox::isPointInsideItemDropDown(const Vector2& point) const
 {
     uSize
         itemIndex { 0 },
@@ -235,7 +235,7 @@ void RetroFuturaGUI::ExtendedComboBox::applyPosition(const Vector3& position)
     IWidget::applyPosition(position);
 
     _background.SetPosition(position);
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, _zStep));
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, _zStep));
 
     updateDropDownGeometry();
 }
@@ -292,7 +292,7 @@ void RetroFuturaGUI::ExtendedComboBox::followPointer()
     if(pointer._IsCaptured)
         return; //ScrollView above has taken the pointer
 
-    const glm::vec2 mousePos { pointer._Position };
+    const Vector2 mousePos { pointer._Position };
     const bool
         isMousePressed { pointer._LeftButtonPressed },
         pressedThisFrame { isMousePressed && !_wasClicked },
@@ -422,7 +422,7 @@ void RetroFuturaGUI::ExtendedComboBox::updateItemGeometry()
     uSize row { 0 };
 
     if(getItemRow(_nthItemHovered, row))
-        _list.GetHighlight().SetPosition(itemRowCenter(row) - glm::vec3(0.0f, 0.0f, _zStep));
+        _list.GetHighlight().SetPosition(itemRowCenter(row) - Vector3(0.0f, 0.0f, _zStep));
 
     uSize itemIndex { 0 };
 

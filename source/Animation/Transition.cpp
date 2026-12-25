@@ -126,18 +126,18 @@ f32 RetroFuturaGUI::Transitions::Ease(const f32 progress, const Easing easing)
     }
 }
 
-glm::vec4 RetroFuturaGUI::Transitions::BlendColor(const glm::vec4& from, const glm::vec4& to, const f32 amount)
+RetroFuturaGUI::Vector4 RetroFuturaGUI::Transitions::BlendColor(const Vector4& from, const Vector4& to, const f32 amount)
 {
-    const f32 alpha { glm::mix(from.a, to.a, amount) };
+    const f32 alpha { std::lerp(from._A, to._A, amount) };
 
     if(0.0f >= alpha)
-        return glm::vec4(glm::mix(glm::vec3(from), glm::vec3(to), amount), 0.0f); //nothing shows, so no color to weigh
+        return Vector4(Vector3::Interpolate(from.GetXYZ(), to.GetXYZ(), amount), 0.0f); //nothing shows, so no color to weigh
 
-    const glm::vec3 premultiplied { glm::mix(glm::vec3(from) * from.a, glm::vec3(to) * to.a, amount) };
-    return glm::vec4(premultiplied / alpha, alpha);
+    const Vector3 premultiplied { Vector3::Interpolate(from.GetXYZ() * from._A, to.GetXYZ() * to._A, amount) };
+    return Vector4(premultiplied / alpha, alpha);
 }
 
-void RetroFuturaGUI::Transitions::ResampleStops(std::span<const glm::vec4> colors, const uSize stopCount, std::vector<glm::vec4>& stops)
+void RetroFuturaGUI::Transitions::ResampleStops(std::span<const Vector4> colors, const uSize stopCount, std::vector<Vector4>& stops)
 {
     stops.clear();
 
@@ -155,6 +155,6 @@ void RetroFuturaGUI::Transitions::ResampleStops(std::span<const glm::vec4> color
             first { std::min(static_cast<uSize>(position), colorCount - 1) },
             second { (first + 1) % colorCount };
 
-        stops.push_back(glm::mix(colors[first], colors[second], static_cast<f32>(position - static_cast<f64>(first))));
+        stops.push_back(Vector4::Interpolate(colors[first], colors[second], static_cast<f32>(position - static_cast<f64>(first))));
     }
 }

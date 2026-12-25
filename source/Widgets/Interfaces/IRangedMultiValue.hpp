@@ -75,7 +75,7 @@ namespace RetroFuturaGUI
         ///        the track, y across it, centered on the track's middle
         struct PlotArea
         {
-            glm::vec2
+            Vector2
                 _Center { 0.0f },
                 _Size { 0.0f };
         };
@@ -96,14 +96,14 @@ namespace RetroFuturaGUI
 
         /// @brief The room the widget keeps free inside the plot along each axis, both sides together. A LineDiagram keeps half
         ///        its widest line on every side. None by default
-        virtual glm::vec2 getPlotInset() const;
+        virtual Vector2 getPlotInset() const;
 
         /// @brief A point in the plot's frame as an offset from the track's position on the screen. Turned with the track by
         ///        default. A vertical Histogram swaps x and y instead
-        virtual glm::vec2 plotToWorldOffset(const glm::vec2& plotPoint) const;
+        virtual Vector2 plotToWorldOffset(const Vector2& plotPoint) const;
 
         /// @brief A point in the plot's frame placed in the world, zOffset above the track
-        glm::vec3 plotToWorld(const glm::vec2& plotPoint, const f32 zOffset) const;
+        Vector3 plotToWorld(const Vector2& plotPoint, const f32 zOffset) const;
 
         PlotArea
             _plotArea {}, //what the axes frame. The axis lines run along its left and bottom edges
@@ -186,16 +186,16 @@ namespace RetroFuturaGUI
         bool isWholeNumberType() const;
 
         /// @brief Half the size of a number's upright box: half its width and half the font's glyph size
-        glm::vec2 halfNumberSize(DiagramAxis& axis, const std::string& number);
+        Vector2 halfNumberSize(DiagramAxis& axis, const std::string& number);
 
         /// @brief Half the size of the axis' title box, unturned. None for an empty title
-        static glm::vec2 halfTitleSize(DiagramAxis& axis);
+        static Vector2 halfTitleSize(DiagramAxis& axis);
 
         /// @brief How far a box of halfSize, turned by degrees, reaches along direction from its center
-        static f32 extentAlong(const glm::vec2& halfSize, const f32 degrees, const glm::vec2& direction);
+        static f32 extentAlong(const Vector2& halfSize, const f32 degrees, const Vector2& direction);
 
         /// @brief The angle of a direction on the screen, in degrees
-        static f32 angleOf(const glm::vec2& direction);
+        static f32 angleOf(const Vector2& direction);
 
         /// @brief An angle turned by half a turn if needed, so a text at it reads from left to right or from the bottom up
         static f32 readableAngle(const f32 degrees);
@@ -204,10 +204,10 @@ namespace RetroFuturaGUI
         static u32 decimalsOf(const f64 step);
 
         /// @brief Draws a line of the given length and width, centered on a point in the plot's frame and turned by degrees
-        void drawLine(Background& line, const glm::vec2& center, const f32 length, const f32 width, const f32 degrees, const f32 zOffset);
+        void drawLine(Background& line, const Vector2& center, const f32 length, const f32 width, const f32 degrees, const f32 zOffset);
 
         /// @brief Draws text with string, centered on a point in the plot's frame and turned by degrees
-        void drawText(WidgetText& text, const std::string& string, const glm::vec2& center, const f32 degrees);
+        void drawText(WidgetText& text, const std::string& string, const Vector2& center, const f32 degrees);
 
         /// @brief Whether a set other than nthSet holds values - those are read as _valueType, so the type can't change while one does
         bool isOtherSetBound(const uSize nthSet) const;

@@ -8,8 +8,9 @@
 #include "Plane.hpp"
 #include "Texture.hpp"
 #include "config.hpp"
-#include <glm/ext/vector_float4.hpp>
-#include <glm/ext/vector_int2_sized.hpp>
+#include "Vector4.hpp"
+#include "Vector3.hpp"
+#include "Vector2.hpp"
 #include <memory>
 #include <span>
 #include <vector>
@@ -36,8 +37,8 @@ namespace RetroFuturaGUI
 
         /// @brief Draws the ColorPicker
         void Draw() override;
-        const glm::vec3 GetColorRGBF() const;
-        const glm::vec4 GetColorRGBAF() const;
+        const Vector3 GetColorRGBF() const;
+        const Vector4 GetColorRGBAF() const;
         u32 GetColorRGB() const;
         u32 GetColorRGBA() const;
 
@@ -55,10 +56,10 @@ namespace RetroFuturaGUI
         bool IsAlphaEnabled() const;
 
         /// @brief Sets the picked color from code: moves the indicator and updates brightness and alpha to match.
-        void SetColor(const glm::vec4& color, const bool emitSignal);
+        void SetColor(const Vector4& color, const bool emitSignal);
 
         /// @brief Sets the picked color from code: moves the indicator and updates brightness and alpha to match.
-        void SetColor(const glm::vec3& color, const bool emitSignal);
+        void SetColor(const Vector3& color, const bool emitSignal);
 
         /// @brief Returns the field's border. Hover while the pointer is over the field, Clicked while it drags the indicator
         Border& GetBorder();
@@ -94,13 +95,13 @@ namespace RetroFuturaGUI
         void alignIndicator();
 
         /// @brief The point relative to the field's center, in pixels, with the widget's rotation undone - the space the field's shader draws in.
-        glm::vec2 toFieldSpace(const glm::vec2& point) const;
+        Vector2 toFieldSpace(const Vector2& point) const;
 
         /// @brief Whether a point in field space lies on the circle or the square.
-        bool isOnField(const glm::vec2& fieldPoint, const glm::vec2& fieldSize) const;
+        bool isOnField(const Vector2& fieldPoint, const Vector2& fieldSize) const;
 
         /// @brief Picks the hue and saturation the field's shader draws at a point in field space. A point past the edge picks the edge, so a drag can leave the field.
-        void pickColorAt(const glm::vec2& fieldPoint, const glm::vec2& fieldSize);
+        void pickColorAt(const Vector2& fieldPoint, const Vector2& fieldSize);
 
     // Color Picker Field
         std::unique_ptr<ColorField> _colorPickerBackground { nullptr };
@@ -108,7 +109,7 @@ namespace RetroFuturaGUI
 
     // Indicator
         ColorPickerIndicator _indicator { &_projection };
-        glm::vec3 _indicatorPosition {};
+        Vector3 _indicatorPosition {};
         static constexpr f32 _indicatorDiameter { 10.0f }; //sizes the dot and its border, and rounds both with half of it
 
     // Colors
@@ -117,7 +118,7 @@ namespace RetroFuturaGUI
             _saturation { 0.0f },
             _brightness { 1.0f },
             _alpha { 1.0f };
-        glm::vec4 _rgbaf {};
+        Vector4 _rgbaf {};
         u32 _rgba { 0x000000FF };
 
     // Settings

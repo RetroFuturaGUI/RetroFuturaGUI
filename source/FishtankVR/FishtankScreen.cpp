@@ -13,7 +13,7 @@ RetroFuturaGUI::FishtankScreen::FishtankScreen(Window& host, const Screen& scree
     //The window and its widgets are made with its own context current, which goes back to the one current before
     Surface* previous { Surface::GetCurrent() };
     const ScreenRectangle& rectangle { screen.GetRectangle() };
-    _window = std::unique_ptr<Window>(new Window("FishtankVR " + _screenName, rectangle._Size.x, rectangle._Size.y, Window::WindowRole::Companion));
+    _window = std::unique_ptr<Window>(new Window("FishtankVR " + _screenName, rectangle._Size._X, rectangle._Size._Y, Window::WindowRole::Companion));
 
     if(!_window->_window)
     {
@@ -24,10 +24,10 @@ RetroFuturaGUI::FishtankScreen::FishtankScreen(Window& host, const Screen& scree
     Surface::MakeCurrent(_window->_window);
 
     //Black and square, as a screen with nothing on it: the room shows on it, and nothing of the app's looks
-    _window->GetBackground().SetColors(std::array { glm::vec4(0.0f, 0.0f, 0.0f, 1.0f) }, ColorState::Enabled);
-    _window->GetBackground().SetCornerRadii(glm::vec4(0.0f));
+    _window->GetBackground().SetColors(std::array { Vector4(0.0f, 0.0f, 0.0f, 1.0f) }, ColorState::Enabled);
+    _window->GetBackground().SetCornerRadii(Vector4(0.0f));
     _window->GetBorder().SetWidth(0.0f);
-    _window->GetBorder().SetCornerRadii(glm::vec4(0.0f));
+    _window->GetBorder().SetCornerRadii(Vector4(0.0f));
 
     buildScene(world);
     Fill(screen);
@@ -116,11 +116,11 @@ void RetroFuturaGUI::FishtankScreen::Fill(const Screen& screen)
 
     //A pixel taller than the screen, past its bottom edge. Covering a monitor exactly, a GL window is taken for exclusive
     //fullscreen by some drivers, which then show its frames on the main window's screen when that is maximized too
-    _window->SetWindowSize(rectangle._Size.x, rectangle._Size.y + _driverFullscreenMargin);
-    _window->_window->SetPosition(rectangle._Position.x, rectangle._Position.y);
+    _window->SetWindowSize(rectangle._Size._X, rectangle._Size._Y + _driverFullscreenMargin);
+    _window->_window->SetPosition(rectangle._Position._X, rectangle._Position._Y);
 }
 
-void RetroFuturaGUI::FishtankScreen::SetView(const glm::vec3& lowerLeft, const glm::vec3& lowerRight, const glm::vec3& upperLeft, const glm::vec3& eye)
+void RetroFuturaGUI::FishtankScreen::SetView(const Vector3& lowerLeft, const Vector3& lowerRight, const Vector3& upperLeft, const Vector3& eye)
 {
     EnvironmentView* view { _view.Get() };
 

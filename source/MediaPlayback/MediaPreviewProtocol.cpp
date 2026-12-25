@@ -47,10 +47,10 @@ std::vector<u8> RetroFuturaGUI::MediaPreviewProtocol::EncodeResult(const MediaPr
         return message;
 
     const DecodedImage& picture { *result._Picture };
-    writeU32(message, static_cast<u32>(picture._Resolution.x));
-    writeU32(message, static_cast<u32>(picture._Resolution.y));
-    writeU32(message, static_cast<u32>(picture._SourceResolution.x));
-    writeU32(message, static_cast<u32>(picture._SourceResolution.y));
+    writeU32(message, static_cast<u32>(picture._Resolution._X));
+    writeU32(message, static_cast<u32>(picture._Resolution._Y));
+    writeU32(message, static_cast<u32>(picture._SourceResolution._X));
+    writeU32(message, static_cast<u32>(picture._SourceResolution._Y));
     writeU32(message, picture._IsFlipped ? 1 : 0);
     message.insert(message.end(), picture._Pixels.begin(), picture._Pixels.end());
     return message;
@@ -114,8 +114,8 @@ std::optional<RetroFuturaGUI::MediaPreviewResult> RetroFuturaGUI::MediaPreviewPr
     result._Picture = DecodedImage
     {
         ._Pixels = std::vector<u8>(message.begin() + static_cast<std::ptrdiff_t>(offset), message.end()),
-        ._Resolution = glm::i32vec2(static_cast<i32>(*width), static_cast<i32>(*height)),
-        ._SourceResolution = glm::i32vec2(static_cast<i32>(*sourceWidth), static_cast<i32>(*sourceHeight)),
+        ._Resolution = IntVector2(static_cast<i32>(*width), static_cast<i32>(*height)),
+        ._SourceResolution = IntVector2(static_cast<i32>(*sourceWidth), static_cast<i32>(*sourceHeight)),
         ._IsFlipped = 0 != *isFlipped
     };
     return result;

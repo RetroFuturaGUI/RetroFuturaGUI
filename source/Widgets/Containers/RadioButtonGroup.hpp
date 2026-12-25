@@ -6,7 +6,9 @@
 #include "RadioButton.hpp"
 #include "Label.hpp"
 #include "config.hpp"
-#include <glm/ext/vector_int2_sized.hpp>
+#include "IntVector2.hpp"
+#include "Vector3.hpp"
+#include "Vector2.hpp"
 #include <memory>
 #include <string_view>
 #include <vector>
@@ -38,7 +40,7 @@ namespace RetroFuturaGUI
         /// @return The button, or nullptr, building nothing, when the cell is outside the grid or taken, or the name is taken.
         /// @warning Call from the GUI thread only: a widget creates OpenGL objects, and those must stay on the context's thread.
         /// @bechaml add
-        RadioButton* AddRadioButton(std::string_view name, const glm::i64vec2& index);
+        RadioButton* AddRadioButton(std::string_view name, const IntVector2& index);
 
         /// @brief Sets the label based on a cell's name.
         void SetLabel(std::string_view name, std::string_view label, const bool emitSignal);
@@ -117,14 +119,14 @@ namespace RetroFuturaGUI
 
         struct GridCell
         {
-            glm::vec2 _Position {};
-            glm::vec2 _Size {};
+            Vector2 _Position {};
+            Vector2 _Size {};
             std::unique_ptr<RadioButton> _RadioButton { nullptr }; //with its label.
-            glm::vec3 _LaidOutWidths { -1.0f }; //the button's width, the gap and the label's width the cell was laid out with.
+            Vector3 _LaidOutWidths { -1.0f }; //the button's width, the gap and the label's width the cell was laid out with.
         };
 
         /// @brief The widths a cell's content is laid out by. The button's, the label's padding between the two, and the label's text. Zero for an empty cell
-        static glm::vec3 getContentWidths(const GridCell& cell);
+        static Vector3 getContentWidths(const GridCell& cell);
 
         /// @brief The cell holding the RadioButton with the given name, or nullptr.
         GridCell* findCell(std::string_view name);

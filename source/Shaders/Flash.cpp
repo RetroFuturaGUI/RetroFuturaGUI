@@ -163,7 +163,7 @@ f32 RetroFuturaGUI::Flash::getWidth() const
     return getLook(std::chrono::steady_clock::now()).value_or(Look {})._Width;
 }
 
-std::span<const glm::vec4> RetroFuturaGUI::Flash::applyTo(std::span<const glm::vec4> colors, const bool isGlowShown)
+std::span<const RetroFuturaGUI::Vector4> RetroFuturaGUI::Flash::applyTo(std::span<const Vector4> colors, const bool isGlowShown)
 {
     const std::optional<Look> look { getLook(std::chrono::steady_clock::now()) };
 
@@ -172,8 +172,8 @@ std::span<const glm::vec4> RetroFuturaGUI::Flash::applyTo(std::span<const glm::v
 
     _flashedColors.assign(colors.begin(), colors.end());
 
-    for(glm::vec4& color : _flashedColors)
-        color.a = glm::mix(isGlowShown ? color.a : 0.0f, look->_Opacity, look->_Weight);
+    for(Vector4& color : _flashedColors)
+        color._A = std::lerp(isGlowShown ? color._A : 0.0f, look->_Opacity, look->_Weight);
 
     return _flashedColors;
 }
@@ -317,13 +317,13 @@ RetroFuturaGUI::Flash::Look RetroFuturaGUI::Flash::getStepLook(const uSize step)
 RetroFuturaGUI::Flash::Look RetroFuturaGUI::Flash::blend(const Look& from, const Look& to, const f32 progress)
 {
     //Each look lays its opacity over the glow's own alpha by its weight, so the blend's weight and opacity are their mix.
-    const f32 weight { glm::mix(from._Weight, to._Weight, progress) };
-    const f32 weightedOpacity { glm::mix(from._Weight * from._Opacity, to._Weight * to._Opacity, progress) };
+    const f32 weight { std::lerp(from._Weight, to._Weight, progress) };
+    const f32 weightedOpacity { std::lerp(from._Weight * from._Opacity, to._Weight * to._Opacity, progress) };
 
     return Look
     {
         ._Opacity = 0.0f < weight ? weightedOpacity / weight : 0.0f,
         ._Weight = weight,
-        ._Width = glm::mix(from._Width, to._Width, progress)
+        ._Width = std::lerp(from._Width, to._Width, progress)
     };
 }

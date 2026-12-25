@@ -8,10 +8,10 @@ namespace RetroFuturaGUI
     /// @brief One rectangle of what a ShapeCut keeps, in the same space as the cut's own position
     struct CutShape
     {
-        glm::vec2
+        Vector2
             _Center { 0.0f },
             _Size { 0.0f };
-        glm::vec4 _CornerRadii { 0.0f }; //clockwise from the top-left
+        Vector4 _CornerRadii { 0.0f }; //clockwise from the top-left
         CutCorners _CutCorners { CutCorners::None };
     };
 

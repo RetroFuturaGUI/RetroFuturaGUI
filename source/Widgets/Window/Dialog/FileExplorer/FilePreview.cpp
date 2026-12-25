@@ -9,12 +9,12 @@
 #include <array>
 #include <format>
 
-RetroFuturaGUI::FileExplorer::FilePreview::FilePreview(ViewHost& host, Lasagna& lasagna, const ViewCell& cell, const glm::vec2& windowSize, const ViewFont& font, const FileExplorerFlags flags, std::shared_ptr<StillCache> stills)
+RetroFuturaGUI::FileExplorer::FilePreview::FilePreview(ViewHost& host, Lasagna& lasagna, const ViewCell& cell, const Vector2& windowSize, const ViewFont& font, const FileExplorerFlags flags, std::shared_ptr<StillCache> stills)
     : _host(host), _font(font), _shownFont(font), _flags(flags), _stills(std::move(stills))
 {
     //The pane fills its cell, and its own cells are measured from that
-    const glm::vec3 fixedSize { cellSize(_viewAxis, windowSize, cell) };
-    const glm::vec2 paneSize { fixedSize.x + 2.0f * _margin, fixedSize.y + 2.0f * _margin };
+    const Vector3 fixedSize { cellSize(_viewAxis, windowSize, cell) };
+    const Vector2 paneSize { fixedSize._X + 2.0f * _margin, fixedSize._Y + 2.0f * _margin };
     _pane = host.Attach<Lasagna>("PreviewPane", lasagna, cell, _axis);
 
     if(!_pane)
@@ -45,20 +45,20 @@ RetroFuturaGUI::FileExplorer::FilePreview::FilePreview(ViewHost& host, Lasagna& 
     _picture->SetSize(_mediaSize);
     styleLabel(*_message, "", _mediaSize, _font);
     _message->GetText().SetBuiltInAlignment(styleKey(), TextAlignment::Center);
-    _message->GetText().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.7f, 0.7f, 0.75f, 1.0f) }, ColorState::Enabled);
+    _message->GetText().SetBuiltInColors(styleKey(), std::array { Vector4(0.7f, 0.7f, 0.75f, 1.0f) }, ColorState::Enabled);
 
-    //Like the list, without its header. The area is the cell less its margins; the table fills it while the scrollbar is hidden.
-    const glm::vec3 detailsSize { cellSize(_axis, paneSize, detailsCell) };
+    //Like the list but without its header. The area is the cell less its margins. The table fills it while the scrollbar is hidden
+    const Vector3 detailsSize { cellSize(_axis, paneSize, detailsCell) };
     _detailsArea->SetSize(detailsSize);
-    _scrollBarShare = std::min(windowSize.x / static_cast<f32>(_viewColumnCount) / std::max(detailsSize.x, 1.0f), 0.5f);
+    _scrollBarShare = std::min(windowSize._X / static_cast<f32>(_viewColumnCount) / std::max(detailsSize._X, 1.0f), 0.5f);
     _detailsScrollBars = std::make_unique<TableScrollBars>(*_details, _detailsScroll, nullptr);
     styleScrollBar(*_detailsScroll, rowHeight(_shownFont));
     _detailsArea->ShowWidget("PreviewDetailsScroll", false);
 
     _details->GetBorder().SetBuiltInWidth(styleKey(), 1.0f);
-    _details->GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.35f, 0.35f, 0.45f, 1.0f) }, ColorState::Enabled);
+    _details->GetBorder().SetBuiltInColors(styleKey(), std::array { Vector4(0.35f, 0.35f, 0.45f, 1.0f) }, ColorState::Enabled);
     _details->SetTrackAlternatingColorCount(2);
-    std::vector<glm::vec4>
+    std::vector<Vector4>
         evenRowColors {{ 0.1f, 0.1f, 0.13f, 1.0f }},
         oddRowColors {{ 0.13f, 0.13f, 0.17f, 1.0f }},
         innerBorderColors {{ 0.18f, 0.18f, 0.22f, 1.0f }};
@@ -135,7 +135,7 @@ void RetroFuturaGUI::FileExplorer::FilePreview::Show(const std::vector<Entry>& s
 
     const Entry& entry { selection.front() };
     _kind = kindOf(entry, _flags);
-    setDetails(fileDetails(entry)); //at once, from the listing; the worker's come on top
+    setDetails(fileDetails(entry)); //at once from the listing the worker's come on top
 
     if(Kind::Other == _kind)
         return;
@@ -344,7 +344,7 @@ void RetroFuturaGUI::FileExplorer::FilePreview::setDetails(const std::vector<std
         _details->SetValue(details[row].second, TrackIndex { ._Row = row, ._Column = 1, ._Layer = 0 }, false);
     }
 
-    _details->SetScrollPosition(glm::vec2(0.0f)); //a new file's details start at the top
+    _details->SetScrollPosition(Vector2(0.0f)); //a new file's details start at the top
     followDetailsOverflow();
 }
 
@@ -368,7 +368,7 @@ void RetroFuturaGUI::FileExplorer::FilePreview::followDetailsOverflow()
         return;
 
     //The rows are as tall at any width, so the table's reach decides alone whether the scrollbar is needed
-    const bool isOverflowing { 0.0f < _details->GetMaxScroll().y };
+    const bool isOverflowing { 0.0f < _details->GetMaxScroll()._Y };
 
     if(isOverflowing != _detailsArea->IsWidgetShown("PreviewDetailsScroll"))
     {
@@ -468,7 +468,7 @@ RetroFuturaGUI::MediaPreviewResult RetroFuturaGUI::FileExplorer::FilePreview::re
 
 i32 RetroFuturaGUI::FileExplorer::FilePreview::getPictureSide() const
 {
-    return std::max(_minimumPictureSide, static_cast<i32>(std::max(_mediaSize.x, _mediaSize.y)));
+    return std::max(_minimumPictureSide, static_cast<i32>(std::max(_mediaSize._X, _mediaSize._Y)));
 }
 
 void RetroFuturaGUI::FileExplorer::FilePreview::shareStillSide()

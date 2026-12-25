@@ -51,11 +51,11 @@ namespace RetroFuturaGUI
         void Disconnect_OnValueChanged(const typename Signal<>::Slot& slot);
 
         /// @brief Sets multiple inherit state fill colors (e.g. gradient stops) for the given color state.
-        void SetInheritColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetInheritColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the inherit state fill colors shown in the given color state. Selected and Invalid keep none of their own and
         ///        show the Disabled ones
-        const std::vector<glm::vec4>& GetInheritColors(const ColorState state) const;
+        const std::vector<Vector4>& GetInheritColors(const ColorState state) const;
 
         /// @brief Sets the offset applied to the inherit state fill gradient's start position.
         void SetInheritGradientOffset(const f32 gradientOffset);
@@ -134,10 +134,10 @@ namespace RetroFuturaGUI
             SvgPathFill { ._FillType = FillType::Solid, ._Colors = {}, ._GradientDegree = 35.0f, ._GradientOffset = 0.0f, ._GradientAnimationSpeed = 0.05f, ._GradientRotationSpeed = 5.0f },
             IconColors
             {
-                ._Enabled = { glm::vec4(0.7f, 0.7f, 0.7f, 1.0f) },
-                ._Disabled = { glm::vec4(0.3f, 0.3f, 0.3f, 1.0f) },
-                ._Clicked = { glm::vec4(1.0f, 1.0f, 1.0f, 1.0f) },
-                ._Hover = { glm::vec4(0.85f, 0.85f, 0.85f, 1.0f) },
+                ._Enabled = { Vector4(0.7f, 0.7f, 0.7f, 1.0f) },
+                ._Disabled = { Vector4(0.3f, 0.3f, 0.3f, 1.0f) },
+                ._Clicked = { Vector4(1.0f, 1.0f, 1.0f, 1.0f) },
+                ._Hover = { Vector4(0.85f, 0.85f, 0.85f, 1.0f) },
                 ._Selected = {}
             }
         };
@@ -150,7 +150,7 @@ namespace RetroFuturaGUI
         f32 _innerPadding { 2.0f };
         ColorState
             _inheritFillColorState { ColorState::Enabled };
-        std::vector<glm::vec4>
+        std::vector<Vector4>
             _inheritFillColorsEnabled { { 0.25f, 0.25f, 0.8f, 1.0f } },
             _inheritFillColorsDisabled { { 0.1f, 0.1f, 0.45f, 1.0f } },
             _inheritFillColorsHover { { 0.3f, 0.3f, 0.9f, 1.0f } },

@@ -43,7 +43,7 @@ namespace RetroFuturaGUI
         void resolveNumbers() override;
         bool resetNumber(const EffectSetting setting) override;
         void colorStateChanged(const ColorState state) override;
-        std::span<const glm::vec4> getDrawnColors() override;
+        std::span<const Vector4> getDrawnColors() override;
 
         friend class Text; //draws it
         friend class GlowRectangle; //draws it

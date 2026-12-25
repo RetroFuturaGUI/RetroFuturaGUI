@@ -2,10 +2,10 @@
 #include "IncludeHelper.hpp"
 #include "Texture.hpp"
 #include "config.hpp"
-#include <glm/ext/vector_int2_sized.hpp>
 #include <memory>
 #include <span>
 #include "IRangedSingleValue.hpp"
+#include "Vector2.hpp"
 
 namespace RetroFuturaGUI
 {
@@ -26,7 +26,7 @@ namespace RetroFuturaGUI
 
     private:
         void interact() override;
-        bool isInsideGraph(const glm::vec2& mousePos);
+        bool isInsideGraph(const Vector2& mousePos);
         void applyColors(const ColorState state) override;
     };
 }

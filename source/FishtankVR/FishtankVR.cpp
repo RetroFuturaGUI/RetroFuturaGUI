@@ -5,6 +5,7 @@
 #include "Window.hpp"
 #include "WidgetRegistry.hpp"
 #include "Controllers.hpp"
+#include "Math.hpp"
 #include <algorithm>
 #include <cmath>
 #include <format>
@@ -40,7 +41,7 @@ f32 RetroFuturaGUI::FishtankVR::GetEyeLimit() const
     return _eyeLimit;
 }
 
-const std::optional<glm::vec3>& RetroFuturaGUI::FishtankVR::GetEye() const
+const std::optional<RetroFuturaGUI::Vector3>& RetroFuturaGUI::FishtankVR::GetEye() const
 {
     return _eye;
 }
@@ -182,10 +183,10 @@ std::string RetroFuturaGUI::FishtankVR::describeScreenChanges() const
             continue;
         }
 
-        const glm::ivec2 resolution { connected->GetResolution() };
+        const IntVector2 resolution { connected->GetResolution() };
 
-        if(glm::ivec2(0) != screen._Resolution && resolution != screen._Resolution)
-            changes += std::format("{} shows {} x {} pixels, set up at {} x {}.\n", screen._Name, resolution.x, resolution.y, screen._Resolution.x, screen._Resolution.y);
+        if(IntVector2(0) != screen._Resolution && resolution != screen._Resolution)
+            changes += std::format("{} shows {} x {} pixels, set up at {} x {}.\n", screen._Name, resolution._X, resolution._Y, screen._Resolution._X, screen._Resolution._Y);
 
         if(screen._Orientation && *screen._Orientation != connected->GetOrientation())
             changes += std::format("{} is turned differently than when it was set up.\n", screen._Name);
@@ -231,11 +232,11 @@ void RetroFuturaGUI::FishtankVR::update()
     if(screen)
     {
         placeScreensWhenChanged(*screen);
-        world->SetWindowTilt(glm::degrees(_mainTilt), toWindow(glm::vec3(0.0f), *screen).y); //around the level line through the picture's middle
+        world->SetWindowTilt(Math::RadiansToDegrees(_mainTilt), toWindow(Vector3(0.0f), *screen)._Y); //around the level line through the picture's middle
         checkSetupOnce(elapsed);
     }
 
-    if(const std::optional<glm::vec3> eyeOffset { findEyeOffset(*world) })
+    if(const std::optional<Vector3> eyeOffset { findEyeOffset(*world) })
     {
         _eyeOffset = limitEyeOffset(*eyeOffset, *world);
         _sinceSeen = 0.0f;
@@ -245,7 +246,7 @@ void RetroFuturaGUI::FishtankVR::update()
 
     const f32 step { elapsed / _easeTime };
     _presence = _holdTime >= _sinceSeen ? std::min(_presence + step, 1.0f) : std::max(_presence - step, 0.0f);
-    world->SetEyeOffset(_eyeOffset * glm::smoothstep(0.0f, 1.0f, _presence));
+    world->SetEyeOffset(_eyeOffset * (_presence * _presence * (3.0f - 2.0f * _presence)));
 
     if(!screen)
         return;
@@ -308,7 +309,7 @@ std::filesystem::path RetroFuturaGUI::FishtankVR::getLayoutPath()
     return std::filesystem::path(std::u8string(layoutFile.begin(), layoutFile.end())); //the name is UTF-8
 }
 
-std::optional<glm::vec3> RetroFuturaGUI::FishtankVR::findEyeOffset(const Environment& world)
+std::optional<RetroFuturaGUI::Vector3> RetroFuturaGUI::FishtankVR::findEyeOffset(const Environment& world)
 {
     _eye.reset();
 
@@ -327,16 +328,16 @@ std::optional<glm::vec3> RetroFuturaGUI::FishtankVR::findEyeOffset(const Environ
     }
 
     //The tracker works from the bar, which faces along its own z. Tilted up by the bar's tilt, then turned by its angle.
-    const std::optional<glm::vec3> eye { findWiiRemoteEye() };
+    const std::optional<Vector3> eye { findWiiRemoteEye() };
 
     if(!eye)
         return std::nullopt;
 
-    _eye = getSensorBarCentre() + DeskPlacement::TurnAroundUp(DeskPlacement::TiltBack(*eye, glm::radians(getShownDesk()._SensorBarTilt)), glm::radians(getShownDesk()._SensorBarAngle));
+    _eye = getSensorBarCentre() + DeskPlacement::TurnAroundUp(DeskPlacement::TiltBack(*eye, Math::DegreesToRadians(getShownDesk()._SensorBarTilt)), Math::DegreesToRadians(getShownDesk()._SensorBarAngle));
     return toEyeOffset(*_eye, *screen, world);
 }
 
-std::optional<glm::vec3> RetroFuturaGUI::FishtankVR::findMouseEyeOffset(const Environment& world) const
+std::optional<RetroFuturaGUI::Vector3> RetroFuturaGUI::FishtankVR::findMouseEyeOffset(const Environment& world) const
 {
     if(!_window)
         return std::nullopt;
@@ -361,7 +362,7 @@ std::optional<glm::vec3> RetroFuturaGUI::FishtankVR::findMouseEyeOffset(const En
         return std::nullopt;
 
     //The pointer comes top-down, the layout runs bottom-up.
-    const glm::vec2 pointer { static_cast<f32>(mouseX), static_cast<f32>(height - mouseY) };
+    const Vector2 pointer { static_cast<f32>(mouseX), static_cast<f32>(height - mouseY) };
     return Vector3(pointer - world.GetPosition().GetXY(), 0.0f);
 }
 
@@ -377,7 +378,7 @@ const PlatformBridge::Controller* RetroFuturaGUI::FishtankVR::findTrackingContro
     return controllers.end() == found ? nullptr : &*found;
 }
 
-std::optional<glm::vec3> RetroFuturaGUI::FishtankVR::findWiiRemoteEye()
+std::optional<RetroFuturaGUI::Vector3> RetroFuturaGUI::FishtankVR::findWiiRemoteEye()
 {
     const PlatformBridge::Controller* found { findTrackingController() };
 
@@ -401,13 +402,13 @@ std::optional<glm::vec3> RetroFuturaGUI::FishtankVR::findWiiRemoteEye()
     return _headTracker.Update(*wiiRemote, getShownDesk()._SensorBarWidth, getShownDesk()._EyeOffset);
 }
 
-glm::vec3 RetroFuturaGUI::FishtankVR::getSimulatedEye() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::FishtankVR::getSimulatedEye() const
 {
     const f32
         seconds { std::chrono::duration<f32>(std::chrono::steady_clock::now() - _start).count() },
         angle { 2.0f * std::numbers::pi_v<f32> * seconds / _simulatedPeriod };
 
-    return _simulatedCenter + _simulatedReach * glm::vec3(std::sin(angle), 0.0f, std::sin(2.0f * angle));
+    return _simulatedCenter + _simulatedReach * Vector3(std::sin(angle), 0.0f, std::sin(2.0f * angle));
 }
 
 std::optional<RetroFuturaGUI::FishtankVR::WindowScreen> RetroFuturaGUI::FishtankVR::findWindowScreen()
@@ -425,15 +426,15 @@ std::optional<RetroFuturaGUI::FishtankVR::WindowScreen> RetroFuturaGUI::Fishtank
     if(!windowScreen)
         return std::nullopt;
 
-    glm::ivec2
+    IntVector2
         windowPosition { 0 },
         windowSize { 0 };
-    surface->GetPosition(windowPosition.x, windowPosition.y);
-    surface->GetSize(windowSize.x, windowSize.y);
+    surface->GetPosition(windowPosition._X, windowPosition._Y);
+    surface->GetSize(windowSize._X, windowSize._Y);
 
     bool isGuessed { false };
-    const glm::vec2 size { DeskPlacement::GetSize(getShownDesk(), *windowScreen, isGuessed) };
-    const f32 pixelsPerMm { static_cast<f32>(windowScreen->GetRectangle()._Size.x) / std::max(size.x, 1.0f) };
+    const Vector2 size { DeskPlacement::GetSize(getShownDesk(), *windowScreen, isGuessed) };
+    const f32 pixelsPerMm { static_cast<f32>(windowScreen->GetRectangle()._Size._X) / std::max(size._X, 1.0f) };
 
     if(isGuessed && _guessedScreens.end() == std::ranges::find(_guessedScreens, windowScreen->GetName()))
     {
@@ -446,47 +447,47 @@ std::optional<RetroFuturaGUI::FishtankVR::WindowScreen> RetroFuturaGUI::Fishtank
         ._Name = windowScreen->GetName(),
         ._Rectangle = windowScreen->GetRectangle(),
         ._Size = size,
-        ._WindowPosition = glm::vec2(windowPosition),
-        ._WindowSize = glm::vec2(windowSize),
+        ._WindowPosition = Vector2(windowPosition),
+        ._WindowSize = Vector2(windowSize),
         ._PixelsPerMm = pixelsPerMm
     };
 }
 
-glm::vec3 RetroFuturaGUI::FishtankVR::getSensorBarCentre() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::FishtankVR::getSensorBarCentre() const
 {
     if(_placedScreens.empty())
-        return getShownDesk()._SensorBarPosition.value_or(glm::vec3(0.0f));
+        return getShownDesk()._SensorBarPosition.value_or(Vector3(0.0f));
 
     return DeskPlacement::GetSensorBarCentre(getShownDesk(), _placedScreens.front());
 }
 
-glm::vec3 RetroFuturaGUI::FishtankVR::toWindow(const glm::vec3& point, const WindowScreen& screen)
+RetroFuturaGUI::Vector3 RetroFuturaGUI::FishtankVR::toWindow(const Vector3& point, const WindowScreen& screen)
 {
     const ScreenRectangle& rectangle { screen._Rectangle };
-    const glm::vec2 middle { glm::vec2(rectangle._Position) + 0.5f * glm::vec2(rectangle._Size) };
+    const Vector2 middle { Vector2(rectangle._Position) + 0.5f * Vector2(rectangle._Size) };
 
     //Onto the desktop, whose pixels run top-down, then into the window's, which run bottom-up.
-    const glm::vec2 onDesktop { middle.x + point.x * screen._PixelsPerMm, middle.y - point.y * screen._PixelsPerMm };
-    return glm::vec3(onDesktop.x - screen._WindowPosition.x, screen._WindowSize.y - (onDesktop.y - screen._WindowPosition.y), point.z * screen._PixelsPerMm);
+    const Vector2 onDesktop { middle._X + point._X * screen._PixelsPerMm, middle._Y - point._Y * screen._PixelsPerMm };
+    return Vector3(onDesktop._X - screen._WindowPosition._X, screen._WindowSize._Y - (onDesktop._Y - screen._WindowPosition._Y), point._Z * screen._PixelsPerMm);
 }
 
-glm::vec3 RetroFuturaGUI::FishtankVR::toEyeOffset(const glm::vec3& eye, const WindowScreen& screen, const Environment& world) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::FishtankVR::toEyeOffset(const Vector3& eye, const WindowScreen& screen, const Environment& world) const
 {
     //The window lies in the main screen's picture, which leans back by its tilt. The eye is seen from there.
-    const glm::vec3 inWindow { toWindow(DeskPlacement::TiltBack(eye, -_mainTilt), screen) };
-    return Vector3(glm::vec2(inWindow) - world.GetPosition().GetXY(), inWindow.z - world.GetPerspective());
+    const Vector3 inWindow { toWindow(DeskPlacement::TiltBack(eye, -_mainTilt), screen) };
+    return Vector3(inWindow.GetXY() - world.GetPosition().GetXY(), inWindow._Z - world.GetPerspective());
 }
 
-glm::vec3 RetroFuturaGUI::FishtankVR::toWorld(const glm::vec3& point, const WindowScreen& screen, const Environment& world)
+RetroFuturaGUI::Vector3 RetroFuturaGUI::FishtankVR::toWorld(const Vector3& point, const WindowScreen& screen, const Environment& world)
 {
     return (toWindow(point, screen) - world.GetPosition()) / std::max(world.GetScale(), 0.001f);
 }
 
-glm::vec3 RetroFuturaGUI::FishtankVR::limitEyeOffset(const glm::vec3& offset, const Environment& world) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::FishtankVR::limitEyeOffset(const Vector3& offset, const Environment& world) const
 {
-    const glm::vec2 reach { world.GetSize().GetXY() * _eyeLimit };
+    const Vector2 reach { world.GetSize().GetXY() * _eyeLimit };
     const f32 viewingDistance { world.GetPerspective() };
-    return glm::vec3(glm::clamp(glm::vec2(offset), -reach, reach), std::max(offset.z, (_closestDistance - 1.0f) * viewingDistance));
+    return Vector3(Vector2::Clamp(offset.GetXY(), -reach, reach), std::max(offset._Z, (_closestDistance - 1.0f) * viewingDistance));
 }
 
 void RetroFuturaGUI::FishtankVR::followOtherScreens(Environment& world, const WindowScreen& screen)
@@ -496,10 +497,10 @@ void RetroFuturaGUI::FishtankVR::followOtherScreens(Environment& world, const Wi
     //The eye the main screen shows the room from now, eased and limited as there in the world's units. The main window sees
     //it from its leaning screen, so it is turned back into the level room around the line the window leans around
     const f32 scale { std::max(world.GetScale(), 0.001f) };
-    const glm::vec3
+    const Vector3
         eyeOffset { world.GetEyeOffset() },
-        inWindow { world.GetPosition() + glm::vec3(glm::vec2(eyeOffset), world.GetPerspective() + eyeOffset.z - world.GetPosition()._Z) },
-        axisPoint { 0.0f, toWindow(glm::vec3(0.0f), screen).y, 0.0f },
+        inWindow { world.GetPosition() + Vector3(eyeOffset.GetXY(), world.GetPerspective() + eyeOffset._Z - world.GetPosition()._Z) },
+        axisPoint { 0.0f, toWindow(Vector3(0.0f), screen)._Y, 0.0f },
         eye { (axisPoint + DeskPlacement::TiltBack(inWindow - axisPoint, _mainTilt) - world.GetPosition()) / scale };
 
     for(const std::unique_ptr<FishtankScreen>& otherScreen : _otherScreens)
@@ -526,15 +527,15 @@ void RetroFuturaGUI::FishtankVR::placeScreensWhenChanged(const WindowScreen& scr
     std::string key { std::format("{}|{}", mainScreen->GetName(), _deskFileTime.time_since_epoch().count()) };
 
     for(const Screen& connected : ScreenManager::GetScreens())
-        key += std::format("|{}@{},{} {}x{}", connected.GetName(), connected.GetRectangle()._Position.x, connected.GetRectangle()._Position.y, connected.GetRectangle()._Size.x, connected.GetRectangle()._Size.y);
+        key += std::format("|{}@{},{} {}x{}", connected.GetName(), connected.GetRectangle()._Position._X, connected.GetRectangle()._Position._Y, connected.GetRectangle()._Size._X, connected.GetRectangle()._Size._Y);
 
     if(key == _placementKey)
         return;
 
     _placementKey = std::move(key);
     _placedScreens = DeskPlacement::Place(getShownDesk(), *mainScreen);
-    const glm::vec3& mainUp { _placedScreens.front()._Up };
-    _mainTilt = std::atan2(-mainUp.z, mainUp.y);
+    const Vector3& mainUp { _placedScreens.front()._Up };
+    _mainTilt = std::atan2(-mainUp._Z, mainUp._Y);
 }
 
 void RetroFuturaGUI::FishtankVR::openScreenWindows(Environment& world)

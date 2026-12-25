@@ -40,8 +40,8 @@ RetroFuturaGUI::Table::Table(std::string_view name, Projection* projection, IWid
     _cellImagePlane = std::make_unique<Plane>(projection);
     _selectionBand.GetBackground().SetTransitionSettings(&_transitionSettings); //the cell elements draw once per cell, in its colors, so they switch at once
     _selectionBand.GetBorder().SetTransitionSettings(&_transitionSettings);
-    _selectionBand.GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.3f, 0.45f, 0.85f, 0.25f) }, ColorState::Enabled);
-    _selectionBand.GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.45f, 0.6f, 1.0f, 0.9f) }, ColorState::Enabled);
+    _selectionBand.GetBackground().SetBuiltInColors(styleKey(), std::array { Vector4(0.3f, 0.45f, 0.85f, 0.25f) }, ColorState::Enabled);
+    _selectionBand.GetBorder().SetBuiltInColors(styleKey(), std::array { Vector4(0.45f, 0.6f, 1.0f, 0.9f) }, ColorState::Enabled);
     _selectionBand.GetBorder().SetBuiltInWidth(styleKey(), 1.0f);
     _background.SetTransitionSettings(&_transitionSettings);
     _border.SetTransitionSettings(&_transitionSettings);
@@ -140,11 +140,11 @@ void RetroFuturaGUI::Table::Draw()
 
     const uSize variantCount { _trackStyles.size() };
 
-    const glm::vec2 contentOrigin { getContentTopLeft() };
+    const Vector2 contentOrigin { getContentTopLeft() };
 
     {
         // clamp contents to viewport
-        const Shader::ClipScope contentClip { glm::vec4(contentOrigin.x, contentOrigin.y - _innerSize.y, _innerSize.x, _innerSize.y), _position._Z, _projection };
+        const Shader::ClipScope contentClip { Vector4(contentOrigin._X, contentOrigin._Y - _innerSize._Y, _innerSize._X, _innerSize._Y), _position._Z, _projection };
 
         // only draw cells overlapping the viewport
         const uSize
@@ -163,7 +163,7 @@ void RetroFuturaGUI::Table::Draw()
                 if(ITableWidget::TableWidgetTypeID::None == cell->_Type)
                     continue; //an empty cell draws nothing, its background neither
 
-                glm::vec3
+                Vector3
                     position { 0.0f },
                     size { 0.0f };
                 cellRect(row, column, position, size);
@@ -173,14 +173,14 @@ void RetroFuturaGUI::Table::Draw()
                 const bool isDropTarget { _hasDropTargetRow && _dropTargetRow == selectableRow };
                 const ColorState state { trackColorState(selectableRow) };
 
-                _trackColoringOverlay->SetSize(glm::vec2(size));
-                _trackColoringOverlay->SetPosition(position - glm::vec3(0.0f, 0.0f, _widgetZOffset));
+                _trackColoringOverlay->SetSize(size.GetXY());
+                _trackColoringOverlay->SetPosition(position - Vector3(0.0f, 0.0f, _widgetZOffset));
                 _trackColoringOverlay->SetColors(isDropTarget ? _cellStyle.ShownDropTargetColors() : _cellStyle.ShownBackgroundColors(track, state));
                 _trackColoringOverlay->Draw();
 
                 _innerBorder->SetBorderWidth(_cellStyle.GetInnerBorderWidth());
-                _innerBorder->SetSize(glm::vec2(size));
-                _innerBorder->SetPosition(position - glm::vec3(0.0f, 0.0f, _widgetZOffset - 0.01f));
+                _innerBorder->SetSize(size.GetXY());
+                _innerBorder->SetPosition(position - Vector3(0.0f, 0.0f, _widgetZOffset - 0.01f));
                 _innerBorder->SetColors(_cellStyle.ShownInnerBorderColors(track, state));
                 _innerBorder->Draw();
 
@@ -215,7 +215,7 @@ void RetroFuturaGUI::Table::Draw()
     if(_displayHorizontalHeader)
     {
         const uSize headerColumnEnd { _horizontalHeaderCells.size() < _displayedColumns[1] ? _horizontalHeaderCells.size() : _displayedColumns[1] };
-        const Shader::ClipScope headerClip { glm::vec4(contentOrigin.x, tableBottom, _innerSize.x, _size._Y), _position._Z, _projection };
+        const Shader::ClipScope headerClip { Vector4(contentOrigin._X, tableBottom, _innerSize._X, _size._Y), _position._Z, _projection };
         drawHeaderBand(_horizontalHeaderCells, _displayedColumns[0], headerColumnEnd);
         drawHeaderOuterBorder(_horizontalHeaderCells, std::min(_horizontalHeaderCells.size(), _resolvedColumnSizes.size()), true);
     }
@@ -223,7 +223,7 @@ void RetroFuturaGUI::Table::Draw()
     if(_displayVerticalHeader)
     {
         const uSize rowEnd2 { _verticalHeaderCells.size() < _displayedRows[1] ? _verticalHeaderCells.size() : _displayedRows[1] };
-        const Shader::ClipScope headerClip { glm::vec4(tableLeft, contentOrigin.y - _innerSize.y, _size._X, _innerSize.y), _position._Z, _projection };
+        const Shader::ClipScope headerClip { Vector4(tableLeft, contentOrigin._Y - _innerSize._Y, _size._X, _innerSize._Y), _position._Z, _projection };
         drawHeaderBand(_verticalHeaderCells, _displayedRows[0], rowEnd2);
         drawHeaderOuterBorder(_verticalHeaderCells, std::min(_verticalHeaderCells.size(), _resolvedRowSizes.size()), false);
     }
@@ -242,7 +242,7 @@ void RetroFuturaGUI::Table::drawTextCell(const uSize row, const uSize column, co
     text->Draw();
 }
 
-void RetroFuturaGUI::Table::drawCheckBoxCell(const BodyCell& cell, const uSize row, const uSize column, const glm::vec3& position, const glm::vec3& size, const TrackStyle& track, const ColorState trackState)
+void RetroFuturaGUI::Table::drawCheckBoxCell(const BodyCell& cell, const uSize row, const uSize column, const Vector3& position, const Vector3& size, const TrackStyle& track, const ColorState trackState)
 {
     if(!_sharedCheckBox)
         return;
@@ -258,7 +258,7 @@ void RetroFuturaGUI::Table::drawCheckBoxCell(const BodyCell& cell, const uSize r
     _sharedCheckBox->Draw();
 }
 
-void RetroFuturaGUI::Table::drawColorCell(const BodyCell& cell, const glm::vec3& position, const glm::vec3& size)
+void RetroFuturaGUI::Table::drawColorCell(const BodyCell& cell, const Vector3& position, const Vector3& size)
 {
     if(!_sharedColor)
         return;
@@ -269,7 +269,7 @@ void RetroFuturaGUI::Table::drawColorCell(const BodyCell& cell, const glm::vec3&
     _sharedColor->Draw();
 }
 
-void RetroFuturaGUI::Table::drawImageCell(const BodyCell& cell, const glm::vec3& position, const glm::vec3& size)
+void RetroFuturaGUI::Table::drawImageCell(const BodyCell& cell, const Vector3& position, const Vector3& size)
 {
     if(!_sharedImage)
         return;
@@ -297,14 +297,14 @@ void RetroFuturaGUI::Table::drawHeaderBand(std::vector<TableCell>& cells, const 
         if(!cell._TableWidget)
             continue;
 
-        _trackColoringOverlay->SetSize(glm::vec2(cell._SizePixels));
-        _trackColoringOverlay->SetPosition(cell._PositionPixels - glm::vec3(0.0f, 0.0f, _widgetZOffset));
+        _trackColoringOverlay->SetSize(cell._SizePixels.GetXY());
+        _trackColoringOverlay->SetPosition(cell._PositionPixels - Vector3(0.0f, 0.0f, _widgetZOffset));
         _trackColoringOverlay->SetColors(_headerStyle.ShownBackgroundColors(state));
         _trackColoringOverlay->Draw();
 
         _innerBorder->SetBorderWidth(_headerStyle.GetInnerBorderWidth());
-        _innerBorder->SetSize(glm::vec2(cell._SizePixels));
-        _innerBorder->SetPosition(cell._PositionPixels - glm::vec3(0.0f, 0.0f, _widgetZOffset - 0.01f));
+        _innerBorder->SetSize(cell._SizePixels.GetXY());
+        _innerBorder->SetPosition(cell._PositionPixels - Vector3(0.0f, 0.0f, _widgetZOffset - 0.01f));
         _innerBorder->SetColors(_headerStyle.ShownInnerBorderColors(state));
         _innerBorder->Draw();
 
@@ -331,8 +331,8 @@ void RetroFuturaGUI::Table::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     _background.SetPosition(position);
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.1f));
-    _editor.GetSelectedArea().SetPosition(position + glm::vec3(0.0f, 0.0f, _widgetZOffset - 0.01f));
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, 0.1f));
+    _editor.GetSelectedArea().SetPosition(position + Vector3(0.0f, 0.0f, _widgetZOffset - 0.01f));
     layoutCells();
 }
 
@@ -444,7 +444,7 @@ void RetroFuturaGUI::Table::resizeTrackReadOnlyFlags()
         _trackReadOnlyFlags.resize(_rowDefinition.size());
 }
 
-void RetroFuturaGUI::Table::SetScrollPosition(const glm::vec2& scrollPosition)
+void RetroFuturaGUI::Table::SetScrollPosition(const Vector2& scrollPosition)
 {
     _scrollPosition = scrollPosition;
     layoutView(); //clamps the new position against the content extent; the tracks themselves don't change
@@ -452,27 +452,27 @@ void RetroFuturaGUI::Table::SetScrollPosition(const glm::vec2& scrollPosition)
 
 void RetroFuturaGUI::Table::SetHorizontalScrollPosition(const f32 scrollPosition)
 {
-    SetScrollPosition(glm::vec2(scrollPosition, _scrollPosition.y));
+    SetScrollPosition(Vector2(scrollPosition, _scrollPosition._Y));
 }
 
 void RetroFuturaGUI::Table::SetVerticalScrollPosition(const f32 scrollPosition)
 {
-    SetScrollPosition(glm::vec2(_scrollPosition.x, scrollPosition));
+    SetScrollPosition(Vector2(_scrollPosition._X, scrollPosition));
 }
 
-glm::vec2 RetroFuturaGUI::Table::GetScrollPosition() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Table::GetScrollPosition() const
 {
     return _scrollPosition;
 }
 
 f32 RetroFuturaGUI::Table::GetHorizontalScrollPosition() const
 {
-    return _scrollPosition.x;
+    return _scrollPosition._X;
 }
 
 f32 RetroFuturaGUI::Table::GetVerticalScrollPosition() const
 {
-    return _scrollPosition.y;
+    return _scrollPosition._Y;
 }
 
 void RetroFuturaGUI::Table::SetWheelScrollStep(const f32 step)
@@ -493,35 +493,35 @@ void RetroFuturaGUI::Table::scrollByWheel(const PointerState& pointer, const Mou
     if(!mouse._IsInside)
         return;
 
-    const glm::vec2 maxScroll { GetMaxScroll() };
+    const Vector2 maxScroll { GetMaxScroll() };
     const u32 linesPerNotch { PlatformBridge::Input::GetWheelScrollLines() };
     //0 lines means a page per notch: as far as the viewport shows
-    const glm::vec2 notchDistance { 0 == linesPerNotch ? _innerSize : glm::vec2(static_cast<f32>(linesPerNotch) * _wheelScrollStep) };
-    glm::vec2 scrollPosition { _scrollPosition };
+    const Vector2 notchDistance { 0 == linesPerNotch ? _innerSize.GetXY() : Vector2(static_cast<f32>(linesPerNotch) * _wheelScrollStep) };
+    Vector2 scrollPosition { _scrollPosition };
     WheelParts takenParts { WheelParts::None };
 
-    if(0.0f != pointer._Wheel.x && 0.0f < maxScroll.x)
+    if(0.0f != pointer._Wheel._X && 0.0f < maxScroll._X)
     {
-        scrollPosition.x += pointer._Wheel.x * notchDistance.x;
+        scrollPosition._X += pointer._Wheel._X * notchDistance._X;
         takenParts = takenParts | WheelParts::Horizontal;
     }
 
-    if(0.0f != pointer._Wheel.y && 0.0f < maxScroll.y)
+    if(0.0f != pointer._Wheel._Y && 0.0f < maxScroll._Y)
     {
-        scrollPosition.y -= pointer._Wheel.y * notchDistance.y; //away from the user scrolls up, toward the first row
+        scrollPosition._Y -= pointer._Wheel._Y * notchDistance._Y; //away from the user scrolls up, toward the first row
         takenParts = takenParts | WheelParts::Vertical;
     }
 
     //A finger dragging on a touch screen. The cells follow it, as a ScrollView's content does
-    if(0.0f != pointer._Drag.x && 0.0f < maxScroll.x)
+    if(0.0f != pointer._Drag._X && 0.0f < maxScroll._X)
     {
-        scrollPosition.x -= pointer._Drag.x;
+        scrollPosition._X -= pointer._Drag._X;
         takenParts = takenParts | WheelParts::Horizontal;
     }
 
-    if(0.0f != pointer._Drag.y && 0.0f < maxScroll.y)
+    if(0.0f != pointer._Drag._Y && 0.0f < maxScroll._Y)
     {
-        scrollPosition.y += pointer._Drag.y; //y runs up, so dragging up shows the rows further down
+        scrollPosition._Y += pointer._Drag._Y; //y runs up, so dragging up shows the rows further down
         takenParts = takenParts | WheelParts::Vertical;
     }
 
@@ -529,7 +529,7 @@ void RetroFuturaGUI::Table::scrollByWheel(const PointerState& pointer, const Mou
         return;
 
     Window::TakeWheel(_parentWindow, takenParts);
-    const glm::vec2 previousScrollPosition { _scrollPosition };
+    const Vector2 previousScrollPosition { _scrollPosition };
     SetScrollPosition(scrollPosition);
 
     if(previousScrollPosition == _scrollPosition)
@@ -539,31 +539,31 @@ void RetroFuturaGUI::Table::scrollByWheel(const PointerState& pointer, const Mou
     _onScrolled.Emit();
 }
 
-glm::vec2 RetroFuturaGUI::Table::GetContentExtent() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Table::GetContentExtent() const
 {
     return _contentExtent;
 }
 
-glm::vec2 RetroFuturaGUI::Table::GetMaxScroll() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Table::GetMaxScroll() const
 {
     // Measured against the viewport left over after the headers, not the table's full size
-    return glm::vec2(_contentExtent.x > _innerSize.x ? _contentExtent.x - _innerSize.x : 0.0f,
-                     _contentExtent.y > _innerSize.y ? _contentExtent.y - _innerSize.y : 0.0f);
+    return Vector2(_contentExtent._X > _innerSize._X ? _contentExtent._X - _innerSize._X : 0.0f,
+                     _contentExtent._Y > _innerSize._Y ? _contentExtent._Y - _innerSize._Y : 0.0f);
 }
 
-glm::vec2 RetroFuturaGUI::Table::getHeaderExtents() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Table::getHeaderExtents() const
 {
-    return glm::vec2(_displayVerticalHeader ? _verticalHeaderWidth : 0.0f,
+    return Vector2(_displayVerticalHeader ? _verticalHeaderWidth : 0.0f,
                      _displayHorizontalHeader ? _horizontalHeaderHeight : 0.0f);
 }
 
-glm::vec2 RetroFuturaGUI::Table::getContentTopLeft() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Table::getContentTopLeft() const
 {
-    const glm::vec2 headers { getHeaderExtents() };
+    const Vector2 headers { getHeaderExtents() };
 
     // Only a header sitting on that edge pushes the content inwards; Bottom/Right ones take their space off the far side
-    return glm::vec2(_position._X - _size._X * 0.5f + (_verticalHeaderPosition == HeaderPosition::Left ? headers.x : 0.0f),
-                     _position._Y + _size._Y * 0.5f - (_horizontalHeaderPosition == HeaderPosition::Top ? headers.y : 0.0f));
+    return Vector2(_position._X - _size._X * 0.5f + (_verticalHeaderPosition == HeaderPosition::Left ? headers._X : 0.0f),
+                     _position._Y + _size._Y * 0.5f - (_horizontalHeaderPosition == HeaderPosition::Top ? headers._Y : 0.0f));
 }
 
 void RetroFuturaGUI::Table::resolveTrackSizes(const std::vector<TrackDefinition>& tracks, const f32 viewportExtent, std::vector<f32>& outSizes)
@@ -647,17 +647,17 @@ void RetroFuturaGUI::Table::layoutCells()
     if(_columnDefinition.empty())
         return; //without rows the columns are still laid out, so their headers show over an empty table
 
-    const glm::vec2 headers { getHeaderExtents() };
-    _innerSize = glm::vec3(_size._X > headers.x ? _size._X - headers.x : 0.0f,
-                           _size._Y > headers.y ? _size._Y - headers.y : 0.0f,
+    const Vector2 headers { getHeaderExtents() };
+    _innerSize = Vector3(_size._X > headers._X ? _size._X - headers._X : 0.0f,
+                           _size._Y > headers._Y ? _size._Y - headers._Y : 0.0f,
                            _size._Z);
 
     // size every track on its own
-    resolveTrackSizes(_rowDefinition, _innerSize.y, _resolvedRowSizes);
-    resolveTrackSizes(_columnDefinition, _innerSize.x, _resolvedColumnSizes);
+    resolveTrackSizes(_rowDefinition, _innerSize._Y, _resolvedRowSizes);
+    resolveTrackSizes(_columnDefinition, _innerSize._X, _resolvedColumnSizes);
     resolveTrackOffsets(_resolvedRowSizes, _rowOffsets);
     resolveTrackOffsets(_resolvedColumnSizes, _columnOffsets);
-    _contentExtent = glm::vec2(_columnOffsets.back(), _rowOffsets.back());
+    _contentExtent = Vector2(_columnOffsets.back(), _rowOffsets.back());
 
     layoutView();
 }
@@ -667,12 +667,12 @@ void RetroFuturaGUI::Table::layoutView()
     if(_columnDefinition.empty())
         return;
 
-    const glm::vec2 maxScroll { GetMaxScroll() };
-    _scrollPosition.x = 0.0f > _scrollPosition.x ? 0.0f : (_scrollPosition.x > maxScroll.x ? maxScroll.x : _scrollPosition.x);
-    _scrollPosition.y = 0.0f > _scrollPosition.y ? 0.0f : (_scrollPosition.y > maxScroll.y ? maxScroll.y : _scrollPosition.y);
+    const Vector2 maxScroll { GetMaxScroll() };
+    _scrollPosition._X = 0.0f > _scrollPosition._X ? 0.0f : (_scrollPosition._X > maxScroll._X ? maxScroll._X : _scrollPosition._X);
+    _scrollPosition._Y = 0.0f > _scrollPosition._Y ? 0.0f : (_scrollPosition._Y > maxScroll._Y ? maxScroll._Y : _scrollPosition._Y);
 
-    resolveVisibleRange(_rowOffsets, _scrollPosition.y, _innerSize.y, _displayedRows[0], _displayedRows[1]);
-    resolveVisibleRange(_columnOffsets, _scrollPosition.x, _innerSize.x, _displayedColumns[0], _displayedColumns[1]);
+    resolveVisibleRange(_rowOffsets, _scrollPosition._Y, _innerSize._Y, _displayedRows[0], _displayedRows[1]);
+    resolveVisibleRange(_columnOffsets, _scrollPosition._X, _innerSize._X, _displayedColumns[0], _displayedColumns[1]);
 
     //The texts scrolled out of view go back to the pool, the edited cell keeping its own with its caret and selection.
     //The rest move with their cells. Cells not drawn yet take their text when they first draw.
@@ -688,7 +688,7 @@ void RetroFuturaGUI::Table::layoutView()
 
         if(shown._Widget)
         {
-            glm::vec3
+            Vector3
                 position { 0.0f },
                 size { 0.0f };
             cellRect(shown._Row, shown._Column, position, size);
@@ -705,7 +705,7 @@ void RetroFuturaGUI::Table::layoutView()
 
 void RetroFuturaGUI::Table::layoutHeaders()
 {
-    const glm::vec2
+    const Vector2
         headers { getHeaderExtents() },
         contentOrigin { getContentTopLeft() };
     const f32
@@ -717,8 +717,8 @@ void RetroFuturaGUI::Table::layoutHeaders()
     if(_displayHorizontalHeader)
     {
         const f32 bandCentreY { _horizontalHeaderPosition == HeaderPosition::Bottom
-            ? tableBottom + headers.y * 0.5f
-            : tableTop - headers.y * 0.5f };
+            ? tableBottom + headers._Y * 0.5f
+            : tableTop - headers._Y * 0.5f };
         f32 accumX { 0.0f };
 
         for(uSize column = 0; column < _horizontalHeaderCells.size() && column < _resolvedColumnSizes.size(); ++column)
@@ -726,8 +726,8 @@ void RetroFuturaGUI::Table::layoutHeaders()
             const f32 cellSizeX { _resolvedColumnSizes[column] };
             TableCell& cell { _horizontalHeaderCells[column] };
 
-            cell._SizePixels = glm::vec3(cellSizeX, headers.y, _size._Z);
-            cell._PositionPixels = glm::vec3(contentOrigin.x - _scrollPosition.x + accumX + cellSizeX * 0.5f,
+            cell._SizePixels = Vector3(cellSizeX, headers._Y, _size._Z);
+            cell._PositionPixels = Vector3(contentOrigin._X - _scrollPosition._X + accumX + cellSizeX * 0.5f,
                                              bandCentreY,
                                              _position._Z + _widgetZOffset);
 
@@ -744,8 +744,8 @@ void RetroFuturaGUI::Table::layoutHeaders()
     if(_displayVerticalHeader)
     {
         const f32 bandCentreX { _verticalHeaderPosition == HeaderPosition::Right
-            ? tableRight - headers.x * 0.5f
-            : tableLeft + headers.x * 0.5f };
+            ? tableRight - headers._X * 0.5f
+            : tableLeft + headers._X * 0.5f };
         f32 accumY { 0.0f };
 
         for(uSize row = 0; row < _verticalHeaderCells.size() && row < _resolvedRowSizes.size(); ++row)
@@ -753,9 +753,9 @@ void RetroFuturaGUI::Table::layoutHeaders()
             const f32 cellSizeY { _resolvedRowSizes[row] };
             TableCell& cell { _verticalHeaderCells[row] };
 
-            cell._SizePixels = glm::vec3(headers.x, cellSizeY, _size._Z);
-            cell._PositionPixels = glm::vec3(bandCentreX,
-                                             contentOrigin.y + _scrollPosition.y - accumY - cellSizeY * 0.5f,
+            cell._SizePixels = Vector3(headers._X, cellSizeY, _size._Z);
+            cell._PositionPixels = Vector3(bandCentreX,
+                                             contentOrigin._Y + _scrollPosition._Y - accumY - cellSizeY * 0.5f,
                                              _position._Z + _widgetZOffset);
 
             if(cell._TableWidget)
@@ -960,7 +960,7 @@ bool RetroFuturaGUI::Table::IsTrackReadOnly(const uSize trackIndex) const
     return trackIndex < _trackReadOnlyFlags.size() ? _trackReadOnlyFlags[trackIndex] : false;
 }
 
-void RetroFuturaGUI::Table::SetCaretSize(const glm::vec2& size)
+void RetroFuturaGUI::Table::SetCaretSize(const Vector2& size)
 {
     _editor.GetCaret().SetSize(size);
 }
@@ -1149,12 +1149,12 @@ RetroFuturaGUI::TextEditArea RetroFuturaGUI::Table::getTextArea() const
     if(!_hasEditCell || !cellAt(_editRow, _editColumn)) //nothing edited: fall back to the whole table
         return { ._Left = _position._X - _size._X * 0.5f, ._Bottom = _position._Y - _size._Y * 0.5f, ._Right = _position._X + _size._X * 0.5f, ._Top = _position._Y + _size._Y * 0.5f };
 
-    glm::vec3
+    Vector3
         position { 0.0f },
         size { 0.0f };
     cellRect(_editRow, _editColumn, position, size);
 
-    return { ._Left = position.x - size.x * 0.5f, ._Bottom = position.y - size.y * 0.5f, ._Right = position.x + size.x * 0.5f, ._Top = position.y + size.y * 0.5f };
+    return { ._Left = position._X - size._X * 0.5f, ._Bottom = position._Y - size._Y * 0.5f, ._Right = position._X + size._X * 0.5f, ._Top = position._Y + size._Y * 0.5f };
 }
 
 void RetroFuturaGUI::Table::openEdit(const uSize row, const uSize column)
@@ -1318,21 +1318,21 @@ bool RetroFuturaGUI::Table::isEditCell(const uSize row, const uSize column) cons
     return _hasEditCell && _editRow == row && _editColumn == column;
 }
 
-bool RetroFuturaGUI::Table::findCellAt(const glm::vec2& point, const ITableWidget::TableWidgetTypeID typeID, uSize& outRow, uSize& outColumn) const
+bool RetroFuturaGUI::Table::findCellAt(const Vector2& point, const ITableWidget::TableWidgetTypeID typeID, uSize& outRow, uSize& outColumn) const
 {
     // only the cells overlapping the viewport can be hit, the rest are scrolled out of sight
     if(!isPointInContent(point))
         return false;
 
-    const glm::vec2 contentPoint { toContentPoint(point) };
+    const Vector2 contentPoint { toContentPoint(point) };
     uSize
         row { 0 },
         column { 0 };
 
-    if(!trackAtOffset(_rowOffsets, contentPoint.y, row))
+    if(!trackAtOffset(_rowOffsets, contentPoint._Y, row))
         return false;
 
-    if(!trackAtOffset(_columnOffsets, contentPoint.x, column))
+    if(!trackAtOffset(_columnOffsets, contentPoint._X, column))
         return false;
 
     const BodyCell* cell { cellAt(row, column) };
@@ -1383,29 +1383,29 @@ RetroFuturaGUI::Table::BodyCell* RetroFuturaGUI::Table::cellOfType(const TrackIn
     releaseText(index._Row, index._Column);
     cell->_Text.clear();
     cell->_ValueStore.reset();
-    cell->_Color = glm::vec4(0.0f);
+    cell->_Color = Vector4(0.0f);
     cell->_Texture = nullptr;
     cell->_IsChecked = false;
     cell->_Type = type;
     return cell;
 }
 
-void RetroFuturaGUI::Table::cellRect(const uSize row, const uSize column, glm::vec3& outPosition, glm::vec3& outSize) const
+void RetroFuturaGUI::Table::cellRect(const uSize row, const uSize column, Vector3& outPosition, Vector3& outSize) const
 {
-    outPosition = glm::vec3(0.0f);
-    outSize = glm::vec3(0.0f);
+    outPosition = Vector3(0.0f);
+    outSize = Vector3(0.0f);
 
     if(_rowOffsets.size() <= row + 1 || _columnOffsets.size() <= column + 1)
         return;
 
-    const glm::vec2 contentOrigin { getContentTopLeft() };
+    const Vector2 contentOrigin { getContentTopLeft() };
     const f32
         width { _columnOffsets[column + 1] - _columnOffsets[column] },
         height { _rowOffsets[row + 1] - _rowOffsets[row] };
 
-    outSize = glm::vec3(width, height, _size._Z);
-    outPosition = glm::vec3(contentOrigin.x - _scrollPosition.x + _columnOffsets[column] + width * 0.5f,
-                            contentOrigin.y + _scrollPosition.y - _rowOffsets[row] - height * 0.5f,
+    outSize = Vector3(width, height, _size._Z);
+    outPosition = Vector3(contentOrigin._X - _scrollPosition._X + _columnOffsets[column] + width * 0.5f,
+                            contentOrigin._Y + _scrollPosition._Y - _rowOffsets[row] - height * 0.5f,
                             _position._Z + _widgetZOffset);
 }
 
@@ -1440,7 +1440,7 @@ RetroFuturaGUI::TableText* RetroFuturaGUI::Table::bindText(const uSize row, cons
     if(!text)
         return nullptr;
 
-    glm::vec3
+    Vector3
         position { 0.0f },
         size { 0.0f };
     cellRect(row, column, position, size);
@@ -1567,7 +1567,7 @@ void RetroFuturaGUI::Table::interact()
         return; //ScrollView above has taken the pointer
     }
 
-    const glm::vec2 mousePos { pointer._Position };
+    const Vector2 mousePos { pointer._Position };
     const bool isMousePressed { pointer._LeftButtonPressed };
 
     const MouseState mouse
@@ -1660,43 +1660,43 @@ void RetroFuturaGUI::Table::drawHeaderOuterBorder(const std::vector<TableCell>& 
         return;
 
     //Around the cells laid out, as far as they show in the viewport.
-    const glm::vec2 contentOrigin { getContentTopLeft() };
+    const Vector2 contentOrigin { getContentTopLeft() };
     const TableCell
         &first { cells[0] },
         &last { cells[cellCount - 1] };
-    glm::vec3
+    Vector3
         position { first._PositionPixels },
         size { first._SizePixels };
 
     if(isHorizontal)
     {
         const f32
-            left { std::max(first._PositionPixels.x - first._SizePixels.x * 0.5f, contentOrigin.x) },
-            right { std::min(last._PositionPixels.x + last._SizePixels.x * 0.5f, contentOrigin.x + _innerSize.x) };
+            left { std::max(first._PositionPixels._X - first._SizePixels._X * 0.5f, contentOrigin._X) },
+            right { std::min(last._PositionPixels._X + last._SizePixels._X * 0.5f, contentOrigin._X + _innerSize._X) };
 
         if(right <= left)
             return;
 
-        position.x = (left + right) * 0.5f;
-        size.x = right - left;
+        position._X = (left + right) * 0.5f;
+        size._X = right - left;
     }
     else
     {
         const f32
-            top { std::min(first._PositionPixels.y + first._SizePixels.y * 0.5f, contentOrigin.y) },
-            bottom { std::max(last._PositionPixels.y - last._SizePixels.y * 0.5f, contentOrigin.y - _innerSize.y) };
+            top { std::min(first._PositionPixels._Y + first._SizePixels._Y * 0.5f, contentOrigin._Y) },
+            bottom { std::max(last._PositionPixels._Y - last._SizePixels._Y * 0.5f, contentOrigin._Y - _innerSize._Y) };
 
         if(top <= bottom)
             return;
 
-        position.y = (top + bottom) * 0.5f;
-        size.y = top - bottom;
+        position._Y = (top + bottom) * 0.5f;
+        size._Y = top - bottom;
     }
 
     const ColorState state { _isEnabledFlag ? ColorState::Enabled : ColorState::Disabled };
     _innerBorder->SetBorderWidth(width);
-    _innerBorder->SetSize(glm::vec2(size));
-    _innerBorder->SetPosition(position - glm::vec3(0.0f, 0.0f, _widgetZOffset - 0.02f)); //over the cells' own borders.
+    _innerBorder->SetSize(size.GetXY());
+    _innerBorder->SetPosition(position - Vector3(0.0f, 0.0f, _widgetZOffset - 0.02f)); //over the cells' own borders.
     _innerBorder->SetColors(_headerStyle.ShownOuterBorderColors(state));
     _innerBorder->Draw();
 }
@@ -1834,18 +1834,18 @@ void RetroFuturaGUI::Table::releaseSelectionFocus()
     _editor.ReleaseKeyboardFocus();
 }
 
-bool RetroFuturaGUI::Table::isPointOnCheckBox(const glm::vec2& point, const uSize row, const uSize column)
+bool RetroFuturaGUI::Table::isPointOnCheckBox(const Vector2& point, const uSize row, const uSize column)
 {
     if(!_sharedCheckBox)
         return false;
 
-    glm::vec3
+    Vector3
         position { 0.0f },
         size { 0.0f };
     cellRect(row, column, position, size);
     _sharedCheckBox->SetSize(size); //fits the box into the cell, as for drawing
     _sharedCheckBox->SetPosition(position);
-    return isPointInsideRect(point, _sharedCheckBox->GetSize(), _sharedCheckBox->GetPosition(), glm::vec3(0.0f));
+    return isPointInsideRect(point, _sharedCheckBox->GetSize(), _sharedCheckBox->GetPosition(), Vector3(0.0f));
 }
 
 bool RetroFuturaGUI::Table::GetValue(const TrackIndex& index) const
@@ -1895,7 +1895,7 @@ void RetroFuturaGUI::Table::interactTableText(const MouseState& mouse)
         if(mouse._IsPressed && mouse._HasPosition)
         {
             if(Text* text { getActiveText() })
-                _editor.MarkTo(text->GetBoundaryAtPosition(_editor.ClampToTextBounds(mouse._Position.x)));
+                _editor.MarkTo(text->GetBoundaryAtPosition(_editor.ClampToTextBounds(mouse._Position._X)));
         }
         else
         {
@@ -1926,7 +1926,7 @@ void RetroFuturaGUI::Table::interactTableText(const MouseState& mouse)
 
             if(isEditing)
             {
-                beginEdit(row, column, mouse._Position.x);
+                beginEdit(row, column, mouse._Position._X);
             }
             else
             {
@@ -2007,7 +2007,7 @@ void RetroFuturaGUI::Table::SetValue(std::string_view text, const TrackIndex& in
     _onTextChange.Emit();
 }
 
-void  RetroFuturaGUI::Table::SetTableWidget(const glm::vec4 color, const TrackIndex& index, const bool emitSignal)
+void  RetroFuturaGUI::Table::SetTableWidget(const Vector4 color, const TrackIndex& index, const bool emitSignal)
 {
     BodyCell* cell { cellAt(index._Row, index._Column) };
 
@@ -2030,15 +2030,15 @@ void  RetroFuturaGUI::Table::SetTableWidget(const glm::vec4 color, const TrackIn
     _onColorChange.Emit();
 }
 
-glm::vec4 RetroFuturaGUI::Table::GetColor(const TrackIndex& index) const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::Table::GetColor(const TrackIndex& index) const
 {
     const BodyCell* cell { cellAt(index._Row, index._Column) };
 
     if(!cell)
-        return glm::vec4(0.0f);
+        return Vector4(0.0f);
 
     if(cell->_Type != ITableWidget::TableWidgetTypeID::TableColor)
-        return glm::vec4(0.0f);
+        return Vector4(0.0f);
 
     return cell->_Color;
 }
@@ -2244,7 +2244,7 @@ void RetroFuturaGUI::Table::resetSelection()
     _isSlowDoubleClickPending = false;
 }
 
-void RetroFuturaGUI::Table::beginRowPress(const uSize row, const glm::vec2& point, const bool armsGesture)
+void RetroFuturaGUI::Table::beginRowPress(const uSize row, const Vector2& point, const bool armsGesture)
 {
     if(_selectedRowFlags.size() <= row)
         return;
@@ -2331,7 +2331,7 @@ void RetroFuturaGUI::Table::beginRowPress(const uSize row, const glm::vec2& poin
     _onRowDoubleClicked.Emit(row);
 }
 
-void RetroFuturaGUI::Table::beginEmptyPress(const glm::vec2& point)
+void RetroFuturaGUI::Table::beginEmptyPress(const Vector2& point)
 {
     const RowFlags previousFlags { _selectedRowFlags };
     const bool isAlt { isAltHeld() };
@@ -2402,11 +2402,11 @@ void RetroFuturaGUI::Table::followPress(const MouseState& mouse)
         return;
     }
 
-    const glm::vec2 point { mouse._HasPosition ? mouse._Position : _lastDragPoint };
+    const Vector2 point { mouse._HasPosition ? mouse._Position : _lastDragPoint };
 
     if(PressGesture::Pending == _pressGesture)
     {
-        if(_dragThreshold >= glm::length(point - _pressPoint))
+        if(_dragThreshold >= (point - _pressPoint).GetLength())
             return;
 
         _collapseOnRelease = false;
@@ -2462,7 +2462,7 @@ void RetroFuturaGUI::Table::cancelPress()
     _onSelectionDrag.Emit(SelectionDragPhase::Cancelled, _lastDragPoint);
 }
 
-void RetroFuturaGUI::Table::selectBandRows(const glm::vec2& point)
+void RetroFuturaGUI::Table::selectBandRows(const Vector2& point)
 {
     const std::vector<f32>& offsets { getSelectableTrackOffsets() };
     const RowFlags previousFlags { _selectedRowFlags };
@@ -2491,30 +2491,30 @@ void RetroFuturaGUI::Table::selectBandRows(const glm::vec2& point)
     emitSelectionChange(previousFlags);
 }
 
-bool RetroFuturaGUI::Table::scrollTowardPointer(const glm::vec2& point)
+bool RetroFuturaGUI::Table::scrollTowardPointer(const Vector2& point)
 {
     const std::chrono::steady_clock::time_point now { std::chrono::steady_clock::now() };
     const f32 elapsed { std::chrono::duration<f32>(now - _lastAutoScrollTime).count() };
     const f32 seconds { 0.1f < elapsed ? 0.1f : elapsed }; //a stalled frame doesn't throw the rows far
     _lastAutoScrollTime = now;
 
-    const glm::vec2 contentOrigin { getContentTopLeft() };
+    const Vector2 contentOrigin { getContentTopLeft() };
     const bool isRowOrientation { _tableOrientation == TableOrientation::Row };
     f32 beyond { 0.0f }; //how far the pointer is past the rows: negative before the first, positive after the last
 
     if(isRowOrientation)
     {
-        if(contentOrigin.y < point.y)
-            beyond = contentOrigin.y - point.y;
-        else if(contentOrigin.y - _innerSize.y > point.y)
-            beyond = contentOrigin.y - _innerSize.y - point.y;
+        if(contentOrigin._Y < point._Y)
+            beyond = contentOrigin._Y - point._Y;
+        else if(contentOrigin._Y - _innerSize._Y > point._Y)
+            beyond = contentOrigin._Y - _innerSize._Y - point._Y;
     }
     else
     {
-        if(contentOrigin.x > point.x)
-            beyond = point.x - contentOrigin.x;
-        else if(contentOrigin.x + _innerSize.x < point.x)
-            beyond = point.x - contentOrigin.x - _innerSize.x;
+        if(contentOrigin._X > point._X)
+            beyond = point._X - contentOrigin._X;
+        else if(contentOrigin._X + _innerSize._X < point._X)
+            beyond = point._X - contentOrigin._X - _innerSize._X;
     }
 
     if(0.0f == beyond)
@@ -2524,9 +2524,9 @@ bool RetroFuturaGUI::Table::scrollTowardPointer(const glm::vec2& point)
         distance { 0.0f > beyond ? -beyond : beyond },
         speed { distance * _autoScrollPixelsPerSecond < _autoScrollMaxPixelsPerSecond ? distance * _autoScrollPixelsPerSecond : _autoScrollMaxPixelsPerSecond },
         step { (0.0f > beyond ? -speed : speed) * seconds };
-    const glm::vec2 previousScroll { _scrollPosition };
+    const Vector2 previousScroll { _scrollPosition };
 
-    SetScrollPosition(isRowOrientation ? glm::vec2(_scrollPosition.x, _scrollPosition.y + step) : glm::vec2(_scrollPosition.x + step, _scrollPosition.y));
+    SetScrollPosition(isRowOrientation ? Vector2(_scrollPosition._X, _scrollPosition._Y + step) : Vector2(_scrollPosition._X + step, _scrollPosition._Y));
 
     if(previousScroll == _scrollPosition)
         return false;
@@ -2542,14 +2542,14 @@ void RetroFuturaGUI::Table::drawSelectionBand()
         return;
 
     //The start is kept in content space, so it moves with its row while the table scrolls
-    const glm::vec2
+    const Vector2
         contentOrigin { getContentTopLeft() },
-        start { contentOrigin.x + _pressContentPoint.x - _scrollPosition.x, contentOrigin.y - _pressContentPoint.y + _scrollPosition.y },
+        start { contentOrigin._X + _pressContentPoint._X - _scrollPosition._X, contentOrigin._Y - _pressContentPoint._Y + _scrollPosition._Y },
         center { (start + _lastDragPoint) * 0.5f },
-        size { glm::abs(_lastDragPoint - start) };
+        size { (_lastDragPoint - start).GetAbsolute() };
     const f32 z { _position._Z + _widgetZOffset + 0.02f }; //over the cells' text
 
-    _selectionBand.Place(size, glm::vec3(center, z));
+    _selectionBand.Place(size, Vector3(center, z));
     _selectionBand.Draw();
 }
 
@@ -2662,8 +2662,8 @@ void RetroFuturaGUI::Table::ScrollRowIntoView(const uSize row, const bool emitSi
     const f32
         start { offsets[row] },
         end { offsets[row + 1] },
-        viewport { isRowOrientation ? _innerSize.y : _innerSize.x },
-        scroll { isRowOrientation ? _scrollPosition.y : _scrollPosition.x };
+        viewport { isRowOrientation ? _innerSize._Y : _innerSize._X },
+        scroll { isRowOrientation ? _scrollPosition._Y : _scrollPosition._X };
     f32 target { scroll };
 
     if(start < scroll)
@@ -2674,7 +2674,7 @@ void RetroFuturaGUI::Table::ScrollRowIntoView(const uSize row, const bool emitSi
     if(target == scroll)
         return;
 
-    SetScrollPosition(isRowOrientation ? glm::vec2(_scrollPosition.x, target) : glm::vec2(target, _scrollPosition.y));
+    SetScrollPosition(isRowOrientation ? Vector2(_scrollPosition._X, target) : Vector2(target, _scrollPosition._Y));
 
     if(!emitSignal)
         return;
@@ -2723,15 +2723,15 @@ bool RetroFuturaGUI::Table::HasKeyboardFocus() const
     return _editor.HasKeyboardFocus();
 }
 
-bool RetroFuturaGUI::Table::findHorizontalHeaderAt(const glm::vec2& point, uSize& outColumn) const
+bool RetroFuturaGUI::Table::findHorizontalHeaderAt(const Vector2& point, uSize& outColumn) const
 {
     if(!_displayHorizontalHeader)
         return false;
 
     //The band is clipped to the content's width, so a header scrolled under the row header can't be hit
-    const glm::vec2 contentOrigin { getContentTopLeft() };
+    const Vector2 contentOrigin { getContentTopLeft() };
 
-    if(contentOrigin.x > point.x || contentOrigin.x + _innerSize.x < point.x)
+    if(contentOrigin._X > point._X || contentOrigin._X + _innerSize._X < point._X)
         return false;
 
     const uSize columnEnd { _displayedColumns[1] < _horizontalHeaderCells.size() ? _displayedColumns[1] : _horizontalHeaderCells.size() };
@@ -2740,7 +2740,7 @@ bool RetroFuturaGUI::Table::findHorizontalHeaderAt(const glm::vec2& point, uSize
     {
         const TableCell& cell { _horizontalHeaderCells[column] };
 
-        if(!isPointInsideRect(point, cell._SizePixels, cell._PositionPixels, glm::vec3(0.0f)))
+        if(!isPointInsideRect(point, cell._SizePixels, cell._PositionPixels, Vector3(0.0f)))
             continue;
 
         outColumn = column;
@@ -2750,18 +2750,18 @@ bool RetroFuturaGUI::Table::findHorizontalHeaderAt(const glm::vec2& point, uSize
     return false;
 }
 
-bool RetroFuturaGUI::Table::isPointInContent(const glm::vec2& point) const
+bool RetroFuturaGUI::Table::isPointInContent(const Vector2& point) const
 {
-    const glm::vec2 contentOrigin { getContentTopLeft() };
+    const Vector2 contentOrigin { getContentTopLeft() };
 
-    return contentOrigin.x <= point.x && contentOrigin.x + _innerSize.x >= point.x
-        && contentOrigin.y >= point.y && contentOrigin.y - _innerSize.y <= point.y;
+    return contentOrigin._X <= point._X && contentOrigin._X + _innerSize._X >= point._X
+        && contentOrigin._Y >= point._Y && contentOrigin._Y - _innerSize._Y <= point._Y;
 }
 
-glm::vec2 RetroFuturaGUI::Table::toContentPoint(const glm::vec2& point) const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Table::toContentPoint(const Vector2& point) const
 {
-    const glm::vec2 contentOrigin { getContentTopLeft() };
-    return glm::vec2(point.x - contentOrigin.x + _scrollPosition.x, contentOrigin.y - point.y + _scrollPosition.y);
+    const Vector2 contentOrigin { getContentTopLeft() };
+    return Vector2(point._X - contentOrigin._X + _scrollPosition._X, contentOrigin._Y - point._Y + _scrollPosition._Y);
 }
 
 const std::vector<f32>& RetroFuturaGUI::Table::getSelectableTrackOffsets() const
@@ -2769,12 +2769,12 @@ const std::vector<f32>& RetroFuturaGUI::Table::getSelectableTrackOffsets() const
     return _tableOrientation == TableOrientation::Row ? _rowOffsets : _columnOffsets;
 }
 
-f32 RetroFuturaGUI::Table::selectableAxisOf(const glm::vec2& contentPoint) const
+f32 RetroFuturaGUI::Table::selectableAxisOf(const Vector2& contentPoint) const
 {
-    return _tableOrientation == TableOrientation::Row ? contentPoint.y : contentPoint.x;
+    return _tableOrientation == TableOrientation::Row ? contentPoint._Y : contentPoint._X;
 }
 
-bool RetroFuturaGUI::Table::GetRowAt(const glm::vec2& point, uSize& outRow) const
+bool RetroFuturaGUI::Table::GetRowAt(const Vector2& point, uSize& outRow) const
 {
     if(!isPointInContent(point))
         return false;
@@ -2797,7 +2797,7 @@ bool RetroFuturaGUI::Table::isControlHeld()
     return PlatformBridge::Input::IsKeyDown(PB_KEY_CONTROL_L) || PlatformBridge::Input::IsKeyDown(PB_KEY_CONTROL_R);
 }
 
-void RetroFuturaGUI::Table::Connect_OnSelectionDrag(const typename Signal<SelectionDragPhase, glm::vec2>::Slot& slot, const bool async)
+void RetroFuturaGUI::Table::Connect_OnSelectionDrag(const typename Signal<SelectionDragPhase, Vector2>::Slot& slot, const bool async)
 {
     if(async)
         _onSelectionDragAsync.Connect(slot);
@@ -2805,7 +2805,7 @@ void RetroFuturaGUI::Table::Connect_OnSelectionDrag(const typename Signal<Select
         _onSelectionDrag.Connect(slot);
 }
 
-void RetroFuturaGUI::Table::Disconnect_OnSelectionDrag(const typename Signal<SelectionDragPhase, glm::vec2>::Slot& slot)
+void RetroFuturaGUI::Table::Disconnect_OnSelectionDrag(const typename Signal<SelectionDragPhase, Vector2>::Slot& slot)
 {
     _onSelectionDrag.Disconnect(slot);
     _onSelectionDragAsync.Disconnect(slot);
@@ -3125,7 +3125,7 @@ bool RetroFuturaGUI::Table::followTrackResize(const MouseState& mouse)
 
         //Columns grow rightward with the pointer, rows downward, while y runs upward
         const f32
-            travel { _isResizingColumn ? mouse._Position.x - _resizeStartPointer : _resizeStartPointer - mouse._Position.y },
+            travel { _isResizingColumn ? mouse._Position._X - _resizeStartPointer : _resizeStartPointer - mouse._Position._Y },
             size { std::max(_resizeStartSize + travel, _minimumTrackSize) };
         TrackDefinition& track { tracks[_resizedTrack] };
 
@@ -3155,33 +3155,33 @@ bool RetroFuturaGUI::Table::followTrackResize(const MouseState& mouse)
     _isResizingTrack = true;
     _isResizingColumn = isColumn;
     _resizedTrack = track;
-    _resizeStartPointer = isColumn ? mouse._Position.x : mouse._Position.y;
+    _resizeStartPointer = isColumn ? mouse._Position._X : mouse._Position._Y;
     _resizeStartSize = isColumn ? _resolvedColumnSizes[track] : _resolvedRowSizes[track];
     return true;
 }
 
-bool RetroFuturaGUI::Table::findResizeLineAt(const glm::vec2& point, bool& outIsColumn, uSize& outTrack) const
+bool RetroFuturaGUI::Table::findResizeLineAt(const Vector2& point, bool& outIsColumn, uSize& outTrack) const
 {
-    const glm::vec2
+    const Vector2
         headers { getHeaderExtents() },
         contentOrigin { getContentTopLeft() };
     const f32
         tableLeft { _position._X - _size._X * 0.5f },
         tableBottom { _position._Y - _size._Y * 0.5f },
-        columnBandBottom { HeaderPosition::Bottom == _horizontalHeaderPosition ? tableBottom : tableBottom + _size._Y - headers.y },
-        rowBandLeft { HeaderPosition::Right == _verticalHeaderPosition ? tableLeft + _size._X - headers.x : tableLeft };
+        columnBandBottom { HeaderPosition::Bottom == _horizontalHeaderPosition ? tableBottom : tableBottom + _size._Y - headers._Y },
+        rowBandLeft { HeaderPosition::Right == _verticalHeaderPosition ? tableLeft + _size._X - headers._X : tableLeft };
     const bool
         isInColumnHeader { _displayHorizontalHeader && HasResizableTracks(_resizableTracks, ResizableTracks::Columns)
-            && point.y >= columnBandBottom && point.y <= columnBandBottom + headers.y
-            && point.x >= contentOrigin.x - _resizeGrabDistance && point.x <= contentOrigin.x + _innerSize.x + _resizeGrabDistance },
+            && point._Y >= columnBandBottom && point._Y <= columnBandBottom + headers._Y
+            && point._X >= contentOrigin._X - _resizeGrabDistance && point._X <= contentOrigin._X + _innerSize._X + _resizeGrabDistance },
         isInRowHeader { _displayVerticalHeader && HasResizableTracks(_resizableTracks, ResizableTracks::Rows)
-            && point.x >= rowBandLeft && point.x <= rowBandLeft + headers.x
-            && point.y <= contentOrigin.y + _resizeGrabDistance && point.y >= contentOrigin.y - _innerSize.y - _resizeGrabDistance };
+            && point._X >= rowBandLeft && point._X <= rowBandLeft + headers._X
+            && point._Y <= contentOrigin._Y + _resizeGrabDistance && point._Y >= contentOrigin._Y - _innerSize._Y - _resizeGrabDistance };
 
     //The line after each track in view, which the track's far edge is
     for(uSize column = _displayedColumns[0]; isInColumnHeader && column < _displayedColumns[1] && column + 1 < _columnOffsets.size(); ++column)
     {
-        if(_resizeGrabDistance < std::abs(point.x - (contentOrigin.x - _scrollPosition.x + _columnOffsets[column + 1])))
+        if(_resizeGrabDistance < std::abs(point._X - (contentOrigin._X - _scrollPosition._X + _columnOffsets[column + 1])))
             continue;
 
         outIsColumn = true;
@@ -3191,7 +3191,7 @@ bool RetroFuturaGUI::Table::findResizeLineAt(const glm::vec2& point, bool& outIs
 
     for(uSize row = _displayedRows[0]; isInRowHeader && row < _displayedRows[1] && row + 1 < _rowOffsets.size(); ++row)
     {
-        if(_resizeGrabDistance < std::abs(point.y - (contentOrigin.y + _scrollPosition.y - _rowOffsets[row + 1])))
+        if(_resizeGrabDistance < std::abs(point._Y - (contentOrigin._Y + _scrollPosition._Y - _rowOffsets[row + 1])))
             continue;
 
         outIsColumn = false;
@@ -3356,18 +3356,18 @@ void RetroFuturaGUI::Table::scrollCellIntoView(const uSize row, const uSize colu
     if(_rowOffsets.size() <= row + 1 || _columnOffsets.size() <= column + 1)
         return;
 
-    glm::vec2 target { _scrollPosition };
+    Vector2 target { _scrollPosition };
 
     //Along each axis. The cell's start when it lies before the view, else its end at the view's end when it lies past it
-    if(_columnOffsets[column] < target.x)
-        target.x = _columnOffsets[column];
-    else if(_columnOffsets[column + 1] > target.x + _innerSize.x)
-        target.x = std::min(_columnOffsets[column], _columnOffsets[column + 1] - _innerSize.x);
+    if(_columnOffsets[column] < target._X)
+        target._X = _columnOffsets[column];
+    else if(_columnOffsets[column + 1] > target._X + _innerSize._X)
+        target._X = std::min(_columnOffsets[column], _columnOffsets[column + 1] - _innerSize._X);
 
-    if(_rowOffsets[row] < target.y)
-        target.y = _rowOffsets[row];
-    else if(_rowOffsets[row + 1] > target.y + _innerSize.y)
-        target.y = std::min(_rowOffsets[row], _rowOffsets[row + 1] - _innerSize.y);
+    if(_rowOffsets[row] < target._Y)
+        target._Y = _rowOffsets[row];
+    else if(_rowOffsets[row + 1] > target._Y + _innerSize._Y)
+        target._Y = std::min(_rowOffsets[row], _rowOffsets[row + 1] - _innerSize._Y);
 
     if(target == _scrollPosition)
         return;

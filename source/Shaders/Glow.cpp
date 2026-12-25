@@ -2,7 +2,7 @@
 #include <algorithm>
 
 RetroFuturaGUI::Glow::Glow()
-    : StateFillStyle(glm::vec4(1.0f, 1.0f, 1.0f, 0.75f))
+    : StateFillStyle(Vector4(1.0f, 1.0f, 1.0f, 0.75f))
 {
     _width.Jump(8.0f);
 }
@@ -64,7 +64,7 @@ void RetroFuturaGUI::Glow::colorStateChanged(const ColorState state)
     _flash.followState(state);
 }
 
-std::span<const glm::vec4> RetroFuturaGUI::Glow::getDrawnColors()
+std::span<const RetroFuturaGUI::Vector4> RetroFuturaGUI::Glow::getDrawnColors()
 {
     return _flash.applyTo(FillStyle::getShownColors(), IsShown());
 }

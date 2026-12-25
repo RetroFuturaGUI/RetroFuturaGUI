@@ -28,9 +28,9 @@ void RetroFuturaGUI::Slider::applyColors(const ColorState state)
     _border.SetColorState(state);
 }
 
-bool RetroFuturaGUI::Slider::isInsideIndicator(const glm::vec2& mousePos)
+bool RetroFuturaGUI::Slider::isInsideIndicator(const Vector2& mousePos)
 {
-    return isPointInsideRect(mousePos, glm::vec3(_indicator.GetDrawnSize(), 0.0f), _indicator.GetPosition(), _indicator.GetRotation());
+    return isPointInsideRect(mousePos, Vector3(_indicator.GetDrawnSize(), 0.0f), _indicator.GetPosition(), _indicator.GetRotation());
 }
 
 bool RetroFuturaGUI::Slider::takeSelectionDirection(const SelectionDirection direction)
@@ -60,11 +60,11 @@ void RetroFuturaGUI::Slider::interact()
     if(pointer._IsCaptured)
         return; //ScrollView above has taken the pointer
 
-    glm::vec2 mousePos { pointer._Position };
+    Vector2 mousePos { pointer._Position };
     bool
         isMouseButtonPressed { pointer._LeftButtonPressed },
-        isMouseInside { pointer._HasPosition && isPointInsideRect(mousePos, _size, _position, glm::vec3(0.0f)) },
-        isMouseInsideIndicator { pointer._HasPosition && isPointInsideRect(mousePos, glm::vec3(_indicator.GetDrawnSize(), 0.0f), _indicator.GetPosition(), _indicator.GetRotation()) };
+        isMouseInside { pointer._HasPosition && isPointInsideRect(mousePos, _size, _position, Vector3(0.0f)) },
+        isMouseInsideIndicator { pointer._HasPosition && isPointInsideRect(mousePos, Vector3(_indicator.GetDrawnSize(), 0.0f), _indicator.GetPosition(), _indicator.GetRotation()) };
     const bool
         isDragHeld { _isEnabledFlag && _isDraggingIndicator && pointer._HasPosition },
         hasSelection { isSelected() }; //shown as hovered. The directions along it step the value, see takeSelectionDirection
@@ -136,7 +136,7 @@ void RetroFuturaGUI::Slider::interact()
     else if(isMouseButtonPressed && _wasClicked) //held (drag)
     {
         if(_isDraggingIndicator // consider indicator might be rotated
-            && (_previousIndicatorPosition.x != mousePos.x || _previousIndicatorPosition.y != mousePos.y))
+            && (_previousIndicatorPosition._X != mousePos._X || _previousIndicatorPosition._Y != mousePos._Y))
         {
             setValueFromMousePosition(mousePos);
             _previousIndicatorPosition = mousePos;

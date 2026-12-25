@@ -57,10 +57,10 @@ namespace RetroFuturaGUI
         IndicatorType GetType() const;
 
         /// @brief Sets the size: x along the track's length, y across it. In pixels, or in percent of the track inside its border
-        void SetSize(const glm::vec2& size, const ElementSizing sizingMode);
+        void SetSize(const Vector2& size, const ElementSizing sizingMode);
 
         /// @brief Returns the size as set. x along the track's length, y across it. GetSizingMode tells its unit
-        glm::vec2 GetSize() const;
+        Vector2 GetSize() const;
 
         /// @brief Returns whether the size is in pixels or in percent of the track inside its border
         ElementSizing GetSizingMode() const;
@@ -82,19 +82,19 @@ namespace RetroFuturaGUI
         void Draw();
 
         /// @brief Sizes the indicator inside the space it may take, the track inside its border
-        void Fit(const glm::vec2& space);
+        void Fit(const Vector2& space);
 
         /// @brief Places and turns the indicator, its border just in front of its background
-        void Place(const glm::vec3& position, const glm::vec3& rotation);
+        void Place(const Vector3& position, const Vector3& rotation);
 
         /// @brief Returns the size the indicator is drawn at
-        glm::vec2 GetDrawnSize() const;
+        Vector2 GetDrawnSize() const;
 
         /// @brief Returns where the indicator is drawn
-        glm::vec3 GetPosition() const;
+        Vector3 GetPosition() const;
 
         /// @brief Returns how the indicator is turned
-        glm::vec3 GetRotation() const;
+        Vector3 GetRotation() const;
 
         /// @brief Shows the colors of the given state
         void SetColorState(const ColorState state);
@@ -112,7 +112,7 @@ namespace RetroFuturaGUI
         Background _background;
         Border _border;
         std::function<void()> _onLayoutChange {};
-        glm::vec2 _size { 25.0f, 100.0f };
+        Vector2 _size { 25.0f, 100.0f };
         ElementSizing _sizingMode { ElementSizing::Percent };
         IndicatorType _type { IndicatorType::None };
         bool _isShown { true };

@@ -199,10 +199,10 @@ RetroFuturaGUI::EnvironmentPlacement RetroFuturaGUI::Node::getShownPlacement(con
     return shown;
 }
 
-glm::vec3 RetroFuturaGUI::Node::getLookDirection(const EnvironmentEntry& entry, const glm::vec3& position, const uSize depth) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::Node::getLookDirection(const EnvironmentEntry& entry, const Vector3& position, const uSize depth) const
 {
     if(!entry._Widget)
-        return glm::vec3(0.0f);
+        return Vector3(0.0f);
 
     const LookAtTarget& target { entry._Widget->GetLookAtTarget() };
 
@@ -212,14 +212,14 @@ glm::vec3 RetroFuturaGUI::Node::getLookDirection(const EnvironmentEntry& entry, 
         const EnvironmentEntry* looked { 8 <= depth ? nullptr : findEntry(target._Widget) };
 
         if(!looked || looked == &entry)
-            return glm::vec3(0.0f);
+            return Vector3(0.0f);
 
         return (getShownPlacement(*looked, depth + 1)._Position - position) * _size;
     }
 
     //The eye is known through the frame the Node last drew in. If flat, it looks straight out of the screen
-    const glm::mat4& frame { getFrame() };
-    const glm::vec3 drawn { frame * glm::vec4(glm::vec3(_position + position * _size), 1.0f) };
-    const glm::vec3 towardEye { _projection.GetEyePosition() ? _projection.GetTowardEye(drawn) : glm::vec3(0.0f, 0.0f, 1.0f) };
-    return glm::inverse(glm::mat3(frame)) * towardEye;
+    const Matrix4& frame { getFrame() };
+    const Vector3 drawn { (frame * Vector4(_position + position * _size, 1.0f)).GetXYZ() };
+    const Vector3 towardEye { _projection.GetEyePosition() ? _projection.GetTowardEye(drawn) : Vector3(0.0f, 0.0f, 1.0f) };
+    return frame.GetMatrix3().GetInverse() * towardEye;
 }

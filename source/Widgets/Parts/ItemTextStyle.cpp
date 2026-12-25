@@ -5,18 +5,18 @@
 RetroFuturaGUI::ItemTextStyle::ItemTextStyle(std::function<void(const ItemTextLayout&)> onLayoutChange)
     : _onLayoutChange(std::move(onLayoutChange))
 {
-    _colors.SetBuiltIn(std::array { glm::vec4(1.0f) }, ColorState::Enabled);
-    _colors.SetBuiltIn(std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Disabled);
-    _colors.SetBuiltIn(std::array { glm::vec4(1.0f) }, ColorState::Hover);
-    _colors.SetBuiltIn(std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Clicked);
+    _colors.SetBuiltIn(std::array { Vector4(1.0f) }, ColorState::Enabled);
+    _colors.SetBuiltIn(std::array { Vector4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Disabled);
+    _colors.SetBuiltIn(std::array { Vector4(1.0f) }, ColorState::Hover);
+    _colors.SetBuiltIn(std::array { Vector4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Clicked);
 }
 
-void RetroFuturaGUI::ItemTextStyle::SetColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::ItemTextStyle::SetColors(std::span<const Vector4> colors, const ColorState state)
 {
     _colors.SetOwn(colors, state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::ItemTextStyle::GetColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::ItemTextStyle::GetColors(const ColorState state) const
 {
     return _colors.GetOwn(state);
 }
@@ -47,7 +47,7 @@ const RetroFuturaGUI::ItemTextLayout& RetroFuturaGUI::ItemTextStyle::GetShownLay
     return _shownLayout;
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::ItemTextStyle::GetShownColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::ItemTextStyle::GetShownColors(const ColorState state) const
 {
     return _colors.GetShown(state, getFlavors(), isStyled(), getStylePart());
 }

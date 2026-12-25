@@ -27,10 +27,10 @@ namespace RetroFuturaGUI
         auto operator =(ColorPreview&&) = delete;
         
         /// @brief Returns the color currently being previewed.
-        const glm::vec4& GetColor() const;
+        const Vector4& GetColor() const;
 
         /// @brief Sets the color to preview. Its alpha lets the checkerboard behind it show through.
-        void SetPreviewColor(const glm::vec4& color);
+        void SetPreviewColor(const Vector4& color);
 
         void Draw() override;
 
@@ -64,10 +64,10 @@ namespace RetroFuturaGUI
         /// @brief Sizes and places the checkerboard, both previewed colors and the border for the current split
         void alignColorPreview();
 
-        inline static constexpr const glm::vec4
+        inline static constexpr const Vector4
             _primaryCheckeredColor { 1.0f, 1.0f, 1.0f, 1.0f },
             _secondaryCheckeredColor { 0.8f, 0.8f, 0.8f, 1.0f };
-        glm::vec4
+        Vector4
             _previewColor { 1.0f },
             _opaquePreviewColor { 1.0f };
         std::unique_ptr<Plane>
@@ -79,7 +79,7 @@ namespace RetroFuturaGUI
         bool _isDualPreviewEnabled { false };
 
         /// @brief The fill the checkerboard's squares are drawn over. A Plane draws nothing at all until it holds a color.
-        std::vector<glm::vec4> _checkeredFillColor { _primaryCheckeredColor };
+        std::vector<Vector4> _checkeredFillColor { _primaryCheckeredColor };
 
         /// @brief Side length of every checkerboard square, in pixels. A Plane keeps a span over this, so it has to outlive the call.
         std::vector<f32> _checkeredSquareWidth { 8.0f };

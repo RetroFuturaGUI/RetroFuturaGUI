@@ -66,7 +66,7 @@ void RetroFuturaGUI::ContextMenu::Update()
     if(!_items)
         return;
 
-    const Shader::FrameScope flat { glm::mat4(1.0f), Shader::FrameComposition::Instead }; //the menu stays flat over a tilted widget
+    const Shader::FrameScope flat { Matrix4(), Shader::FrameComposition::Instead }; //the menu stays flat over a tilted widget
 
     if(_hasPendingItemClose)
     {
@@ -98,8 +98,8 @@ void RetroFuturaGUI::ContextMenu::Update()
     followHostWindow();
     applyDefaultFont();
     setPosition();
-    _items->SetSize(glm::vec3(_background.GetSize(), 0.01f));
-    _items->SetPosition(_background.GetPosition() + glm::vec3(0.0f, 0.0f, _zStep * 2.0f));
+    _items->SetSize(Vector3(_background.GetSize(), 0.01f));
+    _items->SetPosition(_background.GetPosition() + Vector3(0.0f, 0.0f, _zStep * 2.0f));
     if(_items->GetPreview().GetString() != _text.GetString())
         _items->GetPreview().SetString(_text.GetString(), false); //laid out only when it changed
     _items->Interact();
@@ -532,12 +532,12 @@ void RetroFuturaGUI::ContextMenu::setSize()
     const f32
         padding { _text.GetPadding() },
         borderWidth { _border.GetWidth() };
-    const glm::vec2
+    const Vector2
         textArea { _text.GetWidth() + padding * 2.0f, _text.GetElement().GetHeight() + padding * 2.0f },
-        contentSize { std::max(textArea.x, 180.0f - borderWidth * 2.0f), std::max(textArea.y, 28.0f - borderWidth * 2.0f) },
-        size { contentSize + glm::vec2(borderWidth * 2.0f) };
+        contentSize { std::max(textArea._X, 180.0f - borderWidth * 2.0f), std::max(textArea._Y, 28.0f - borderWidth * 2.0f) },
+        size { contentSize + Vector2(borderWidth * 2.0f) };
     _text.SetSize(contentSize);
-    _background.SetSize(glm::vec3(size, 0.01f));
+    _background.SetSize(size);
     _border.SetSize(size);
 }
 
@@ -546,21 +546,21 @@ void RetroFuturaGUI::ContextMenu::setPosition()
     if(!_widget)
         return;
 
-    const glm::vec2
+    const Vector2
         halfSize { _background.GetSize() * 0.5f },
         resolution { _hostProjection.GetResolution() };
 
     // Centered above the cursor's tip and kept inside the window: it slides sideways at the left and right edges
     // and down at the top one. World space runs bottom-up, so above is +Y
     // Not std::clamp: a ContextMenu larger than the window would make it undefined
-    const glm::vec3 center {
-        std::max(halfSize.x, std::min(_pointerPosition.x, resolution.x - halfSize.x)),
-        std::max(halfSize.y, std::min(_pointerPosition.y + _cursorDistance + halfSize.y, resolution.y - halfSize.y)),
+    const Vector3 center {
+        std::max(halfSize._X, std::min(_pointerPosition._X, resolution._X - halfSize._X)),
+        std::max(halfSize._Y, std::min(_pointerPosition._Y + _cursorDistance + halfSize._Y, resolution._Y - halfSize._Y)),
         _depth };
 
     _background.SetPosition(center);
-    _border.SetPosition(center + glm::vec3(0.0f, 0.0f, _zStep));
-    _text.SetPosition(center + glm::vec3(0.0f, 0.0f, _zStep * 2.0f));
+    _border.SetPosition(center + Vector3(0.0f, 0.0f, _zStep));
+    _text.SetPosition(center + Vector3(0.0f, 0.0f, _zStep * 2.0f));
 }
 
 void RetroFuturaGUI::ContextMenu::interact()

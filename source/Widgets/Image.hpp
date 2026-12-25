@@ -39,7 +39,7 @@ namespace RetroFuturaGUI
         f32 GetAspectRatio() const;
 
         /// @brief The picture's size in pixels, 0 by 0 without one.
-        glm::i32vec2 GetResolution() const;
+        IntVector2 GetResolution() const;
 
     protected:
         /// @brief Sets the box the image is fitted into, its aspect ratio kept.
@@ -53,7 +53,7 @@ namespace RetroFuturaGUI
         Texture* _texture { nullptr }; //the picture shown: ResourceManager's for a file, _decodedTexture for a decoded picture
         std::unique_ptr<Texture> _decodedTexture { nullptr };
         std::unique_ptr<Plane> _plane { nullptr }; //shows the texture as its image
-        std::vector<glm::vec4> _planeColors { glm::vec4(0.0f) }; //transparent, so the picture shows as it is. The plane keeps a span over it
+        std::vector<Vector4> _planeColors { Vector4(0.0f) }; //transparent, so the picture shows as it is. The plane keeps a span over it
 
         /// @brief Shows the texture, or nothing for null.
         void showTexture(Texture* texture);

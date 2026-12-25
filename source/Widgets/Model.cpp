@@ -3,7 +3,6 @@
 #include "ResourceManager.hpp"
 #include "ShaderManager.hpp"
 #include "config.hpp"
-#include <glm/gtc/matrix_transform.hpp>
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -40,7 +39,7 @@ void RetroFuturaGUI::Model::Draw()
 
         if(paint._UsesTexture || paint._Color)
         {
-            (*_meshes)[i].Draw(_projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), getMeshScaling(i), paint); //turned by the widget's frame
+            (*_meshes)[i].Draw(_projection.GetProjectionMatrix(), _translationMatrix, Matrix4(), getMeshScaling(i), paint); //turned by the widget's frame
             continue;
         }
 
@@ -51,7 +50,7 @@ void RetroFuturaGUI::Model::Draw()
             continue;
 
         glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
-        (*_meshes)[i].Draw(_projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), getMeshScaling(i), paint);
+        (*_meshes)[i].Draw(_projection.GetProjectionMatrix(), _translationMatrix, Matrix4(), getMeshScaling(i), paint);
         glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     }
 
@@ -74,7 +73,7 @@ RetroFuturaGUI::ModelMesh* RetroFuturaGUI::Model::GetMesh(std::string_view name)
     }
 
     //It turns around the middle of the box around all its meshes
-    glm::vec3
+    Vector3
         boundsMin { std::numeric_limits<f32>::max() },
         boundsMax { std::numeric_limits<f32>::lowest() };
     std::vector<uSize> meshIndices {};
@@ -86,8 +85,8 @@ RetroFuturaGUI::ModelMesh* RetroFuturaGUI::Model::GetMesh(std::string_view name)
         if(name != mesh.GetObjectName())
             continue;
 
-        boundsMin = glm::min(boundsMin, mesh.GetBoundsMin());
-        boundsMax = glm::max(boundsMax, mesh.GetBoundsMax());
+        boundsMin = Vector3::Minimum(boundsMin, mesh.GetBoundsMin());
+        boundsMax = Vector3::Maximum(boundsMax, mesh.GetBoundsMax());
         meshIndices.push_back(i);
     }
 
@@ -113,12 +112,12 @@ RetroFuturaGUI::ModelDrawMask RetroFuturaGUI::Model::GetDrawMask() const
     return WithModelDrawMode(_drawMask, ModelDrawMask::Wireframe, _wireframe.IsShown());
 }
 
-void RetroFuturaGUI::Model::SetColor(const glm::vec4& color)
+void RetroFuturaGUI::Model::SetColor(const Vector4& color)
 {
     _color = color;
 }
 
-const glm::vec4& RetroFuturaGUI::Model::GetColor() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::Model::GetColor() const
 {
     return _color;
 }
@@ -127,12 +126,12 @@ RetroFuturaGUI::MeshPaint RetroFuturaGUI::Model::getMeshPaint(const uSize meshIn
 {
     const ModelMesh* owner { getMeshOwner(meshIndex) };
     const ModelDrawMask mask { owner && owner->_drawMask ? *owner->_drawMask : _drawMask };
-    const glm::vec4 color { owner && owner->_color ? *owner->_color : _color };
+    const Vector4 color { owner && owner->_color ? *owner->_color : _color };
 
     return MeshPaint
     {
         ._UsesTexture = HasModelDrawMode(mask, ModelDrawMask::Texture),
-        ._Color = HasModelDrawMode(mask, ModelDrawMask::Color) ? std::optional<glm::vec4>(color) : std::nullopt
+        ._Color = HasModelDrawMode(mask, ModelDrawMask::Color) ? std::optional<Vector4>(color) : std::nullopt
     };
 }
 
@@ -150,7 +149,7 @@ const RetroFuturaGUI::Wireframe* RetroFuturaGUI::Model::getMeshWireframe(const u
     return _wireframe.IsShown() ? &_wireframe : nullptr;
 }
 
-glm::mat4 RetroFuturaGUI::Model::getMeshScaling(const uSize meshIndex) const
+RetroFuturaGUI::Matrix4 RetroFuturaGUI::Model::getMeshScaling(const uSize meshIndex) const
 {
     const ModelMesh* owner { getMeshOwner(meshIndex) };
 
@@ -250,7 +249,7 @@ void RetroFuturaGUI::Model::drawWireframeWith(Shader& shader, Wireframe& wirefra
         if(!isWireframeOn(i, owner))
             continue;
 
-        (*_meshes)[i].DrawWireframeWith(shader, _projection.GetProjectionMatrix(), _translationMatrix, glm::mat4(1.0f), getMeshScaling(i)); //turned by the widget's frame
+        (*_meshes)[i].DrawWireframeWith(shader, _projection.GetProjectionMatrix(), _translationMatrix, Matrix4(), getMeshScaling(i)); //turned by the widget's frame
     }
 }
 
@@ -262,15 +261,15 @@ bool RetroFuturaGUI::Model::isWireframeOn(const uSize meshIndex, const ModelMesh
 f32 RetroFuturaGUI::Model::getPixelScale(const f32 viewportHeight) const
 {
     //How far up the screen a step of one pixel goes. What a vanishing point off the middle adds along the view is left out.
-    const glm::mat4& projection { _projection.GetProjectionMatrix() };
-    const glm::vec3 alongView { projection[0][3], projection[1][3], projection[2][3] };
-    glm::vec3 up { projection[0][1], projection[1][1], projection[2][1] };
-    const f32 alongViewSquared { glm::dot(alongView, alongView) };
+    const Matrix4& projection { _projection.GetProjectionMatrix() };
+    const Vector3 alongView { projection.GetValue(3, 0), projection.GetValue(3, 1), projection.GetValue(3, 2) };
+    Vector3 up { projection.GetValue(1, 0), projection.GetValue(1, 1), projection.GetValue(1, 2) };
+    const f32 alongViewSquared { alongView.DotProduct(alongView) };
 
     if(0.0f < alongViewSquared)
-        up -= alongView * (glm::dot(up, alongView) / alongViewSquared);
+        up -= alongView * (up.DotProduct(alongView) / alongViewSquared);
 
-    return glm::length(up) * 0.5f * viewportHeight;
+    return up.GetLength() * 0.5f * viewportHeight;
 }
 
 void RetroFuturaGUI::Model::applyColors(const ColorState state)
@@ -281,13 +280,13 @@ void RetroFuturaGUI::Model::applyColors(const ColorState state)
 void RetroFuturaGUI::Model::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
-    _scalingMatrix = glm::scale(glm::mat4(1.0f), glm::vec3(size));
+    _scalingMatrix = Matrix4::Scaling(size);
 }
 
 void RetroFuturaGUI::Model::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
-    _translationMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(position));
+    _translationMatrix = Matrix4::Translation(position);
 }
 
 void RetroFuturaGUI::Model::interact()
@@ -353,7 +352,7 @@ void RetroFuturaGUI::Model::interact()
     }
 }
 
-std::optional<uSize> RetroFuturaGUI::Model::findMeshAt(const glm::vec2& windowPoint) const
+std::optional<uSize> RetroFuturaGUI::Model::findMeshAt(const Vector2& windowPoint) const
 {
     if(!_meshes)
         return std::nullopt;
@@ -363,7 +362,7 @@ std::optional<uSize> RetroFuturaGUI::Model::findMeshAt(const glm::vec2& windowPo
 
     //The model draws its file's units times its size around its position, so the view goes back to the file's units.
     const auto [rayStart, rayEnd] { toOwnLayoutRay(windowPoint) };
-    const glm::vec3
+    const Vector3
         start { (rayStart - _position) / _size },
         direction { (rayEnd - rayStart) / _size };
     std::optional<uSize> nearestMesh {};
@@ -376,10 +375,10 @@ std::optional<uSize> RetroFuturaGUI::Model::findMeshAt(const glm::vec2& windowPo
 
         const Mesh& mesh { (*_meshes)[i] };
         const ModelMesh* owner { getMeshOwner(i) };
-        const glm::mat4 toMesh { owner ? glm::inverse(owner->getPlacement()) : glm::mat4(1.0f) }; //undoes its ModelMesh's placement
-        const glm::vec3
-            meshStart { toMesh * glm::vec4(start, 1.0f) },
-            meshDirection { toMesh * glm::vec4(direction, 0.0f) };
+        const Matrix4 toMesh { owner ? owner->getPlacement().GetInverse() : Matrix4() }; //undoes its ModelMesh's placement
+        const Vector3
+            meshStart { (toMesh * Vector4(start, 1.0f)).GetXYZ() },
+            meshDirection { (toMesh * Vector4(direction, 0.0f)).GetXYZ() };
         const std::optional<f32> entry { getLineEntry(meshStart, meshDirection, mesh.GetBoundsMin(), mesh.GetBoundsMax()) };
 
         if(!entry || *entry >= nearestEntry)
@@ -392,14 +391,14 @@ std::optional<uSize> RetroFuturaGUI::Model::findMeshAt(const glm::vec2& windowPo
     return nearestMesh;
 }
 
-std::optional<f32> RetroFuturaGUI::Model::getLineEntry(const glm::vec3& start, const glm::vec3& direction, const glm::vec3& boxMin, const glm::vec3& boxMax)
+std::optional<f32> RetroFuturaGUI::Model::getLineEntry(const Vector3& start, const Vector3& direction, const Vector3& boxMin, const Vector3& boxMax)
 {
     //Where the line enters and leaves the slab between the box's two sides, axis by axis; it passes through where all overlap.
     f32
         enter { 0.0f },
         leave { 1.0f };
 
-    for(glm::length_t axis { 0 }; 3 > axis; ++axis)
+    for(uSize axis { 0 }; 3 > axis; ++axis)
     {
         if(1e-9f > std::abs(direction[axis]))
         {

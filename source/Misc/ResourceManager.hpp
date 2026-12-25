@@ -28,7 +28,7 @@ namespace RetroFuturaGUI
         static u32 GetTextureID(std::string_view path);
 
         /// @brief A new SvgTexture made from the SVG file at path (UTF-8). Its colors and size can be changed without touching anyone else's. After Free(path) no new copies can be acquired.
-        static std::unique_ptr<SvgTexture> CreateSvgTexture(std::string_view path, Projection* projection = nullptr, const glm::i32vec2 initialResolution = glm::i32vec2(0));
+        static std::unique_ptr<SvgTexture> CreateSvgTexture(std::string_view path, Projection* projection = nullptr, const IntVector2 initialResolution = IntVector2(0));
 
         /// @brief The shapes of the SVG file at path (UTF-8), read anew from the text CreateSvgTexture keeps, for drawing the SVG
         ///        from its paths. What can't be drawn so is printed. Nothing when the file can't be read or holds no SVG
@@ -52,7 +52,7 @@ namespace RetroFuturaGUI
 
         /// @brief Frees every texture, SVG image and model, so they go while GL still runs
         static void Release();
-        static constexpr const glm::vec4 _Eigengrau { 0.086f, 0.086f, 0.114f, 1.0f };
+        static constexpr const Vector4 _Eigengrau { 0.086f, 0.086f, 0.114f, 1.0f };
 
     private:
         ResourceManager() = default;
@@ -81,7 +81,7 @@ namespace RetroFuturaGUI
             std::vector<u32> _Indices {};
             std::vector<std::string> _TexturePaths {}; //its diffuse textures
             bool _HasSplitPolygons { false }; //as Mesh takes it
-            glm::vec4 _Color { 1.0f }; //its material's, for a mesh without a texture
+            Vector4 _Color { 1.0f }; //its material's, for a mesh without a texture
         };
 
         /// @brief A model read from its file without GL, so any thread can read it: its meshes and, when asked for, its

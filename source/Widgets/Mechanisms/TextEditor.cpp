@@ -16,7 +16,7 @@ RetroFuturaGUI::TextEditor::~TextEditor()
 RetroFuturaGUI::TextEditor::TextEditor(Projection* projection, Surface* parentWindow, const TextLines lines, const OverwriteCaret overwriteCaret, TextEditorHooks hooks)
     : _parentWindow(parentWindow), _lines(lines), _overwriteCaret(overwriteCaret), _hooks(std::move(hooks)), _caret(projection), _selectedArea(projection)
 {
-    _caret.SetSize(glm::vec2(_caretThickness, 0.0f)); //updateCaretPosition sets caret size by text size
+    _caret.SetSize(Vector2(_caretThickness, 0.0f)); //updateCaretPosition sets caret size by text size
 }
 
 RetroFuturaGUI::Text* RetroFuturaGUI::TextEditor::getActiveText() const
@@ -883,13 +883,13 @@ void RetroFuturaGUI::TextEditor::keepCaretLineVisible()
     const f32
         fullHeight { getCaretHeight() },
         lineScroll { text->GetLineScrollOffset() };
-    const glm::vec3 caretPosition { text->GetBoundaryPosition(_caretPosition, fullHeight) };
+    const Vector3 caretPosition { text->GetBoundaryPosition(_caretPosition, fullHeight) };
 
     if(TextFlow::Horizontal == text->GetTextFlow())
     {
         const f32
-            top { caretPosition.y + fullHeight * 0.5f },
-            bottom { caretPosition.y - fullHeight * 0.5f };
+            top { caretPosition._Y + fullHeight * 0.5f },
+            bottom { caretPosition._Y - fullHeight * 0.5f };
 
         if(top > area._Top) //above the box: scroll back toward the first line
             text->SetLineScrollOffset(lineScroll - (top - area._Top));
@@ -903,8 +903,8 @@ void RetroFuturaGUI::TextEditor::keepCaretLineVisible()
     //columns lie to the left, and left otherwise
     const f32
         halfLine { text->GetLineHeight() * 0.5f },
-        left { caretPosition.x - halfLine },
-        right { caretPosition.x + halfLine },
+        left { caretPosition._X - halfLine },
+        right { caretPosition._X + halfLine },
         direction { TextFlow::VerticalRightToLeft == text->GetTextFlow() ? 1.0f : -1.0f };
 
     if(left < area._Left)
@@ -921,7 +921,7 @@ void RetroFuturaGUI::TextEditor::placeCaret(const bool scrollToCaret)
         return;
 
     const f32 fullHeight { getCaretHeight() };
-    glm::vec3 caretPosition { text->GetBoundaryPosition(_caretPosition, fullHeight) };
+    Vector3 caretPosition { text->GetBoundaryPosition(_caretPosition, fullHeight) };
 
     //In a column the caret lies across it, as wide as the column, between the characters above and below
     if(TextFlow::Horizontal != text->GetTextFlow())
@@ -935,22 +935,22 @@ void RetroFuturaGUI::TextEditor::placeCaret(const bool scrollToCaret)
 
         const f32
             halfLength { text->GetLineHeight() * 0.5f },
-            clippedLeftX { ClampToTextBounds(caretPosition.x - halfLength) },
-            clippedRightX { ClampToTextBounds(caretPosition.x + halfLength) },
+            clippedLeftX { ClampToTextBounds(caretPosition._X - halfLength) },
+            clippedRightX { ClampToTextBounds(caretPosition._X + halfLength) },
             clippedWidth { clippedRightX - clippedLeftX };
 
-        _isCaretInView = 0.0f < clippedWidth && clampToTextBoundsY(caretPosition.y) == caretPosition.y;
-        _caret.MoveTo(glm::vec3(clippedLeftX + clippedWidth * 0.5f, caretPosition.y, caretPosition.z), glm::vec2(clippedWidth, _caretThickness));
+        _isCaretInView = 0.0f < clippedWidth && clampToTextBoundsY(caretPosition._Y) == caretPosition._Y;
+        _caret.MoveTo(Vector3(clippedLeftX + clippedWidth * 0.5f, caretPosition._Y, caretPosition._Z), Vector2(clippedWidth, _caretThickness));
         resetCaretBlink();
         return;
     }
 
     //Scrolled away by hand, the caret may lie outside the text area along its line, and hides until the text scrolls back
     const f32 halfThickness { _caretThickness * 0.5f };
-    const bool isAlongLineInView { scrollToCaret || ClampToTextBounds(caretPosition.x, halfThickness) == caretPosition.x };
+    const bool isAlongLineInView { scrollToCaret || ClampToTextBounds(caretPosition._X, halfThickness) == caretPosition._X };
 
     if(scrollToCaret)
-        caretPosition.x = keepCaretVisible(caretPosition.x, halfThickness);
+        caretPosition._X = keepCaretVisible(caretPosition._X, halfThickness);
 
     if(_isOverwriting)
     {
@@ -960,13 +960,13 @@ void RetroFuturaGUI::TextEditor::placeCaret(const bool scrollToCaret)
     }
 
     const f32
-        clippedTopY { clampToTextBoundsY(caretPosition.y + fullHeight * 0.5f) },
-        clippedBottomY { clampToTextBoundsY(caretPosition.y - fullHeight * 0.5f) },
+        clippedTopY { clampToTextBoundsY(caretPosition._Y + fullHeight * 0.5f) },
+        clippedBottomY { clampToTextBoundsY(caretPosition._Y - fullHeight * 0.5f) },
         clippedHeight { clippedTopY - clippedBottomY };
 
     _isCaretInView = isAlongLineInView && 0.0f < clippedHeight; //false while the caret's line is outside the text area
-    caretPosition.y = clippedBottomY + clippedHeight * 0.5f;
-    _caret.MoveTo(caretPosition, glm::vec2(_caretThickness, clippedHeight));
+    caretPosition._Y = clippedBottomY + clippedHeight * 0.5f;
+    _caret.MoveTo(caretPosition, Vector2(_caretThickness, clippedHeight));
     resetCaretBlink();
 }
 
@@ -1002,7 +1002,7 @@ void RetroFuturaGUI::TextEditor::updateSelectedArea()
         if(0.0f >= width || 0.0f >= height) //skip whatever is outside the visible text area
             continue;
 
-        _selectedLineAreas.push_back(SelectedArea::LineArea { ._Center = glm::vec2(clippedLeftX + width * 0.5f, clippedBottomY + height * 0.5f), ._Size = glm::vec2(width, height) });
+        _selectedLineAreas.push_back(SelectedArea::LineArea { ._Center = Vector2(clippedLeftX + width * 0.5f, clippedBottomY + height * 0.5f), ._Size = Vector2(width, height) });
     }
 
     _isSelected = !_selectedLineAreas.empty();
@@ -1169,7 +1169,7 @@ void RetroFuturaGUI::TextEditor::checkForInsertKey()
     updateCaretPosition();
 }
 
-void RetroFuturaGUI::TextEditor::moveOverwriteCaret(Text& text, const glm::vec3& caretPosition, const f32 fullHeight)
+void RetroFuturaGUI::TextEditor::moveOverwriteCaret(Text& text, const Vector3& caretPosition, const f32 fullHeight)
 {
     //The character after the caret, as it is drawn: right to left it may lie to the caret's left, in a column below it. Past
     //the line's end, a box about a narrow character long
@@ -1180,12 +1180,12 @@ void RetroFuturaGUI::TextEditor::moveOverwriteCaret(Text& text, const glm::vec3&
     const f32
         narrowLength { fullHeight * 0.35f },
         halfColumnWidth { text.GetLineHeight() * 0.5f };
-    glm::vec4 box //left, bottom, right, top
+    Vector4 box //left, bottom, right, top
     {
-        isColumn ? caretPosition.x - halfColumnWidth : caretPosition.x,
-        isColumn ? caretPosition.y - narrowLength : caretPosition.y - fullHeight * 0.5f,
-        isColumn ? caretPosition.x + halfColumnWidth : caretPosition.x + narrowLength,
-        isColumn ? caretPosition.y : caretPosition.y + fullHeight * 0.5f
+        isColumn ? caretPosition._X - halfColumnWidth : caretPosition._X,
+        isColumn ? caretPosition._Y - narrowLength : caretPosition._Y - fullHeight * 0.5f,
+        isColumn ? caretPosition._X + halfColumnWidth : caretPosition._X + narrowLength,
+        isColumn ? caretPosition._Y : caretPosition._Y + fullHeight * 0.5f
     };
 
     if(hasCharacter)
@@ -1194,36 +1194,36 @@ void RetroFuturaGUI::TextEditor::moveOverwriteCaret(Text& text, const glm::vec3&
 
         if(!areas.empty())
         {
-            const glm::vec2
+            const Vector2
                 center { areas.front()._Center },
                 halfSize { areas.front()._Size * 0.5f };
-            box = glm::vec4(center - halfSize, center + halfSize);
+            box = Vector4(center - halfSize, center + halfSize);
         }
     }
 
     const f32
-        clippedLeftX { ClampToTextBounds(box.x) },
-        clippedRightX { ClampToTextBounds(box.z) },
+        clippedLeftX { ClampToTextBounds(box._X) },
+        clippedRightX { ClampToTextBounds(box._Z) },
         clippedWidth { clippedRightX - clippedLeftX },
-        clippedBottomY { clampToTextBoundsY(box.y) },
-        clippedTopY { clampToTextBoundsY(box.w) },
+        clippedBottomY { clampToTextBoundsY(box._Y) },
+        clippedTopY { clampToTextBoundsY(box._W) },
         clippedHeight { clippedTopY - clippedBottomY };
 
     //A block behind the character: a little further back than the text, which is drawn over it
     if(OverwriteCaret::Block == _overwriteCaret)
     {
         _isCaretInView = 0.0f < clippedWidth && 0.0f < clippedHeight;
-        _caret.MoveTo(glm::vec3(clippedLeftX + clippedWidth * 0.5f, clippedBottomY + clippedHeight * 0.5f, caretPosition.z - _blockCaretDepthOffset), glm::vec2(clippedWidth, clippedHeight));
+        _caret.MoveTo(Vector3(clippedLeftX + clippedWidth * 0.5f, clippedBottomY + clippedHeight * 0.5f, caretPosition._Z - _blockCaretDepthOffset), Vector2(clippedWidth, clippedHeight));
         return;
     }
 
     //Under the character, as thick as the caret is wide
     const f32
         thickness { _caretThickness * 1.5f },
-        bottomY { box.y + thickness * 0.5f };
+        bottomY { box._Y + thickness * 0.5f };
 
     _isCaretInView = 0.0f < clippedWidth && clampToTextBoundsY(bottomY) == bottomY;
-    _caret.MoveTo(glm::vec3(clippedLeftX + clippedWidth * 0.5f, bottomY, caretPosition.z), glm::vec2(clippedWidth, thickness));
+    _caret.MoveTo(Vector3(clippedLeftX + clippedWidth * 0.5f, bottomY, caretPosition._Z), Vector2(clippedWidth, thickness));
 }
 
 void RetroFuturaGUI::TextEditor::StepCaret(const SelectionDirection direction)

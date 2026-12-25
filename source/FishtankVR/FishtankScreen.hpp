@@ -3,7 +3,7 @@
 #include "EnvironmentView.hpp"
 #include "ScreenManager.hpp"
 #include "WidgetReference.hpp"
-#include <glm/glm.hpp>
+#include "Vector3.hpp"
 #include <memory>
 #include <string>
 
@@ -36,7 +36,7 @@ namespace RetroFuturaGUI
         void Fill(const Screen& screen);
 
         /// @brief Sees the room through the screen's corners from the eye, all in the world's units
-        void SetView(const glm::vec3& lowerLeft, const glm::vec3& lowerRight, const glm::vec3& upperLeft, const glm::vec3& eye);
+        void SetView(const Vector3& lowerLeft, const Vector3& lowerRight, const Vector3& upperLeft, const Vector3& eye);
 
     private:
         /// @brief Makes the window's scene: one cell, filled by the view of the world. With the window's context current

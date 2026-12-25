@@ -42,7 +42,7 @@ namespace RetroFuturaGUI
         /// @brief Builds the pane into a cell of the explorer's Lasagna, the image's or the media's kinds only when their flags
         ///        are set.
         /// @param stills The video stills shared with the thumbnails, nullptr for none
-        FilePreview(ViewHost& host, Lasagna& lasagna, const ViewCell& cell, const glm::vec2& windowSize, const ViewFont& font, const FileExplorerFlags flags, std::shared_ptr<StillCache> stills);
+        FilePreview(ViewHost& host, Lasagna& lasagna, const ViewCell& cell, const Vector2& windowSize, const ViewFont& font, const FileExplorerFlags flags, std::shared_ptr<StillCache> stills);
         FilePreview() = delete;
         FilePreview(const FilePreview&) = delete;
         FilePreview(FilePreview&&) = delete;
@@ -159,7 +159,7 @@ namespace RetroFuturaGUI
             _font {}, //built-in font which scopes and flavors override
             _shownFont {}; //what the details' cells show, measured from
         std::vector<std::pair<std::string, std::string>> _shownDetails {}; //what the details table shows, set again when the font changes
-        glm::vec3 _mediaSize { 0.0f };
+        Vector3 _mediaSize { 0.0f };
         FileExplorerFlags _flags { FileExplorerFlags::SingleFile };
         Kind _kind { Kind::None };
         std::filesystem::path _shownPath {};

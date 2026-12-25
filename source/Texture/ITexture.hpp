@@ -18,7 +18,7 @@ namespace RetroFuturaGUI
         void Bind(const u32 unit) const;
 
         /// @brief Returns the pixel resolution of the texture.
-        glm::i32vec2 GetResolution() const;
+        IntVector2 GetResolution() const;
 
         /// @brief Returns the width-to-height aspect ratio of the texture.
         f32 GetAspectRatio() const;
@@ -35,7 +35,7 @@ namespace RetroFuturaGUI
         ITexture& operator=(ITexture&& other) noexcept;
 
         u32 _id { 0 };
-        glm::i32vec2 _resolution { 0 };
+        IntVector2 _resolution { 0 };
         f32 _aspectRatio { 0.0f };
         bool _verticallyFlipped { false };
     };

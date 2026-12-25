@@ -16,8 +16,8 @@ std::optional<RetroFuturaGUI::DecodedImage> RetroFuturaGUI::FileExplorer::StillC
         return std::nullopt; //the file changed since
 
     //Large enough, or as large as the video gets
-    const glm::i32vec2 resolution { still._Image._Resolution };
-    const bool isLargeEnough { minSide <= std::max(resolution.x, resolution.y) || resolution == still._Image._SourceResolution };
+    const IntVector2 resolution { still._Image._Resolution };
+    const bool isLargeEnough { minSide <= std::max(resolution._X, resolution._Y) || resolution == still._Image._SourceResolution };
 
     if(!isLargeEnough)
         return std::nullopt;

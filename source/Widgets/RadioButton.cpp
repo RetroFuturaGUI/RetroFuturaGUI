@@ -54,8 +54,8 @@ void RetroFuturaGUI::RadioButton::applyPosition(const Vector3& position)
     IWidget::applyPosition(position);
 
     _background.SetPosition(position);
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.01f));
-    _indicator->SetPosition(position + glm::vec3(0.0f, 0.0f, 0.02f));
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, 0.01f));
+    _indicator->SetPosition(position + Vector3(0.0f, 0.0f, 0.02f));
 }
 
 void RetroFuturaGUI::RadioButton::SetValue(const bool value, const bool emitSignal)
@@ -84,7 +84,7 @@ bool RetroFuturaGUI::RadioButton::GetValue() const
     return _isChecked;
 }
 
-void RetroFuturaGUI::RadioButton::SetIndicatorColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::RadioButton::SetIndicatorColors(std::span<const Vector4> colors, const ColorState state)
 {
     if(ColorState::Selected == state || ColorState::Invalid == state)
         return;
@@ -109,7 +109,7 @@ void RetroFuturaGUI::RadioButton::SetIndicatorColors(std::span<const glm::vec4> 
     setIndicatorColors();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::RadioButton::GetIndicatorColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::RadioButton::GetIndicatorColors(const ColorState state) const
 {
     switch(state)
     {
@@ -233,7 +233,7 @@ void RetroFuturaGUI::RadioButton::interact()
     if(pointer._IsCaptured)
         return; //ScrollView above has taken the pointer
 
-    glm::vec2 mousePos { pointer._Position };
+    Vector2 mousePos { pointer._Position };
     bool
         isMouseButtonPressed { pointer._LeftButtonPressed },
         isMouseInside { pointer._HasPosition && isPointInside(mousePos) };
@@ -311,8 +311,8 @@ void RetroFuturaGUI::RadioButton::SetIndicatorPadding(const f32 pixels)
         return;
 
     _indicatorPadding = pixels;
-    Vector3 size { _size - glm::vec3(_border.GetWidth() * 2, _border.GetWidth() * 2, 0.0f) };
-    size -= glm::vec3(_indicatorPadding * 2,  _indicatorPadding * 2, 0.0f);
+    Vector3 size { _size - Vector3(_border.GetWidth() * 2, _border.GetWidth() * 2, 0.0f) };
+    size -= Vector3(_indicatorPadding * 2,  _indicatorPadding * 2, 0.0f);
 
     _indicator->SetSize(size.GetXY());
     updateIndicatorShape();

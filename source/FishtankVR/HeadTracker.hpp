@@ -1,6 +1,7 @@
 #pragma once
 #include "IncludeHelper.hpp"
-#include <glm/glm.hpp>
+#include "Vector3.hpp"
+#include "Vector2.hpp"
 #include <chrono>
 #include <optional>
 
@@ -23,7 +24,7 @@ namespace RetroFuturaGUI
         /// @param sensorBarWidth mm between the centres of the bar's two LED groups
         /// @param eyeOffset mm from the Wii Remote's camera to the point between the eyes. x right, y up, z away from the screen
         /// @return The eye, smoothed. Nothing while the camera doesn't see two dots
-        std::optional<glm::vec3> Update(const PlatformBridge::WiiRemote& wiiRemote, const f32 sensorBarWidth, const glm::vec3& eyeOffset);
+        std::optional<Vector3> Update(const PlatformBridge::WiiRemote& wiiRemote, const f32 sensorBarWidth, const Vector3& eyeOffset);
 
         /// @brief Forgets the head's heading and the smoothing, as for another Wii Remote
         void Reset();
@@ -35,7 +36,7 @@ namespace RetroFuturaGUI
         /// @brief Where the Wii Remote is, in mm from the bar's centre, and how it is turned, from the two dots its camera sees
         struct Pose
         {
-            glm::vec3 _Position { 0.0f };
+            Vector3 _Position { 0.0f };
             f32
                 _Yaw { 0.0f }, //radians, turned left positive
                 _Pitch { 0.0f }, //radians, tipped up positive
@@ -45,7 +46,7 @@ namespace RetroFuturaGUI
         /// @brief What the camera's two dots tell of the bar, before the head's heading is known
         struct Sighting
         {
-            glm::vec2 _Middle { 0.0f }; //radians right of and above where the Wii Remote points, as the camera sees it
+            Vector2 _Middle { 0.0f }; //radians right of and above where the Wii Remote points as the camera sees it
             f32
                 _SeenBearing { 0.0f }, //radians right of where the head points, the head's roll taken out
                 _Elevation { 0.0f }, //radians below the head's level
@@ -71,7 +72,7 @@ namespace RetroFuturaGUI
 
         /// @brief Smooths the eye with a One-Euro filter: hard while the head is still, hardly at all while it moves fast, so
         ///        it neither shakes at rest nor lags behind a quick move
-        glm::vec3 smooth(const glm::vec3& eye, const f32 elapsed);
+        Vector3 smooth(const Vector3& eye, const f32 elapsed);
 
         /// @brief The share of the way a low-pass filter moves toward a new value after elapsed seconds, at a cutoff in Hz
         static f32 getSmoothingFactor(const f32 cutoff, const f32 elapsed);
@@ -90,10 +91,10 @@ namespace RetroFuturaGUI
             _turnErrorLearnTime { 2.0f }; //seconds the MotionPlus' zero error is averaged over while the head is still
 
         std::chrono::steady_clock::time_point _lastUpdate {};
-        glm::vec3
+        Vector3
             _smoothedEye { 0.0f },
             _smoothedSpeed { 0.0f }; //mm per second
-        glm::vec2 _stillMiddle { 0.0f }; //where the dots' middle came to rest, as the camera sees it
+        Vector2 _stillMiddle { 0.0f }; //where the dots' middle came to rest as the camera sees it
         f32
             _yaw { 0.0f }, //radians the head is turned left from facing the bar squarely
             _turnError { 0.0f }, //degrees per second the MotionPlus reads around the vertical while the head is still

@@ -14,7 +14,7 @@ RetroFuturaGUI::ScreenBadge::ScreenBadge(Window& host, const Screen& screen, con
 {
     //The window and its widgets are made with its own context current, which goes back to the one current before
     Surface* previous { Surface::GetCurrent() };
-    _window = std::unique_ptr<Window>(new Window(std::format("ScreenBadge {}", screen.GetName()), _size.x, _size.y, Window::WindowRole::Companion));
+    _window = std::unique_ptr<Window>(new Window(std::format("ScreenBadge {}", screen.GetName()), _size._X, _size._Y, Window::WindowRole::Companion));
 
     if(!_window->_window)
     {
@@ -23,15 +23,15 @@ RetroFuturaGUI::ScreenBadge::ScreenBadge(Window& host, const Screen& screen, con
     }
 
     Surface::MakeCurrent(_window->_window);
-    _window->GetBackground().SetColors(std::array { glm::vec4(0.08f, 0.08f, 0.12f, 0.95f) }, ColorState::Enabled);
-    _window->GetBackground().SetCornerRadii(glm::vec4(12.0f));
-    _window->GetBorder().SetCornerRadii(glm::vec4(12.0f));
+    _window->GetBackground().SetColors(std::array { Vector4(0.08f, 0.08f, 0.12f, 0.95f) }, ColorState::Enabled);
+    _window->GetBackground().SetCornerRadii(Vector4(12.0f));
+    _window->GetBorder().SetCornerRadii(Vector4(12.0f));
     _window->GetBorder().SetWidth(2.0f);
-    _window->GetBorder().SetColors(std::array { glm::vec4(0.35f, 0.65f, 1.0f, 1.0f) }, ColorState::Enabled);
+    _window->GetBorder().SetColors(std::array { Vector4(0.35f, 0.65f, 1.0f, 1.0f) }, ColorState::Enabled);
     buildScene(number, screen.GetName());
 
     const ScreenRectangle& rectangle { screen.GetRectangle() };
-    _window->_window->SetPosition(rectangle._Position.x + _edgeDistance, rectangle._Position.y + rectangle._Size.y - _edgeDistance - _size.y);
+    _window->_window->SetPosition(rectangle._Position._X + _edgeDistance, rectangle._Position._Y + rectangle._Size._Y - _edgeDistance - _size._Y);
     _window->setNativeOwner(&host); //out of the taskbar, and minimized with the host
     _window->_showAfterDraw = true;
     host.addCompanion(*_window);
@@ -95,7 +95,7 @@ void RetroFuturaGUI::ScreenBadge::buildScene(const uSize number, std::string_vie
 
         label->GetText().SetFontFamily(FontManager::GetDefaultFontFamily(), fontSizes[row], FontSizeUnit::Points, PlatformBridge::Fonts::Slant::Roman, 0 == row ? PlatformBridge::Fonts::Weight::Bold : PlatformBridge::Fonts::Weight::Normal);
         label->GetText().SetAlignment(TextAlignment::Center);
-        label->GetText().SetColors(std::array { glm::vec4(1.0f) }, ColorState::Enabled);
+        label->GetText().SetColors(std::array { Vector4(1.0f) }, ColorState::Enabled);
         label->GetText().SetString(texts[row], false);
     }
 }

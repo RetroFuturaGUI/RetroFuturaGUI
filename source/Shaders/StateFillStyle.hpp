@@ -22,13 +22,13 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the colors for a color state, which win over every flavor. No colors leave the state to the flavors
         ///        and the effect's default
-        void SetColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the colors set on the effect itself for a color state, empty when unset
-        const std::vector<glm::vec4>& GetColors(const ColorState state) const;
+        const std::vector<Vector4>& GetColors(const ColorState state) const;
 
         /// @brief Returns the colors shown in a state. The effect's own, otherwise its flavors', or its default. If nothing has been specified it is theEnabled ones
-        const std::vector<glm::vec4>& GetShownColors(const ColorState state) const;
+        const std::vector<Vector4>& GetShownColors(const ColorState state) const;
 
         /// @brief Shows or hides the effect, over every flavor. Hidden by default
         /// @bechaml setter
@@ -58,7 +58,7 @@ namespace RetroFuturaGUI
 
     protected:
         /// @param enabledColor The Enabled color until colors are set
-        explicit StateFillStyle(const glm::vec4& enabledColor);
+        explicit StateFillStyle(const Vector4& enabledColor);
         ~StateFillStyle() = default;
 
         /// @brief Carries one of the effect's values (an angle, a distance, a blur, a width, a scale) to a new target over the
@@ -66,7 +66,7 @@ namespace RetroFuturaGUI
         void setEffectValue(TransitionValue<f32>& value, const f32 target);
 
         /// @brief How far an effect is moved, in pixels with y up, by an angle in degrees and a distance
-        static glm::vec2 getOffset(const f32 degree, const f32 distance);
+        static Vector2 getOffset(const f32 degree, const f32 distance);
 
         /// @brief Which of a flavor part's effects this one takes its unset values from
         virtual const FlavorEffect& pickFlavor(const FlavorPart& part) const = 0;
@@ -125,7 +125,7 @@ namespace RetroFuturaGUI
         /// @brief The part's flavors, empty for an effect no flavor styles.
         std::span<const u32> getFlavors() const;
 
-        std::array<std::vector<glm::vec4>, ColorStateCount>
+        std::array<std::vector<Vector4>, ColorStateCount>
             _ownColors {}, //per ColorState, in its order.
             _builtInColors {};
         ColorState _colorState { ColorState::Enabled };

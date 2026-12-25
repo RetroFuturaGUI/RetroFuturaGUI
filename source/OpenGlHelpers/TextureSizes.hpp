@@ -3,7 +3,7 @@
 */
 #pragma once
 #include "GlApi.hpp"
-#include <glm/vec2.hpp>
+#include "IntVector2.hpp"
 
 namespace RetroFuturaGUI::TextureSizes
 {
@@ -11,5 +11,5 @@ namespace RetroFuturaGUI::TextureSizes
     void Upload(const GLint internalFormat, const GLsizei width, const GLsizei height, const GLenum format, const GLenum type, const void* pixels);
 
     /// @brief The size the texture got last, 0 x 0 for one never uploaded through Upload
-    glm::ivec2 Get(const GLuint texture);
+    IntVector2 Get(const GLuint texture);
 }

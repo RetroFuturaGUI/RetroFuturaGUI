@@ -82,7 +82,7 @@ RetroFuturaGUI::FileExplorer* RetroFuturaGUI::Window::OpenPopup(const PopupTypes
     if(PopupTypes::File != type)
         return nullptr;
 
-    std::unique_ptr<FileExplorer> explorer { std::make_unique<FileExplorer>(request._Title, request._Size.x, request._Size.y) };
+    std::unique_ptr<FileExplorer> explorer { std::make_unique<FileExplorer>(request._Title, request._Size._X, request._Size._Y) };
     explorer->SetFontFamily(request._FontFamily.empty() ? FontManager::GetDefaultFontFamily() : request._FontFamily, request._FontSize, request._FontSizeUnit, request._Slant, request._Weight);
     std::string startPath { request._StartPath };
 
@@ -329,8 +329,8 @@ void RetroFuturaGUI::Window::centerOver(const Window* window)
     const DockRect
         over { window->getScreenRect() },
         own { getScreenRect() };
-    const glm::ivec2 position { over._Position + (over._Size - own._Size) / 2 };
-    _window->SetPosition(position.x, position.y);
+    const IntVector2 position { over._Position + (over._Size - own._Size) / 2 };
+    _window->SetPosition(position._X, position._Y);
 }
 
 void RetroFuturaGUI::Window::showInTaskbar(const bool show)

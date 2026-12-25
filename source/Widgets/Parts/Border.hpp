@@ -46,24 +46,24 @@ namespace RetroFuturaGUI
 
         /// @brief Sizes the border to the owning widget. Called by the widget as it is laid out
         /// @bechaml internal
-        void SetSize(const glm::vec2& size) override;
+        void SetSize(const Vector2& size) override;
 
         /// @brief Places the border where the owning widget puts it. Called by the widget as it is laid out
         /// @bechaml internal
-        void SetPosition(const glm::vec3& position) override;
+        void SetPosition(const Vector3& position) override;
 
         /// @brief Turns the border within the owning widget's layout
         /// @bechaml internal
-        void SetRotation(const glm::vec3& rotation) override;
+        void SetRotation(const Vector3& rotation) override;
 
         /// @brief Returns the border's size
-        glm::vec2 GetSize() const override;
+        Vector2 GetSize() const override;
 
         /// @brief Returns the border's position
-        glm::vec3 GetPosition() const override;
+        Vector3 GetPosition() const override;
 
         /// @brief Returns the border's rotation
-        glm::vec3 GetRotation() const override;
+        Vector3 GetRotation() const override;
 
         f32 GetWidth() const;
 
@@ -135,17 +135,17 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the border's raster's primary color. The dots, one of the two square colors, every other stripe, or the grid's
         ///        lines across the raster degree
-        void SetPrimaryRasterColor(const glm::vec4& color);
+        void SetPrimaryRasterColor(const Vector4& color);
 
         /// @brief Returns the border's raster's primary color
-        const glm::vec4& GetPrimaryRasterColor() const;
+        const Vector4& GetPrimaryRasterColor() const;
 
         /// @brief Sets the border's raster's secondary color. The other square color, the stripes between the primary ones, or the
         ///        grid's lines along the raster degree
-        void SetSecondaryRasterColor(const glm::vec4& color);
+        void SetSecondaryRasterColor(const Vector4& color);
 
         /// @brief Returns the border's raster's secondary color
-        const glm::vec4& GetSecondaryRasterColor() const;
+        const Vector4& GetSecondaryRasterColor() const;
 
         /// @brief Sets the gap, in pixels, between the widest raster elements: each element sits centered in a grid cell as large as
         ///        the largest width plus this gap, so 0 lets the widest elements touch while narrower ones keep more room. The
@@ -184,7 +184,7 @@ namespace RetroFuturaGUI
         void SetRasterAnimationSpeed(const f32 animationSpeed, const ColorState state);
 
         /// @brief Returns the border colors configured for the given color state.
-        const std::vector<glm::vec4>& GetColors(const ColorState state) const;
+        const std::vector<Vector4>& GetColors(const ColorState state) const;
 
         /// @brief Sets the border fill type (solid, linear/radial/huestar gradient).
         void SetFillType(const FillType fillType);

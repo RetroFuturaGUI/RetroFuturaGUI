@@ -2,7 +2,7 @@
 #include <algorithm>
 
 RetroFuturaGUI::InnerGlow::InnerGlow()
-    : StateFillStyle(glm::vec4(1.0f, 1.0f, 1.0f, 0.6f))
+    : StateFillStyle(Vector4(1.0f, 1.0f, 1.0f, 0.6f))
 {
     _width.Jump(6.0f);
     _degree.Jump(315.0f);
@@ -42,7 +42,7 @@ f32 RetroFuturaGUI::InnerGlow::GetDistance() const
     return _distance.GetTarget();
 }
 
-glm::vec2 RetroFuturaGUI::InnerGlow::GetOffset() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::InnerGlow::GetOffset() const
 {
     return getOffset(_degree.GetTarget(), _distance.GetTarget());
 }
@@ -62,7 +62,7 @@ const RetroFuturaGUI::Flash& RetroFuturaGUI::InnerGlow::GetFlash() const
     return _flash;
 }
 
-glm::vec2 RetroFuturaGUI::InnerGlow::getShownOffset() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::InnerGlow::getShownOffset() const
 {
     return getOffset(_degree.Get(), _distance.Get());
 }
@@ -87,7 +87,7 @@ void RetroFuturaGUI::InnerGlow::colorStateChanged(const ColorState state)
     _flash.followState(state);
 }
 
-std::span<const glm::vec4> RetroFuturaGUI::InnerGlow::getDrawnColors()
+std::span<const RetroFuturaGUI::Vector4> RetroFuturaGUI::InnerGlow::getDrawnColors()
 {
     return _flash.applyTo(FillStyle::getShownColors(), IsShown());
 }

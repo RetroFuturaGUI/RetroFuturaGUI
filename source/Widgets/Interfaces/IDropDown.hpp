@@ -40,7 +40,7 @@ namespace RetroFuturaGUI
 
         /// @brief Returns whether the open list of any drop-down in the window lies over a window point (bottom-up pixels). Lists
         ///        are drawn over everything, uncut, so a ScrollView lets the pointer through to one sticking out of it
-        static bool IsOpenListAt(Surface* window, const glm::vec2& windowPoint);
+        static bool IsOpenListAt(Surface* window, const Vector2& windowPoint);
 
         /// @brief Closes every open list of the drop-downs in the window, as Escape does in a popup before it dismisses it.
         /// @return Whether one was open.
@@ -72,7 +72,7 @@ namespace RetroFuturaGUI
 
         /// @brief Returns whether the box's label hides while the list is open
         bool IsLabelHiddenWhenOpen() const;
-        virtual bool IsPointInsideOpenDropDown(const glm::vec2& point) const;
+        virtual bool IsPointInsideOpenDropDown(const Vector2& point) const;
         /// @brief Returns the arrow at the box's end, turned toward where the list opens
         Icon& GetArrow();
 
@@ -144,19 +144,19 @@ namespace RetroFuturaGUI
         void applyColors(const ColorState state) override;
 
         /// @brief The center of a row of the open list, counted from its top
-        glm::vec3 itemRowCenter(const uSize row) const;
+        Vector3 itemRowCenter(const uSize row) const;
 
         /// @brief The width the closed box leaves its text: the box without the arrow at its end
         f32 getLabelWidth() const;
 
         /// @brief The center of the closed box's text, left of the arrow, over the box
-        glm::vec3 getLabelCenter() const;
+        Vector3 getLabelCenter() const;
 
         /// @brief Returns whether a world space point falls on the open drop down panel.
-        bool isPointInsideDropDown(const glm::vec2& point) const;
+        bool isPointInsideDropDown(const Vector2& point) const;
 
         /// @brief Finds the item under a world space point among the open list's visible rows
-        bool hoveredItemIndex(const glm::vec2& point, uSize& outIndex) const;
+        bool hoveredItemIndex(const Vector2& point, uSize& outIndex) const;
 
         /// @brief Opens or closes the list. Opening scrolls it so the selected item shows
         void setListOpen(const bool open);
@@ -208,10 +208,10 @@ namespace RetroFuturaGUI
             SvgPathFill { ._FillType = FillType::Solid, ._Colors = {}, ._GradientDegree = 35.0f, ._GradientOffset = 0.0f, ._GradientAnimationSpeed = 0.05f, ._GradientRotationSpeed = 5.0f },
             IconColors
             {
-                ._Enabled = { glm::vec4(0.7f, 0.7f, 0.7f, 1.0f) },
-                ._Disabled = { glm::vec4(0.3f, 0.3f, 0.3f, 1.0f) },
-                ._Clicked = { glm::vec4(1.0f, 1.0f, 1.0f, 1.0f) },
-                ._Hover = { glm::vec4(0.85f, 0.85f, 0.85f, 1.0f) },
+                ._Enabled = { Vector4(0.7f, 0.7f, 0.7f, 1.0f) },
+                ._Disabled = { Vector4(0.3f, 0.3f, 0.3f, 1.0f) },
+                ._Clicked = { Vector4(1.0f, 1.0f, 1.0f, 1.0f) },
+                ._Hover = { Vector4(0.85f, 0.85f, 0.85f, 1.0f) },
                 ._Selected = {}
             }
         };
@@ -255,9 +255,9 @@ namespace RetroFuturaGUI
         static void restoreShown(std::vector<IDropDown*>&& shown);
 
         /// @brief Returns whether the list lies over a window point (bottom-up pixels) in the reader's window, and the reader is neither this drop-down nor inside it
-        bool isListOver(const IHierarchyNode* reader, Surface* readerWindow, const glm::vec2& windowPoint) const;
+        bool isListOver(const IHierarchyNode* reader, Surface* readerWindow, const Vector2& windowPoint) const;
 
-        glm::vec3 getDropDownCenter() const;
+        Vector3 getDropDownCenter() const;
 
     //Design
         static const constexpr f32
@@ -274,7 +274,7 @@ namespace RetroFuturaGUI
         inline static std::vector<IDropDown*> _shownDropDowns {}; //opened in the frame being drawn, drawn and cleared by DrawShown
         inline static std::vector<IDropDown*> _dropDowns {}; //every drop-down, for the pointer check
         bool _hideLabelWhenOpen { false };
-        glm::mat4 _listFrame { 1.0f }; //the frame the widget drew in, which its open list draws in later
-        glm::mat4 _viewListFrame { 1.0f }; //the frame it drew in last in an EnvironmentView's picture, where its open list shows too.
+        Matrix4 _listFrame {}; //the frame the widget drew in, which its open list draws in later
+        Matrix4 _viewListFrame {}; //the frame it drew in last in an EnvironmentView's picture, where its open list shows too
     };
 }

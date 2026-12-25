@@ -12,7 +12,7 @@ namespace RetroFuturaGUI
     public:
         TextOutline()
         {
-            SetColors(std::span<const glm::vec4>(&_defaultColor, 1));
+            SetColors(std::span<const Vector4>(&_defaultColor, 1));
         }
 
         using FillStyle::SetColors;
@@ -46,6 +46,6 @@ namespace RetroFuturaGUI
     private:
         friend class Text; //draws it
 
-        static inline const glm::vec4 _defaultColor { 0.0f, 0.0f, 0.0f, 1.0f };
+        static inline const Vector4 _defaultColor { 0.0f, 0.0f, 0.0f, 1.0f };
     };
 }

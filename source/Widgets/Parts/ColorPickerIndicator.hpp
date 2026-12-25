@@ -28,22 +28,22 @@ namespace RetroFuturaGUI
 
     //Called by the ColorPicker
         /// @brief Shows the picked color in the dot, opaque so the field doesn't show through it
-        void SetColor(const glm::vec4& color);
+        void SetColor(const Vector4& color);
 
         /// @brief Returns the color shown in the dot, opaque
-        glm::vec4 GetColor() const;
+        Vector4 GetColor() const;
 
         /// @brief Sizes the dot and its border, fully round
         void SetDiameter(const f32 diameter);
 
         /// @brief Places the dot, its border just in front of it
-        void SetPosition(const glm::vec3& position);
+        void SetPosition(const Vector3& position);
 
         /// @brief Returns the dot's size
-        glm::vec2 GetSize() const;
+        Vector2 GetSize() const;
 
         /// @brief Returns where the dot is drawn
-        glm::vec3 GetPosition() const;
+        Vector3 GetPosition() const;
 
         /// @brief Draws the dot, then its border
         void Draw();
@@ -57,6 +57,6 @@ namespace RetroFuturaGUI
     private:
         Plane _dot;
         Border _border;
-        std::vector<glm::vec4> _dotColors { glm::vec4(1.0f) }; //always one: the dot keeps a span over it
+        std::vector<Vector4> _dotColors { Vector4(1.0f) }; //always one: the dot keeps a span over it
     };
 }

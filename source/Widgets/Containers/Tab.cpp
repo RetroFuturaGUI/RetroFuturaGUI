@@ -183,10 +183,10 @@ void RetroFuturaGUI::Tab::layoutPages()
 void RetroFuturaGUI::Tab::layoutPage(IWidget& page) const
 {
     const Transitions::InstantScope instant { true }; //layout moves at once, as in every container
-    const glm::vec4 content { getContentRect() };
-    page.SetSize(glm::vec3(content.z, content.w, _size._Z));
-    page.SetPosition(glm::vec3(content.x + content.z * 0.5f, content.y + content.w * 0.5f, _position._Z + _zStep));
-    page.SetRotation(glm::vec3(0.0f)); //the Tab's frame turns it with the Tab.
+    const Vector4 content { getContentRect() };
+    page.SetSize(Vector3(content._Z, content._W, _size._Z));
+    page.SetPosition(Vector3(content._X + content._Z * 0.5f, content._Y + content._W * 0.5f, _position._Z + _zStep));
+    page.SetRotation(Vector3(0.0f)); //the Tab's frame turns it with the Tab
 }
 
 RetroFuturaGUI::IWidget* RetroFuturaGUI::Tab::pageOf(const uSize index) const
@@ -284,7 +284,7 @@ void RetroFuturaGUI::Tab::contentAreaChanged()
 void RetroFuturaGUI::Tab::contentCornerRadiiChanged()
 {
     //Clockwise from the top-left, so z and w are the bottom corners; the top ones meet the strip.
-    const glm::vec4 radii { 0.0f, 0.0f, _contentCornerRadii.z, _contentCornerRadii.w };
+    const Vector4 radii { 0.0f, 0.0f, _contentCornerRadii._Z, _contentCornerRadii._W };
     _background.SetBuiltInCornerRadii(styleKey(), radii);
     _border.SetBuiltInCornerRadii(styleKey(), radii);
 }

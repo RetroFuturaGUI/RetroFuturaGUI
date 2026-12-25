@@ -4,10 +4,10 @@
 RetroFuturaGUI::Graph::Graph(Projection* projection, GraphHooks hooks)
     : IWidgetDecoration(projection, {}), _wavePlane(projection), _onLayoutChange(std::move(hooks._OnLayoutChange))
 {
-    _builtInColors[static_cast<uSize>(ColorState::Enabled)] = { glm::vec4(1.0f, 0.0f, 0.0f, 1.0f) };
-    _builtInColors[static_cast<uSize>(ColorState::Clicked)] = { glm::vec4(1.0f, 1.0f, 0.0f, 1.0f) };
-    _builtInColors[static_cast<uSize>(ColorState::Hover)] = { glm::vec4(0.0f, 0.0f, 1.0f, 1.0f) };
-    _builtInColors[static_cast<uSize>(ColorState::Disabled)] = { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) };
+    _builtInColors[static_cast<uSize>(ColorState::Enabled)] = { Vector4(1.0f, 0.0f, 0.0f, 1.0f) };
+    _builtInColors[static_cast<uSize>(ColorState::Clicked)] = { Vector4(1.0f, 1.0f, 0.0f, 1.0f) };
+    _builtInColors[static_cast<uSize>(ColorState::Hover)] = { Vector4(0.0f, 0.0f, 1.0f, 1.0f) };
+    _builtInColors[static_cast<uSize>(ColorState::Disabled)] = { Vector4(0.5f, 0.5f, 0.5f, 1.0f) };
     _glowRectangle = std::make_unique<GlowRectangle>(_projection, &_glow);
     setColors();
 }
@@ -84,7 +84,7 @@ f32 RetroFuturaGUI::Graph::GetWidth() const
     return _width;
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::Graph::GetColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::Graph::GetColors(const ColorState state) const
 {
     return getOwnColors(state);
 }
@@ -166,24 +166,24 @@ RetroFuturaGUI::RasterPattern RetroFuturaGUI::Graph::GetRasterPattern() const
     return _shader._RasterPattern.GetShownOr(ShaderLayers::DefaultRasterPattern);
 }
 
-void RetroFuturaGUI::Graph::SetPrimaryRasterColor(const glm::vec4& color)
+void RetroFuturaGUI::Graph::SetPrimaryRasterColor(const Vector4& color)
 {
     _shader._PrimaryRasterColor.Set(color);
     setShader();
 }
 
-const glm::vec4& RetroFuturaGUI::Graph::GetPrimaryRasterColor() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::Graph::GetPrimaryRasterColor() const
 {
     return _shader._PrimaryRasterColor.GetShownOr(ShaderLayers::DefaultPrimaryRasterColor);
 }
 
-void RetroFuturaGUI::Graph::SetSecondaryRasterColor(const glm::vec4& color)
+void RetroFuturaGUI::Graph::SetSecondaryRasterColor(const Vector4& color)
 {
     _shader._SecondaryRasterColor.Set(color);
     setShader();
 }
 
-const glm::vec4& RetroFuturaGUI::Graph::GetSecondaryRasterColor() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::Graph::GetSecondaryRasterColor() const
 {
     return _shader._SecondaryRasterColor.GetShownOr(ShaderLayers::DefaultSecondaryRasterColor);
 }
@@ -335,11 +335,11 @@ void RetroFuturaGUI::Graph::drawGlow()
     if(!_glow.isDrawn())
         return;
 
-    const glm::vec3& position { _wavePlane.GetPosition() };
+    const Vector3& position { _wavePlane.GetPosition() };
     _glowRectangle->SetCaster(ShadowCaster
     {
         ._Size = _wavePlane.GetSize(),
-        ._Position = glm::vec3(glm::vec2(position), position.z - _glowDepthOffset),
+        ._Position = Vector3(position.GetXY(), position._Z - _glowDepthOffset),
         ._CornerRadii = _wavePlane.GetShownCornerRadii(),
         ._CutCorners = _wavePlane.GetCutCorners(),
         ._Skew = _wavePlane.GetSkew(),
@@ -349,32 +349,32 @@ void RetroFuturaGUI::Graph::drawGlow()
     _glowRectangle->Draw();
 }
 
-void RetroFuturaGUI::Graph::SetSize(const glm::vec2& size)
+void RetroFuturaGUI::Graph::SetSize(const Vector2& size)
 {
     _wavePlane.SetSize(size);
 }
 
-void RetroFuturaGUI::Graph::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::Graph::SetPosition(const Vector3& position)
 {
     _wavePlane.SetPosition(position);
 }
 
-void RetroFuturaGUI::Graph::SetRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::Graph::SetRotation(const Vector3& rotation)
 {
     _wavePlane.SetRotation(rotation);
 }
 
-glm::vec2 RetroFuturaGUI::Graph::GetSize() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Graph::GetSize() const
 {
     return _wavePlane.GetSize();
 }
 
-glm::vec3 RetroFuturaGUI::Graph::GetPosition() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::Graph::GetPosition() const
 {
     return _wavePlane.GetPosition();
 }
 
-glm::vec3 RetroFuturaGUI::Graph::GetRotation() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::Graph::GetRotation() const
 {
     return _wavePlane.GetRotation();
 }

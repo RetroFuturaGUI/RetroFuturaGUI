@@ -1,6 +1,8 @@
 #include "IRangedValue.hpp"
 #include "Surface.hpp"
+#include "Math.hpp"
 #include <memory>
+#include <algorithm>
 
 
 RetroFuturaGUI::IRangedValue::IRangedValue(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
@@ -62,7 +64,7 @@ void RetroFuturaGUI::IRangedValue::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     _background.SetPosition(position);
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.01f));
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, 0.01f));
     alignElementsToTrack();
 }
 
@@ -81,7 +83,7 @@ void RetroFuturaGUI::IRangedValue::applySize(const Vector3& size)
 
 void RetroFuturaGUI::IRangedValue::orientTrack()
 {
-    const glm::vec3 trackRotation { orientedRotation() };
+    const Vector3 trackRotation { orientedRotation() };
     _background.SetRotation(trackRotation);
     _border.SetRotation(trackRotation);
     alignElementsToTrack();
@@ -125,7 +127,7 @@ void RetroFuturaGUI::IRangedValue::ResetInnerPadding()
 void RetroFuturaGUI::IRangedValue::resolveWidgetSettings()
 {
     const std::optional<f32> padding { _ownInnerPadding ? _ownInnerPadding : StylingManager::FindFirst<std::optional<f32>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<f32>& { return flavor.GetInnerPadding(); }) };
-    const f32 shownPadding { glm::max(padding.value_or(0.0f), 0.0f) };
+    const f32 shownPadding { std::max(padding.value_or(0.0f), 0.0f) };
 
     if(shownPadding == _innerPadding)
         return;
@@ -140,15 +142,15 @@ f32 RetroFuturaGUI::IRangedValue::GetInnerPadding() const
     return _innerPadding;
 }
 
-glm::vec2 RetroFuturaGUI::IRangedValue::getContentSize() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::IRangedValue::getContentSize() const
 {
     const f32 inset { (_border.GetWidth() + _innerPadding) * 2.0f };
-    return glm::max(_border.GetSize() - glm::vec2(inset), glm::vec2(0.0f));
+    return Vector2::Maximum(_border.GetSize() - Vector2(inset), Vector2(0.0f));
 }
 
-glm::vec3 RetroFuturaGUI::IRangedValue::orientedRotation() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::IRangedValue::orientedRotation() const
 {
-    return _orientation == Orientation::Vertical ? glm::vec3(0.0f, 0.0f, 90.0f) : glm::vec3(0.0f);
+    return _orientation == Orientation::Vertical ? Vector3(0.0f, 0.0f, 90.0f) : Vector3(0.0f);
 }
 
 f32 RetroFuturaGUI::IRangedValue::toF32(const PrimitiveUnion value) const
@@ -257,26 +259,26 @@ void RetroFuturaGUI::IRangedValue::setIndicatorPosition(const f32 trackFraction)
         return;
 
     const f32
-        trackLength { getContentSize().x },
-        indicatorLength { _indicator.GetDrawnSize().x },
+        trackLength { getContentSize()._X },
+        indicatorLength { _indicator.GetDrawnSize()._X },
         travelRange { 0.0f < trackLength - indicatorLength ? trackLength - indicatorLength : 0.0f },
         indicatorSliderPosition { indicatorLength * 0.5f + trackFraction * travelRange };
 
     // The indicator always travels along the track's local x-axis.
     // Rotate that local offset by the track's rotation to place it correctly in world space.
-    const glm::vec2 localOffset(indicatorSliderPosition - trackLength * 0.5f, 0.0f);
-    const f32 radians = glm::radians(track->GetRotation().z);
-    const glm::vec2 rotatedOffset
+    const Vector2 localOffset(indicatorSliderPosition - trackLength * 0.5f, 0.0f);
+    const f32 radians = Math::DegreesToRadians(track->GetRotation()._Z);
+    const Vector2 rotatedOffset
     (
-        localOffset.x * cos(radians) - localOffset.y * sin(radians),
-        localOffset.x * sin(radians) + localOffset.y * cos(radians)
+        localOffset._X * cos(radians) - localOffset._Y * sin(radians),
+        localOffset._X * sin(radians) + localOffset._Y * cos(radians)
     );
 
-    const glm::vec3 position
+    const Vector3 position
     (
-        track->GetPosition().x + rotatedOffset.x,
-        track->GetPosition().y + rotatedOffset.y,
-        track->GetPosition().z + 0.02f
+        track->GetPosition()._X + rotatedOffset._X,
+        track->GetPosition()._Y + rotatedOffset._Y,
+        track->GetPosition()._Z + 0.02f
     );
 
     _indicator.Place(position, track->GetRotation());
@@ -290,15 +292,15 @@ void RetroFuturaGUI::IRangedValue::setGraphSize(const f32 trackFraction)
         return;
 
     //Inside the border and the inner padding, as the indicator
-    const glm::vec2 contentSize { getContentSize() };
+    const Vector2 contentSize { getContentSize() };
     const f32
-        trackWidth { contentSize.x },
-        trackHeight { contentSize.y },
+        trackWidth { contentSize._X },
+        trackHeight { contentSize._Y },
         graphWidth { trackWidth * trackFraction },
         thickness { _graph.GetWidth() },
         graphHeight { 0.0f < thickness ? (thickness < trackHeight ? thickness : trackHeight) : trackHeight };
 
-    _graph.SetSize(glm::vec2(graphWidth, graphHeight));
+    _graph.SetSize(Vector2(graphWidth, graphHeight));
 }
 
 void RetroFuturaGUI::IRangedValue::setGraphPosition(const f32 trackFraction)
@@ -311,23 +313,23 @@ void RetroFuturaGUI::IRangedValue::setGraphPosition(const f32 trackFraction)
     setGraphSize(trackFraction);
 
     const f32
-        trackWidth { getContentSize().x },
-        graphWidth { _graph.GetSize().x };
+        trackWidth { getContentSize()._X },
+        graphWidth { _graph.GetSize()._X };
 
     // The graph always grows along the track's local x-axis, anchored to its left edge inside the border and the inner padding.
-    const glm::vec2 localOffset(graphWidth * 0.5f - trackWidth * 0.5f, 0.0f);
-    const f32 radians = glm::radians(track->GetRotation().z);
-    const glm::vec2 rotatedOffset
+    const Vector2 localOffset(graphWidth * 0.5f - trackWidth * 0.5f, 0.0f);
+    const f32 radians = Math::DegreesToRadians(track->GetRotation()._Z);
+    const Vector2 rotatedOffset
     (
-        localOffset.x * cos(radians) - localOffset.y * sin(radians),
-        localOffset.x * sin(radians) + localOffset.y * cos(radians)
+        localOffset._X * cos(radians) - localOffset._Y * sin(radians),
+        localOffset._X * sin(radians) + localOffset._Y * cos(radians)
     );
 
-    const glm::vec3 position
+    const Vector3 position
     (
-        track->GetPosition().x + rotatedOffset.x,
-        track->GetPosition().y + rotatedOffset.y,
-        track->GetPosition().z + 0.02f
+        track->GetPosition()._X + rotatedOffset._X,
+        track->GetPosition()._Y + rotatedOffset._Y,
+        track->GetPosition()._Z + 0.02f
     );
 
     _graph.SetPosition(position);

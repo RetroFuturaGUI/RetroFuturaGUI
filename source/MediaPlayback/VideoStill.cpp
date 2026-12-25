@@ -265,8 +265,8 @@ std::optional<RetroFuturaGUI::DecodedImage> RetroFuturaGUI::ConvertPictureToImag
     DecodedImage image
     {
         ._Pixels = std::vector<u8>(rowBytes * static_cast<uSize>(height)),
-        ._Resolution = glm::i32vec2(width, height),
-        ._SourceResolution = glm::i32vec2(picture->width, picture->height), //as stored, before wide pixels are widened
+        ._Resolution = IntVector2(width, height),
+        ._SourceResolution = IntVector2(picture->width, picture->height), //as stored, before wide pixels are widened
         ._IsFlipped = flipVertically
     };
 

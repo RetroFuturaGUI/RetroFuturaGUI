@@ -58,25 +58,25 @@ namespace RetroFuturaGUI
         GraphHolder* getHolder() const;
 
         /// @brief A point of the data, in the holder's axes' values, in the box's untilted layout. Unchanged outside a holder
-        glm::vec3 valueToLayout(const glm::vec3& value) const;
+        Vector3 valueToLayout(const Vector3& value) const;
 
         /// @brief Whether a point of the box's untilted layout lies inside the holder's box, where the holder doesn't cut it
         ///        away. Always inside outside a holder
-        bool isInsideBox(const glm::vec3& layoutPoint) const;
+        bool isInsideBox(const Vector3& layoutPoint) const;
 
         /// @brief The middle of the holder's box, in the axes' values. What a Pulse scales around and a Displacement moves
         ///        away from. 0 outside a holder
-        glm::vec3 getAxesMiddle() const;
+        Vector3 getAxesMiddle() const;
 
         /// @brief A point of the layout, through the frame the graph last drew or took the pointer in, as the projection gets it
-        glm::vec3 toDrawn(const glm::vec3& layoutPoint) const;
+        Vector3 toDrawn(const Vector3& layoutPoint) const;
 
         /// @brief A point as the projection gets it, on the window, in pixels from its bottom left. Nothing behind the eye
-        std::optional<glm::vec2> drawnToWindow(const glm::vec3& drawnPoint) const;
+        std::optional<Vector2> drawnToWindow(const Vector3& drawnPoint) const;
 
         /// @brief How many window pixels one pixel upright on the screen spans at a point as the projection gets it: less further
         ///        away under perspective
-        f32 getWindowScale(const glm::vec3& drawnPoint) const;
+        f32 getWindowScale(const Vector3& drawnPoint) const;
 
         /// @brief Creates labels until there are count of them
         void growLabelsTo(const uSize count);
@@ -86,11 +86,11 @@ namespace RetroFuturaGUI
         void useLabelFont(Text& text);
 
         /// @brief Draws text upright on the screen, its center at a point as the projection gets it, in its own colors
-        void drawUpright(Text& text, const glm::vec3& drawnCenter);
+        void drawUpright(Text& text, const Vector3& drawnCenter);
 
         /// @brief Draws the text next to the pointer on its box, beside the anchor (as the projection gets it), gap pixels away.
         ///        In lineColors where the hover text takes its line's color
-        void drawHoverText(const std::string& string, const glm::vec3& drawnAnchor, const f32 gap, std::span<const glm::vec4> lineColors);
+        void drawHoverText(const std::string& string, const Vector3& drawnAnchor, const f32 gap, std::span<const Vector4> lineColors);
 
         /// @brief Text clips its glyphs to a box around its position: for a label floating over the box, a box that just holds it
         static void fitClipBox(Text& text);

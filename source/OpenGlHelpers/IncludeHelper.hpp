@@ -3,10 +3,14 @@
 */
 #pragma once
 #include "GlApi.hpp"
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
 #include "config.hpp"
+#include "Matrix4.hpp"
+#include "Matrix3.hpp"
+#include "IntVector4.hpp"
+#include "IntVector2.hpp"
+#include "Vector4.hpp"
+#include "Vector3.hpp"
+#include "Vector2.hpp"
 #include <concepts>
 
 namespace RetroFuturaGUI

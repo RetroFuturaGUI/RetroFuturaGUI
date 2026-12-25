@@ -258,9 +258,9 @@ void RetroFuturaGUI::Window::SetWindowSize(i32 width, i32 height)
     SetHeight(height);
 }
 
-glm::ivec2 RetroFuturaGUI::Window::GetWindowSize() const
+RetroFuturaGUI::IntVector2 RetroFuturaGUI::Window::GetWindowSize() const
 {
-    return glm::ivec2(GetWidth(), GetHeight());
+    return IntVector2(GetWidth(), GetHeight());
 }
 
 void RetroFuturaGUI::Window::SetWidth(i32 width)
@@ -270,7 +270,7 @@ void RetroFuturaGUI::Window::SetWidth(i32 width)
 
     if(IsInTab())
     {
-        _untabbedSize.x = width;
+        _untabbedSize._X = width;
         return;
     }
 
@@ -281,7 +281,7 @@ void RetroFuturaGUI::Window::SetWidth(i32 width)
 i32 RetroFuturaGUI::Window::GetWidth() const
 {
     if(IsInTab())
-        return _untabbedSize.x;
+        return _untabbedSize._X;
 
     return _width;
 }
@@ -293,7 +293,7 @@ void RetroFuturaGUI::Window::SetHeight(i32 height)
 
     if(IsInTab())
     {
-        _untabbedSize.y = height;
+        _untabbedSize._Y = height;
         return;
     }
 
@@ -304,7 +304,7 @@ void RetroFuturaGUI::Window::SetHeight(i32 height)
 i32 RetroFuturaGUI::Window::GetHeight() const
 {
     if(IsInTab())
-        return _untabbedSize.y;
+        return _untabbedSize._Y;
 
     return _height;
 }
@@ -479,25 +479,25 @@ void RetroFuturaGUI::Window::createWindow()
     _shapeCut.emplace(_projection.get());
     _background->SetTransitionSettings(&_transitionSettings);
     _background->setStyleSource(&_flavorHashes, StylePart::Background);
-    _background->SetPosition(glm::vec3((f32)_width * 0.5f, (f32)_height * 0.5f, -1.0f));
-    _background->SetSize(glm::vec2((f32)_width, (f32)_height));
-    _background->SetRotation(glm::vec3(0.0f));
+    _background->SetPosition(Vector3((f32)_width * 0.5f, (f32)_height * 0.5f, -1.0f));
+    _background->SetSize(Vector2((f32)_width, (f32)_height));
+    _background->SetRotation(Vector3(0.0f));
 
     if(!_border)
         return;
 
     _border->SetTransitionSettings(&_transitionSettings);
     _border->setStyleSource(&_flavorHashes, StylePart::Border);
-    _border->SetPosition(glm::vec3((f32)_width * 0.5f, (f32)_height * 0.5f, 0.0f));
-    _border->SetSize(glm::vec2((f32)_width, (f32)_height));
-    _border->SetRotation(glm::vec3(0.0f));
+    _border->SetPosition(Vector3((f32)_width * 0.5f, (f32)_height * 0.5f, 0.0f));
+    _border->SetSize(Vector2((f32)_width, (f32)_height));
+    _border->SetRotation(Vector3(0.0f));
     //No frame until one is asked for, since a Frame starts with a 5 px border
     _border->SetBuiltInWidth(StyleKey {}, 0.0f);
 
     //Linked as a widget's are, so the frame's inward glow and the fill's glow over the frame draw around each other
     _background->_linkedBorder = &*_border;
     _border->_linkedBackground = &*_background;
-    _background->SetBuiltInColors(StyleKey {}, std::array { glm::vec4(0.086f, 0.086f, 0.1137f, 1.0f) }, ColorState::Enabled);
+    _background->SetBuiltInColors(StyleKey {}, std::array { Vector4(0.086f, 0.086f, 0.1137f, 1.0f) }, ColorState::Enabled);
 }
 
 std::vector<RetroFuturaGUI::Window*>& RetroFuturaGUI::Window::getAllWindows()

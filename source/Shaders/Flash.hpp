@@ -129,7 +129,7 @@ namespace RetroFuturaGUI
 
         /// @brief The colors with the flash's opacity in place of their alpha, as much as it shows now. A glow that isn't
         ///        shown counts as transparent where the flash blends from or back to it
-        std::span<const glm::vec4> applyTo(std::span<const glm::vec4> colors, const bool isGlowShown);
+        std::span<const Vector4> applyTo(std::span<const Vector4> colors, const bool isGlowShown);
 
         /// @brief What the flash shows at the moment, nothing once it's over or before it started
         std::optional<Look> getLook(const std::chrono::steady_clock::time_point now) const;
@@ -170,6 +170,6 @@ namespace RetroFuturaGUI
         bool
             _isStarted { false },
             _isInState { false };
-        std::vector<glm::vec4> _flashedColors {}; //the colors handed back by applyTo
+        std::vector<Vector4> _flashedColors {}; //the colors handed back by applyTo
     };
 }

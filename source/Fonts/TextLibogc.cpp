@@ -18,7 +18,7 @@ void RetroFuturaGUI::Text::drawLayers()
     if(_mesh._Draws.empty())
         return;
 
-    const std::span<const glm::vec4> colors { getDrawnColors() };
+    const std::span<const Vector4> colors { getDrawnColors() };
 
     if(colors.empty())
         return;

@@ -42,14 +42,14 @@ void RetroFuturaGUI::TableImage::Draw()
         return;
 
     //As wide as the cell allows, then as tall as that width makes it
-    const glm::vec2 room { std::max(0.0f, _size.x - 2.0f * _padding), std::max(0.0f, _size.y - 2.0f * _padding) };
-    const f32 width { std::min(room.x, room.y * aspectRatio) };
+    const Vector2 room { std::max(0.0f, _size._X - 2.0f * _padding), std::max(0.0f, _size._Y - 2.0f * _padding) };
+    const f32 width { std::min(room._X, room._Y * aspectRatio) };
 
     if(0.0f >= width)
         return;
 
     _rectangle->SetBackgroundImageTextureID(_texture->GetID());
-    _rectangle->SetSize(glm::vec2(width, width / aspectRatio));
+    _rectangle->SetSize(Vector2(width, width / aspectRatio));
     _rectangle->SetPosition(_position);
     _rectangle->SetRotation(_rotation);
     _rectangle->Draw();

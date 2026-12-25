@@ -14,7 +14,7 @@ namespace RetroFuturaGUI
     /// @brief An icon's colors per state, given when the widget builds it
     struct IconColors
     {
-        std::vector<glm::vec4>
+        std::vector<Vector4>
             _Enabled {},
             _Disabled {},
             _Clicked {},
@@ -40,11 +40,11 @@ namespace RetroFuturaGUI
         auto operator =(Icon&&) = delete;
 
         /// @brief Sets the colors shown in the given state, over every flavor. One for a solid fill, the stops for a gradient. No
-        ///        colors leave the state to the flavors and the built-in colors; a state none of them sets shows the Enabled colors
-        void SetColors(std::span<const glm::vec4> colors, const ColorState state);
+        ///        colors leave the state to the flavors and the built-in colors. A state none of them sets shows the Enabled colors
+        void SetColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the colors set on the icon itself for the given state, empty when unset
-        const std::vector<glm::vec4>& GetColors(const ColorState state) const;
+        const std::vector<Vector4>& GetColors(const ColorState state) const;
 
         /// @brief Sets the fill type (solid, linear/radial/huestar gradient)
         void SetFillType(const FillType fillType);
@@ -91,26 +91,26 @@ namespace RetroFuturaGUI
         void Draw();
 
         /// @brief Sizes the icon
-        void SetSize(const glm::vec2& size);
+        void SetSize(const Vector2& size);
 
         /// @brief Places the icon
-        void SetPosition(const glm::vec3& position);
+        void SetPosition(const Vector3& position);
 
         /// @brief Turns the icon
-        void SetRotation(const glm::vec3& rotation);
+        void SetRotation(const Vector3& rotation);
 
         /// @brief Returns the SVG's width over its height, 0 without an SVG
         f32 GetAspectRatio() const;
 
         /// @brief Renders the SVG again at the given resolution, so it stays sharp at the size it is drawn at
-        void Rasterize(const glm::i32vec2& resolution);
+        void Rasterize(const IntVector2& resolution);
 
         /// @brief Shows the colors of the given state
         void SetColorState(const ColorState state);
 
     //Called by the widget that owns the part, which alone holds a StyleKey
         /// @brief Sets the built-in colors for a state. The widget type's own look, which everything else overrides
-        void SetBuiltInColors(const StyleKey& key, std::span<const glm::vec4> colors, const ColorState state);
+        void SetBuiltInColors(const StyleKey& key, std::span<const Vector4> colors, const ColorState state);
 
     private:
         void restyle() override;

@@ -29,14 +29,14 @@ RetroFuturaGUI::FileExplorer::NamePrompt::NamePrompt(std::string_view title, std
     if(!scene)
         return;
 
-    const glm::vec2 windowSize { static_cast<f32>(_width), static_cast<f32>(_height) };
+    const Vector2 windowSize { static_cast<f32>(_width), static_cast<f32>(_height) };
     const ViewCell
         messageCell { ._Row = 1, ._Column = 0, ._ColumnSpan = 12, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
         nameCell { ._Row = 2, ._Column = 0, ._ColumnSpan = 12, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
         okCell { ._Row = 3, ._Column = 4, ._ColumnSpan = 4, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
         cancelCell { ._Row = 3, ._Column = 8, ._ColumnSpan = 4, ._SizingMode = SizingMode::FIXED, ._Layer = 0 };
 
-    MenuBar* bar { attachBar(*host, *lasagna, title, 12, _axis._RowDefinition[0] * windowSize.y, windowSize, font) };
+    MenuBar* bar { attachBar(*host, *lasagna, title, 12, _axis._RowDefinition[0] * windowSize._Y, windowSize, font) };
     Label* messageLabel { host->Attach<Label>("Message", *lasagna, messageCell) };
     _name = host->Attach<TextBox>("Name", *lasagna, nameCell);
     Button
@@ -115,14 +115,14 @@ RetroFuturaGUI::FileExplorer::ConfirmPrompt::ConfirmPrompt(std::string_view titl
     if(!scene)
         return;
 
-    const glm::vec2 windowSize { static_cast<f32>(_width), static_cast<f32>(_height) };
+    const Vector2 windowSize { static_cast<f32>(_width), static_cast<f32>(_height) };
     const ViewCell
         messageCell { ._Row = 1, ._Column = 0, ._ColumnSpan = 12, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
         detailCell { ._Row = 2, ._Column = 0, ._ColumnSpan = 12, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
         confirmCell { ._Row = 3, ._Column = 4, ._ColumnSpan = 4, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
         cancelCell { ._Row = 3, ._Column = 8, ._ColumnSpan = 4, ._SizingMode = SizingMode::FIXED, ._Layer = 0 };
 
-    MenuBar* bar { attachBar(*host, *lasagna, title, 12, _axis._RowDefinition[0] * windowSize.y, windowSize, font) };
+    MenuBar* bar { attachBar(*host, *lasagna, title, 12, _axis._RowDefinition[0] * windowSize._Y, windowSize, font) };
     Label
         * messageLabel { host->Attach<Label>("Message", *lasagna, messageCell) },
         * detailLabel { host->Attach<Label>("Detail", *lasagna, detailCell) };
@@ -139,7 +139,7 @@ RetroFuturaGUI::FileExplorer::ConfirmPrompt::ConfirmPrompt(std::string_view titl
 
     styleLabel(*messageLabel, message, cellSize(_axis, windowSize, messageCell), font);
     styleLabel(*detailLabel, detail, cellSize(_axis, windowSize, detailCell), font);
-    detailLabel->GetText().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.75f, 0.75f, 0.8f, 1.0f) }, ColorState::Enabled);
+    detailLabel->GetText().SetBuiltInColors(styleKey(), std::array { Vector4(0.75f, 0.75f, 0.8f, 1.0f) }, ColorState::Enabled);
     styleButton(*confirmButton, confirmText, cellSize(_axis, windowSize, confirmCell), font);
     confirmButton->Connect_OnClick([this]() { Close(); }, false);
     styleButton(*cancel, "Cancel", cellSize(_axis, windowSize, cancelCell), font);
@@ -207,7 +207,7 @@ RetroFuturaGUI::FileExplorer::ClashPrompt::ClashPrompt(std::string_view name, st
     if(!scene)
         return;
 
-    const glm::vec2 windowSize { static_cast<f32>(_width), static_cast<f32>(_height) };
+    const Vector2 windowSize { static_cast<f32>(_width), static_cast<f32>(_height) };
     const ViewCell
         messageCell { ._Row = 1, ._Column = 0, ._ColumnSpan = 12, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
         checkCell { ._Row = 2, ._Column = 0, ._ColumnSpan = 1, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
@@ -216,7 +216,7 @@ RetroFuturaGUI::FileExplorer::ClashPrompt::ClashPrompt(std::string_view name, st
         skipCell { ._Row = 3, ._Column = 4, ._ColumnSpan = 4, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
         keepBothCell { ._Row = 3, ._Column = 8, ._ColumnSpan = 4, ._SizingMode = SizingMode::FIXED, ._Layer = 0 };
 
-    MenuBar* bar { attachBar(*host, *lasagna, "Name taken", 12, _axis._RowDefinition[0] * windowSize.y, windowSize, font) };
+    MenuBar* bar { attachBar(*host, *lasagna, "Name taken", 12, _axis._RowDefinition[0] * windowSize._Y, windowSize, font) };
     Label
         * messageLabel { host->Attach<Label>("Message", *lasagna, messageCell) },
         * checkLabel { host->Attach<Label>("ForRemainingLabel", *lasagna, checkLabelCell) };
@@ -237,8 +237,8 @@ RetroFuturaGUI::FileExplorer::ClashPrompt::ClashPrompt(std::string_view name, st
     styleLabel(*checkLabel, "Do the same for the remaining clashes", cellSize(_axis, windowSize, checkLabelCell), font);
 
     //A square in its cell
-    const glm::vec3 checkSize { cellSize(_axis, windowSize, checkCell) };
-    styleCheckBox(*_forRemaining, checkSize.x < checkSize.y ? checkSize.x : checkSize.y);
+    const Vector3 checkSize { cellSize(_axis, windowSize, checkCell) };
+    styleCheckBox(*_forRemaining, checkSize._X < checkSize._Y ? checkSize._X : checkSize._Y);
     styleButton(*replace, "Replace", cellSize(_axis, windowSize, replaceCell), font);
     replace->Connect_OnClick([this]() { answer(ClashAnswer::Replace); }, false);
     styleButton(*skip, "Skip", cellSize(_axis, windowSize, skipCell), font);

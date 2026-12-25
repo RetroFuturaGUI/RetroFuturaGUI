@@ -10,17 +10,17 @@ bool RetroFuturaGUI::GridLines::IsShown() const
     return _isShown;
 }
 
-void RetroFuturaGUI::GridLines::SetColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::GridLines::SetColors(std::span<const Vector4> colors)
 {
     _colors.SetOwn(colors, ColorState::Enabled);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::GridLines::GetColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::GridLines::GetColors() const
 {
     return _colors.GetOwn(ColorState::Enabled);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::GridLines::GetShownColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::GridLines::GetShownColors() const
 {
     return _colors.GetShown(ColorState::Enabled, getFlavors(), isStyled(), getStylePart());
 }
@@ -45,7 +45,7 @@ void RetroFuturaGUI::GridLines::ResetSetting(const StyleSetting setting)
     restyle();
 }
 
-void RetroFuturaGUI::GridLines::SetBuiltInColors(const StyleKey&, std::span<const glm::vec4> colors)
+void RetroFuturaGUI::GridLines::SetBuiltInColors(const StyleKey&, std::span<const Vector4> colors)
 {
     _colors.SetBuiltIn(colors, ColorState::Enabled);
 }

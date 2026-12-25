@@ -151,8 +151,8 @@ namespace RetroFuturaGUI
         static u32 GetGeneration();
 
     //Called by the widgets' parts: the first of the flavors, then .default, that sets the value
-        static const std::vector<glm::vec4>* FindColors(std::span<const u32> flavorHashes, const StylePart part, const ColorState state);
-        static std::optional<glm::vec4> FindCornerRadii(std::span<const u32> flavorHashes, const StylePart part);
+        static const std::vector<Vector4>* FindColors(std::span<const u32> flavorHashes, const StylePart part, const ColorState state);
+        static std::optional<Vector4> FindCornerRadii(std::span<const u32> flavorHashes, const StylePart part);
         static std::optional<CutCorners> FindCutCorners(std::span<const u32> flavorHashes, const StylePart part);
         static std::optional<f32> FindSkew(std::span<const u32> flavorHashes, const StylePart part);
         static std::optional<f32> FindRasterAnimationSpeed(std::span<const u32> flavorHashes, const StylePart part, const ColorState state);

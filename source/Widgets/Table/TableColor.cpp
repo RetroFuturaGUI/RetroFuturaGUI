@@ -6,7 +6,7 @@ RetroFuturaGUI::TableColor::TableColor(Table* parentTable, Projection* projectio
     _tableWidgetID = TableWidgetTypeID::TableColor;
 }
 
-const glm::vec4& RetroFuturaGUI::TableColor::GetColor() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::TableColor::GetColor() const
 {
     if(_color.empty())
         return _dummyColor;
@@ -14,7 +14,7 @@ const glm::vec4& RetroFuturaGUI::TableColor::GetColor() const
     return _color.front();
 }
 
-void RetroFuturaGUI::TableColor::SetColor(const glm::vec4& color)
+void RetroFuturaGUI::TableColor::SetColor(const Vector4& color)
 {
     if(_color.empty())
         _color.push_back(color);
@@ -28,7 +28,7 @@ void RetroFuturaGUI::TableColor::Draw()
         return;
 
     _rectangle->SetColors(_color);
-    _rectangle->SetSize(glm::vec2(_size));
+    _rectangle->SetSize(_size.GetXY());
     _rectangle->SetPosition(_position);
     _rectangle->SetRotation(_rotation);
     _rectangle->Draw();

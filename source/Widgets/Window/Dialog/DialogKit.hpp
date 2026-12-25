@@ -97,20 +97,20 @@ namespace RetroFuturaGUI
 
         /// @brief Builds the bar across a Lasagna's first row: the title, which drags the window, and the close button in cell
         ///        _barCloseIndex, which the caller connects.
-        static MenuBar* attachBar(ViewHost& host, Lasagna& lasagna, std::string_view title, const uSize columnCount, const f32 barHeight, const glm::vec2& windowSize, const ViewFont& font);
+        static MenuBar* attachBar(ViewHost& host, Lasagna& lasagna, std::string_view title, const uSize columnCount, const f32 barHeight, const Vector2& windowSize, const ViewFont& font);
 
-        static void styleButton(Button& button, std::string_view text, const glm::vec3& size, const ViewFont& font);
+        static void styleButton(Button& button, std::string_view text, const Vector3& size, const ViewFont& font);
 
         /// @brief A line of text on the window's background, a prompt's message for instance.
-        static void styleLabel(Label& label, std::string_view text, const glm::vec3& size, const ViewFont& font);
+        static void styleLabel(Label& label, std::string_view text, const Vector3& size, const ViewFont& font);
 
-        static void styleTextBox(TextBox& textBox, std::string_view placeholder, const glm::vec3& size, const ViewFont& font);
+        static void styleTextBox(TextBox& textBox, std::string_view placeholder, const Vector3& size, const ViewFont& font);
 
         /// @brief A square box in the popups' colors, the accent's blue while checked
         static void styleCheckBox(CheckBox& checkBox, const f32 side);
 
         /// @brief A drop-down in the popups' colors including its open list. Items left aligned in the font
-        static void styleComboBox(ComboBox& comboBox, const glm::vec3& size, const ViewFont& font);
+        static void styleComboBox(ComboBox& comboBox, const Vector3& size, const ViewFont& font);
 
         /// @brief The message and value popups' font. The default family at 16 points
         static ViewFont popupFont(const PlatformBridge::Fonts::Weight weight);
@@ -136,13 +136,13 @@ namespace RetroFuturaGUI
         static ViewFont shownTableFont(const StyleScope scope, std::string_view aesthetic, const bool header, const ViewFont& builtIn);
 
         /// @brief The size of a fixed-size widget in a cell of a Lasagna laid out by the axis, a margin smaller than the cell on every side
-        static glm::vec3 cellSize(const AxisDefinition& axis, const glm::vec2& windowSize, const ViewCell& cell);
+        static Vector3 cellSize(const AxisDefinition& axis, const Vector2& windowSize, const ViewCell& cell);
 
         static std::string toUtf8(const std::filesystem::path& path);
 
         static constexpr f32 _margin { 6.0f };
         static constexpr uSize _barCloseIndex { 2 }; //the bar's flex cell holding the close button
-        inline static const glm::vec4
+        inline static const Vector4
             _toggleOnColor { 0.22f, 0.32f, 0.55f, 1.0f },
             _toggleOnHoverColor { 0.3f, 0.42f, 0.68f, 1.0f },
             _toggleOnClickedColor { 0.38f, 0.5f, 0.78f, 1.0f };

@@ -112,7 +112,7 @@ namespace RetroFuturaGUI
 
         /// @brief The direction from where the widget shows (in units), toward what it looks at in the Node's untilted pixels.
         ///        Zero while there is nothing to look at
-        glm::vec3 getLookDirection(const EnvironmentEntry& entry, const glm::vec3& position, const uSize depth) const;
+        Vector3 getLookDirection(const EnvironmentEntry& entry, const Vector3& position, const uSize depth) const;
 
         std::vector<EnvironmentEntry> _entries {};
         std::vector<std::unique_ptr<IWidget>> _removedWidgets {}; //destroyed at the start of the next Interact

@@ -129,20 +129,20 @@ namespace RetroFuturaGUI
         /// @brief Sets the colors for the given color state, which win over every flavor. One for a solid fill, the stops
         ///        for a gradient. No colors leave the state to the widget's flavors, .default and the built-in look; a state none
         ///        of them sets, such as Selected, shows the Enabled colors. A widget that can't be selected, like a Label, never shows Selected
-        void SetColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the colors set on the text itself for the given color state, empty when unset
-        const std::vector<glm::vec4>& GetColors(const ColorState state) const;
+        const std::vector<Vector4>& GetColors(const ColorState state) const;
 
         /// @brief Leaves a setting to the widget's flavors, .default and the text's default (colors: set none instead)
         void ResetSetting(const StyleSetting setting);
 
         /// @brief Returns the colors shown in the state: the text's own, else its flavors', .default's or the built-in ones
-        const std::vector<glm::vec4>& GetShownColors(const ColorState state) const;
+        const std::vector<Vector4>& GetShownColors(const ColorState state) const;
 
         /// @brief Sets the built-in colors for a state: the widget type's own look, which everything else overrides. Called by
         ///        the widget that owns the text, which alone holds a StyleKey
-        void SetBuiltInColors(const StyleKey& key, std::span<const glm::vec4> colors, const ColorState state);
+        void SetBuiltInColors(const StyleKey& key, std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Set the text's built-in font, alignment and padding, which its own settings, its widget's flavors and scopes
         ///        override. For the widget's own look (IWidget::styleKey)
@@ -269,17 +269,17 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the raster's primary color. The dots, one of the two square colors, every other stripe, or the grid's lines
         ///        across the raster degree
-        void SetPrimaryRasterColor(const glm::vec4& color);
+        void SetPrimaryRasterColor(const Vector4& color);
 
         /// @brief Returns the raster's primary color
-        const glm::vec4& GetPrimaryRasterColor() const;
+        const Vector4& GetPrimaryRasterColor() const;
 
         /// @brief Sets the raster's secondary color. The other square color, the stripes between the primary ones, or the grid's
         ///        lines along the raster degree
-        void SetSecondaryRasterColor(const glm::vec4& color);
+        void SetSecondaryRasterColor(const Vector4& color);
 
         /// @brief Returns the raster's secondary color
-        const glm::vec4& GetSecondaryRasterColor() const;
+        const Vector4& GetSecondaryRasterColor() const;
 
         /// @brief Sets the gap, in pixels, between the widest raster elements: each element sits centered in a grid cell as large as
         ///        the largest width plus this gap, so 0 lets the widest elements touch while narrower ones keep more room. The
@@ -403,7 +403,7 @@ namespace RetroFuturaGUI
         /// @brief The colors of one text part, per color state
         struct StateColors
         {
-            std::vector<glm::vec4>
+            std::vector<Vector4>
                 _Enabled {},
                 _Disabled {},
                 _Clicked {},
@@ -412,8 +412,8 @@ namespace RetroFuturaGUI
                 _Invalid {};
         };
 
-        static std::vector<glm::vec4>& colorsOf(StateColors& colors, const ColorState state);
-        static const std::vector<glm::vec4>& colorsOf(const StateColors& colors, const ColorState state);
+        static std::vector<Vector4>& colorsOf(StateColors& colors, const ColorState state);
+        static const std::vector<Vector4>& colorsOf(const StateColors& colors, const ColorState state);
 
         friend class IWidget; //makes it one of its styled parts
 
@@ -424,7 +424,7 @@ namespace RetroFuturaGUI
         void setInvalid(const bool isInvalid);
 
         /// @brief The colors a state has through the layers, nullptr when none of them sets it (no Enabled fallback)
-        const std::vector<glm::vec4>* findColors(const ColorState state) const;
+        const std::vector<Vector4>* findColors(const ColorState state) const;
 
         /// @brief The state whose colors the text shows: Invalid while its widget is invalid and the text has colors for it
         ///        (Disabled still wins), else the state its widget handed it
@@ -478,7 +478,7 @@ namespace RetroFuturaGUI
         Text _text;
         StateColors
             _colors {}, //its own
-            _builtInColors { ._Enabled = { glm::vec4(1.0f) }, ._Disabled = { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ._Clicked = { glm::vec4(1.0f) }, ._Selected = {}, ._Hover = { glm::vec4(1.0f) }, ._Invalid = {} };
+            _builtInColors { ._Enabled = { Vector4(1.0f) }, ._Disabled = { Vector4(0.5f, 0.5f, 0.5f, 1.0f) }, ._Clicked = { Vector4(1.0f) }, ._Selected = {}, ._Hover = { Vector4(1.0f) }, ._Invalid = {} };
         const std::vector<u32>* _flavors { nullptr }; //the widget's flavors; nullptr for a text no flavor styles
         StylePart _stylePart { StylePart::Text }; //which of a flavor's parts it takes its values from: Text, Placeholder, Preview, HoverTextText
         u32 _styleGeneration { 0 }; //the StylingManager's generation the colors were last taken at

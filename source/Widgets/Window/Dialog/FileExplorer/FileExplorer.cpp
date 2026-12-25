@@ -157,7 +157,7 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
 
     //The size the window got, which on Android is the whole screen rather than the size asked for
     surface->GetSize(_width, _height);
-    const glm::vec2 windowSize { static_cast<f32>(_width), static_cast<f32>(_height) };
+    const Vector2 windowSize { static_cast<f32>(_width), static_cast<f32>(_height) };
     const bool isNarrowView { isNarrow() };
     const uSize menuColumnCount { isNarrowView ? _narrowMenuColumnCount : _menuColumnCount };
     ViewWidgets built {};
@@ -211,7 +211,7 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
         editMenuCell { ._Row = 2, ._Column = menuColumnCount, ._ColumnSpan = menuColumnCount, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
         viewMenuCell { ._Row = 2, ._Column = viewMenuIndex * menuColumnCount, ._ColumnSpan = menuColumnCount, ._SizingMode = SizingMode::FIXED, ._Layer = 0 },
         placesMenuCell { ._Row = 2, ._Column = (viewMenuIndex + 1) * menuColumnCount, ._ColumnSpan = menuColumnCount, ._SizingMode = SizingMode::FIXED, ._Layer = 0 };
-    const f32 menuListWidth { windowSize.x * static_cast<f32>(isNarrowView ? _narrowMenuListColumnCount : _menuListColumnCount) / static_cast<f32>(_viewColumnCount) };
+    const f32 menuListWidth { windowSize._X * static_cast<f32>(isNarrowView ? _narrowMenuListColumnCount : _menuListColumnCount) / static_cast<f32>(_viewColumnCount) };
 
     built._FileMenu = host.Attach<ComboBox>("FileMenu", *lasagna, fileMenuCell);
 
@@ -280,11 +280,11 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
         return false;
 
     built._Files->GetBorder().SetBuiltInWidth(styleKey(), 1.0f);
-    built._Files->GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.35f, 0.35f, 0.45f, 1.0f) }, ColorState::Enabled);
+    built._Files->GetBorder().SetBuiltInColors(styleKey(), std::array { Vector4(0.35f, 0.35f, 0.45f, 1.0f) }, ColorState::Enabled);
 
     //Before the first cell is made: new cells take the font and the first track's colors
     built._Files->SetTrackAlternatingColorCount(2);
-    std::vector<glm::vec4>
+    std::vector<Vector4>
         evenRowColors {{ 0.1f, 0.1f, 0.13f, 1.0f }},
         oddRowColors {{ 0.13f, 0.13f, 0.17f, 1.0f }},
         innerBorderColors {{ 0.18f, 0.18f, 0.22f, 1.0f }},
@@ -299,7 +299,7 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
     built._Files->GetCellStyle().SetBuiltInTextPadding(styleKey(), 6.0f);
 
     //A name being renamed sits on a selected row, whose blue hides the default blue of selected text, so it is lightened instead
-    std::vector<glm::vec4> renameSelectionColors {{ 0.95f, 0.95f, 1.0f, 0.35f }};
+    std::vector<Vector4> renameSelectionColors {{ 0.95f, 0.95f, 1.0f, 0.35f }};
     built._Files->GetSelectedArea().SetBuiltInColors(styleKey(), renameSelectionColors);
 
     //The header cells come with the columns, so they are named once these exist
@@ -318,8 +318,8 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
 
     if(HasFlag(_flags, FileExplorerFlags::DragAndDrop))
     {
-        built._Files->Connect_OnSelectionDrag([this](const Table::SelectionDragPhase phase, const glm::vec2 point) { on_filesTable_selectionDrag(phase, point); }, false);
-        window->Connect_OnFilesDropped([this](const std::vector<std::string> paths, const glm::vec2 point) { on_window_filesDropped(paths, point); }, false);
+        built._Files->Connect_OnSelectionDrag([this](const Table::SelectionDragPhase phase, const Vector2 point) { on_filesTable_selectionDrag(phase, point); }, false);
+        window->Connect_OnFilesDropped([this](const std::vector<std::string> paths, const Vector2 point) { on_window_filesDropped(paths, point); }, false);
         takeDropsWhileHovering(); //where the platform can, the system then asks the explorer while files hover rather than handing the surface the drop.
     }
 
@@ -373,7 +373,7 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
 
     built._Filter->GetItemText().SetBuiltInFontFamily(styleKey(), _font._Family, _font._Size, FontSizeUnit::Pixels, _font._Slant, _font._Weight);
     built._Filter->SetSize(cellSize(_viewAxis, windowSize, filterCell));
-    built._Filter->GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.2f, 0.2f, 0.2f, 1.0f) }, ColorState::Enabled);
+    built._Filter->GetBackground().SetBuiltInColors(styleKey(), std::array { Vector4(0.2f, 0.2f, 0.2f, 1.0f) }, ColorState::Enabled);
     built._Filter->SetDropDownPosition(IDropDown::DropDownPosition::Top); //down would run out of the window
     built._Filter->Connect_OnIndexChanged([this]() { on_filterComboBox_indexChanged(); }, false);
 
@@ -410,7 +410,7 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
 
     built._Status->GetText().SetBuiltInFontFamily(styleKey(), _font._Family, _font._Size, FontSizeUnit::Pixels, _font._Slant, _font._Weight);
     built._Status->GetText().SetBuiltInAlignment(styleKey(), TextAlignment::Left);
-    built._Status->GetText().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.9f, 0.8f, 0.55f, 1.0f) }, ColorState::Enabled);
+    built._Status->GetText().SetBuiltInColors(styleKey(), std::array { Vector4(0.9f, 0.8f, 0.55f, 1.0f) }, ColorState::Enabled);
     built._Status->GetText().SetBuiltInPadding(styleKey(), 8.0f);
     built._Status->SetSize(cellSize(_viewAxis, windowSize, statusCell));
     built._Ok = host.Attach<Button>("Ok", *lasagna, okCell);
@@ -432,13 +432,13 @@ bool RetroFuturaGUI::FileExplorer::buildView(ViewHost& host, std::string_view ti
     return true;
 }
 
-void RetroFuturaGUI::FileExplorer::styleMenu(ComboBox& menu, std::string_view caption, std::span<const MenuAction> actions, const glm::vec3& size, const f32 listWidth, const ViewFont& font)
+void RetroFuturaGUI::FileExplorer::styleMenu(ComboBox& menu, std::string_view caption, std::span<const MenuAction> actions, const Vector3& size, const f32 listWidth, const ViewFont& font)
 {
     menu.GetItemText().SetBuiltInFontFamily(styleKey(), font._Family, font._Size, FontSizeUnit::Pixels, font._Slant, font._Weight);
     menu.SetSize(size);
-    menu.GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.0f, 0.0f, 0.0f, 0.0f) }, ColorState::Enabled); //flat until hovered, as a menu title is
-    menu.GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.25f, 0.25f, 0.35f, 0.9f) }, ColorState::Hover);
-    menu.GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.35f, 0.35f, 0.5f, 0.95f) }, ColorState::Clicked);
+    menu.GetBackground().SetBuiltInColors(styleKey(), std::array { Vector4(0.0f, 0.0f, 0.0f, 0.0f) }, ColorState::Enabled); //flat until hovered, as a menu title is
+    menu.GetBackground().SetBuiltInColors(styleKey(), std::array { Vector4(0.25f, 0.25f, 0.35f, 0.9f) }, ColorState::Hover);
+    menu.GetBackground().SetBuiltInColors(styleKey(), std::array { Vector4(0.35f, 0.35f, 0.5f, 0.95f) }, ColorState::Clicked);
     menu.GetBorder().SetBuiltInWidth(styleKey(), 0.0f);
     menu.GetItemText().SetBuiltInAlignment(styleKey(), TextAlignment::Left);
     menu.SetDropDownWidth(listWidth);
@@ -451,11 +451,11 @@ void RetroFuturaGUI::FileExplorer::styleMenu(ComboBox& menu, std::string_view ca
 void RetroFuturaGUI::FileExplorer::styleScrollBar(Slider& slider, const f32 step)
 {
     //Its orientation, range and indicator length come from the TableScrollBars it was linked to
-    std::vector<glm::vec4>
+    std::vector<Vector4>
         indicatorColors {{ 0.45f, 0.45f, 0.6f, 1.0f }},
         indicatorBorderColors {{ 0.6f, 0.6f, 0.8f, 1.0f }};
-    slider.GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.12f, 0.12f, 0.15f, 1.0f) }, ColorState::Enabled);
-    slider.GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.35f, 0.35f, 0.45f, 1.0f) }, ColorState::Enabled);
+    slider.GetBackground().SetBuiltInColors(styleKey(), std::array { Vector4(0.12f, 0.12f, 0.15f, 1.0f) }, ColorState::Enabled);
+    slider.GetBorder().SetBuiltInColors(styleKey(), std::array { Vector4(0.35f, 0.35f, 0.45f, 1.0f) }, ColorState::Enabled);
     slider.GetBorder().SetBuiltInWidth(styleKey(), 1.0f);
     slider.GetIndicator().GetBackground().SetBuiltInColors(styleKey(), indicatorColors, ColorState::Enabled);
     slider.GetIndicator().GetBorder().SetBuiltInColors(styleKey(), indicatorBorderColors, ColorState::Enabled);
@@ -468,9 +468,9 @@ void RetroFuturaGUI::FileExplorer::styleToggle(Button& toggle, const bool isOn)
     toggle.SetStyleAccessors(isOn ? StyleAccessor::On : StyleAccessor::None);
 }
 
-glm::vec3 RetroFuturaGUI::FileExplorer::placeButtonSize(const glm::vec2& windowSize, const ViewFont& font)
+RetroFuturaGUI::Vector3 RetroFuturaGUI::FileExplorer::placeButtonSize(const Vector2& windowSize, const ViewFont& font)
 {
-    return glm::vec3(static_cast<f32>(_placesColumnCount) * windowSize.x / static_cast<f32>(_viewColumnCount) - 2.0f * _margin, rowHeight(font) + 4.0f, 0.01f);
+    return Vector3(static_cast<f32>(_placesColumnCount) * windowSize._X / static_cast<f32>(_viewColumnCount) - 2.0f * _margin, rowHeight(font) + 4.0f, 0.01f);
 }
 
 std::vector<RetroFuturaGUI::Table::TrackDefinition> RetroFuturaGUI::FileExplorer::columnDefinition(const ViewFont& font, const bool hasThumbnails, const f32 listWidth)
@@ -699,7 +699,7 @@ void RetroFuturaGUI::FileExplorer::relayoutForFonts()
         _widgets._Scroll->SetStepSize<f32>(rowHeight(_cellFont));
 
     //The places list lays its buttons out again once they are resized.
-    const glm::vec3 placeSize { placeButtonSize(glm::vec2(static_cast<f32>(_width), static_cast<f32>(_height)), _buttonFont) };
+    const Vector3 placeSize { placeButtonSize(Vector2(static_cast<f32>(_width), static_cast<f32>(_height)), _buttonFont) };
 
     for(const auto& [button, place] : _placeButtons)
     {
@@ -764,13 +764,13 @@ void RetroFuturaGUI::FileExplorer::addPlaces()
     }
 }
 
-bool RetroFuturaGUI::FileExplorer::attachWindowBar(ViewHost& host, Lasagna& lasagna, const Surface& surface, std::string_view title, const glm::vec2& windowSize, ViewWidgets& built)
+bool RetroFuturaGUI::FileExplorer::attachWindowBar(ViewHost& host, Lasagna& lasagna, const Surface& surface, std::string_view title, const Vector2& windowSize, ViewWidgets& built)
 {
     //The whole screen (Android) has no window to move or close. The device's status bar lies over the bar's row, which stays empty, and Cancel closes the explorer
     if(surface.FillsScreen())
         return true;
 
-    built._Bar = attachBar(host, lasagna, title, _viewColumnCount, _viewAxis._RowDefinition[0] * windowSize.y, windowSize, _font);
+    built._Bar = attachBar(host, lasagna, title, _viewColumnCount, _viewAxis._RowDefinition[0] * windowSize._Y, windowSize, _font);
 
     if(!built._Bar)
         return false;
@@ -811,7 +811,7 @@ void RetroFuturaGUI::FileExplorer::addPlaceButton(std::string_view text, const s
     if(!button)
         return;
 
-    styleButton(*button, text, placeButtonSize(glm::vec2(static_cast<f32>(_width), static_cast<f32>(_height)), _buttonFont), _font);
+    styleButton(*button, text, placeButtonSize(Vector2(static_cast<f32>(_width), static_cast<f32>(_height)), _buttonFont), _font);
     button->GetText().SetBuiltInAlignment(styleKey(), TextAlignment::Left);
     button->GetText().SetBuiltInPadding(styleKey(), 8.0f);
     button->Connect_OnClick([this, place]() { on_placeButton_click(place); }, false);
@@ -1316,7 +1316,7 @@ void RetroFuturaGUI::FileExplorer::fillTable(Table::Content&& content)
 
     _thumbnails->ShowIcons(*_widgets._Files, _shownKinds, 0, getListIconSide());
 
-    _widgets._Files->SetScrollPosition(glm::vec2(0.0f));
+    _widgets._Files->SetScrollPosition(Vector2(0.0f));
     updateHeaderTexts(); //the header cells came anew with the columns
     updateScrollSlider();
 }
@@ -2113,7 +2113,7 @@ void RetroFuturaGUI::FileExplorer::followClipboard()
     updateMenus();
 }
 
-void RetroFuturaGUI::FileExplorer::on_filesTable_selectionDrag(const Table::SelectionDragPhase phase, const glm::vec2& point)
+void RetroFuturaGUI::FileExplorer::on_filesTable_selectionDrag(const Table::SelectionDragPhase phase, const Vector2& point)
 {
     if(Table::SelectionDragPhase::Started == phase)
     {
@@ -2164,8 +2164,8 @@ void RetroFuturaGUI::FileExplorer::on_filesTable_selectionDrag(const Table::Sele
     }
 
     //Past the window's edge the system takes the drag over, so the files can land in other programs
-    const glm::vec2 size { getWindowSize() };
-    const bool isOutside { 0.0f > point.x || 0.0f > point.y || size.x < point.x || size.y < point.y };
+    const Vector2 size { getWindowSize() };
+    const bool isOutside { 0.0f > point._X || 0.0f > point._Y || size._X < point._X || size._Y < point._Y };
 
     if(isOutside && PlatformBridge::DragDrop::CanDragFilesOut())
     {
@@ -2193,7 +2193,7 @@ void RetroFuturaGUI::FileExplorer::on_filesTable_selectionDrag(const Table::Sele
         setStatus(dropText);
 }
 
-void RetroFuturaGUI::FileExplorer::on_window_filesDropped(const std::vector<std::string>& texts, const glm::vec2& point)
+void RetroFuturaGUI::FileExplorer::on_window_filesDropped(const std::vector<std::string>& texts, const Vector2& point)
 {
     std::vector<std::filesystem::path> items {};
     items.reserve(texts.size());
@@ -2282,7 +2282,7 @@ PlatformBridge::DragDrop::DropEffect RetroFuturaGUI::FileExplorer::followDropTar
 
     //Rows dragged out and brought back drop as they would have inside: into a folder row or a place, never the open folder
     const bool isOwnDrag { _isInDragOut && isSameItems(items, _draggedOutPaths) };
-    const glm::vec2 point { static_cast<f32>(x), getWindowSize().y - static_cast<f32>(y) };
+    const Vector2 point { static_cast<f32>(x), getWindowSize()._Y - static_cast<f32>(y) };
     std::optional<uSize> row {};
     Button* place { nullptr };
     const std::filesystem::path folder { dropFolderAt(point, isOwnDrag ? items : std::vector<std::filesystem::path> {}, !isOwnDrag, row, place) };
@@ -2338,7 +2338,7 @@ bool RetroFuturaGUI::FileExplorer::isSameItems(std::vector<std::filesystem::path
     return first == second;
 }
 
-std::filesystem::path RetroFuturaGUI::FileExplorer::dropFolderAt(const glm::vec2& point, const std::vector<std::filesystem::path>& dragged, const bool isOpenFolderTaken, std::optional<uSize>& rowOut, Button*& placeOut) const
+std::filesystem::path RetroFuturaGUI::FileExplorer::dropFolderAt(const Vector2& point, const std::vector<std::filesystem::path>& dragged, const bool isOpenFolderTaken, std::optional<uSize>& rowOut, Button*& placeOut) const
 {
     rowOut.reset();
     placeOut = nullptr;
@@ -2360,11 +2360,11 @@ std::filesystem::path RetroFuturaGUI::FileExplorer::dropFolderAt(const glm::vec2
         if(!button)
             continue;
 
-        const glm::vec3
+        const Vector3
             position { button->GetPosition() },
             size { button->GetSize() };
 
-        if(size.x * 0.5f < std::abs(point.x - position.x) || size.y * 0.5f < std::abs(point.y - position.y))
+        if(size._X * 0.5f < std::abs(point._X - position._X) || size._Y * 0.5f < std::abs(point._Y - position._Y))
             continue;
 
         std::error_code error {};
@@ -2397,9 +2397,9 @@ void RetroFuturaGUI::FileExplorer::showDropTarget(const std::optional<uSize> row
     markPlace(_dropTargetPlace, true);
 }
 
-glm::vec2 RetroFuturaGUI::FileExplorer::getWindowSize() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::FileExplorer::getWindowSize() const
 {
-    const glm::vec2 openedSize { static_cast<f32>(_width), static_cast<f32>(_height) };
+    const Vector2 openedSize { static_cast<f32>(_width), static_cast<f32>(_height) };
     Window* window { GetWindow() };
 
     if(!window)

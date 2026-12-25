@@ -62,7 +62,7 @@ namespace RetroFuturaGUI
         std::string _content {}; //the text while there is no Text, and what it is built with
 
     // Style
-        std::span<const glm::vec4>
+        std::span<const Vector4>
             _textColorEnabled {},
             _textColorDisabled {},
             _textColorClicked {},

@@ -8,13 +8,13 @@ module RetroFuturaGUI;
 #include <algorithm>
 #endif
 
-void RetroFuturaGUI::FlavorPart::SetColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::FlavorPart::SetColors(std::span<const Vector4> colors, const ColorState state)
 {
     _colors[static_cast<uSize>(state)].assign(colors.begin(), colors.end());
     StylingManager::markChanged();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorPart::GetColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorPart::GetColors(const ColorState state) const
 {
     return _colors[static_cast<uSize>(state)];
 }
@@ -162,13 +162,13 @@ void RetroFuturaGUI::FlavorPart::Reset(const StyleSetting setting)
     StylingManager::markChanged();
 }
 
-void RetroFuturaGUI::FlavorPart::SetCornerRadii(const glm::vec4& radii)
+void RetroFuturaGUI::FlavorPart::SetCornerRadii(const Vector4& radii)
 {
     _cornerRadii = radii;
     StylingManager::markChanged();
 }
 
-const std::optional<glm::vec4>& RetroFuturaGUI::FlavorPart::GetCornerRadii() const
+const std::optional<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorPart::GetCornerRadii() const
 {
     return _cornerRadii;
 }
@@ -283,24 +283,24 @@ const std::optional<RetroFuturaGUI::RasterPattern>& RetroFuturaGUI::FlavorPart::
     return _rasterPattern;
 }
 
-void RetroFuturaGUI::FlavorPart::SetPrimaryRasterColor(const glm::vec4& value)
+void RetroFuturaGUI::FlavorPart::SetPrimaryRasterColor(const Vector4& value)
 {
     _primaryRasterColor = value;
     StylingManager::markChanged();
 }
 
-const std::optional<glm::vec4>& RetroFuturaGUI::FlavorPart::GetPrimaryRasterColor() const
+const std::optional<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorPart::GetPrimaryRasterColor() const
 {
     return _primaryRasterColor;
 }
 
-void RetroFuturaGUI::FlavorPart::SetSecondaryRasterColor(const glm::vec4& value)
+void RetroFuturaGUI::FlavorPart::SetSecondaryRasterColor(const Vector4& value)
 {
     _secondaryRasterColor = value;
     StylingManager::markChanged();
 }
 
-const std::optional<glm::vec4>& RetroFuturaGUI::FlavorPart::GetSecondaryRasterColor() const
+const std::optional<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorPart::GetSecondaryRasterColor() const
 {
     return _secondaryRasterColor;
 }
@@ -689,13 +689,13 @@ const std::optional<bool>& RetroFuturaGUI::FlavorEffect::GetShown() const
     return _shown;
 }
 
-void RetroFuturaGUI::FlavorEffect::SetColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::FlavorEffect::SetColors(std::span<const Vector4> colors, const ColorState state)
 {
     _colors[static_cast<uSize>(state)].assign(colors.begin(), colors.end());
     StylingManager::markChanged();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorEffect::GetColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorEffect::GetColors(const ColorState state) const
 {
     return _colors[static_cast<uSize>(state)];
 }
@@ -1486,7 +1486,7 @@ const RetroFuturaGUI::TransitionSettings& RetroFuturaGUI::Flavor::GetTransitions
     return _transitions;
 }
 
-void RetroFuturaGUI::Flavor::SetBorderGap(const glm::vec4& gap)
+void RetroFuturaGUI::Flavor::SetBorderGap(const Vector4& gap)
 {
     _borderGap = gap;
     StylingManager::markChanged();
@@ -1498,12 +1498,12 @@ void RetroFuturaGUI::Flavor::ResetBorderGap()
     StylingManager::markChanged();
 }
 
-const std::optional<glm::vec4>& RetroFuturaGUI::Flavor::GetBorderGap() const
+const std::optional<RetroFuturaGUI::Vector4>& RetroFuturaGUI::Flavor::GetBorderGap() const
 {
     return _borderGap;
 }
 
-void RetroFuturaGUI::Flavor::SetSize(const glm::vec3& size)
+void RetroFuturaGUI::Flavor::SetSize(const Vector3& size)
 {
     _size = size;
     StylingManager::markChanged();
@@ -1515,7 +1515,7 @@ void RetroFuturaGUI::Flavor::ResetSize()
     StylingManager::markChanged();
 }
 
-const std::optional<glm::vec3>& RetroFuturaGUI::Flavor::GetSize() const
+const std::optional<RetroFuturaGUI::Vector3>& RetroFuturaGUI::Flavor::GetSize() const
 {
     return _size;
 }
@@ -1885,51 +1885,51 @@ const RetroFuturaGUI::FlavorPart& RetroFuturaGUI::FlavorIconButton::GetIcon() co
     return _icon;
 }
 
-void RetroFuturaGUI::FlavorTrackStyle::SetBackgroundColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::FlavorTrackStyle::SetBackgroundColors(std::span<const Vector4> colors)
 {
     _background.assign(colors.begin(), colors.end());
     StylingManager::markChanged();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorTrackStyle::GetBackgroundColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorTrackStyle::GetBackgroundColors() const
 {
     return _background;
 }
 
-void RetroFuturaGUI::FlavorTrackStyle::SetInnerBorderColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::FlavorTrackStyle::SetInnerBorderColors(std::span<const Vector4> colors)
 {
     _innerBorder.assign(colors.begin(), colors.end());
     StylingManager::markChanged();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorTrackStyle::GetInnerBorderColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorTrackStyle::GetInnerBorderColors() const
 {
     return _innerBorder;
 }
 
-void RetroFuturaGUI::FlavorTrackStyle::SetTextColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::FlavorTrackStyle::SetTextColors(std::span<const Vector4> colors)
 {
     _text.assign(colors.begin(), colors.end());
     StylingManager::markChanged();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorTrackStyle::GetTextColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorTrackStyle::GetTextColors() const
 {
     return _text;
 }
 
-void RetroFuturaGUI::FlavorTrackStyle::SetIconColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::FlavorTrackStyle::SetIconColors(std::span<const Vector4> colors)
 {
     _icon.assign(colors.begin(), colors.end());
     StylingManager::markChanged();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorTrackStyle::GetIconColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorTrackStyle::GetIconColors() const
 {
     return _icon;
 }
 
-void RetroFuturaGUI::FlavorCellStyle::SetBackgroundColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::FlavorCellStyle::SetBackgroundColors(std::span<const Vector4> colors, const ColorState state)
 {
     if(!isShared(state))
         return;
@@ -1937,12 +1937,12 @@ void RetroFuturaGUI::FlavorCellStyle::SetBackgroundColors(std::span<const glm::v
     _background.SetColors(colors, state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorCellStyle::GetBackgroundColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorCellStyle::GetBackgroundColors(const ColorState state) const
 {
     return _background.GetColors(state);
 }
 
-void RetroFuturaGUI::FlavorCellStyle::SetInnerBorderColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::FlavorCellStyle::SetInnerBorderColors(std::span<const Vector4> colors, const ColorState state)
 {
     if(!isShared(state))
         return;
@@ -1950,12 +1950,12 @@ void RetroFuturaGUI::FlavorCellStyle::SetInnerBorderColors(std::span<const glm::
     _innerBorder.SetColors(colors, state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorCellStyle::GetInnerBorderColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorCellStyle::GetInnerBorderColors(const ColorState state) const
 {
     return _innerBorder.GetColors(state);
 }
 
-void RetroFuturaGUI::FlavorCellStyle::SetTextColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::FlavorCellStyle::SetTextColors(std::span<const Vector4> colors, const ColorState state)
 {
     if(!isShared(state))
         return;
@@ -1963,12 +1963,12 @@ void RetroFuturaGUI::FlavorCellStyle::SetTextColors(std::span<const glm::vec4> c
     _text.SetColors(colors, state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorCellStyle::GetTextColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorCellStyle::GetTextColors(const ColorState state) const
 {
     return _text.GetColors(state);
 }
 
-void RetroFuturaGUI::FlavorCellStyle::SetIconColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::FlavorCellStyle::SetIconColors(std::span<const Vector4> colors, const ColorState state)
 {
     if(!isShared(state))
         return;
@@ -1976,17 +1976,17 @@ void RetroFuturaGUI::FlavorCellStyle::SetIconColors(std::span<const glm::vec4> c
     _icon.SetColors(colors, state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorCellStyle::GetIconColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorCellStyle::GetIconColors(const ColorState state) const
 {
     return _icon.GetColors(state);
 }
 
-void RetroFuturaGUI::FlavorCellStyle::SetDropTargetColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::FlavorCellStyle::SetDropTargetColors(std::span<const Vector4> colors)
 {
     _dropTarget.SetColors(colors, ColorState::Enabled);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorCellStyle::GetDropTargetColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorCellStyle::GetDropTargetColors() const
 {
     return _dropTarget.GetColors(ColorState::Enabled);
 }
@@ -2047,42 +2047,42 @@ bool RetroFuturaGUI::FlavorCellStyle::isShared(const ColorState state)
     return ColorState::Enabled != state;
 }
 
-void RetroFuturaGUI::FlavorHeaderStyle::SetBackgroundColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::FlavorHeaderStyle::SetBackgroundColors(std::span<const Vector4> colors, const ColorState state)
 {
     _background.SetColors(colors, headerState(state));
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorHeaderStyle::GetBackgroundColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorHeaderStyle::GetBackgroundColors(const ColorState state) const
 {
     return _background.GetColors(headerState(state));
 }
 
-void RetroFuturaGUI::FlavorHeaderStyle::SetInnerBorderColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::FlavorHeaderStyle::SetInnerBorderColors(std::span<const Vector4> colors, const ColorState state)
 {
     _innerBorder.SetColors(colors, headerState(state));
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorHeaderStyle::GetInnerBorderColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorHeaderStyle::GetInnerBorderColors(const ColorState state) const
 {
     return _innerBorder.GetColors(headerState(state));
 }
 
-void RetroFuturaGUI::FlavorHeaderStyle::SetOuterBorderColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::FlavorHeaderStyle::SetOuterBorderColors(std::span<const Vector4> colors, const ColorState state)
 {
     _outerBorder.SetColors(colors, headerState(state));
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorHeaderStyle::GetOuterBorderColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorHeaderStyle::GetOuterBorderColors(const ColorState state) const
 {
     return _outerBorder.GetColors(headerState(state));
 }
 
-void RetroFuturaGUI::FlavorHeaderStyle::SetTextColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::FlavorHeaderStyle::SetTextColors(std::span<const Vector4> colors, const ColorState state)
 {
     _text.SetColors(colors, headerState(state));
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::FlavorHeaderStyle::GetTextColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::FlavorHeaderStyle::GetTextColors(const ColorState state) const
 {
     return _text.GetColors(headerState(state));
 }

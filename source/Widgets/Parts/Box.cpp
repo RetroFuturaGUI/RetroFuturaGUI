@@ -31,12 +31,12 @@ void RetroFuturaGUI::Box::Draw()
     _border.Draw();
 }
 
-void RetroFuturaGUI::Box::Place(const glm::vec2& size, const glm::vec3& position)
+void RetroFuturaGUI::Box::Place(const Vector2& size, const Vector3& position)
 {
     _background.SetSize(size);
     _background.SetPosition(position);
     _border.SetSize(size);
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.01f));
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, 0.01f));
 }
 
 void RetroFuturaGUI::Box::SetColorState(const ColorState state)

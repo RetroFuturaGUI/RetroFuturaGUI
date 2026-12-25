@@ -84,10 +84,10 @@ namespace RetroFuturaGUI
         f32 GetMargin() const;
 
         /// @brief Sets the room between the bar's edges and its cells in pixels (top, right, bottom, left)
-        void SetInnerPadding(const glm::vec4& padding);
+        void SetInnerPadding(const Vector4& padding);
 
         /// @brief Returns the room between the bar's edges and its cells: top, right, bottom, left
-        const glm::vec4& GetInnerPadding() const;
+        const Vector4& GetInnerPadding() const;
         void SetDockingEdge(const DockingEdge dockingEdge);
 
         /// @brief Returns the window edge the bar is docked to
@@ -201,8 +201,8 @@ namespace RetroFuturaGUI
     private:
         struct MouseState
         {
-            glm::vec2 _WorldPoint { 0.0f };   // projection space, y up, what the cells are measured in
-            glm::i32vec2 _WindowPoint { 0 };  // window coordinates, y down, what the window is moved in
+            Vector2 _WorldPoint { 0.0f };   // projection space, y up, what the cells are measured in
+            IntVector2 _WindowPoint { 0 };  // window coordinates, y down, what the window is moved in
             bool
                 _HasPosition { false },
                 _IsPressed { false };
@@ -222,11 +222,11 @@ namespace RetroFuturaGUI
 
         /// @brief Whether the point sits in a cell that may drag the window. Only a Label qualifies:
         ///        anything interactive would have its clicks swallowed by the drag.
-        bool isPointInsideDragCell(const glm::vec2& point) const;
+        bool isPointInsideDragCell(const Vector2& point) const;
 
         /// @brief Whether the point sits in a cell that pulls the window out of its docking group. Anything that is not
         ///        clickable qualifies, an icon for instance, since the drag would swallow its clicks.
-        bool isPointInsideUndockCell(const glm::vec2& point) const;
+        bool isPointInsideUndockCell(const Vector2& point) const;
 
         /// @brief Takes the window the bar sits in out of its docking group.
         void undockParentWindow() const;
@@ -256,7 +256,7 @@ namespace RetroFuturaGUI
         f32 alignAlongEdge(const f32 edgeLength, const f32 barLength) const;
 
         /// @brief Returns where the bar sits once its docking edge, margin and alignment are applied.
-        glm::vec3 calculateDockedPosition() const;
+        Vector3 calculateDockedPosition() const;
 
         /// @brief Whether the bar runs along the X axis, i.e. is docked to the top or the bottom edge.
         bool isHorizontal() const;
@@ -271,19 +271,19 @@ namespace RetroFuturaGUI
         void resolveCellSizes();
 
         /// @brief Returns the size of the room the cells share. The bar's less its inner padding
-        glm::vec2 contentSize() const;
+        Vector2 contentSize() const;
 
         /// @brief Returns the center of the room the cells share, moved off the bar's by the inner padding
-        glm::vec2 contentCenter() const;
+        Vector2 contentCenter() const;
 
         /// @brief Returns the size of the given flex cell. Zero on both axes when the index is out of range.
-        glm::vec2 cellSize(const uSize index) const;
+        Vector2 cellSize(const uSize index) const;
 
         /// @brief Returns the distance from the bar's starting edge to the given cell's near edge.
         f32 cellOffset(const uSize index) const;
 
         /// @brief Returns the center of the given flex cell.
-        glm::vec3 cellPosition(const uSize index) const;
+        Vector3 cellPosition(const uSize index) const;
 
         /// @brief The state the item in the given cell draws in, given what the cursor is doing.
         ColorState itemState(const uSize index) const;
@@ -305,7 +305,7 @@ namespace RetroFuturaGUI
 
     //Design
         f32 _margin { 0.0f }; //margin from window edge
-        glm::vec4 _innerPadding { 0.0f }; //top, right, bottom, left
+        Vector4 _innerPadding { 0.0f }; //top, right, bottom, left
         DockingEdge _dockingEdge { DockingEdge::Top };
         EdgeAlignment _edgeAlignment { EdgeAlignment::Center };
         f32 _separatorLinesThickness { 1.0f };
@@ -328,7 +328,6 @@ namespace RetroFuturaGUI
         bool
             _isDraggingWindow { false },
             _wasDragMousePressed { false };
-        glm::i32vec2 _dragGrabPoint { 0 };
-
+        IntVector2 _dragGrabPoint { 0 };
     };
 }

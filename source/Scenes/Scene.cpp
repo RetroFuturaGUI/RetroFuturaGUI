@@ -281,7 +281,7 @@ std::vector<std::string> RetroFuturaGUI::Scene::SetLasagnaAxis(const AxisDefinit
     return {};
 }
 
-void RetroFuturaGUI::Scene::SetSize(const glm::vec3& size)
+void RetroFuturaGUI::Scene::SetSize(const Vector3& size)
 {
     const Transitions::InstantScope instant { true }; //the root container follows the scene, which the window lays out, at once
     _size = size;
@@ -293,12 +293,12 @@ void RetroFuturaGUI::Scene::SetSize(const glm::vec3& size)
     _rootContainer->SetSize(_size);
 }
 
-const glm::vec3& RetroFuturaGUI::Scene::GetSize() const
+const RetroFuturaGUI::Vector3& RetroFuturaGUI::Scene::GetSize() const
 {
     return _size;
 }
 
-void RetroFuturaGUI::Scene::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::Scene::SetPosition(const Vector3& position)
 {
     const Transitions::InstantScope instant { true }; //the root container follows the scene, which the window lays out, at once
     _position = position;
@@ -310,12 +310,12 @@ void RetroFuturaGUI::Scene::SetPosition(const glm::vec3& position)
     _rootContainer->SetPosition(_position);
 }
 
-const glm::vec3& RetroFuturaGUI::Scene::GetPosition() const
+const RetroFuturaGUI::Vector3& RetroFuturaGUI::Scene::GetPosition() const
 {
     return _position;
 }
 
-void RetroFuturaGUI::Scene::SetRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::Scene::SetRotation(const Vector3& rotation)
 {
     const Transitions::InstantScope instant { true }; //the root container follows the scene, which the window lays out, at once
     _rotation = rotation;
@@ -326,7 +326,7 @@ void RetroFuturaGUI::Scene::SetRotation(const glm::vec3& rotation)
     _rootContainer->SetRotation(_rotation);
 }
 
-const glm::vec3& RetroFuturaGUI::Scene::GetRotation() const
+const RetroFuturaGUI::Vector3& RetroFuturaGUI::Scene::GetRotation() const
 {
     return _rotation;
 }
@@ -447,7 +447,7 @@ void RetroFuturaGUI::Scene::placeBackground()
     if(!_background)
         return;
 
-    _background->SetSize(glm::vec2(_size));
+    _background->SetSize(_size.GetXY());
     _background->SetPosition(_position);
 }
 
@@ -472,7 +472,7 @@ void RetroFuturaGUI::Scene::adoptRootContainer(std::unique_ptr<IWidget> containe
     if(!_rootContainer)
         return;
 
-    if(_size == glm::vec3(0.0f))
+    if(_size == Vector3(0.0f))
         return;
 
     _rootContainer->SetPosition(_position);

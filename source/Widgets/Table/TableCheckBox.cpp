@@ -15,14 +15,14 @@ void RetroFuturaGUI::TableCheckBox::Draw()
         return;
 
     Background& background { _style->GetBackground() };
-    background.SetSize(glm::vec2(_size));
+    background.SetSize(_size.GetXY());
     background.SetPosition(_position);
     background.SetRotation(_rotation);
     background.Draw();
 
     Border& border { _style->GetBorder() };
-    border.SetSize(glm::vec2(_size));
-    border.SetPosition(_position + glm::vec3(0.0f, 0.0f, 0.01f));
+    border.SetSize(_size.GetXY());
+    border.SetPosition(_position + Vector3(0.0f, 0.0f, 0.01f));
     border.SetRotation(_rotation);
     border.Draw();
 
@@ -31,31 +31,31 @@ void RetroFuturaGUI::TableCheckBox::Draw()
 
     const f32
         inset { border.GetWidth() + _innerPadding },
-        extent { _size.x > 2.0f * inset ? _size.x - 2.0f * inset : 0.0f };
+        extent { _size._X > 2.0f * inset ? _size._X - 2.0f * inset : 0.0f };
 
     //One checkmark for every cell, so it moves to this cell. SvgTexture rebuilds a matrix only for a value that changed
     Icon& checkmark { _style->GetCheckmark() };
-    checkmark.SetSize(glm::vec2(extent));
-    checkmark.SetPosition(_position + glm::vec3(0.0f, 0.0f, 0.02f));
+    checkmark.SetSize(Vector2(extent));
+    checkmark.SetPosition(_position + Vector3(0.0f, 0.0f, 0.02f));
     checkmark.SetRotation(_rotation);
     checkmark.Draw();
 }
 
-void RetroFuturaGUI::TableCheckBox::SetSize(const glm::vec3& size)
+void RetroFuturaGUI::TableCheckBox::SetSize(const Vector3& size)
 {
     const f32
-        shortest { size.x < size.y ? size.x : size.y },
+        shortest { size._X < size._Y ? size._X : size._Y },
         extent { shortest > _padding * 2.0f ? shortest - _padding * 2.0f : 0.0f };
 
-    ITableWidget::SetSize(glm::vec3(extent, extent, size.z));
+    ITableWidget::SetSize(Vector3(extent, extent, size._Z));
 }
 
-void RetroFuturaGUI::TableCheckBox::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::TableCheckBox::SetPosition(const Vector3& position)
 {
     ITableWidget::SetPosition(position);
 }
 
-void RetroFuturaGUI::TableCheckBox::SetRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::TableCheckBox::SetRotation(const Vector3& rotation)
 {
     ITableWidget::SetRotation(rotation);
 }

@@ -1,4 +1,3 @@
-#define GLM_ENABLE_EXPERIMENTAL
 #include "FishtankSettings.hpp"
 #include "Button.hpp"
 #include "CheckBox.hpp"
@@ -14,8 +13,7 @@
 #include "Scene.hpp"
 #include "TextBox.hpp"
 #include "Window.hpp"
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtx/euler_angles.hpp>
+#include "Math.hpp"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -95,7 +93,7 @@ void RetroFuturaGUI::FishtankSettings::build(const std::string& mainName)
     columnShares.insert(columnShares.end(), valueColumnCount, valueWidth / _width);
 
     const AxisDefinition axis { ._RowDefinition = rowShares, ._ColumnDefinition = columnShares, ._LayerDefinition = { 1.0f } };
-    const glm::vec2 windowSize { _width, height };
+    const Vector2 windowSize { _width, height };
     _host = std::make_unique<ViewHost>("FishtankSettingsScene", window, axis);
     Lasagna* lasagna { _host->GetLasagna() };
 
@@ -148,7 +146,7 @@ void RetroFuturaGUI::FishtankSettings::build(const std::string& mainName)
         styleButton(*_cancel, "Cancel", cellSize(axis, windowSize, cancelCell), font);
 }
 
-void RetroFuturaGUI::FishtankSettings::attachPanel(Lasagna& lasagna, const AxisDefinition& axis, const glm::vec2& windowSize)
+void RetroFuturaGUI::FishtankSettings::attachPanel(Lasagna& lasagna, const AxisDefinition& axis, const Vector2& windowSize)
 {
     ViewFont font { popupFont(PlatformBridge::Fonts::Weight::Normal) };
     font._Size = FontManager::ToPixels(13.0f, FontSizeUnit::Points); //the rows are many, so the panel's text is smaller than the bar's
@@ -183,8 +181,8 @@ void RetroFuturaGUI::FishtankSettings::attachPanel(Lasagna& lasagna, const AxisD
 
     if(_showsRoom)
     {
-        const glm::vec3 checkSize { cellSize(axis, windowSize, showsRoomCell) };
-        styleCheckBox(*_showsRoom, std::min(checkSize.x, checkSize.y));
+        const Vector3 checkSize { cellSize(axis, windowSize, showsRoomCell) };
+        styleCheckBox(*_showsRoom, std::min(checkSize._X, checkSize._Y));
     }
 
     attachLabel(lasagna, 4, "Rotation", axis, windowSize);
@@ -268,7 +266,7 @@ void RetroFuturaGUI::FishtankSettings::attachPanel(Lasagna& lasagna, const AxisD
 
     if(_cameraView)
     {
-        _cameraView->SetExtent(glm::vec3(1.0f, _cameraViewHeight, 0.1f));
+        _cameraView->SetExtent(Vector3(1.0f, _cameraViewHeight, 0.1f));
         _cameraView->SetFit(EnvironmentFit::Contain);
         _cameraView->SetOrthographic();
         _cameraView->ShowDebugBox(true); //the camera's frame
@@ -301,7 +299,7 @@ void RetroFuturaGUI::FishtankSettings::attachPanel(Lasagna& lasagna, const AxisD
         styleLabel(*_cameraReadout, "", cellSize(axis, windowSize, dotsCell), font);
 }
 
-void RetroFuturaGUI::FishtankSettings::attachLabel(Lasagna& lasagna, const uSize row, std::string_view text, const AxisDefinition& axis, const glm::vec2& windowSize)
+void RetroFuturaGUI::FishtankSettings::attachLabel(Lasagna& lasagna, const uSize row, std::string_view text, const AxisDefinition& axis, const Vector2& windowSize)
 {
     ViewFont font { popupFont(PlatformBridge::Fonts::Weight::Normal) };
     font._Size = FontManager::ToPixels(13.0f, FontSizeUnit::Points);
@@ -311,7 +309,7 @@ void RetroFuturaGUI::FishtankSettings::attachLabel(Lasagna& lasagna, const uSize
         styleLabel(*label, text, cellSize(axis, windowSize, cell), font);
 }
 
-void RetroFuturaGUI::FishtankSettings::attachNumber(Lasagna& lasagna, const NumberField field, const uSize row, const uSize column, const uSize count, const AxisDefinition& axis, const glm::vec2& windowSize)
+void RetroFuturaGUI::FishtankSettings::attachNumber(Lasagna& lasagna, const NumberField field, const uSize row, const uSize column, const uSize count, const AxisDefinition& axis, const Vector2& windowSize)
 {
     static constexpr std::array<std::string_view, static_cast<uSize>(NumberField::Count)> placeholders
     {
@@ -346,7 +344,7 @@ void RetroFuturaGUI::FishtankSettings::attachPreview(Lasagna& lasagna)
     Environment* world { _fishtankVR->findWorld() };
 
     //A dark box with lighter edges, the selected one's in the accent
-    const auto attachBox = [this, &boxPath](std::string_view name, const glm::vec4& color) -> Model*
+    const auto attachBox = [this, &boxPath](std::string_view name, const Vector4& color) -> Model*
     {
         Model* box { _preview->AddWidget<Model>(name, EnvironmentPlacement {}) };
 
@@ -385,7 +383,7 @@ void RetroFuturaGUI::FishtankSettings::attachPreview(Lasagna& lasagna)
         //Large on the picture, shown only while Identify shows the screens' numbers
         ViewFont numberFont { popupFont(PlatformBridge::Fonts::Weight::Bold) };
         numberFont._Size = FontManager::ToPixels(40.0f, FontSizeUnit::Points);
-        styleLabel(*piece._Number, std::format("{}", index + 1), glm::vec3(1.0f), numberFont);
+        styleLabel(*piece._Number, std::format("{}", index + 1), Vector3(1.0f), numberFont);
         piece._Number->GetText().SetBuiltInAlignment(styleKey(), TextAlignment::Center);
         _preview->ShowWidget(piece._Number->GetName(), false);
     }
@@ -437,12 +435,12 @@ void RetroFuturaGUI::FishtankSettings::showScreenFields()
         return;
 
     const bool isMain { isMainSelected() };
-    const glm::ivec2 resolution { connected->GetResolution() };
-    const glm::vec2 reported { connected->GetPhysicalSize() };
-    const std::string reportedSize { 0.0f < reported.x && 0.0f < reported.y ? std::format("reports {:.0f} x {:.0f} mm", reported.x, reported.y) : std::string("reports no size") };
+    const IntVector2 resolution { connected->GetResolution() };
+    const Vector2 reported { connected->GetPhysicalSize() };
+    const std::string reportedSize { 0.0f < reported._X && 0.0f < reported._Y ? std::format("reports {:.0f} x {:.0f} mm", reported._X, reported._Y) : std::string("reports no size") };
 
     if(_screenInfo)
-        _screenInfo->GetText().SetString(std::format("{} x {} px, {}, {}", resolution.x, resolution.y, getOrientationText(connected->GetOrientation()), reportedSize), false);
+        _screenInfo->GetText().SetString(std::format("{} x {} px, {}, {}", resolution._X, resolution._Y, getOrientationText(connected->GetOrientation()), reportedSize), false);
 
     //The main screen always shows the room, stands at the origin and faces the viewer
     if(_showsRoom)
@@ -464,17 +462,17 @@ void RetroFuturaGUI::FishtankSettings::showScreenFields()
     else if(TextBox* aspectRatio { _fields[static_cast<uSize>(NumberField::AspectRatio)] })
         aspectRatio->GetText().SetString("", false);
 
-    showNumber(NumberField::FrameLeft, screen->_Frame.x);
-    showNumber(NumberField::FrameRight, screen->_Frame.y);
-    showNumber(NumberField::FrameTop, screen->_Frame.z);
-    showNumber(NumberField::FrameBottom, screen->_Frame.w);
+    showNumber(NumberField::FrameLeft, screen->_Frame._X);
+    showNumber(NumberField::FrameRight, screen->_Frame._Y);
+    showNumber(NumberField::FrameTop, screen->_Frame._Z);
+    showNumber(NumberField::FrameBottom, screen->_Frame._W);
     showNumber(NumberField::Depth, screen->_Depth);
     showNumber(NumberField::Tilt, screen->_Tilt);
 
-    const glm::vec3 position { screen->_Position.value_or(glm::vec3(0.0f)) };
-    showNumber(NumberField::PositionX, position.x);
-    showNumber(NumberField::PositionY, position.y);
-    showNumber(NumberField::PositionZ, position.z);
+    const Vector3 position { screen->_Position.value_or(Vector3(0.0f)) };
+    showNumber(NumberField::PositionX, position._X);
+    showNumber(NumberField::PositionY, position._Y);
+    showNumber(NumberField::PositionZ, position._Z);
     showNumber(NumberField::Angle, screen->_Angle);
 
     for(const NumberField field : { NumberField::PositionX, NumberField::PositionY, NumberField::PositionZ, NumberField::Angle })
@@ -499,16 +497,16 @@ void RetroFuturaGUI::FishtankSettings::showTrackerFields()
     if(_wiiRemoteChoice)
         _wiiRemoteChoice->SetIndex(_desk._WiiRemotePlayer, false);
 
-    const glm::vec3 barPosition { _desk._SensorBarPosition.value_or(glm::vec3(0.0f)) };
+    const Vector3 barPosition { _desk._SensorBarPosition.value_or(Vector3(0.0f)) };
     showNumber(NumberField::SensorBarWidth, _desk._SensorBarWidth);
-    showNumber(NumberField::SensorBarX, barPosition.x);
-    showNumber(NumberField::SensorBarY, barPosition.y);
-    showNumber(NumberField::SensorBarZ, barPosition.z);
+    showNumber(NumberField::SensorBarX, barPosition._X);
+    showNumber(NumberField::SensorBarY, barPosition._Y);
+    showNumber(NumberField::SensorBarZ, barPosition._Z);
     showNumber(NumberField::SensorBarAngle, _desk._SensorBarAngle);
     showNumber(NumberField::SensorBarTilt, _desk._SensorBarTilt);
-    showNumber(NumberField::EyeOffsetX, _desk._EyeOffset.x);
-    showNumber(NumberField::EyeOffsetY, _desk._EyeOffset.y);
-    showNumber(NumberField::EyeOffsetZ, _desk._EyeOffset.z);
+    showNumber(NumberField::EyeOffsetX, _desk._EyeOffset._X);
+    showNumber(NumberField::EyeOffsetY, _desk._EyeOffset._Y);
+    showNumber(NumberField::EyeOffsetZ, _desk._EyeOffset._Z);
 }
 
 void RetroFuturaGUI::FishtankSettings::followFields()
@@ -551,19 +549,19 @@ void RetroFuturaGUI::FishtankSettings::followFields()
         const bool isMain { isMainSelected() };
         take(NumberField::DiagonalSize, screen->_DiagonalSize);
         take(NumberField::AspectRatio, screen->_AspectRatio);
-        take(NumberField::FrameLeft, screen->_Frame.x);
-        take(NumberField::FrameRight, screen->_Frame.y);
-        take(NumberField::FrameTop, screen->_Frame.z);
-        take(NumberField::FrameBottom, screen->_Frame.w);
+        take(NumberField::FrameLeft, screen->_Frame._X);
+        take(NumberField::FrameRight, screen->_Frame._Y);
+        take(NumberField::FrameTop, screen->_Frame._Z);
+        take(NumberField::FrameBottom, screen->_Frame._W);
         take(NumberField::Depth, screen->_Depth);
         take(NumberField::Tilt, screen->_Tilt);
 
         if(!isMain)
         {
-            glm::vec3 position { screen->_Position.value_or(glm::vec3(0.0f)) };
-            take(NumberField::PositionX, position.x);
-            take(NumberField::PositionY, position.y);
-            take(NumberField::PositionZ, position.z);
+            Vector3 position { screen->_Position.value_or(Vector3(0.0f)) };
+            take(NumberField::PositionX, position._X);
+            take(NumberField::PositionY, position._Y);
+            take(NumberField::PositionZ, position._Z);
             screen->_Position = position;
             take(NumberField::Angle, screen->_Angle);
         }
@@ -585,17 +583,17 @@ void RetroFuturaGUI::FishtankSettings::followFields()
     if(_wiiRemoteChoice)
         edited._WiiRemotePlayer = static_cast<u32>(std::min<uSize>(_wiiRemoteChoice->GetSelectedIndex(), DeskLayout::_wiiRemotePlayerCount));
 
-    glm::vec3 barPosition { edited._SensorBarPosition.value_or(glm::vec3(0.0f)) };
+    Vector3 barPosition { edited._SensorBarPosition.value_or(Vector3(0.0f)) };
     take(NumberField::SensorBarWidth, edited._SensorBarWidth);
-    take(NumberField::SensorBarX, barPosition.x);
-    take(NumberField::SensorBarY, barPosition.y);
-    take(NumberField::SensorBarZ, barPosition.z);
+    take(NumberField::SensorBarX, barPosition._X);
+    take(NumberField::SensorBarY, barPosition._Y);
+    take(NumberField::SensorBarZ, barPosition._Z);
     edited._SensorBarPosition = barPosition;
     take(NumberField::SensorBarAngle, edited._SensorBarAngle);
     take(NumberField::SensorBarTilt, edited._SensorBarTilt);
-    take(NumberField::EyeOffsetX, edited._EyeOffset.x);
-    take(NumberField::EyeOffsetY, edited._EyeOffset.y);
-    take(NumberField::EyeOffsetZ, edited._EyeOffset.z);
+    take(NumberField::EyeOffsetX, edited._EyeOffset._X);
+    take(NumberField::EyeOffsetY, edited._EyeOffset._Y);
+    take(NumberField::EyeOffsetZ, edited._EyeOffset._Z);
 
     //Written out, the desk tells whether anything changed, as DeskLayout has no comparison of its own
     if(DeskLayout::Write("", edited) != _shownDesk)
@@ -626,15 +624,15 @@ void RetroFuturaGUI::FishtankSettings::followFields()
 void RetroFuturaGUI::FishtankSettings::showTracking()
 {
     //The eye in mm from the main screen's middle, in the preview too
-    const std::optional<glm::vec3>& eye { _fishtankVR->GetEye() };
-    std::string eyeText { eye ? std::format("Eye {:.0f}, {:.0f}, {:.0f} mm", eye->x, eye->y, eye->z) : std::string("No eye") };
+    const std::optional<Vector3>& eye { _fishtankVR->GetEye() };
+    std::string eyeText { eye ? std::format("Eye {:.0f}, {:.0f}, {:.0f} mm", eye->_X, eye->_Y, eye->_Z) : std::string("No eye") };
 
     if(_eyeMarker && _preview)
     {
         _preview->ShowWidget(_eyeMarker->GetName(), eye.has_value());
 
         if(eye)
-            _preview->SetPlacement(_eyeMarker->GetName(), EnvironmentPlacement { ._Position = toPreview(*eye), ._Size = glm::vec3(0.5f * _eyeMarkerSide), ._Rotation = getRotation(getViewTurn()) });
+            _preview->SetPlacement(_eyeMarker->GetName(), EnvironmentPlacement { ._Position = toPreview(*eye), ._Size = Vector3(0.5f * _eyeMarkerSide), ._Rotation = Matrix4(getViewTurn()).GetRotation() });
     }
 
     //The text only changes with what it says, so it isn't laid out anew every frame
@@ -663,9 +661,9 @@ void RetroFuturaGUI::FishtankSettings::showTracking()
         const PlatformBridge::WiiRemoteInfraredDot& dot { wiiRemote->_InfraredDots[index] };
         _cameraView->SetPlacement(_dots[index]->GetName(), EnvironmentPlacement
         {
-            ._Position = glm::vec3(dot._X * 2.0f - 1.0f, (dot._Y * 2.0f - 1.0f) * _cameraViewHeight, 0.0f),
-            ._Size = glm::vec3(_dotSize + dot._Size * _dotGrowth),
-            ._Rotation = glm::vec3(0.0f)
+            ._Position = Vector3(dot._X * 2.0f - 1.0f, (dot._Y * 2.0f - 1.0f) * _cameraViewHeight, 0.0f),
+            ._Size = Vector3(_dotSize + dot._Size * _dotGrowth),
+            ._Rotation = Vector3(0.0f)
         });
         ++dotCount;
     }
@@ -713,11 +711,11 @@ void RetroFuturaGUI::FishtankSettings::followPointer()
     surface->GetSize(width, height);
 
     //The pointer comes top-down, the layout runs bottom-up
-    const glm::vec2
+    const Vector2
         point { static_cast<f32>(mouseX), static_cast<f32>(height - mouseY) },
         previewMiddle { _preview->GetPosition().GetXY() },
         previewHalf { 0.5f * _preview->GetSize().GetXY() };
-    const bool isOverPreview { hasPointer && glm::all(glm::lessThanEqual(glm::abs(point - previewMiddle), previewHalf)) };
+    const bool isOverPreview { hasPointer && (point - previewMiddle).GetAbsolute().IsAtMost(previewHalf) };
 
     //This runs before the widgets take the frame's input, so a box or the bar pressed now tells so by its OnClick later
     //this frame. The drag reads it once it moves
@@ -742,7 +740,7 @@ void RetroFuturaGUI::FishtankSettings::followPointer()
     //A press that stays put selects what lies under it. Moved past the drag threshold, it drags it
     static constexpr f32 dragThreshold { 4.0f };
 
-    if(_isPressInPreview && hasPointer && (_isDragging || dragThreshold <= glm::distance(point, _pressPoint)))
+    if(_isPressInPreview && hasPointer && (_isDragging || dragThreshold <= point.GetDistance(_pressPoint)))
     {
         if(!_isDragging)
             startGrab();
@@ -751,9 +749,9 @@ void RetroFuturaGUI::FishtankSettings::followPointer()
 
         if(Grab::View == _grab)
         {
-            const glm::vec2 moved { point - _lastPoint };
-            _yaw += moved.x * _turnPerPixel; //dragged across, the desk follows
-            _pitch = std::clamp(_pitch - moved.y * _turnPerPixel, -_farthestPitch, _farthestPitch); //dragged up, its front rises
+            const Vector2 moved { point - _lastPoint };
+            _yaw += moved._X * _turnPerPixel; //dragged across, the desk follows
+            _pitch = std::clamp(_pitch - moved._Y * _turnPerPixel, -_farthestPitch, _farthestPitch); //dragged up, its front rises
             _isPreviewChanged = true;
         }
         else
@@ -781,16 +779,16 @@ void RetroFuturaGUI::FishtankSettings::showPreview()
     if(!_preview)
         return;
 
-    const glm::vec2 size { _preview->GetSize().GetXY() };
+    const Vector2 size { _preview->GetSize().GetXY() };
 
-    if(0.0f >= size.x || 0.0f >= size.y)
+    if(0.0f >= size._X || 0.0f >= size._Y)
         return;
 
     //The desk's middle fills the preview's height at the first zoom, the camera a few half heights away from it
     const f32
         eyeDistance { getEyeDistance() },
         halfHeight { eyeDistance / _eyeDistance };
-    const glm::vec3 extent { halfHeight * size.x / size.y, halfHeight, 4.0f * halfHeight };
+    const Vector3 extent { halfHeight * size._X / size._Y, halfHeight, 4.0f * halfHeight };
 
     if(extent != _shownExtent)
     {
@@ -799,7 +797,7 @@ void RetroFuturaGUI::FishtankSettings::showPreview()
     }
 
     _preview->SetPerspective(eyeDistance * _preview->GetScale());
-    const glm::mat3 view { getViewTurn() };
+    const Matrix3 view { getViewTurn() };
 
     if(_isPreviewChanged)
     {
@@ -820,15 +818,15 @@ void RetroFuturaGUI::FishtankSettings::showPreview()
             if(!isPlaced)
                 continue;
 
-            const glm::vec3 rotation { getRotation(view * glm::mat3(placed->_Right, placed->_Up, placed->GetFacing())) };
-            const glm::vec3 pictureMiddle { placed->_LowerLeft + 0.5f * (placed->_Right * placed->_Size.x + placed->_Up * placed->_Size.y) + placed->GetFacing() * _pictureLift };
+            const Vector3 rotation { Matrix4(view * Matrix3(placed->_Right, placed->_Up, placed->GetFacing())).GetRotation() };
+            const Vector3 pictureMiddle { placed->_LowerLeft + 0.5f * (placed->_Right * placed->_Size._X + placed->_Up * placed->_Size._Y) + placed->GetFacing() * _pictureLift };
             _preview->SetPlacement(piece._Box->GetName(), EnvironmentPlacement { ._Position = toPreview(placed->GetBoxMiddle()), ._Size = 0.5f * placed->GetBoxSize(), ._Rotation = rotation });
-            _preview->SetPlacement(piece._Picture->GetName(), EnvironmentPlacement { ._Position = toPreview(pictureMiddle), ._Size = glm::vec3(placed->_Size, 1.0f), ._Rotation = rotation });
+            _preview->SetPlacement(piece._Picture->GetName(), EnvironmentPlacement { ._Position = toPreview(pictureMiddle), ._Size = Vector3(placed->_Size, 1.0f), ._Rotation = rotation });
 
             if(piece._Number)
-                _preview->SetPlacement(piece._Number->GetName(), EnvironmentPlacement { ._Position = toPreview(pictureMiddle + placed->GetFacing() * _pictureLift), ._Size = glm::vec3(placed->_Size, 1.0f), ._Rotation = rotation });
+                _preview->SetPlacement(piece._Number->GetName(), EnvironmentPlacement { ._Position = toPreview(pictureMiddle + placed->GetFacing() * _pictureLift), ._Size = Vector3(placed->_Size, 1.0f), ._Rotation = rotation });
 
-            const glm::vec4 edgeColor { index == _selected && !_isSensorBarSelected ? _selectedEdgeColor : _edgeColor };
+            const Vector4 edgeColor { index == _selected && !_isSensorBarSelected ? _selectedEdgeColor : _edgeColor };
 
             for(const ColorState state : { ColorState::Enabled, ColorState::Hover, ColorState::Clicked })
                 piece._Box->GetWireframe().SetColors(std::array { edgeColor }, state);
@@ -838,17 +836,17 @@ void RetroFuturaGUI::FishtankSettings::showPreview()
         {
             //Tilted up by its tilt, then turned by its angle, as FishtankVR turns the eye out of it
             const f32
-                barAngle { glm::radians(_desk._SensorBarAngle) },
-                barTilt { glm::radians(_desk._SensorBarTilt) };
-            const glm::vec3
+                barAngle { Math::DegreesToRadians(_desk._SensorBarAngle) },
+                barTilt { Math::DegreesToRadians(_desk._SensorBarTilt) };
+            const Vector3
                 centre { DeskPlacement::GetSensorBarCentre(_desk, _placed.front()) },
-                right { DeskPlacement::TurnAroundUp(DeskPlacement::TiltBack(glm::vec3(1.0f, 0.0f, 0.0f), barTilt), barAngle) },
-                up { DeskPlacement::TurnAroundUp(DeskPlacement::TiltBack(glm::vec3(0.0f, 1.0f, 0.0f), barTilt), barAngle) },
-                front { DeskPlacement::TurnAroundUp(DeskPlacement::TiltBack(glm::vec3(0.0f, 0.0f, 1.0f), barTilt), barAngle) },
-                rotation { getRotation(view * glm::mat3(right, up, front)) },
+                right { DeskPlacement::TurnAroundUp(DeskPlacement::TiltBack(Vector3(1.0f, 0.0f, 0.0f), barTilt), barAngle) },
+                up { DeskPlacement::TurnAroundUp(DeskPlacement::TiltBack(Vector3(0.0f, 1.0f, 0.0f), barTilt), barAngle) },
+                front { DeskPlacement::TurnAroundUp(DeskPlacement::TiltBack(Vector3(0.0f, 0.0f, 1.0f), barTilt), barAngle) },
+                rotation { Matrix4(view * Matrix3(right, up, front)).GetRotation() },
                 halfLength { right * (0.5f * _desk._SensorBarWidth) };
-            const glm::vec3 ledSize { 0.5f * _ledSide, 0.5f * _ledSide, 0.5f };
-            _preview->SetPlacement("SensorBar", EnvironmentPlacement { ._Position = toPreview(centre - front * (0.5f * _sensorBarThickness)), ._Size = glm::vec3(0.5f * _desk._SensorBarWidth + _sensorBarOverhang, 0.5f * _sensorBarThickness, 0.5f * _sensorBarThickness), ._Rotation = rotation });
+            const Vector3 ledSize { 0.5f * _ledSide, 0.5f * _ledSide, 0.5f };
+            _preview->SetPlacement("SensorBar", EnvironmentPlacement { ._Position = toPreview(centre - front * (0.5f * _sensorBarThickness)), ._Size = Vector3(0.5f * _desk._SensorBarWidth + _sensorBarOverhang, 0.5f * _sensorBarThickness, 0.5f * _sensorBarThickness), ._Rotation = rotation });
             _preview->SetPlacement("LeftLed", EnvironmentPlacement { ._Position = toPreview(centre - halfLength + front * 0.5f), ._Size = ledSize, ._Rotation = rotation });
             _preview->SetPlacement("RightLed", EnvironmentPlacement { ._Position = toPreview(centre + halfLength + front * 0.5f), ._Size = ledSize, ._Rotation = rotation });
 
@@ -865,7 +863,7 @@ void RetroFuturaGUI::FishtankSettings::showPreview()
     if(!world || !windowScreen)
         return;
 
-    const glm::vec3 eye { FishtankVR::toWorld(_target + glm::transpose(view) * glm::vec3(0.0f, 0.0f, eyeDistance), *windowScreen, *world) };
+    const Vector3 eye { FishtankVR::toWorld(_target + view.GetTransposed() * Vector3(0.0f, 0.0f, eyeDistance), *windowScreen, *world) };
 
     for(const ScreenPiece& piece : _pieces)
     {
@@ -885,13 +883,13 @@ void RetroFuturaGUI::FishtankSettings::showPreview()
 void RetroFuturaGUI::FishtankSettings::resetView()
 {
     //Around every box and the sensor bar
-    glm::vec3
+    Vector3
         lowest { std::numeric_limits<f32>::max() },
         highest { std::numeric_limits<f32>::lowest() };
 
     for(const PlacedScreen& placed : _placed)
     {
-        const glm::vec3
+        const Vector3
             middle { placed.GetBoxMiddle() },
             half { 0.5f * placed.GetBoxSize() };
 
@@ -901,9 +899,9 @@ void RetroFuturaGUI::FishtankSettings::resetView()
             {
                 for(const f32 z : { -1.0f, 1.0f })
                 {
-                    const glm::vec3 corner { middle + placed._Right * (x * half.x) + placed._Up * (y * half.y) + placed.GetFacing() * (z * half.z) };
-                    lowest = glm::min(lowest, corner);
-                    highest = glm::max(highest, corner);
+                    const Vector3 corner { middle + placed._Right * (x * half._X) + placed._Up * (y * half._Y) + placed.GetFacing() * (z * half._Z) };
+                    lowest = Vector3::Minimum(lowest, corner);
+                    highest = Vector3::Maximum(highest, corner);
                 }
             }
         }
@@ -911,17 +909,17 @@ void RetroFuturaGUI::FishtankSettings::resetView()
 
     if(!_placed.empty())
     {
-        const glm::vec3 barCentre { DeskPlacement::GetSensorBarCentre(_desk, _placed.front()) };
-        lowest = glm::min(lowest, barCentre);
-        highest = glm::max(highest, barCentre);
+        const Vector3 barCentre { DeskPlacement::GetSensorBarCentre(_desk, _placed.front()) };
+        lowest = Vector3::Minimum(lowest, barCentre);
+        highest = Vector3::Maximum(highest, barCentre);
     }
 
-    if(glm::any(glm::greaterThan(lowest, highest)))
+    if(!lowest.IsAtMost(highest))
         return; //nothing placed
 
     //From where a viewer facing the sensor bar would be, looking down onto the desk
     _target = 0.5f * (lowest + highest);
-    _radius = std::max(0.5f * glm::length(highest - lowest), 100.0f);
+    _radius = std::max(0.5f * (highest - lowest).GetLength(), 100.0f);
     _yaw = -_desk._SensorBarAngle;
     _pitch = 25.0f;
     _zoom = 1.0f;
@@ -1005,10 +1003,10 @@ void RetroFuturaGUI::FishtankSettings::startGrab()
         return;
     }
 
-    glm::vec3 towardCamera { ray->_Origin - _grabStart };
-    towardCamera.y = 0.0f;
-    _grabPlaneNormal = Grab::Move == _grab ? glm::vec3(0.0f, 1.0f, 0.0f) : (0.001f < glm::length(towardCamera) ? glm::normalize(towardCamera) : glm::vec3(0.0f, 0.0f, 1.0f));
-    const f32 across { glm::dot(ray->_Direction, _grabPlaneNormal) };
+    Vector3 towardCamera { ray->_Origin - _grabStart };
+    towardCamera._Y = 0.0f;
+    _grabPlaneNormal = Grab::Move == _grab ? Vector3(0.0f, 1.0f, 0.0f) : (0.001f < towardCamera.GetLength() ? towardCamera.GetNormalized() : Vector3(0.0f, 0.0f, 1.0f));
+    const f32 across { ray->_Direction.DotProduct(_grabPlaneNormal) };
 
     if(0.0001f > std::abs(across))
     {
@@ -1016,10 +1014,10 @@ void RetroFuturaGUI::FishtankSettings::startGrab()
         return;
     }
 
-    _grabPoint = ray->_Origin + ray->_Direction * (glm::dot(_grabStart - ray->_Origin, _grabPlaneNormal) / across);
+    _grabPoint = ray->_Origin + ray->_Direction * ((_grabStart - ray->_Origin).DotProduct(_grabPlaneNormal) / across);
 }
 
-void RetroFuturaGUI::FishtankSettings::followGrab(const glm::vec2& point)
+void RetroFuturaGUI::FishtankSettings::followGrab(const Vector2& point)
 {
     const bool isAltDown { PlatformBridge::Input::IsKeyDown(PB_KEY_ALT_L) || PlatformBridge::Input::IsKeyDown(PB_KEY_ALT_R) };
     const std::string name { _grabbedScreen && _pieces.size() > *_grabbedScreen ? _pieces[*_grabbedScreen]._Name : std::string() };
@@ -1029,7 +1027,7 @@ void RetroFuturaGUI::FishtankSettings::followGrab(const glm::vec2& point)
         return;
 
     //Positions to a tenth of a mm and angles to a tenth of a degree, so the fields stay readable
-    const auto roundPlace = [](const glm::vec3& place) { return glm::round(place * 10.0f) / 10.0f; };
+    const auto roundPlace = [](const Vector3& place) { return (place * 10.0f).GetRounded() / 10.0f; };
     const auto roundAngle = [](const f32 angle) { return std::round(angle * 10.0f) / 10.0f; };
 
     switch(_grab)
@@ -1042,15 +1040,15 @@ void RetroFuturaGUI::FishtankSettings::followGrab(const glm::vec2& point)
             if(!ray)
                 return;
 
-            const f32 across { glm::dot(ray->_Direction, _grabPlaneNormal) };
+            const f32 across { ray->_Direction.DotProduct(_grabPlaneNormal) };
 
             if(0.0001f > std::abs(across))
                 return;
 
-            const glm::vec3 onPlane { ray->_Origin + ray->_Direction * (glm::dot(_grabPoint - ray->_Origin, _grabPlaneNormal) / across) };
-            glm::vec3 moved { onPlane - _grabPoint };
-            moved = Grab::Move == _grab ? glm::vec3(moved.x, 0.0f, moved.z) : glm::vec3(0.0f, moved.y, 0.0f);
-            glm::vec3 place { _grabStart + moved };
+            const Vector3 onPlane { ray->_Origin + ray->_Direction * ((_grabPoint - ray->_Origin).DotProduct(_grabPlaneNormal) / across) };
+            Vector3 moved { onPlane - _grabPoint };
+            moved = Grab::Move == _grab ? Vector3(moved._X, 0.0f, moved._Z) : Vector3(0.0f, moved._Y, 0.0f);
+            Vector3 place { _grabStart + moved };
 
             if(_isSensorBarGrabbed)
             {
@@ -1064,7 +1062,7 @@ void RetroFuturaGUI::FishtankSettings::followGrab(const glm::vec2& point)
         case Grab::Turn:
         {
             //Dragged right, the front turns to the right
-            f32 angle { std::remainder(_grabStartAngle + (point.x - _pressPoint.x) * _turnPerPixelDragged, 360.0f) };
+            f32 angle { std::remainder(_grabStartAngle + (point._X - _pressPoint._X) * _turnPerPixelDragged, 360.0f) };
             angle = isAltDown ? roundAngle(angle) : snapAngle(angle, name);
 
             if(_isSensorBarGrabbed)
@@ -1076,7 +1074,7 @@ void RetroFuturaGUI::FishtankSettings::followGrab(const glm::vec2& point)
         case Grab::Tilt:
         {
             //Dragged up, the top leans back
-            f32 tilt { std::clamp(_grabStartTilt + (point.y - _pressPoint.y) * _tiltPerPixelDragged, -90.0f, 90.0f) };
+            f32 tilt { std::clamp(_grabStartTilt + (point._Y - _pressPoint._Y) * _tiltPerPixelDragged, -90.0f, 90.0f) };
             tilt = isAltDown ? roundAngle(tilt) : snapStep(tilt);
 
             if(_isSensorBarGrabbed)
@@ -1147,7 +1145,7 @@ void RetroFuturaGUI::FishtankSettings::placeDesk()
     _fishtankVR->showDesk(&_desk);
 }
 
-std::optional<RetroFuturaGUI::FishtankSettings::PointerRay> RetroFuturaGUI::FishtankSettings::getPointerRay(const glm::vec2& windowPoint) const
+std::optional<RetroFuturaGUI::FishtankSettings::PointerRay> RetroFuturaGUI::FishtankSettings::getPointerRay(const Vector2& windowPoint) const
 {
     if(!_preview)
         return std::nullopt;
@@ -1158,30 +1156,30 @@ std::optional<RetroFuturaGUI::FishtankSettings::PointerRay> RetroFuturaGUI::Fish
         return std::nullopt;
 
     //The preview's plane through its middle spans its rectangle exactly, its camera in front of the middle
-    const glm::vec3
-        onPlane { glm::vec2(windowPoint - _preview->GetPosition().GetXY()) / scale, 0.0f },
+    const Vector3
+        onPlane { Vector2(windowPoint - _preview->GetPosition().GetXY()) / scale, 0.0f },
         eye { 0.0f, 0.0f, getEyeDistance() };
-    const glm::mat3 toDesk { glm::transpose(getViewTurn()) };
-    return PointerRay { ._Origin = _target + toDesk * eye, ._Direction = glm::normalize(toDesk * (onPlane - eye)) };
+    const Matrix3 toDesk { getViewTurn().GetTransposed() };
+    return PointerRay { ._Origin = _target + toDesk * eye, ._Direction = (toDesk * (onPlane - eye)).GetNormalized() };
 }
 
-glm::vec3 RetroFuturaGUI::FishtankSettings::snapBox(const std::string& name, const glm::vec3& middle, const bool isLifting) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::FishtankSettings::snapBox(const std::string& name, const Vector3& middle, const bool isLifting) const
 {
     const auto moved { std::ranges::find(_placed, name, &PlacedScreen::_Name) };
 
     if(_placed.end() == moved)
         return middle;
 
-    const std::array<glm::vec3, 3> axes { moved->_Right, moved->_Up, moved->GetFacing() };
-    const glm::vec3 half { 0.5f * moved->GetBoxSize() };
-    glm::vec3 snapped { middle };
+    const std::array<Vector3, 3> axes { moved->_Right, moved->_Up, moved->GetFacing() };
+    const Vector3 half { 0.5f * moved->GetBoxSize() };
+    Vector3 snapped { middle };
 
     //Along each of the box's axes the drag moves it on: the nearest face of a neighbour's that is parallel to one of its own
-    for(glm::length_t axis = 0; 3 > axis; ++axis)
+    for(uSize axis = 0; 3 > axis; ++axis)
     {
-        const glm::vec3& direction { axes[axis] };
+        const Vector3& direction { axes[axis] };
 
-        if((0.7f < std::abs(direction.y)) != isLifting)
+        if((0.7f < std::abs(direction._Y)) != isLifting)
             continue;
 
         std::optional<f32> nearest {};
@@ -1191,21 +1189,21 @@ glm::vec3 RetroFuturaGUI::FishtankSettings::snapBox(const std::string& name, con
             if(other._Name == name)
                 continue;
 
-            const std::array<glm::vec3, 3> otherAxes { other._Right, other._Up, other.GetFacing() };
-            const glm::vec3
+            const std::array<Vector3, 3> otherAxes { other._Right, other._Up, other.GetFacing() };
+            const Vector3
                 otherHalf { 0.5f * other.GetBoxSize() },
                 apart { other.GetBoxMiddle() - middle };
-            const f32 along { glm::dot(apart, direction) };
+            const f32 along { apart.DotProduct(direction) };
 
             //How far the two middles lie apart across the axis, and how far their faces reach there
-            const f32 across { glm::length(apart - direction * along) };
+            const f32 across { (apart - direction * along).GetLength() };
 
-            for(glm::length_t otherAxis = 0; 3 > otherAxis; ++otherAxis)
+            for(uSize otherAxis = 0; 3 > otherAxis; ++otherAxis)
             {
-                if(0.999f > std::abs(glm::dot(direction, otherAxes[otherAxis])))
+                if(0.999f > std::abs(direction.DotProduct(otherAxes[otherAxis])))
                     continue;
 
-                const f32 reach { glm::length(glm::vec2(half[(axis + 1) % 3], half[(axis + 2) % 3])) + glm::length(glm::vec2(otherHalf[(otherAxis + 1) % 3], otherHalf[(otherAxis + 2) % 3])) };
+                const f32 reach { Vector2(half[(axis + 1) % 3], half[(axis + 2) % 3]).GetLength() + Vector2(otherHalf[(otherAxis + 1) % 3], otherHalf[(otherAxis + 2) % 3]).GetLength() };
 
                 for(const f32 side : { -1.0f, 1.0f })
                 {
@@ -1236,29 +1234,29 @@ glm::vec3 RetroFuturaGUI::FishtankSettings::snapBox(const std::string& name, con
     return snapped;
 }
 
-glm::vec3 RetroFuturaGUI::FishtankSettings::snapSensorBar(const glm::vec3& centre, const bool isLifting) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::FishtankSettings::snapSensorBar(const Vector3& centre, const bool isLifting) const
 {
-    glm::vec3 snapped { centre };
+    Vector3 snapped { centre };
     f32 nearest { std::numeric_limits<f32>::max() };
 
     //On a box's top or below its bottom, along the front edge's middle. Moved across the desk, the height follows the edge
     for(const PlacedScreen& other : _placed)
     {
-        const glm::vec3
+        const Vector3
             half { 0.5f * other.GetBoxSize() },
             middle { other.GetBoxMiddle() },
             facing { other.GetFacing() };
 
         for(const f32 side : { -1.0f, 1.0f })
         {
-            const glm::vec3 onEdge { middle + other._Up * (side * (half.y + 0.5f * _sensorBarThickness)) + facing * half.z };
-            const glm::vec3 apart { onEdge - centre };
-            const f32 distance { isLifting ? glm::length(apart) : glm::length(glm::vec2(apart.x, apart.z)) };
+            const Vector3 onEdge { middle + other._Up * (side * (half._Y + 0.5f * _sensorBarThickness)) + facing * half._Z };
+            const Vector3 apart { onEdge - centre };
+            const f32 distance { isLifting ? apart.GetLength() : Vector2(apart._X, apart._Z).GetLength() };
 
             if(_snapDistance <= distance)
                 continue;
 
-            const f32 score { distance + std::abs(apart.y) }; //of an edge's two places, the nearer in height
+            const f32 score { distance + std::abs(apart._Y) }; //of an edge's two places, the nearer in height
 
             if(nearest <= score)
                 continue;
@@ -1376,25 +1374,15 @@ bool RetroFuturaGUI::FishtankSettings::isMainSelected() const
     return _pieces.size() > _selected && _pieces[_selected]._Name == _mainName;
 }
 
-glm::mat3 RetroFuturaGUI::FishtankSettings::getViewTurn() const
+RetroFuturaGUI::Matrix3 RetroFuturaGUI::FishtankSettings::getViewTurn() const
 {
     //Gone around the desk by the yaw first, then looking down onto it by the pitch
-    return glm::mat3(glm::rotate(glm::mat4(1.0f), glm::radians(_pitch), glm::vec3(1.0f, 0.0f, 0.0f)) * glm::rotate(glm::mat4(1.0f), glm::radians(_yaw), glm::vec3(0.0f, 1.0f, 0.0f)));
+    return (Matrix4::Rotation(Vector3(_pitch, 0.0f, 0.0f)) * Matrix4::Rotation(Vector3(0.0f, _yaw, 0.0f))).GetMatrix3();
 }
 
-glm::vec3 RetroFuturaGUI::FishtankSettings::toPreview(const glm::vec3& deskPoint) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::FishtankSettings::toPreview(const Vector3& deskPoint) const
 {
     return getViewTurn() * (deskPoint - _target);
-}
-
-glm::vec3 RetroFuturaGUI::FishtankSettings::getRotation(const glm::mat3& axes)
-{
-    f32
-        angleZ { 0.0f },
-        angleY { 0.0f },
-        angleX { 0.0f };
-    glm::extractEulerAngleZYX(glm::mat4(axes), angleZ, angleY, angleX);
-    return glm::degrees(glm::vec3(angleX, angleY, angleZ));
 }
 
 std::string_view RetroFuturaGUI::FishtankSettings::getOrientationText(const ScreenOrientation orientation)

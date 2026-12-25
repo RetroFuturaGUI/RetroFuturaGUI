@@ -1,5 +1,6 @@
 #include "IRangedMultiValue.hpp"
 #include "Surface.hpp"
+#include "Math.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -193,11 +194,11 @@ RetroFuturaGUI::PrimitiveTypeID RetroFuturaGUI::IRangedMultiValue::resolveValueT
 void RetroFuturaGUI::IRangedMultiValue::layoutPlot()
 {
     //The plot's own axes on the screen, turned or swapped for a vertical widget
-    const glm::vec2
+    const Vector2
         content { getContentSize() },
         inset { getPlotInset() },
-        alongX { plotToWorldOffset(glm::vec2(1.0f, 0.0f)) },
-        alongY { plotToWorldOffset(glm::vec2(0.0f, 1.0f)) };
+        alongX { plotToWorldOffset(Vector2(1.0f, 0.0f)) },
+        alongY { plotToWorldOffset(Vector2(0.0f, 1.0f)) };
     f32
         left { 0.0f },
         right { 0.0f },
@@ -215,14 +216,14 @@ void RetroFuturaGUI::IRangedMultiValue::layoutPlot()
 
         if(0 < indexCount)
         {
-            const glm::vec2 numberHalf { halfNumberSize(_horizontalAxis, std::to_string(indexCount - 1)) }; //the last index has the most digits
+            const Vector2 numberHalf { halfNumberSize(_horizontalAxis, std::to_string(indexCount - 1)) }; //the last index has the most digits
             bottom += _axisTextGap + extentAlong(numberHalf, 0.0f, alongY) * 2.0f;
             right = extentAlong(numberHalf, 0.0f, alongX);
         }
 
-        const glm::vec2 titleHalf { halfTitleSize(_horizontalAxis) };
+        const Vector2 titleHalf { halfTitleSize(_horizontalAxis) };
 
-        if(0.0f < titleHalf.x)
+        if(0.0f < titleHalf._X)
             bottom += _axisTextGap + extentAlong(titleHalf, readableAngle(angleOf(alongX)), alongY) * 2.0f;
     }
 
@@ -230,37 +231,37 @@ void RetroFuturaGUI::IRangedMultiValue::layoutPlot()
     if(_verticalAxis.IsShown())
     {
         left += _verticalAxis._axisLineWidth * 0.5f;
-        const glm::vec2 titleHalf { halfTitleSize(_verticalAxis) };
+        const Vector2 titleHalf { halfTitleSize(_verticalAxis) };
 
-        if(0.0f < titleHalf.x)
+        if(0.0f < titleHalf._X)
             left += _axisTextGap + extentAlong(titleHalf, readableAngle(angleOf(alongY)), alongX) * 2.0f;
 
         top = extentAlong(halfNumberSize(_verticalAxis, formatRangeNumber(readAs<f64>(_maxValue), 0)), 0.0f, alongY); //a guess until the numbers are picked
-        pickValueNumbers(glm::max(content.y - bottom - top - inset.y, 0.0f));
+        pickValueNumbers(std::max(content._Y - bottom - top - inset._Y, 0.0f));
         const f32 glyphHalf { _verticalAxis._rangeNumbers.GetElement().GetGlyphSize() * 0.5f };
         f32 widestNumber { 0.0f };
 
         for(const AxisNumber& number : _verticalNumbers)
         {
-            const glm::vec2 numberHalf { number._Width * 0.5f, glyphHalf };
-            widestNumber = glm::max(widestNumber, extentAlong(numberHalf, 0.0f, alongX) * 2.0f);
-            top = glm::max(top, extentAlong(numberHalf, 0.0f, alongY));
+            const Vector2 numberHalf { number._Width * 0.5f, glyphHalf };
+            widestNumber = std::max(widestNumber, extentAlong(numberHalf, 0.0f, alongX) * 2.0f);
+            top = std::max(top, extentAlong(numberHalf, 0.0f, alongY));
         }
 
         if(!_verticalNumbers.empty())
             left += _axisTextGap + widestNumber;
     }
 
-    const glm::vec2
-        plotMin { -content * 0.5f + glm::vec2(left, bottom) },
-        plotMax { content * 0.5f - glm::vec2(right, top) },
-        plotSize { glm::max(plotMax - plotMin, glm::vec2(0.0f)) };
+    const Vector2
+        plotMin { -content * 0.5f + Vector2(left, bottom) },
+        plotMax { content * 0.5f - Vector2(right, top) },
+        plotSize { Vector2::Maximum(plotMax - plotMin, Vector2(0.0f)) };
 
     _plotArea = PlotArea { ._Center = (plotMin + plotMax) * 0.5f, ._Size = plotSize };
-    _dataArea = PlotArea { ._Center = _plotArea._Center, ._Size = glm::max(plotSize - inset, glm::vec2(0.0f)) };
+    _dataArea = PlotArea { ._Center = _plotArea._Center, ._Size = Vector2::Maximum(plotSize - inset, Vector2(0.0f)) };
 
     if(_horizontalAxis.IsShown())
-        pickIndexNumbers(_dataArea._Size.x);
+        pickIndexNumbers(_dataArea._Size._X);
 }
 
 void RetroFuturaGUI::IRangedMultiValue::pickValueNumbers(const f32 length)
@@ -310,7 +311,7 @@ f64 RetroFuturaGUI::IRangedMultiValue::chooseValueStep(const f64 low, const f64 
         return ownStep;
 
     //From a thousandth of the range up, the first step whose numbers keep a gap between them. The widest numbers are mostly the ends
-    const glm::vec2 alongY { plotToWorldOffset(glm::vec2(0.0f, 1.0f)) };
+    const Vector2 alongY { plotToWorldOffset(Vector2(0.0f, 1.0f)) };
     const f64 pixelsPerUnit { static_cast<f64>(length) / range };
     const bool isWhole { isWholeNumberType() };
     f64 power { std::pow(10.0, std::floor(std::log10(range)) - 3.0) };
@@ -331,7 +332,7 @@ f64 RetroFuturaGUI::IRangedMultiValue::chooseValueStep(const f64 low, const f64 
             const f32
                 lowExtent { extentAlong(halfNumberSize(_verticalAxis, formatRangeNumber(std::ceil(low / step - _stepTolerance) * step, decimals)), 0.0f, alongY) },
                 highExtent { extentAlong(halfNumberSize(_verticalAxis, formatRangeNumber(std::floor(high / step + _stepTolerance) * step, decimals)), 0.0f, alongY) },
-                needed { (glm::max)(lowExtent, highExtent) * 2.0f + _axisTextGap };
+                needed { std::max(lowExtent, highExtent) * 2.0f + _axisTextGap };
 
             if(step * pixelsPerUnit >= static_cast<f64>(needed))
                 return step;
@@ -349,7 +350,7 @@ void RetroFuturaGUI::IRangedMultiValue::pickIndexNumbers(const f32 length)
     if(0 == count)
         return;
 
-    const glm::vec2 alongX { plotToWorldOffset(glm::vec2(1.0f, 0.0f)) };
+    const Vector2 alongX { plotToWorldOffset(Vector2(1.0f, 0.0f)) };
     const f32
         pitch { 1 < count ? (getIndexFraction(1) - getIndexFraction(0)) * length : length }, //pixels from one point or bar to the next
         needed { extentAlong(halfNumberSize(_horizontalAxis, std::to_string(count - 1)), 0.0f, alongX) * 2.0f + _axisTextGap };
@@ -392,9 +393,9 @@ void RetroFuturaGUI::IRangedMultiValue::drawAxes()
     if(!showsHorizontal && !showsVertical)
         return;
 
-    const glm::vec2
-        alongX { plotToWorldOffset(glm::vec2(1.0f, 0.0f)) },
-        alongY { plotToWorldOffset(glm::vec2(0.0f, 1.0f)) },
+    const Vector2
+        alongX { plotToWorldOffset(Vector2(1.0f, 0.0f)) },
+        alongY { plotToWorldOffset(Vector2(0.0f, 1.0f)) },
         contentMin { -getContentSize() * 0.5f },
         plotMin { _plotArea._Center - _plotArea._Size * 0.5f },
         dataMin { _dataArea._Center - _dataArea._Size * 0.5f };
@@ -407,18 +408,18 @@ void RetroFuturaGUI::IRangedMultiValue::drawAxes()
     //The lines across the plot: up from every index number, along from every value number.
     if(showsHorizontal && _horizontalAxis._areRangeLinesShown)
         for(const AxisNumber& number : _horizontalNumbers)
-            drawLine(_horizontalAxis._rangeLines, glm::vec2(dataMin.x + number._Fraction * _dataArea._Size.x, _plotArea._Center.y), _plotArea._Size.y, _horizontalAxis._rangeLineWidth, angleY, _rangeLineDepth);
+            drawLine(_horizontalAxis._rangeLines, Vector2(dataMin._X + number._Fraction * _dataArea._Size._X, _plotArea._Center._Y), _plotArea._Size._Y, _horizontalAxis._rangeLineWidth, angleY, _rangeLineDepth);
 
     if(showsVertical && _verticalAxis._areRangeLinesShown)
         for(const AxisNumber& number : _verticalNumbers)
-            drawLine(_verticalAxis._rangeLines, glm::vec2(_plotArea._Center.x, dataMin.y + number._Fraction * _dataArea._Size.y), _plotArea._Size.x, _verticalAxis._rangeLineWidth, angleX, _rangeLineDepth);
+            drawLine(_verticalAxis._rangeLines, Vector2(_plotArea._Center._X, dataMin._Y + number._Fraction * _dataArea._Size._Y), _plotArea._Size._X, _verticalAxis._rangeLineWidth, angleX, _rangeLineDepth);
 
     //The axis lines along the plot's bottom and left edges. Each reaches under the other's half, so the corner is closed
     if(0.0f < horizontalLineWidth)
-        drawLine(_horizontalAxis._axisLine, glm::vec2(_plotArea._Center.x - verticalLineWidth * 0.25f, plotMin.y), _plotArea._Size.x + verticalLineWidth * 0.5f, horizontalLineWidth, angleX, _axisLineDepth);
+        drawLine(_horizontalAxis._axisLine, Vector2(_plotArea._Center._X - verticalLineWidth * 0.25f, plotMin._Y), _plotArea._Size._X + verticalLineWidth * 0.5f, horizontalLineWidth, angleX, _axisLineDepth);
 
     if(0.0f < verticalLineWidth)
-        drawLine(_verticalAxis._axisLine, glm::vec2(plotMin.x, _plotArea._Center.y - horizontalLineWidth * 0.25f), _plotArea._Size.y + horizontalLineWidth * 0.5f, verticalLineWidth, angleY, _axisLineDepth);
+        drawLine(_verticalAxis._axisLine, Vector2(plotMin._X, _plotArea._Center._Y - horizontalLineWidth * 0.25f), _plotArea._Size._Y + horizontalLineWidth * 0.5f, verticalLineWidth, angleY, _axisLineDepth);
 
     //The numbers beyond the axis lines, then the titles at the edges of the content area
     if(showsHorizontal)
@@ -427,16 +428,16 @@ void RetroFuturaGUI::IRangedMultiValue::drawAxes()
 
         for(const AxisNumber& number : _horizontalNumbers)
         {
-            const f32 reach { extentAlong(glm::vec2(number._Width * 0.5f, glyphHalf), 0.0f, alongY) };
-            drawText(_horizontalAxis._rangeNumbers, number._Text, glm::vec2(dataMin.x + number._Fraction * _dataArea._Size.x, plotMin.y - horizontalLineWidth * 0.5f - _axisTextGap - reach), 0.0f);
+            const f32 reach { extentAlong(Vector2(number._Width * 0.5f, glyphHalf), 0.0f, alongY) };
+            drawText(_horizontalAxis._rangeNumbers, number._Text, Vector2(dataMin._X + number._Fraction * _dataArea._Size._X, plotMin._Y - horizontalLineWidth * 0.5f - _axisTextGap - reach), 0.0f);
         }
 
-        const glm::vec2 titleHalf { halfTitleSize(_horizontalAxis) };
+        const Vector2 titleHalf { halfTitleSize(_horizontalAxis) };
 
-        if(0.0f < titleHalf.x)
+        if(0.0f < titleHalf._X)
         {
             const f32 degrees { readableAngle(angleX) };
-            drawText(_horizontalAxis._title, _horizontalAxis._title.GetString(), glm::vec2(_plotArea._Center.x, contentMin.y + extentAlong(titleHalf, degrees, alongY)), degrees);
+            drawText(_horizontalAxis._title, _horizontalAxis._title.GetString(), Vector2(_plotArea._Center._X, contentMin._Y + extentAlong(titleHalf, degrees, alongY)), degrees);
         }
     }
 
@@ -447,32 +448,32 @@ void RetroFuturaGUI::IRangedMultiValue::drawAxes()
         //Each number ends at the same distance from the axis line, so they line up on the right
         for(const AxisNumber& number : _verticalNumbers)
         {
-            const f32 reach { extentAlong(glm::vec2(number._Width * 0.5f, glyphHalf), 0.0f, alongX) };
-            drawText(_verticalAxis._rangeNumbers, number._Text, glm::vec2(plotMin.x - verticalLineWidth * 0.5f - _axisTextGap - reach, dataMin.y + number._Fraction * _dataArea._Size.y), 0.0f);
+            const f32 reach { extentAlong(Vector2(number._Width * 0.5f, glyphHalf), 0.0f, alongX) };
+            drawText(_verticalAxis._rangeNumbers, number._Text, Vector2(plotMin._X - verticalLineWidth * 0.5f - _axisTextGap - reach, dataMin._Y + number._Fraction * _dataArea._Size._Y), 0.0f);
         }
 
-        const glm::vec2 titleHalf { halfTitleSize(_verticalAxis) };
+        const Vector2 titleHalf { halfTitleSize(_verticalAxis) };
 
-        if(0.0f < titleHalf.x)
+        if(0.0f < titleHalf._X)
         {
             const f32 degrees { readableAngle(angleY) };
-            drawText(_verticalAxis._title, _verticalAxis._title.GetString(), glm::vec2(contentMin.x + extentAlong(titleHalf, degrees, alongX), _plotArea._Center.y), degrees);
+            drawText(_verticalAxis._title, _verticalAxis._title.GetString(), Vector2(contentMin._X + extentAlong(titleHalf, degrees, alongX), _plotArea._Center._Y), degrees);
         }
     }
 }
 
-void RetroFuturaGUI::IRangedMultiValue::drawLine(Background& line, const glm::vec2& center, const f32 length, const f32 width, const f32 degrees, const f32 zOffset)
+void RetroFuturaGUI::IRangedMultiValue::drawLine(Background& line, const Vector2& center, const f32 length, const f32 width, const f32 degrees, const f32 zOffset)
 {
     if(0.0f >= length || 0.0f >= width)
         return;
 
-    line.SetSize(glm::vec2(length, width));
-    line.SetRotation(glm::vec3(0.0f, 0.0f, degrees));
+    line.SetSize(Vector2(length, width));
+    line.SetRotation(Vector3(0.0f, 0.0f, degrees));
     line.SetPosition(plotToWorld(center, zOffset));
     line.Draw();
 }
 
-void RetroFuturaGUI::IRangedMultiValue::drawText(WidgetText& text, const std::string& string, const glm::vec2& center, const f32 degrees)
+void RetroFuturaGUI::IRangedMultiValue::drawText(WidgetText& text, const std::string& string, const Vector2& center, const f32 degrees)
 {
     if(string != text.GetString())
         text.SetString(string, false);
@@ -480,12 +481,12 @@ void RetroFuturaGUI::IRangedMultiValue::drawText(WidgetText& text, const std::st
     Text& element { text.GetElement() };
     const f32
         glyphSize { element.GetGlyphSize() },
-        radians { glm::radians(degrees) };
-    const glm::vec2 up { -std::sin(radians), std::cos(radians) };
+        radians { Math::DegreesToRadians(degrees) };
+    const Vector2 up { -std::sin(radians), std::cos(radians) };
 
-    text.SetSize(glm::vec2(text.GetWidth() + 2.0f, glyphSize * 2.0f)); //a clip box that just holds it
-    element.SetRotation(glm::vec3(0.0f, 0.0f, degrees));
-    text.SetPosition(plotToWorld(center, _axisTextDepth) + glm::vec3(up * glyphSize * _textCenterOffset, 0.0f));
+    text.SetSize(Vector2(text.GetWidth() + 2.0f, glyphSize * 2.0f)); //a clip box that just holds it
+    element.SetRotation(Vector3(0.0f, 0.0f, degrees));
+    text.SetPosition(plotToWorld(center, _axisTextDepth) + Vector3(up * glyphSize * _textCenterOffset, 0.0f));
     text.Draw();
 }
 
@@ -502,35 +503,35 @@ f32 RetroFuturaGUI::IRangedMultiValue::getIndexFraction(const uSize index) const
     return static_cast<f32>(index) / static_cast<f32>(_maxDataCount - 1);
 }
 
-glm::vec2 RetroFuturaGUI::IRangedMultiValue::getPlotInset() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::IRangedMultiValue::getPlotInset() const
 {
-    return glm::vec2(0.0f);
+    return Vector2(0.0f);
 }
 
-glm::vec2 RetroFuturaGUI::IRangedMultiValue::plotToWorldOffset(const glm::vec2& plotPoint) const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::IRangedMultiValue::plotToWorldOffset(const Vector2& plotPoint) const
 {
     const Background* track { getTrack() };
 
     if(!track)
         return plotPoint;
 
-    const f32 radians { glm::radians(track->GetRotation().z) };
+    const f32 radians { Math::DegreesToRadians(track->GetRotation()._Z) };
 
-    return glm::vec2
+    return Vector2
     (
-        plotPoint.x * std::cos(radians) - plotPoint.y * std::sin(radians),
-        plotPoint.x * std::sin(radians) + plotPoint.y * std::cos(radians)
+        plotPoint._X * std::cos(radians) - plotPoint._Y * std::sin(radians),
+        plotPoint._X * std::sin(radians) + plotPoint._Y * std::cos(radians)
     );
 }
 
-glm::vec3 RetroFuturaGUI::IRangedMultiValue::plotToWorld(const glm::vec2& plotPoint, const f32 zOffset) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::IRangedMultiValue::plotToWorld(const Vector2& plotPoint, const f32 zOffset) const
 {
     const Background* track { getTrack() };
 
     if(!track)
-        return glm::vec3(plotPoint, zOffset);
+        return Vector3(plotPoint, zOffset);
 
-    return track->GetPosition() + glm::vec3(plotToWorldOffset(plotPoint), zOffset);
+    return track->GetPosition() + Vector3(plotToWorldOffset(plotPoint), zOffset);
 }
 
 std::string RetroFuturaGUI::IRangedMultiValue::formatRangeNumber(const f64 value, const u32 decimals) const
@@ -564,32 +565,32 @@ bool RetroFuturaGUI::IRangedMultiValue::isWholeNumberType() const
     return PrimitiveTypeID::Float32 != _valueType && PrimitiveTypeID::Float64 != _valueType;
 }
 
-glm::vec2 RetroFuturaGUI::IRangedMultiValue::halfNumberSize(DiagramAxis& axis, const std::string& number)
+RetroFuturaGUI::Vector2 RetroFuturaGUI::IRangedMultiValue::halfNumberSize(DiagramAxis& axis, const std::string& number)
 {
-    return glm::vec2(axis.measureNumber(number) * 0.5f, axis._rangeNumbers.GetElement().GetGlyphSize() * 0.5f);
+    return Vector2(axis.measureNumber(number) * 0.5f, axis._rangeNumbers.GetElement().GetGlyphSize() * 0.5f);
 }
 
-glm::vec2 RetroFuturaGUI::IRangedMultiValue::halfTitleSize(DiagramAxis& axis)
+RetroFuturaGUI::Vector2 RetroFuturaGUI::IRangedMultiValue::halfTitleSize(DiagramAxis& axis)
 {
     if(axis._title.GetString().empty())
-        return glm::vec2(0.0f);
+        return Vector2(0.0f);
 
-    return glm::vec2(axis._title.GetWidth() * 0.5f, axis._title.GetElement().GetGlyphSize() * 0.5f);
+    return Vector2(axis._title.GetWidth() * 0.5f, axis._title.GetElement().GetGlyphSize() * 0.5f);
 }
 
-f32 RetroFuturaGUI::IRangedMultiValue::extentAlong(const glm::vec2& halfSize, const f32 degrees, const glm::vec2& direction)
+f32 RetroFuturaGUI::IRangedMultiValue::extentAlong(const Vector2& halfSize, const f32 degrees, const Vector2& direction)
 {
-    const f32 radians { glm::radians(degrees) };
-    const glm::vec2
+    const f32 radians { Math::DegreesToRadians(degrees) };
+    const Vector2
         boxX { std::cos(radians), std::sin(radians) },
         boxY { -std::sin(radians), std::cos(radians) };
 
-    return halfSize.x * std::abs(glm::dot(boxX, direction)) + halfSize.y * std::abs(glm::dot(boxY, direction));
+    return halfSize._X * std::abs(boxX.DotProduct(direction)) + halfSize._Y * std::abs(boxY.DotProduct(direction));
 }
 
-f32 RetroFuturaGUI::IRangedMultiValue::angleOf(const glm::vec2& direction)
+f32 RetroFuturaGUI::IRangedMultiValue::angleOf(const Vector2& direction)
 {
-    return glm::degrees(std::atan2(direction.y, direction.x));
+    return Math::RadiansToDegrees(std::atan2(direction._Y, direction._X));
 }
 
 f32 RetroFuturaGUI::IRangedMultiValue::readableAngle(const f32 degrees)

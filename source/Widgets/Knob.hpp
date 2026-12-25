@@ -39,7 +39,7 @@ namespace RetroFuturaGUI
 
         /// @brief Turns the knob toward the point, as far as its sweep goes. A point in the gap keeps the end the knob is nearer. A point close to the middle, where the direction jumps, changes nothing
         /// @return Whether the value changed
-        bool turnToward(const glm::vec2& point);
+        bool turnToward(const Vector2& point);
 
         /// @brief Steps the value by the wheel's whole notches while the pointer is over the knob, and takes the wheel from the containers around it
         void turnByWheel(const PointerState& pointer);
@@ -47,7 +47,7 @@ namespace RetroFuturaGUI
         /// @brief The disc's diameter: the smaller side
         f32 getDiameter() const;
 
-        bool isPointOnDisc(const glm::vec2& point) const;
+        bool isPointOnDisc(const Vector2& point) const;
 
         static constexpr f32
             _maximumSweep { 320.0f },

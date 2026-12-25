@@ -142,9 +142,9 @@ void RetroFuturaGUI::Tooltip::followHostWindow()
 void RetroFuturaGUI::Tooltip::setSize()
 {
     const f32 padding { _text.GetPadding() };
-    const glm::vec2
+    const Vector2
         textArea { _text.GetWidth() + padding * 2.0f, _text.GetElement().GetHeight() + padding * 2.0f }, //exactly the text plus its padding, so any alignment centers it
-        size { textArea + glm::vec2(_border.GetWidth() * 2.0f) }; //the border draws inside the box
+        size { textArea + Vector2(_border.GetWidth() * 2.0f) }; //the border draws inside the box
     _text.SetSize(textArea);
     _background.SetSize(size);
     _border.SetSize(size);
@@ -155,21 +155,23 @@ void RetroFuturaGUI::Tooltip::setPosition()
     if(!_widget)
         return;
 
-    const glm::vec2
+    const Vector2
         halfSize { _background.GetSize() * 0.5f },
         resolution { _hostProjection.GetResolution() };
 
     // Centered above the cursor's tip and kept inside the window. It slides sideways at the left and right edges
     // and down at the top one. World space runs bottom-up, so above is +Y
     // Not std::clamp: a tooltip larger than the window would make it undefined
-    const glm::vec3 center {
-        std::max(halfSize.x, std::min(_pointerPosition.x, resolution.x - halfSize.x)),
-        std::max(halfSize.y, std::min(_pointerPosition.y + _cursorDistance + halfSize.y, resolution.y - halfSize.y)),
-        _depth };
+    const Vector3 center
+    {
+        std::max(halfSize._X, std::min(_pointerPosition._X, resolution._X - halfSize._X)),
+        std::max(halfSize._Y, std::min(_pointerPosition._Y + _cursorDistance + halfSize._Y, resolution._Y - halfSize._Y)),
+        _depth
+    };
 
     _background.SetPosition(center);
-    _border.SetPosition(center + glm::vec3(0.0f, 0.0f, _zStep));
-    _text.SetPosition(center + glm::vec3(0.0f, 0.0f, _zStep * 2.0f));
+    _border.SetPosition(center + Vector3(0.0f, 0.0f, _zStep));
+    _text.SetPosition(center + Vector3(0.0f, 0.0f, _zStep * 2.0f));
 }
 
 void RetroFuturaGUI::Tooltip::interact()

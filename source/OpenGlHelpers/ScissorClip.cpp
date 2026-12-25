@@ -1,16 +1,16 @@
 #include "ScissorClip.hpp"
 #include <algorithm>
 
-RetroFuturaGUI::ScissorClip::ScissorClip(const glm::ivec4& box)
+RetroFuturaGUI::ScissorClip::ScissorClip(const IntVector4& box)
 {
     _wasEnabled = GL_TRUE == glIsEnabled(GL_SCISSOR_TEST);
     glGetIntegerv(GL_SCISSOR_BOX, _previousBox);
 
     i32
-        clipLeft { box.x },
-        clipBottom { box.y },
-        clipRight { box.x + box.z },
-        clipTop { box.y + box.w };
+        clipLeft { box._X },
+        clipBottom { box._Y },
+        clipRight { box._X + box._Z },
+        clipTop { box._Y + box._W };
 
     if(_wasEnabled) //the clip already active stays stays, this one only narrows it
     {

@@ -96,6 +96,6 @@ namespace RetroFuturaGUI
         void uploadPlane(Shader& shader);
 
     private:
-        glm::vec4 _backgroundGapData { 0.0f };
+        Vector4 _backgroundGapData { 0.0f };
     };
 }

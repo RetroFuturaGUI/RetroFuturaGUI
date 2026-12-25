@@ -44,11 +44,11 @@ namespace RetroFuturaGUI
         bool GetValue() const;
         
         /// @brief Sets multiple Indicator state fill colors (e.g. gradient stops) for the given color state.
-        void SetIndicatorColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetIndicatorColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the Indicator state fill colors shown in the given color state. Selected and Invalid keep none of their own and
         ///        show the Disabled ones
-        const std::vector<glm::vec4>& GetIndicatorColors(const ColorState state) const;
+        const std::vector<Vector4>& GetIndicatorColors(const ColorState state) const;
 
         /// @brief Sets the offset applied to the Indicator state fill gradient's start position.
         void SetIndicatorGradientOffset(const f32 gradientOffset);
@@ -119,7 +119,7 @@ namespace RetroFuturaGUI
         bool _isChecked { false };
         f32 _indicatorPadding { 2.0f };
         ColorState _indicatorColorState { ColorState::Enabled };
-        std::vector<glm::vec4>
+        std::vector<Vector4>
             _indicatorColorsEnabled { { 0.25f, 0.25f, 0.8f, 1.0f } },
             _indicatorColorsDisabled { { 0.1f, 0.1f, 0.45f, 1.0f } },
             _indicatorColorsHover { { 0.3f, 0.3f, 0.9f, 1.0f } },

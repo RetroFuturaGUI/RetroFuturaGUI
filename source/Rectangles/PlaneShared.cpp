@@ -7,7 +7,7 @@ RetroFuturaGUI::Plane::Plane(Projection* projection)
 
 void RetroFuturaGUI::Plane::SetBackgroundGaps(const BackgroundGap& gaps)
 {
-    _backgroundGapData = glm::vec4(
+    _backgroundGapData = Vector4(
         gaps._Degree,
         gaps._Offset,
         gaps._Length,

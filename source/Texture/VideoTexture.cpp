@@ -51,7 +51,7 @@ bool RetroFuturaGUI::VideoTexture::Update(const AVFrame* frame)
 
     const SavedGlState saved { saveGlState() };
 
-    if(picture->width != _resolution.x || picture->height != _resolution.y)
+    if(picture->width != _resolution._X || picture->height != _resolution._Y)
     {
         if(!allocate(picture->width, picture->height))
         {
@@ -110,11 +110,11 @@ bool RetroFuturaGUI::VideoTexture::allocate(const i32 width, const i32 height)
 
     if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
     {
-        _resolution = glm::i32vec2(0);
+        _resolution = IntVector2(0);
         return false;
     }
 
-    _resolution = glm::i32vec2(width, height);
+    _resolution = IntVector2(width, height);
     return true;
 }
 
@@ -226,7 +226,7 @@ void RetroFuturaGUI::VideoTexture::convert(const AVFrame* frame)
     glDisable(GL_CULL_FACE);
 
     _framebuffer->Bind();
-    glViewport(0, 0, _resolution.x, _resolution.y);
+    glViewport(0, 0, _resolution._X, _resolution._Y);
     _emptyVertexArray->Bind();
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
@@ -247,20 +247,20 @@ RetroFuturaGUI::VideoTexture::ColorConversion RetroFuturaGUI::VideoTexture::make
     // The plane textures hand the codes over as code / 255, so offsets and scales are in that unit.
     if(fullRange)
     {
-        conversion._Offset = glm::vec3(0.0f, 128.0f / 255.0f, 128.0f / 255.0f);
-        conversion._Scale = glm::vec3(1.0f);
+        conversion._Offset = Vector3(0.0f, 128.0f / 255.0f, 128.0f / 255.0f);
+        conversion._Scale = Vector3(1.0f);
     }
     else
     {
-        conversion._Offset = glm::vec3(16.0f / 255.0f, 128.0f / 255.0f, 128.0f / 255.0f);
-        conversion._Scale = glm::vec3(255.0f / 219.0f, 255.0f / 224.0f, 255.0f / 224.0f);
+        conversion._Offset = Vector3(16.0f / 255.0f, 128.0f / 255.0f, 128.0f / 255.0f);
+        conversion._Scale = Vector3(255.0f / 219.0f, 255.0f / 224.0f, 255.0f / 224.0f);
     }
 
     // one column each for what Y, Cb and Cr add to R, G and B
-    conversion._Matrix = glm::mat3(
-        glm::vec3(1.0f, 1.0f, 1.0f),
-        glm::vec3(0.0f, -2.0f * coefficientBlue * (1.0f - coefficientBlue) / coefficientGreen, 2.0f * (1.0f - coefficientBlue)),
-        glm::vec3(2.0f * (1.0f - coefficientRed), -2.0f * coefficientRed * (1.0f - coefficientRed) / coefficientGreen, 0.0f));
+    conversion._Matrix = Matrix3(
+        Vector3(1.0f, 1.0f, 1.0f),
+        Vector3(0.0f, -2.0f * coefficientBlue * (1.0f - coefficientBlue) / coefficientGreen, 2.0f * (1.0f - coefficientBlue)),
+        Vector3(2.0f * (1.0f - coefficientRed), -2.0f * coefficientRed * (1.0f - coefficientRed) / coefficientGreen, 0.0f));
 
     return conversion;
 }

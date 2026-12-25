@@ -50,10 +50,10 @@ namespace RetroFuturaGUI
             ModelDrawMask GetDrawMask() const;
 
             /// @brief Sets the color ModelDrawMask::Color paints the meshes in. Gray by default
-            void SetColor(const glm::vec4& color);
+            void SetColor(const Vector4& color);
 
             /// @brief Returns the color ModelDrawMask::Color paints the meshes in
-            const glm::vec4& GetColor() const;
+            const Vector4& GetColor() const;
 
             /// @brief Draws the shown meshes of the loaded model, then the wireframes over them: a mesh's own where it shows one, the model's on the others
             void Draw() override;
@@ -90,14 +90,14 @@ namespace RetroFuturaGUI
             f32 getPixelScale(const f32 viewportHeight) const;
 
             /// @brief The shown mesh whose box the view through the point of the window enters first, nearest the eye
-            std::optional<uSize> findMeshAt(const glm::vec2& windowPoint) const;
+            std::optional<uSize> findMeshAt(const Vector2& windowPoint) const;
 
             /// @brief How far along the line from start along the direction, from 0 to 1 times it, it enters the box; nothing when
             ///        it passes by
-            static std::optional<f32> getLineEntry(const glm::vec3& start, const glm::vec3& direction, const glm::vec3& boxMin, const glm::vec3& boxMax);
+            static std::optional<f32> getLineEntry(const Vector3& start, const Vector3& direction, const Vector3& boxMin, const Vector3& boxMax);
 
             /// @brief The scaling the mesh draws with. The model's size, after its ModelMesh placed it. Only the size without one
-            glm::mat4 getMeshScaling(const uSize meshIndex) const;
+            Matrix4 getMeshScaling(const uSize meshIndex) const;
 
             /// @brief The ModelMesh the mesh belongs to, or nullptr while GetMesh hasn't asked for it
             ModelMesh* getMeshOwner(const uSize meshIndex) const;
@@ -114,12 +114,12 @@ namespace RetroFuturaGUI
 
             Wireframe _wireframe {};
             ModelDrawMask _drawMask { ModelDrawMask::Texture }; //the texture and color bits; the wireframe's own Shown holds the Wireframe bit
-            glm::vec4 _color { 0.55f, 0.55f, 0.55f, 1.0f };
+            Vector4 _color { 0.55f, 0.55f, 0.55f, 1.0f };
             std::vector<Mesh>* _meshes { nullptr };
             std::vector<std::unique_ptr<ModelMesh>> _modelMeshes {}; //the ones GetMesh asked for.
             std::vector<ModelMesh*> _meshOwners {}; //one per mesh, nullptr for a mesh no ModelMesh was asked for.
-            glm::mat4
-                _translationMatrix { 1.0f },
-                _scalingMatrix { 1.0f };
+            Matrix4
+                _translationMatrix {},
+                _scalingMatrix {};
     };
 }

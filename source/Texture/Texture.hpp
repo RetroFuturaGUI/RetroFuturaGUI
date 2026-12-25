@@ -24,7 +24,7 @@ namespace RetroFuturaGUI
     struct DecodedImage
     {
         std::vector<u8> _Pixels {};
-        glm::i32vec2
+        IntVector2
             _Resolution { 0 },
             _SourceResolution { 0 }; //the image's own size, before it was scaled to fit; an SVG's is its document's
         bool _IsFlipped { false }; //the bottom row comes first, the way OpenGL samples a texture

@@ -95,11 +95,11 @@ namespace RetroFuturaGUI
 
         /// @brief Whether the cursor left the strip far enough to pull the dragged field out: 1.5 title font sizes above or
         ///        below it, a little more after a long sideways drag, or 2.2 past the first or the last field (ImGui's rule).
-        bool isPullingOut(const uSize index, const glm::vec2& point) const;
+        bool isPullingOut(const uSize index, const Vector2& point) const;
 
         /// @brief Takes the field's window out, at its old size, with the cursor holding it where it held the field, and lets it
         ///        follow the cursor until the button is let go.
-        void pullOut(const uSize index, const glm::vec2& point);
+        void pullOut(const uSize index, const Vector2& point);
 
         /// @brief The window of the field, or nullptr.
         Window* windowOf(const uSize index) const;
@@ -111,11 +111,11 @@ namespace RetroFuturaGUI
         void syncDropPreview();
 
         /// @brief Converts a point in this window's coordinates to the screen's, with y running downward.
-        glm::ivec2 toScreen(const glm::vec2& point) const;
+        IntVector2 toScreen(const Vector2& point) const;
 
         /// @brief Whether the WindowTab shows turned in the given frame: tilted, or through a projection its window's view
         ///        doesn't share. Its selected window then draws through a frame instead of a viewport
-        bool isTurnedIn(const glm::mat4& frame) const;
+        bool isTurnedIn(const Matrix4& frame) const;
 
     //Drawing
         void drawSelectedWindow();
@@ -133,7 +133,7 @@ namespace RetroFuturaGUI
         void closeField(const uSize index) override;
 
         /// @brief Pulls the field's window out once the cursor left the strip far enough.
-        bool dragsOutOfStrip(const uSize index, const glm::vec2& point) override;
+        bool dragsOutOfStrip(const uSize index, const Vector2& point) override;
 
         /// @brief Has the layout file keep the tabs' order.
         void fieldsReordered() override;
@@ -148,17 +148,17 @@ namespace RetroFuturaGUI
 
     //Called by Window
         /// @brief Whether the strip lies under the given point on the screen, and takes windows: drawn this frame and enabled.
-        bool isStripUnder(const glm::ivec2& screenPoint) const;
+        bool isStripUnder(const IntVector2& screenPoint) const;
 
         /// @brief Converts a point on the screen, y running downward, to this window's coordinates
-        glm::vec2 fromScreen(const glm::ivec2& screenPoint) const;
+        Vector2 fromScreen(const IntVector2& screenPoint) const;
 
         /// @brief The content area on the screen, with y running downward: left, top, width, height.
-        glm::ivec4 getContentScreenRect() const;
+        IntVector4 getContentScreenRect() const;
 
         /// @brief The place among the fields a window dropped at the given point on the screen takes: the slot under it, as the
         ///        strip is drawn now (with the preview), from 0 before the first field to the field count after the last
-        uSize dropSlotAt(const glm::ivec2& screenPoint) const;
+        uSize dropSlotAt(const IntVector2& screenPoint) const;
 
         /// @brief Draws a field with the given title in the given slot, where a dragged window would drop. The fields from it on
         ///        make room.
@@ -168,7 +168,7 @@ namespace RetroFuturaGUI
     //Elements
         Box _previewFieldStyle { &_projection }; //the selected look at half its opacity, for the field a dropped window would take
         std::unique_ptr<Text> _previewTitle { nullptr };
-        TransitionValue<glm::vec2> _previewShown {}; //the drop preview field's left edge and width as drawn
+        TransitionValue<Vector2> _previewShown {}; //the drop preview field's left edge and width as drawn
         bool _isPreviewShown { false }; //a dropped window's field starts where the preview was
 
     //Logic

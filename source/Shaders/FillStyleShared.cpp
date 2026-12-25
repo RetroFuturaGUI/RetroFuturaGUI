@@ -6,15 +6,15 @@ void RetroFuturaGUI::FillStyle::SetTransitionSettings(const TransitionSettings* 
     _transitionSettings = settings;
 }
 
-void RetroFuturaGUI::FillStyle::SetColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::FillStyle::SetColors(std::span<const Vector4> colors)
 {
     _colors = colors;
     _colorCount = std::min<uSize>(_colors.size(), 255);
 }
 
-std::span<const glm::vec4> RetroFuturaGUI::FillStyle::getShownColors()
+std::span<const RetroFuturaGUI::Vector4> RetroFuturaGUI::FillStyle::getShownColors()
 {
-    const std::span<const glm::vec4> target { _colors.first(_colorCount) };
+    const std::span<const Vector4> target { _colors.first(_colorCount) };
 
     if(!_transitionSettings)
         return target;
@@ -49,12 +49,12 @@ std::span<const glm::vec4> RetroFuturaGUI::FillStyle::getShownColors()
     return _shownColors;
 }
 
-std::span<const glm::vec4> RetroFuturaGUI::FillStyle::getDrawnColors()
+std::span<const RetroFuturaGUI::Vector4> RetroFuturaGUI::FillStyle::getDrawnColors()
 {
     return getShownColors();
 }
 
-void RetroFuturaGUI::FillStyle::startColorTransition(std::span<const glm::vec4> target, const std::chrono::steady_clock::time_point now)
+void RetroFuturaGUI::FillStyle::startColorTransition(std::span<const Vector4> target, const std::chrono::steady_clock::time_point now)
 {
     const Transition transition { Transitions::Resolve(*_transitionSettings, TransitionProperty::Colors) };
     const bool isInstant { !_hasShownColors || _shownColors.empty() || target.empty() || 0 >= transition._Duration.count() };
@@ -197,12 +197,12 @@ void RetroFuturaGUI::FillStyle::SetRasterPattern(const RasterPattern rasterPatte
     _rasterPattern = rasterPattern;
 }
 
-void RetroFuturaGUI::FillStyle::SetPrimaryRasterColor(const glm::vec4& color)
+void RetroFuturaGUI::FillStyle::SetPrimaryRasterColor(const Vector4& color)
 {
     _primaryRasterColor = color;
 }
 
-void RetroFuturaGUI::FillStyle::SetSecondaryRasterColor(const glm::vec4& color)
+void RetroFuturaGUI::FillStyle::SetSecondaryRasterColor(const Vector4& color)
 {
     _secondaryRasterColor = color;
 }

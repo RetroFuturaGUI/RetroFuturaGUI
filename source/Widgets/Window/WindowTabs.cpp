@@ -50,7 +50,7 @@ bool RetroFuturaGUI::Window::enterTab(WindowTab* tab)
     _dockSnap = {};
     hideDockPreview();
 
-    _window->GetSize(_untabbedSize.x, _untabbedSize.y);
+    _window->GetSize(_untabbedSize._X, _untabbedSize._Y);
     _tabHost = tab;
     _showAfterDraw = false;
     _window->Hide();
@@ -59,25 +59,25 @@ bool RetroFuturaGUI::Window::enterTab(WindowTab* tab)
     return true;
 }
 
-void RetroFuturaGUI::Window::leaveTab(const glm::ivec2& position)
+void RetroFuturaGUI::Window::leaveTab(const IntVector2& position)
 {
     if(!_tabHost)
         return;
 
     _tabHost = nullptr;
-    _tabCornerRadii = glm::vec4(0.0f);
+    _tabCornerRadii = Vector4(0.0f);
 
     if(!_window)
         return;
 
-    const glm::ivec2 size { 0 < _untabbedSize.x && 0 < _untabbedSize.y ? _untabbedSize : glm::ivec2(_width, _height) };
-    _window->SetSize(size.x, size.y);
-    _window->SetPosition(position.x, position.y);
+    const IntVector2 size { 0 < _untabbedSize._X && 0 < _untabbedSize._Y ? _untabbedSize : IntVector2(_width, _height) };
+    _window->SetSize(size._X, size._Y);
+    _window->SetPosition(position._X, position._Y);
 
     //Shows once it has drawn a frame of its own, so it never shows the picture its native window held before it went into the
     //tab. Its own context's viewport is still the one from back then too, so the next frame sets it again.
     _showAfterDraw = true;
-    _lastSize = glm::ivec2(-1);
+    _lastSize = IntVector2(-1);
     UpdateLayout(); //the scenes hidden in a tab take their strips again
     markLayoutChanged();
 }
@@ -101,7 +101,7 @@ void RetroFuturaGUI::Window::interactInHost(const TabPlacement& placement)
         _ignoreHeldPress = false;
 
     //Its widgets take the frame they are drawn in, so the pointer meets them where they show.
-    const Shader::FrameScope frame { _isTurnedInTab ? _turnedContentFrame : glm::mat4(1.0f), Shader::FrameComposition::Instead };
+    const Shader::FrameScope frame { _isTurnedInTab ? _turnedContentFrame : Matrix4(), Shader::FrameComposition::Instead };
     interactContent();
 }
 
@@ -110,7 +110,7 @@ void RetroFuturaGUI::Window::drawInHost(const TabPlacement& placement)
     if(!_window)
         return;
 
-    const glm::ivec4 area { placeInHost(placement) }; //again, in case the WindowTab moved since it interacted
+    const IntVector4 area { placeInHost(placement) }; //again, in case the WindowTab moved since it interacted
 
     if(_isTurnedInTab)
     {
@@ -121,7 +121,7 @@ void RetroFuturaGUI::Window::drawInHost(const TabPlacement& placement)
     //The drawing window's viewport, given back once this window is drawn
     GLint viewport[4] {};
     glGetIntegerv(GL_VIEWPORT, viewport);
-    glViewport(area.x, area.y, area.z, area.w);
+    glViewport(area._X, area._Y, area._Z, area._W);
 
     //The drawing window's own open lists still draw last in its frame. Its tooltip and context menu wait under its own window.
     std::vector<IDropDown*> hostDropDowns { IDropDown::takeShown() };
@@ -129,7 +129,7 @@ void RetroFuturaGUI::Window::drawInHost(const TabPlacement& placement)
     {
         //Everything lands in the content area, depth clears included, and an active clip stays in force
         const ScissorClip clip { area };
-        const Shader::FrameScope flat { glm::mat4(1.0f), Shader::FrameComposition::Instead }; //its content lies in its own space.
+        const Shader::FrameScope flat { Matrix4(), Shader::FrameComposition::Instead }; //its content lies in its own space
         const Shader::UnclippedScope unclipped {}; //likewise, so the host's clip planes don't reach into it.
         const Transitions::InstantScope instant { _isHidden }; //a tab just selected shows what changed meanwhile at once
         const Shader::DepthClearScope depthClear { nullptr }; //its own, whole area
@@ -155,10 +155,10 @@ void RetroFuturaGUI::Window::drawTurnedInHost()
 
     {
         //Laid onto the turned area in the drawing window's viewport, cut to the area by planes, since no scissor box can turn
-        const glm::vec2 resolution { _projection->GetResolution() };
+        const Vector2 resolution { _projection->GetResolution() };
         const Shader::FrameScope frame { _turnedContentFrame, Shader::FrameComposition::Instead };
         const Shader::UnclippedScope unclipped {}; //the host's planes lie in another space.
-        const Shader::ClipScope clip { glm::vec4(0.0f, 0.0f, resolution.x, resolution.y), 0.0f, *_projection };
+        const Shader::ClipScope clip { Vector4(0.0f, 0.0f, resolution._X, resolution._Y), 0.0f, *_projection };
         const Transitions::InstantScope instant { _isHidden }; //a tab just selected shows what changed meanwhile at once
         const Shader::DepthClearScope depthClear { [this] { resetTurnedContentDepth(); } }; //a clear would reach past the turned area
         resetTurnedContentDepth();
@@ -178,12 +178,12 @@ void RetroFuturaGUI::Window::resetTurnedContentDepth()
     if(!_turnedDepthReset)
     {
         _turnedDepthReset = std::make_unique<Plane>(_projection.get());
-        _turnedDepthReset->SetColors(std::array { glm::vec4(1.0f) }); //opaque, so no fragment of it is left out.
+        _turnedDepthReset->SetColors(std::array { Vector4(1.0f) }); //opaque, so no fragment of it is left out
     }
 
-    const glm::vec2 resolution { _projection->GetResolution() };
+    const Vector2 resolution { _projection->GetResolution() };
     _turnedDepthReset->SetSize(resolution);
-    _turnedDepthReset->SetPosition(glm::vec3(resolution * 0.5f, 0.0f));
+    _turnedDepthReset->SetPosition(Vector3(resolution * 0.5f, 0.0f));
 
     //Into the depth buffer only, at the far end whatever lies there, so the content draws over it
     GLint depthFunction { GL_LESS };
@@ -206,26 +206,26 @@ void RetroFuturaGUI::Window::resetTurnedContentDepth()
     glColorMask(colorMask[0], colorMask[1], colorMask[2], colorMask[3]);
 }
 
-glm::ivec4 RetroFuturaGUI::Window::placeInHost(const TabPlacement& placement)
+RetroFuturaGUI::IntVector4 RetroFuturaGUI::Window::placeInHost(const TabPlacement& placement)
 {
     const ScreenRect& contentArea { placement._ContentArea };
 
     //A host in a tab itself is drawn into its own host's framebuffer, where its content area starts at its own origin
     const Window* host { getTabHostWindow() };
-    const glm::ivec2 hostOrigin { host && host->IsInTab() ? host->_hostFramebufferOrigin : glm::ivec2(0) };
+    const IntVector2 hostOrigin { host && host->IsInTab() ? host->_hostFramebufferOrigin : IntVector2(0) };
 
     //Left, bottom, width and height in the drawing window's framebuffer
-    const glm::ivec4 area
+    const IntVector4 area
     {
-        hostOrigin.x + static_cast<i32>(std::lround(contentArea._Origin.x)),
-        hostOrigin.y + static_cast<i32>(std::lround(contentArea._Origin.y)),
-        std::max(static_cast<i32>(std::lround(contentArea._Extent.x)), 1),
-        std::max(static_cast<i32>(std::lround(contentArea._Extent.y)), 1)
+        hostOrigin._X + static_cast<i32>(std::lround(contentArea._Origin._X)),
+        hostOrigin._Y + static_cast<i32>(std::lround(contentArea._Origin._Y)),
+        std::max(static_cast<i32>(std::lround(contentArea._Extent._X)), 1),
+        std::max(static_cast<i32>(std::lround(contentArea._Extent._Y)), 1)
     };
-    _hostFramebufferOrigin = glm::ivec2(area.x, area.y);
+    _hostFramebufferOrigin = area.GetXY();
 
     //The hidden native window lies right under the content area, so its widgets read the cursor as they do on the window itself
-    setDockedGeometry(placement._ScreenPosition, glm::ivec2(area.z, area.w));
+    setDockedGeometry(placement._ScreenPosition, area.GetZW());
     _tabCornerRadii = placement._CornerRadii;
     updateSize();
 
@@ -238,71 +238,68 @@ glm::ivec4 RetroFuturaGUI::Window::placeInHost(const TabPlacement& placement)
     return area;
 }
 
-glm::mat4 RetroFuturaGUI::Window::getTurnedContentFrame(const TabPlacement& placement) const
+RetroFuturaGUI::Matrix4 RetroFuturaGUI::Window::getTurnedContentFrame(const TabPlacement& placement) const
 {
     if(!_projection)
-        return glm::mat4(1.0f);
+        return Matrix4();
 
-    const glm::mat4& contentProjection { _projection->GetProjectionMatrix() };
-    const glm::vec2
+    const Matrix4& contentProjection { _projection->GetProjectionMatrix() };
+    const Vector2
         origin { placement._ContentArea._Origin },
-        extent { glm::max(placement._ContentArea._Extent, glm::vec2(1.0f)) };
+        extent { Vector2::Maximum(placement._ContentArea._Extent, Vector2(1.0f)) };
 
     //The content's clip space laid flat onto the area: -1 .. 1 across it, depth 0, its w kept for a content in perspective
-    glm::mat4 flatten { 0.0f };
-    flatten[0][0] = extent.x * 0.5f;
-    flatten[1][1] = extent.y * 0.5f;
-    flatten[3] = glm::vec4(extent * 0.5f, 0.0f, 1.0f);
-    const glm::mat4 areaView { placement._HostView * glm::translate(glm::mat4(1.0f), glm::vec3(origin, placement._Depth)) };
-    glm::mat4 laidOn { areaView * flatten * contentProjection };
+    const Matrix4 flatten { Vector4(extent._X * 0.5f, 0.0f, 0.0f, 0.0f), Vector4(0.0f, extent._Y * 0.5f, 0.0f, 0.0f), Vector4(0.0f), Vector4(extent * 0.5f, 0.0f, 1.0f) };
+    const Matrix4 areaView { placement._HostView * Matrix4::Translation(Vector3(origin, placement._Depth)) };
+    Matrix4 laidOn { areaView * flatten * contentProjection };
 
     //Lying flat, the content would lose its stacking. Its own depth goes in instead, scaled so it stays in the view's depth range
     //at the area's nearest corner. One pixel's fragments share their place on the area, so their order is the content's own
     f32 nearestW { std::numeric_limits<f32>::max() };
 
-    for(const glm::vec2 corner : { glm::vec2(0.0f), glm::vec2(extent.x, 0.0f), extent, glm::vec2(0.0f, extent.y) })
-        nearestW = std::min(nearestW, (areaView * glm::vec4(corner, 0.0f, 1.0f)).w);
+    for(const Vector2 corner : { Vector2(0.0f), Vector2(extent._X, 0.0f), extent, Vector2(0.0f, extent._Y) })
+        nearestW = std::min(nearestW, (areaView * Vector4(corner, 0.0f, 1.0f))._W);
 
     const f32 depthScale { 0.999f * std::max(nearestW, 1e-4f) };
 
-    for(glm::length_t column = 0; 4 > column; ++column)
-        laidOn[column][2] = depthScale * contentProjection[column][2];
+    for(uSize column = 0; 4 > column; ++column)
+        laidOn.SetValue(2, column, depthScale * contentProjection.GetValue(2, column));
 
-    return glm::inverse(contentProjection) * laidOn;
+    return contentProjection.GetInverse() * laidOn;
 }
 
-glm::vec2 RetroFuturaGUI::Window::screenToWindowPoint(const glm::ivec2& screenPoint) const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Window::screenToWindowPoint(const IntVector2& screenPoint) const
 {
-    const glm::vec2 resolution { _projection ? _projection->GetResolution() : glm::vec2(1.0f) };
+    const Vector2 resolution { _projection ? _projection->GetResolution() : Vector2(1.0f) };
     const Window* host { getTabHostWindow() };
 
     //The host's point, in the host's pixels, is the same point of the view in this window's
     if(_isTurnedInTab && host && host->_projection)
-        return host->screenToWindowPoint(screenPoint) / glm::max(host->_projection->GetResolution(), glm::vec2(1.0f)) * resolution;
+        return host->screenToWindowPoint(screenPoint) / Vector2::Maximum(host->_projection->GetResolution(), Vector2(1.0f)) * resolution;
 
-    glm::ivec2 windowPosition { 0 };
+    IntVector2 windowPosition { 0 };
 
     if(_window)
-        _window->GetPosition(windowPosition.x, windowPosition.y);
+        _window->GetPosition(windowPosition._X, windowPosition._Y);
 
-    const glm::ivec2 local { screenPoint - windowPosition };
-    return glm::vec2(static_cast<f32>(local.x), resolution.y - static_cast<f32>(local.y));
+    const IntVector2 local { screenPoint - windowPosition };
+    return Vector2(static_cast<f32>(local._X), resolution._Y - static_cast<f32>(local._Y));
 }
 
-glm::ivec2 RetroFuturaGUI::Window::windowPointToScreen(const glm::vec2& windowPoint) const
+RetroFuturaGUI::IntVector2 RetroFuturaGUI::Window::windowPointToScreen(const Vector2& windowPoint) const
 {
-    const glm::vec2 resolution { _projection ? _projection->GetResolution() : glm::vec2(1.0f) };
+    const Vector2 resolution { _projection ? _projection->GetResolution() : Vector2(1.0f) };
     const Window* host { getTabHostWindow() };
 
     if(_isTurnedInTab && host && host->_projection)
-        return host->windowPointToScreen(windowPoint / glm::max(resolution, glm::vec2(1.0f)) * host->_projection->GetResolution());
+        return host->windowPointToScreen(windowPoint / Vector2::Maximum(resolution, Vector2(1.0f)) * host->_projection->GetResolution());
 
-    glm::ivec2 windowPosition { 0 };
+    IntVector2 windowPosition { 0 };
 
     if(_window)
-        _window->GetPosition(windowPosition.x, windowPosition.y);
+        _window->GetPosition(windowPosition._X, windowPosition._Y);
 
-    return windowPosition + glm::ivec2(static_cast<i32>(std::lround(windowPoint.x)), static_cast<i32>(std::lround(resolution.y - windowPoint.y)));
+    return windowPosition + IntVector2(static_cast<i32>(std::lround(windowPoint._X)), static_cast<i32>(std::lround(resolution._Y - windowPoint._Y)));
 }
 
 bool RetroFuturaGUI::Window::readTurnedTabPointer(Surface* surface, PointerState& pointer)
@@ -333,13 +330,13 @@ bool RetroFuturaGUI::Window::readTurnedTabPointer(Surface* surface, PointerState
     if(!reader->_window)
         return true;
 
-    glm::ivec2 readerPosition { 0 };
-    reader->_window->GetPosition(readerPosition.x, readerPosition.y);
-    pointer._WindowPosition = window->screenToWindowPoint(readerPosition + glm::ivec2(cursorX, cursorY));
+    IntVector2 readerPosition { 0 };
+    reader->_window->GetPosition(readerPosition._X, readerPosition._Y);
+    pointer._WindowPosition = window->screenToWindowPoint(readerPosition + IntVector2(cursorX, cursorY));
     return true;
 }
 
-void RetroFuturaGUI::Window::beginCursorDrag(const glm::ivec2& grabPoint)
+void RetroFuturaGUI::Window::beginCursorDrag(const IntVector2& grabPoint)
 {
     if(!_window)
         return;
@@ -373,16 +370,16 @@ void RetroFuturaGUI::Window::followCursor()
         return;
 
     //How far the cursor has moved from the point it holds
-    const glm::ivec2 slip { glm::ivec2(cursorX, cursorY) - _cursorGrabPoint };
+    const IntVector2 slip { IntVector2(cursorX, cursorY) - _cursorGrabPoint };
 
-    if(0 == slip.x && 0 == slip.y)
+    if(0 == slip._X && 0 == slip._Y)
         return;
 
     i32
         windowX { 0 },
         windowY { 0 };
     _window->GetPosition(windowX, windowY);
-    _window->SetPosition(windowX + slip.x, windowY + slip.y);
+    _window->SetPosition(windowX + slip._X, windowY + slip._Y);
 }
 
 RetroFuturaGUI::Window* RetroFuturaGUI::Window::getTabHostWindow() const

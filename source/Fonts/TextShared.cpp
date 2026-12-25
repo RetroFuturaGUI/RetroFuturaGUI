@@ -14,7 +14,7 @@ RetroFuturaGUI::Text::Text(Projection* projection)
     : _projection(*projection), _jitterSeed(_nextJitterSeed++)
 {
     initMesh(&_mesh); //the outline's and the effects' meshes get theirs once they have glyphs to draw
-    SetColors(std::span<const glm::vec4>(&_defaultColor, 1));
+    SetColors(std::span<const Vector4>(&_defaultColor, 1));
 }
 
 void RetroFuturaGUI::Text::Draw()
@@ -40,9 +40,9 @@ void RetroFuturaGUI::Text::Draw()
 
     //A repeating scroll draws the text again a period further along its flow, for every repeat reaching into the box
     const Vector2 laidOutPosition { _positionAligned };
-    const glm::ivec2 copies { getScrollCopies() };
+    const IntVector2 copies { getScrollCopies() };
 
-    for(i32 copy { copies.x }; copies.y >= copy; ++copy)
+    for(i32 copy { copies._X }; copies._Y >= copy; ++copy)
     {
         placeScrollCopy(laidOutPosition, copy);
         drawLayers();
@@ -607,7 +607,7 @@ f32 RetroFuturaGUI::Text::getPlacedAdvance(const PlacedGlyph& placed, const Glyp
 {
     //A column's advance runs downward, against y
     if(placed._IsShaped)
-        return (TextFlow::Horizontal == _textFlow ? placed._Advance.x * scale : -placed._Advance.y * scale) + placed._Spacing;
+        return (TextFlow::Horizontal == _textFlow ? placed._Advance._X * scale : -placed._Advance._Y * scale) + placed._Spacing;
 
     return (glyph ? getAdvance(*glyph, scale) : 0.0f) + placed._Spacing;
 }
@@ -1183,10 +1183,10 @@ f32 RetroFuturaGUI::Text::getScrollPeriod() const
     return std::max(length + _scrollRepeatGap, 1.0f); //at least a pixel, so an empty text doesn't repeat endlessly.
 }
 
-glm::ivec2 RetroFuturaGUI::Text::getScrollCopies() const
+RetroFuturaGUI::IntVector2 RetroFuturaGUI::Text::getScrollCopies() const
 {
     if(!isScrolling() || !_isScrollRepeatEnabled)
-        return glm::ivec2(0);
+        return IntVector2(0);
 
     //Every repeat whose end, effects included, lies past the near edge and whose start lies before the far edge.
     const ScrollAxis axis { getScrollAxis() };
@@ -1195,7 +1195,7 @@ glm::ivec2 RetroFuturaGUI::Text::getScrollCopies() const
         first { static_cast<i32>(std::floor((axis._NearEdge - axis._Reach - axis._Length - axis._Start) / period)) + 1 },
         last { static_cast<i32>(std::ceil((axis._FarEdge + axis._Reach - axis._Start) / period)) - 1 };
 
-    return glm::ivec2(first, std::min(last, first + _maxScrollCopyCount - 1));
+    return IntVector2(first, std::min(last, first + _maxScrollCopyCount - 1));
 }
 
 void RetroFuturaGUI::Text::placeScrollCopy(const Vector2& laidOutPosition, const i32 copy)

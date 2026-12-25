@@ -148,7 +148,7 @@ const RetroFuturaGUI::Screen* screen { scene->GetScreen() };   //nullptr when th
 if(!screen)
     return;
 
-const glm::vec2 sizeInMm { screen->GetPhysicalSize() };
+const RetroFuturaGUI::Vector2 sizeInMm { screen->GetPhysicalSize() };
 const RetroFuturaGUI::ScreenRectangle onScreen { window->GetScreenRectangle() };   //the window, in that screen's pixels
 
 window->Connect_OnScreenChange([]() { /* moved to another screen, or it turned or changed resolution */ }, false);
@@ -169,7 +169,7 @@ RetroFuturaGUI::FishtankVR& fishtankVR { scene->GetFishtankVR() };
 fishtankVR.SetWorld("Backdrop");   //an Environment of this scene, by name, with a perspective of its own
 fishtankVR.SetEyeLimit(3.0f);
 
-const std::optional<glm::vec3>& eye { fishtankVR.GetEye() };   //mm from the main screen's middle; nothing without one
+const std::optional<RetroFuturaGUI::Vector3>& eye { fishtankVR.GetEye() };   //mm from the main screen's middle; nothing without one
 const f32 turn { fishtankVR.GetHeadTurn() };                    //degrees the head is turned left
 ```
 

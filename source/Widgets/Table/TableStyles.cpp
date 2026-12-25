@@ -45,72 +45,72 @@ bool RetroFuturaGUI::TableTextLayers::Resolve(std::span<const u32> flavors, cons
     return true;
 }
 
-void RetroFuturaGUI::TrackStyle::SetBackgroundColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::TrackStyle::SetBackgroundColors(std::span<const Vector4> colors)
 {
     _background.assign(colors.begin(), colors.end());
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::TrackStyle::GetBackgroundColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::TrackStyle::GetBackgroundColors() const
 {
     return _background;
 }
 
-void RetroFuturaGUI::TrackStyle::SetBuiltInBackgroundColors(const StyleKey&, std::span<const glm::vec4> colors)
+void RetroFuturaGUI::TrackStyle::SetBuiltInBackgroundColors(const StyleKey&, std::span<const Vector4> colors)
 {
     _builtInBackground.assign(colors.begin(), colors.end());
 }
 
-void RetroFuturaGUI::TrackStyle::SetBuiltInInnerBorderColors(const StyleKey&, std::span<const glm::vec4> colors)
+void RetroFuturaGUI::TrackStyle::SetBuiltInInnerBorderColors(const StyleKey&, std::span<const Vector4> colors)
 {
     _builtInInnerBorder.assign(colors.begin(), colors.end());
 }
 
-void RetroFuturaGUI::TrackStyle::SetInnerBorderColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::TrackStyle::SetInnerBorderColors(std::span<const Vector4> colors)
 {
     _innerBorder.assign(colors.begin(), colors.end());
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::TrackStyle::GetInnerBorderColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::TrackStyle::GetInnerBorderColors() const
 {
     return _innerBorder;
 }
 
-void RetroFuturaGUI::TrackStyle::SetTextColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::TrackStyle::SetTextColors(std::span<const Vector4> colors)
 {
     _text.assign(colors.begin(), colors.end());
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::TrackStyle::GetTextColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::TrackStyle::GetTextColors() const
 {
     return _text;
 }
 
-void RetroFuturaGUI::TrackStyle::SetIconColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::TrackStyle::SetIconColors(std::span<const Vector4> colors)
 {
     _icon.assign(colors.begin(), colors.end());
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::TrackStyle::GetIconColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::TrackStyle::GetIconColors() const
 {
     return _icon;
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::TrackStyle::ShownBackgroundColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::TrackStyle::ShownBackgroundColors() const
 {
     return shown(_background, _builtInBackground, &FlavorTrackStyle::GetBackgroundColors);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::TrackStyle::ShownInnerBorderColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::TrackStyle::ShownInnerBorderColors() const
 {
     return shown(_innerBorder, _builtInInnerBorder, &FlavorTrackStyle::GetInnerBorderColors);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::TrackStyle::ShownTextColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::TrackStyle::ShownTextColors() const
 {
     return shown(_text, _builtInText, &FlavorTrackStyle::GetTextColors);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::TrackStyle::ShownIconColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::TrackStyle::ShownIconColors() const
 {
     return shown(_icon, _builtInIcon, &FlavorTrackStyle::GetIconColors);
 }
@@ -121,7 +121,7 @@ void RetroFuturaGUI::TrackStyle::setStyleSource(const std::vector<u32>* flavors,
     _index = index;
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::TrackStyle::shown(const std::vector<glm::vec4>& own, const std::vector<glm::vec4>& builtIn, const std::vector<glm::vec4>& (FlavorTrackStyle::*get)() const) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::TrackStyle::shown(const std::vector<Vector4>& own, const std::vector<Vector4>& builtIn, const std::vector<Vector4>& (FlavorTrackStyle::*get)() const) const
 {
     if(!own.empty())
         return own;
@@ -129,14 +129,14 @@ const std::vector<glm::vec4>& RetroFuturaGUI::TrackStyle::shown(const std::vecto
     if(!_flavors)
         return builtIn;
 
-    const std::vector<glm::vec4>* styled { StylingManager::FindFirst<const std::vector<glm::vec4>*>(*_flavors, [this, get](const Flavor& flavor) -> const std::vector<glm::vec4>*
+    const std::vector<Vector4>* styled { StylingManager::FindFirst<const std::vector<Vector4>*>(*_flavors, [this, get](const Flavor& flavor) -> const std::vector<Vector4>*
     {
         const FlavorTrackStyle* trackStyle { flavor.FindTrackStyle(_index) };
 
         if(!trackStyle)
             return nullptr;
 
-        const std::vector<glm::vec4>& colors { (trackStyle->*get)() };
+        const std::vector<Vector4>& colors { (trackStyle->*get)() };
         return colors.empty() ? nullptr : &colors;
     }) };
 
@@ -154,14 +154,14 @@ RetroFuturaGUI::CellStyle::CellStyle(std::function<void()> onTextChange)
       }),
       _onTextChange(std::move(onTextChange))
 {
-    _background.SetBuiltIn(std::array { glm::vec4(0.2f, 0.3f, 0.55f, 1.0f) }, ColorState::Selected);
-    _innerBorder.SetBuiltIn(std::array { glm::vec4(0.2f, 0.2f, 0.2f, 1.0f) }, ColorState::Disabled);
-    _innerBorder.SetBuiltIn(std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Hover);
-    _innerBorder.SetBuiltIn(std::array { glm::vec4(0.6f, 0.6f, 0.6f, 1.0f) }, ColorState::Clicked);
-    _text.SetBuiltIn(std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Disabled);
-    _text.SetBuiltIn(std::array { glm::vec4(1.0f) }, ColorState::Selected);
-    _icon.SetBuiltIn(std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Disabled);
-    _dropTarget.SetBuiltIn(std::array { glm::vec4(0.25f, 0.5f, 0.42f, 1.0f) }, ColorState::Enabled);
+    _background.SetBuiltIn(std::array { Vector4(0.2f, 0.3f, 0.55f, 1.0f) }, ColorState::Selected);
+    _innerBorder.SetBuiltIn(std::array { Vector4(0.2f, 0.2f, 0.2f, 1.0f) }, ColorState::Disabled);
+    _innerBorder.SetBuiltIn(std::array { Vector4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Hover);
+    _innerBorder.SetBuiltIn(std::array { Vector4(0.6f, 0.6f, 0.6f, 1.0f) }, ColorState::Clicked);
+    _text.SetBuiltIn(std::array { Vector4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Disabled);
+    _text.SetBuiltIn(std::array { Vector4(1.0f) }, ColorState::Selected);
+    _icon.SetBuiltIn(std::array { Vector4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Disabled);
+    _dropTarget.SetBuiltIn(std::array { Vector4(0.25f, 0.5f, 0.42f, 1.0f) }, ColorState::Enabled);
 }
 
 void RetroFuturaGUI::CellStyle::SetFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight)
@@ -227,7 +227,7 @@ void RetroFuturaGUI::CellStyle::notifyTextChange()
     _onTextChange();
 }
 
-void RetroFuturaGUI::CellStyle::SetBackgroundColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::CellStyle::SetBackgroundColors(std::span<const Vector4> colors, const ColorState state)
 {
     if(ColorState::Enabled == state)
         return; //each track's own.
@@ -235,12 +235,12 @@ void RetroFuturaGUI::CellStyle::SetBackgroundColors(std::span<const glm::vec4> c
     _background.SetOwn(colors, state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::CellStyle::GetBackgroundColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::CellStyle::GetBackgroundColors(const ColorState state) const
 {
     return _background.GetOwn(state);
 }
 
-void RetroFuturaGUI::CellStyle::SetInnerBorderColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::CellStyle::SetInnerBorderColors(std::span<const Vector4> colors, const ColorState state)
 {
     if(ColorState::Enabled == state)
         return;
@@ -248,12 +248,12 @@ void RetroFuturaGUI::CellStyle::SetInnerBorderColors(std::span<const glm::vec4> 
     _innerBorder.SetOwn(colors, state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::CellStyle::GetInnerBorderColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::CellStyle::GetInnerBorderColors(const ColorState state) const
 {
     return _innerBorder.GetOwn(state);
 }
 
-void RetroFuturaGUI::CellStyle::SetTextColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::CellStyle::SetTextColors(std::span<const Vector4> colors, const ColorState state)
 {
     if(ColorState::Enabled == state)
         return;
@@ -261,12 +261,12 @@ void RetroFuturaGUI::CellStyle::SetTextColors(std::span<const glm::vec4> colors,
     _text.SetOwn(colors, state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::CellStyle::GetTextColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::CellStyle::GetTextColors(const ColorState state) const
 {
     return _text.GetOwn(state);
 }
 
-void RetroFuturaGUI::CellStyle::SetIconColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::CellStyle::SetIconColors(std::span<const Vector4> colors, const ColorState state)
 {
     if(ColorState::Enabled == state)
         return;
@@ -274,17 +274,17 @@ void RetroFuturaGUI::CellStyle::SetIconColors(std::span<const glm::vec4> colors,
     _icon.SetOwn(colors, state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::CellStyle::GetIconColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::CellStyle::GetIconColors(const ColorState state) const
 {
     return _icon.GetOwn(state);
 }
 
-void RetroFuturaGUI::CellStyle::SetDropTargetColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::CellStyle::SetDropTargetColors(std::span<const Vector4> colors)
 {
     _dropTarget.SetOwn(colors, ColorState::Enabled);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::CellStyle::GetDropTargetColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::CellStyle::GetDropTargetColors() const
 {
     return _dropTarget.GetOwn(ColorState::Enabled);
 }
@@ -329,37 +329,37 @@ f32 RetroFuturaGUI::CellStyle::GetInnerBorderWidth() const
     return StylingManager::FindWidth(getFlavors(), StylePart::CellStyleInnerBorder).value_or(_builtInInnerBorderWidth);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::CellStyle::ShownBackgroundColors(const TrackStyle& track, const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::CellStyle::ShownBackgroundColors(const TrackStyle& track, const ColorState state) const
 {
     return shown(_background, StylePart::CellStyleBackground, track.ShownBackgroundColors(), state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::CellStyle::ShownInnerBorderColors(const TrackStyle& track, const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::CellStyle::ShownInnerBorderColors(const TrackStyle& track, const ColorState state) const
 {
     return shown(_innerBorder, StylePart::CellStyleInnerBorder, track.ShownInnerBorderColors(), state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::CellStyle::ShownTextColors(const TrackStyle& track, const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::CellStyle::ShownTextColors(const TrackStyle& track, const ColorState state) const
 {
     return shown(_text, StylePart::CellStyleText, track.ShownTextColors(), state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::CellStyle::ShownIconColors(const TrackStyle& track, const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::CellStyle::ShownIconColors(const TrackStyle& track, const ColorState state) const
 {
     return shown(_icon, StylePart::CellStyleIcon, track.ShownIconColors(), state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::CellStyle::ShownDropTargetColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::CellStyle::ShownDropTargetColors() const
 {
     return _dropTarget.GetShown(ColorState::Enabled, getFlavors(), isStyled(), StylePart::CellStyleDropTarget);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::CellStyle::shown(const LayeredColors& colors, const StylePart part, const std::vector<glm::vec4>& own, const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::CellStyle::shown(const LayeredColors& colors, const StylePart part, const std::vector<Vector4>& own, const ColorState state) const
 {
     if(ColorState::Enabled == state)
         return own;
 
-    const std::vector<glm::vec4>* shared { colors.Find(state, getFlavors(), isStyled(), part) };
+    const std::vector<Vector4>* shared { colors.Find(state, getFlavors(), isStyled(), part) };
 
     if(!shared)
         return own;
@@ -377,12 +377,12 @@ RetroFuturaGUI::HeaderStyle::HeaderStyle(std::function<void()> onTextChange)
 {
     _background.SetBuiltIn(std::array { ResourceManager::_Eigengrau }, ColorState::Enabled);
     _background.SetBuiltIn(std::array { ResourceManager::_Eigengrau }, ColorState::Disabled);
-    _innerBorder.SetBuiltIn(std::array { glm::vec4(0.4f, 0.4f, 0.4f, 1.0f) }, ColorState::Enabled);
-    _innerBorder.SetBuiltIn(std::array { glm::vec4(0.2f, 0.2f, 0.2f, 1.0f) }, ColorState::Disabled);
-    _outerBorder.SetBuiltIn(std::array { glm::vec4(0.4f, 0.4f, 0.4f, 1.0f) }, ColorState::Enabled);
-    _outerBorder.SetBuiltIn(std::array { glm::vec4(0.2f, 0.2f, 0.2f, 1.0f) }, ColorState::Disabled);
-    _text.SetBuiltIn(std::array { glm::vec4(1.0f) }, ColorState::Enabled);
-    _text.SetBuiltIn(std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Disabled);
+    _innerBorder.SetBuiltIn(std::array { Vector4(0.4f, 0.4f, 0.4f, 1.0f) }, ColorState::Enabled);
+    _innerBorder.SetBuiltIn(std::array { Vector4(0.2f, 0.2f, 0.2f, 1.0f) }, ColorState::Disabled);
+    _outerBorder.SetBuiltIn(std::array { Vector4(0.4f, 0.4f, 0.4f, 1.0f) }, ColorState::Enabled);
+    _outerBorder.SetBuiltIn(std::array { Vector4(0.2f, 0.2f, 0.2f, 1.0f) }, ColorState::Disabled);
+    _text.SetBuiltIn(std::array { Vector4(1.0f) }, ColorState::Enabled);
+    _text.SetBuiltIn(std::array { Vector4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Disabled);
 }
 
 void RetroFuturaGUI::HeaderStyle::SetFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight)
@@ -448,22 +448,22 @@ void RetroFuturaGUI::HeaderStyle::notifyTextChange()
     _onTextChange();
 }
 
-void RetroFuturaGUI::HeaderStyle::SetBackgroundColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::HeaderStyle::SetBackgroundColors(std::span<const Vector4> colors, const ColorState state)
 {
     _background.SetOwn(colors, headerState(state));
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::HeaderStyle::GetBackgroundColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::HeaderStyle::GetBackgroundColors(const ColorState state) const
 {
     return _background.GetOwn(headerState(state));
 }
 
-void RetroFuturaGUI::HeaderStyle::SetBuiltInBackgroundColors(const StyleKey&, std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::HeaderStyle::SetBuiltInBackgroundColors(const StyleKey&, std::span<const Vector4> colors, const ColorState state)
 {
     _background.SetBuiltIn(colors, headerState(state));
 }
 
-void RetroFuturaGUI::HeaderStyle::SetBuiltInOuterBorderColors(const StyleKey&, std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::HeaderStyle::SetBuiltInOuterBorderColors(const StyleKey&, std::span<const Vector4> colors, const ColorState state)
 {
     _outerBorder.SetBuiltIn(colors, headerState(state));
 }
@@ -490,32 +490,32 @@ void RetroFuturaGUI::HeaderStyle::SetBuiltInTextPadding(const StyleKey&, const f
     resolveText();
 }
 
-void RetroFuturaGUI::HeaderStyle::SetInnerBorderColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::HeaderStyle::SetInnerBorderColors(std::span<const Vector4> colors, const ColorState state)
 {
     _innerBorder.SetOwn(colors, headerState(state));
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::HeaderStyle::GetInnerBorderColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::HeaderStyle::GetInnerBorderColors(const ColorState state) const
 {
     return _innerBorder.GetOwn(headerState(state));
 }
 
-void RetroFuturaGUI::HeaderStyle::SetOuterBorderColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::HeaderStyle::SetOuterBorderColors(std::span<const Vector4> colors, const ColorState state)
 {
     _outerBorder.SetOwn(colors, headerState(state));
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::HeaderStyle::GetOuterBorderColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::HeaderStyle::GetOuterBorderColors(const ColorState state) const
 {
     return _outerBorder.GetOwn(headerState(state));
 }
 
-void RetroFuturaGUI::HeaderStyle::SetTextColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::HeaderStyle::SetTextColors(std::span<const Vector4> colors, const ColorState state)
 {
     _text.SetOwn(colors, headerState(state));
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::HeaderStyle::GetTextColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::HeaderStyle::GetTextColors(const ColorState state) const
 {
     return _text.GetOwn(headerState(state));
 }
@@ -540,22 +540,22 @@ f32 RetroFuturaGUI::HeaderStyle::GetOuterBorderWidth() const
     return shownWidth(_outerBorderWidth, StylePart::HeaderStyleOuterBorder);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::HeaderStyle::ShownBackgroundColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::HeaderStyle::ShownBackgroundColors(const ColorState state) const
 {
     return _background.GetShown(headerState(state), getFlavors(), isStyled(), StylePart::HeaderStyleBackground);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::HeaderStyle::ShownInnerBorderColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::HeaderStyle::ShownInnerBorderColors(const ColorState state) const
 {
     return _innerBorder.GetShown(headerState(state), getFlavors(), isStyled(), StylePart::HeaderStyleInnerBorder);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::HeaderStyle::ShownOuterBorderColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::HeaderStyle::ShownOuterBorderColors(const ColorState state) const
 {
     return _outerBorder.GetShown(headerState(state), getFlavors(), isStyled(), StylePart::HeaderStyleOuterBorder);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::HeaderStyle::ShownTextColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::HeaderStyle::ShownTextColors(const ColorState state) const
 {
     return _text.GetShown(headerState(state), getFlavors(), isStyled(), StylePart::HeaderStyleText);
 }
@@ -582,18 +582,18 @@ RetroFuturaGUI::CellCheckBox::CellCheckBox(Projection* projection)
           SvgPathFill { ._FillType = FillType::Solid, ._Colors = {}, ._GradientDegree = 0.0f, ._GradientOffset = 0.0f, ._GradientAnimationSpeed = 0.0f, ._GradientRotationSpeed = 0.0f },
           IconColors
           {
-              ._Enabled = { glm::vec4(1.0f) },
-              ._Disabled = { glm::vec4(1.0f) },
-              ._Clicked = { glm::vec4(1.0f) },
-              ._Hover = { glm::vec4(1.0f) },
+              ._Enabled = { Vector4(1.0f) },
+              ._Disabled = { Vector4(1.0f) },
+              ._Clicked = { Vector4(1.0f) },
+              ._Hover = { Vector4(1.0f) },
               ._Selected = {}
           }
       }
 {
     for(const ColorState state : { ColorState::Enabled, ColorState::Hover, ColorState::Clicked, ColorState::Disabled })
     {
-        _background.SetBuiltInColors(StyleKey {}, std::array { glm::vec4(1.0f) }, state);
-        _border.SetBuiltInColors(StyleKey {}, std::array { glm::vec4(1.0f) }, state);
+        _background.SetBuiltInColors(StyleKey {}, std::array { Vector4(1.0f) }, state);
+        _border.SetBuiltInColors(StyleKey {}, std::array { Vector4(1.0f) }, state);
     }
 }
 
@@ -633,7 +633,7 @@ void RetroFuturaGUI::CellCheckBox::SetColorState(const ColorState state)
     _border.SetColorState(state);
 }
 
-void RetroFuturaGUI::CellCheckBox::SetCheckmarkColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::CellCheckBox::SetCheckmarkColors(std::span<const Vector4> colors)
 {
     //Shown as its Enabled colors, so one state carries whatever the track's state gives it.
     _checkmark.SetColorState(ColorState::Enabled);

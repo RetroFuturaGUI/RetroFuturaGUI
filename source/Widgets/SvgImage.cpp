@@ -2,7 +2,6 @@
 #include "Surface.hpp"
 #include "ResourceManager.hpp"
 #include "ShaderManager.hpp"
-#include <glm/common.hpp>
 #include <algorithm>
 #include <print>
 
@@ -16,13 +15,13 @@ RetroFuturaGUI::SvgImage::SvgImage(std::string_view name, Projection* projection
     {
         _drawing = ResourceManager::ReadSvgDrawing(SvgImagePath);
 
-        if(!_drawing || 0.0f >= _drawing->_Size.x || 0.0f >= _drawing->_Size.y)
+        if(!_drawing || 0.0f >= _drawing->_Size._X || 0.0f >= _drawing->_Size._Y)
         {
             _drawing.reset();
             return;
         }
 
-        _drawingAspectRatio = _drawing->_Size.x / _drawing->_Size.y;
+        _drawingAspectRatio = _drawing->_Size._X / _drawing->_Size._Y;
         collectNamedPaths();
         return;
     }
@@ -53,17 +52,17 @@ void RetroFuturaGUI::SvgImage::applyPosition(const Vector3& position)
 
 void RetroFuturaGUI::SvgImage::FitGeometryToTexture()
 {
-    const glm::vec2 widgetSize { _size._X, _size._Y };
+    const Vector2 widgetSize { _size._X, _size._Y };
     _quadSize = widgetSize;
 
     //The size the widget's height gives at the drawing's proportions, and the one its width gives: Fit takes the one that stays
     //inside the widget, Fill the one that covers it. A drawing isn't tiled, so Repeat stretches it
     if(ImageFit::Stretch != _imageFit && ImageFit::Repeat != _imageFit && 0.0f < _drawingAspectRatio)
     {
-        const glm::vec2
-            byHeight { widgetSize.y * _drawingAspectRatio, widgetSize.y },
-            byWidth { widgetSize.x, widgetSize.x / _drawingAspectRatio };
-        const bool isHeightInside { byHeight.x <= widgetSize.x };
+        const Vector2
+            byHeight { widgetSize._Y * _drawingAspectRatio, widgetSize._Y },
+            byWidth { widgetSize._X, widgetSize._X / _drawingAspectRatio };
+        const bool isHeightInside { byHeight._X <= widgetSize._X };
         _quadSize = (ImageFit::Fit == _imageFit) == isHeightInside ? byHeight : byWidth;
     }
 
@@ -109,7 +108,7 @@ void RetroFuturaGUI::SvgImage::rasterizeAtShownSize()
     if(!_svgTexture)
         return;
 
-    const glm::i32vec2 shownSize { glm::clamp(glm::i32vec2(glm::ceil(_quadSize)), glm::i32vec2(1), glm::i32vec2(_maxRasterSide)) };
+    const IntVector2 shownSize { IntVector2::Clamp(IntVector2(_quadSize.GetCeiling()), IntVector2(1), IntVector2(_maxRasterSide)) };
 
     if(shownSize == _svgTexture->GetResolution())
         return;
@@ -122,7 +121,7 @@ void RetroFuturaGUI::SvgImage::buildMeshesAtShownSize()
     if(!_drawing)
         return;
 
-    const f32 shownScale { glm::max(_quadSize.x / _drawing->_Size.x, _quadSize.y / _drawing->_Size.y) };
+    const f32 shownScale { std::max(_quadSize._X / _drawing->_Size._X, _quadSize._Y / _drawing->_Size._Y) };
 
     if(0.0f >= shownScale)
         return;
@@ -185,20 +184,20 @@ void RetroFuturaGUI::SvgImage::drawMeshes()
     buildMeshesAtShownSize();
     buildGlowAtShownSize();
 
-    const glm::mat4
-        position { glm::translate(glm::mat4(1.0f), glm::vec3(_position)) },
-        scaling { glm::scale(glm::mat4(1.0f), glm::vec3(_quadSize, 1.0f)) };
+    const Matrix4
+        position { Matrix4::Translation(_position) },
+        scaling { Matrix4::Scaling(Vector3(_quadSize, 1.0f)) };
 
     glDisable(GL_DEPTH_TEST);
     drawGlow(position, scaling);
 
     for(Mesh& mesh : _meshes)
-        mesh.Draw(_projection.GetProjectionMatrix(), position, glm::mat4(1.0f), scaling); //turned by the widget's frame.
+        mesh.Draw(_projection.GetProjectionMatrix(), position, Matrix4(), scaling); //turned by the widget's frame.
 
     glEnable(GL_DEPTH_TEST);
 }
 
-void RetroFuturaGUI::SvgImage::drawGlow(const glm::mat4& position, const glm::mat4& scaling)
+void RetroFuturaGUI::SvgImage::drawGlow(const Matrix4& position, const Matrix4& scaling)
 {
     if(!_glowMesh)
         return;
@@ -215,7 +214,7 @@ void RetroFuturaGUI::SvgImage::drawGlow(const glm::mat4& position, const glm::ma
     shader.UseProgram();
     _glow.uploadFill(shader, 0);
     shader.SetUniformFloat("uGlowWidth", width / _glowMeshScale); //in the drawing's pixels, as the band's distances are.
-    _glowMesh->DrawWith(shader, _projection.GetProjectionMatrix(), position, glm::mat4(1.0f), scaling); //turned by the widget's frame.
+    _glowMesh->DrawWith(shader, _projection.GetProjectionMatrix(), position, Matrix4(), scaling); //turned by the widget's frame.
 }
 
 void RetroFuturaGUI::SvgImage::SetPathFill(std::string_view name, const SvgPathFill& fill)
@@ -305,23 +304,23 @@ void RetroFuturaGUI::SvgImage::collectNamedPaths()
         if(shape._Name.empty() || shape._Contours.empty())
             continue;
 
-        glm::vec2
+        Vector2
             lowest { shape._Contours.front()._Start },
             highest { lowest };
 
         for(const SvgContour& contour : shape._Contours)
         {
-            lowest = glm::min(lowest, contour._Start);
-            highest = glm::max(highest, contour._Start);
+            lowest = Vector2::Minimum(lowest, contour._Start);
+            highest = Vector2::Maximum(highest, contour._Start);
 
             for(const SvgSegment& segment : contour._Segments)
             {
-                lowest = glm::min(lowest, glm::min(segment._End, glm::min(segment._Control1, segment._Control2)));
-                highest = glm::max(highest, glm::max(segment._End, glm::max(segment._Control1, segment._Control2)));
+                lowest = Vector2::Minimum(lowest, Vector2::Minimum(segment._End, Vector2::Minimum(segment._Control1, segment._Control2)));
+                highest = Vector2::Maximum(highest, Vector2::Maximum(segment._End, Vector2::Maximum(segment._Control1, segment._Control2)));
             }
         }
 
-        _namedPaths.push_back(SvgPathInfo { ._Name = shape._Name, ._Bounds = glm::vec4(lowest, highest - lowest) });
+        _namedPaths.push_back(SvgPathInfo { ._Name = shape._Name, ._Bounds = Vector4(lowest, highest - lowest) });
     }
 }
 

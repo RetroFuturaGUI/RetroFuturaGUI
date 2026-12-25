@@ -10,7 +10,7 @@ namespace RetroFuturaGUI
     ///        same pixels, negative outside. The shader fades over one screen pixel around distance 0, so edges stay smooth
     struct SvgMeshVertex
     {
-        glm::vec2 _Position { 0.0f };
+        Vector2 _Position { 0.0f };
         f32 _EdgeDistance { 0.0f };
     };
 
@@ -18,7 +18,7 @@ namespace RetroFuturaGUI
     struct SvgMeshData
     {
         std::string _Name {}; //the shape's id; a stroke's has _stroke appended. Empty for a shape without one
-        glm::vec4 _Color { 0.0f }; //as the SVG paints it, straight RGBA
+        Vector4 _Color { 0.0f }; //as the SVG paints it, straight RGBA
         std::vector<SvgMeshVertex> _Vertices {};
         std::vector<u32> _Indices {};
     };
@@ -60,11 +60,11 @@ namespace RetroFuturaGUI
         /// @brief An outline split into straight pieces
         struct Polyline
         {
-            std::vector<glm::vec2> _Points {};
+            std::vector<Vector2> _Points {};
             bool _Closed { false };
         };
 
-        using Polygon = std::vector<glm::vec2>;
+        using Polygon = std::vector<Vector2>;
 
         /// @brief A connected part of a shape's area. Its outline and the holes in it
         struct Area
@@ -87,7 +87,7 @@ namespace RetroFuturaGUI
         static std::optional<std::vector<Polyline>> flatten(const SvgShape& shape, const f32 tolerance);
 
         /// @brief Appends the cubic curve from start, split into straight pieces that stray from it by at most the tolerance
-        static void flattenCubic(std::vector<glm::vec2>& points, const glm::vec2& start, const SvgSegment& segment, const f32 tolerance);
+        static void flattenCubic(std::vector<Vector2>& points, const Vector2& start, const SvgSegment& segment, const f32 tolerance);
 
         /// @brief Returns the parts of the area a shape's fill covers, under its fill rule
         static std::optional<std::vector<Area>> fillAreas(const SvgShape& shape, const std::vector<Polyline>& polylines);
@@ -99,17 +99,17 @@ namespace RetroFuturaGUI
         static std::vector<Polygon> strokePieces(const std::vector<Polyline>& polylines, const SvgStroke& stroke, const f32 tolerance);
 
         /// @brief Adds the join between two segments meeting at the point, on the outside of the turn
-        static void addJoin(std::vector<Polygon>& pieces, const glm::vec2& point, const glm::vec2& incoming, const glm::vec2& outgoing, const SvgStroke& stroke, const f32 tolerance);
+        static void addJoin(std::vector<Polygon>& pieces, const Vector2& point, const Vector2& incoming, const Vector2& outgoing, const SvgStroke& stroke, const f32 tolerance);
 
         /// @brief Adds the cap at an open end, the direction pointing out of the line
-        static void addCap(std::vector<Polygon>& pieces, const glm::vec2& point, const glm::vec2& direction, const SvgStroke& stroke, const f32 tolerance);
+        static void addCap(std::vector<Polygon>& pieces, const Vector2& point, const Vector2& direction, const SvgStroke& stroke, const f32 tolerance);
 
         /// @brief Adds a piece turned counterclockwise if it isn't, unless it covers no area
         static void addPiece(std::vector<Polygon>& pieces, Polygon piece);
 
         /// @brief Returns the points of an arc around the center from one angle to the other, at most the tolerance off the circle,
         ///        both ends included
-        static Polygon arcPoints(const glm::vec2& center, const f32 radius, const f32 fromAngle, const f32 toAngle, const f32 tolerance);
+        static Polygon arcPoints(const Vector2& center, const f32 radius, const f32 fromAngle, const f32 toAngle, const f32 tolerance);
 
         /// @brief Returns the parts of the area the contours cover under the winding rule, without crossings or overlaps
         /// @return Nothing when a coordinate isn't finite or lies past _maximumCoordinate, or Clipper2 fails
@@ -139,7 +139,7 @@ namespace RetroFuturaGUI
         static void addRingTriangles(SvgMeshData& mesh, const Polygon& outline, const f32 outlineDistance, const std::vector<const Polygon*>& holes, const f32 holeDistance);
 
         /// @brief Returns whether the point lies inside the polygon, by how often a ray from it crosses the edges
-        static bool isInside(const glm::vec2& point, const Polygon& polygon);
+        static bool isInside(const Vector2& point, const Polygon& polygon);
 
         /// @brief Leaves out points within the closeness of the one before, and the tips of spikes, where the outline runs out and
         ///        straight back. Clipper2 leaves such spikes where pieces meet along an edge; moved inward to fade the edge, one would
@@ -150,7 +150,7 @@ namespace RetroFuturaGUI
         static f32 doubleArea(const Polygon& polygon);
 
         /// @brief The normal to the left of a direction
-        static glm::vec2 leftOf(const glm::vec2& direction);
+        static Vector2 leftOf(const Vector2& direction);
 
         static constexpr uSize
             _maximumCurveSteps { 256 }, //straight pieces per cubic curve, so a crafted file can't ask for millions

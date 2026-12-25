@@ -6,7 +6,7 @@
 //can reach past its slanted edges. Text cuts its glyphs at its own box (TextLibogc.cpp)
 void RetroFuturaGUI::Shader::enableClipPlanes(const u32 count, const u32)
 {
-    GxDraw::SetClip(std::span<const glm::vec4>(_clipPlanes).first(count), _clipBoxView);
+    GxDraw::SetClip(std::span<const Vector4>(_clipPlanes).first(count), _clipBoxView);
 }
 
 void RetroFuturaGUI::Shader::clearDepthBuffer()

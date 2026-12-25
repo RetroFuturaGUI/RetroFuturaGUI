@@ -10,10 +10,10 @@ RetroFuturaGUI::Border::Border(Projection* projection, BorderHooks hooks)
     _shadowRectangle = std::make_unique<ShadowRectangle>(_projection, &_dropShadow);
     _glowRectangle = std::make_unique<GlowRectangle>(_projection, &_glow);
     _innerGlowRectangle = std::make_unique<InnerGlowRectangle>(_projection, &_innerGlow);
-    _builtInColors[static_cast<uSize>(ColorState::Enabled)] = { glm::vec4(0.25f, 0.25f, 0.25f, 1.0f) };
-    _builtInColors[static_cast<uSize>(ColorState::Disabled)] = { glm::vec4(0.2f, 0.2f, 0.2f, 1.0f) };
-    _builtInColors[static_cast<uSize>(ColorState::Clicked)] = { glm::vec4(0.3f, 0.3f, 1.3f, 1.0f) };
-    _builtInColors[static_cast<uSize>(ColorState::Hover)] = { glm::vec4(0.275f, 0.275f, 0.275f, 1.0f) };
+    _builtInColors[static_cast<uSize>(ColorState::Enabled)] = { Vector4(0.25f, 0.25f, 0.25f, 1.0f) };
+    _builtInColors[static_cast<uSize>(ColorState::Disabled)] = { Vector4(0.2f, 0.2f, 0.2f, 1.0f) };
+    _builtInColors[static_cast<uSize>(ColorState::Clicked)] = { Vector4(0.3f, 0.3f, 1.3f, 1.0f) };
+    _builtInColors[static_cast<uSize>(ColorState::Hover)] = { Vector4(0.275f, 0.275f, 0.275f, 1.0f) };
     _builtInWidth = _borderFrame->GetBorderWidth();
     setColors();
 }
@@ -52,7 +52,7 @@ void RetroFuturaGUI::Border::SetTransitionSettings(const TransitionSettings* set
     _innerGlow.SetTransitionSettings(settings);
 }
 
-void RetroFuturaGUI::Border::SetSize(const glm::vec2& size)
+void RetroFuturaGUI::Border::SetSize(const Vector2& size)
 {
     if(!_borderFrame)
         return;
@@ -60,7 +60,7 @@ void RetroFuturaGUI::Border::SetSize(const glm::vec2& size)
     _borderFrame->SetSize(size);
 }
 
-void RetroFuturaGUI::Border::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::Border::SetPosition(const Vector3& position)
 {
     if(!_borderFrame)
         return;
@@ -68,7 +68,7 @@ void RetroFuturaGUI::Border::SetPosition(const glm::vec3& position)
     _borderFrame->SetPosition(position);
 }
 
-void RetroFuturaGUI::Border::SetRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::Border::SetRotation(const Vector3& rotation)
 {
     if(!_borderFrame)
         return;
@@ -76,31 +76,31 @@ void RetroFuturaGUI::Border::SetRotation(const glm::vec3& rotation)
     _borderFrame->SetRotation(rotation);
 }
 
-glm::vec2 RetroFuturaGUI::Border::GetSize() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Border::GetSize() const
 {
     if(!_borderFrame)
-        return glm::vec2(0.0f);
+        return Vector2(0.0f);
 
     return _borderFrame->GetSize();
 }
 
-glm::vec3 RetroFuturaGUI::Border::GetPosition() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::Border::GetPosition() const
 {
     if(!_borderFrame)
-        return glm::vec3(0.0f);
+        return Vector3(0.0f);
 
     return _borderFrame->GetPosition();
 }
 
-glm::vec3 RetroFuturaGUI::Border::GetRotation() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::Border::GetRotation() const
 {
     if(!_borderFrame)
-        return glm::vec3(0.0f);
+        return Vector3(0.0f);
 
     return _borderFrame->GetRotation();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::Border::GetColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::Border::GetColors(const ColorState state) const
 {
     return getOwnColors(state);
 }
@@ -182,24 +182,24 @@ RetroFuturaGUI::RasterPattern RetroFuturaGUI::Border::GetRasterPattern() const
     return _shader._RasterPattern.GetShownOr(ShaderLayers::DefaultRasterPattern);
 }
 
-void RetroFuturaGUI::Border::SetPrimaryRasterColor(const glm::vec4& color)
+void RetroFuturaGUI::Border::SetPrimaryRasterColor(const Vector4& color)
 {
     _shader._PrimaryRasterColor.Set(color);
     setShader();
 }
 
-const glm::vec4& RetroFuturaGUI::Border::GetPrimaryRasterColor() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::Border::GetPrimaryRasterColor() const
 {
     return _shader._PrimaryRasterColor.GetShownOr(ShaderLayers::DefaultPrimaryRasterColor);
 }
 
-void RetroFuturaGUI::Border::SetSecondaryRasterColor(const glm::vec4& color)
+void RetroFuturaGUI::Border::SetSecondaryRasterColor(const Vector4& color)
 {
     _shader._SecondaryRasterColor.Set(color);
     setShader();
 }
 
-const glm::vec4& RetroFuturaGUI::Border::GetSecondaryRasterColor() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::Border::GetSecondaryRasterColor() const
 {
     return _shader._SecondaryRasterColor.GetShownOr(ShaderLayers::DefaultSecondaryRasterColor);
 }
@@ -554,7 +554,7 @@ void RetroFuturaGUI::Border::drawInnerGlow()
     _innerGlowRectangle->SetCaster(ShadowCaster
     {
         ._Size = _borderFrame->GetSize(),
-        ._Position = _borderFrame->GetPosition() + glm::vec3(0.0f, 0.0f, _innerGlowDepthOffset),
+        ._Position = _borderFrame->GetPosition() + Vector3(0.0f, 0.0f, _innerGlowDepthOffset),
         ._CornerRadii = _borderFrame->GetShownCornerRadii(),
         ._CutCorners = _borderFrame->GetCutCorners(),
         ._Skew = _borderFrame->GetSkew(),

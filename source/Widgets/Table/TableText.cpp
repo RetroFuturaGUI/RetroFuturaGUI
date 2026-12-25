@@ -27,23 +27,23 @@ void RetroFuturaGUI::TableText::ensureText()
         return;
 
     applyTextSettings();
-    _text->SetParentSize(glm::vec2(_size.x, _size.y));
+    _text->SetParentSize(_size.GetXY());
     _text->SetPosition(_position);
     _text->SetRotation(_rotation);
     _text->SetTextUTF8(_content);
 }
 
-void RetroFuturaGUI::TableText::SetSize(const glm::vec3& size)
+void RetroFuturaGUI::TableText::SetSize(const Vector3& size)
 {
     ITableWidget::SetSize(size);
 
     if(!_text)
         return;
 
-    _text->SetParentSize(glm::vec2(size.x, size.y));
+    _text->SetParentSize(size.GetXY());
 }
 
-void RetroFuturaGUI::TableText::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::TableText::SetPosition(const Vector3& position)
 {
     ITableWidget::SetPosition(position);
 
@@ -53,7 +53,7 @@ void RetroFuturaGUI::TableText::SetPosition(const glm::vec3& position)
     _text->SetPosition(position);
 }
 
-void RetroFuturaGUI::TableText::SetRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::TableText::SetRotation(const Vector3& rotation)
 {
     ITableWidget::SetRotation(rotation);
 
@@ -79,7 +79,7 @@ void RetroFuturaGUI::TableText::SetText(std::string_view text)
     updateValueStore(text);
 }
 
-void RetroFuturaGUI::TableText::SetTextColors(std::span<const glm::vec4> colors, const ColorState colorState)
+void RetroFuturaGUI::TableText::SetTextColors(std::span<const Vector4> colors, const ColorState colorState)
 {
     if(ColorState::Invalid == colorState)
         return;
@@ -105,7 +105,7 @@ void RetroFuturaGUI::TableText::SetTextColors(std::span<const glm::vec4> colors,
     setTextColors();
 }
 
-std::span<const glm::vec4> RetroFuturaGUI::TableText::GetTextColors(const ColorState colorState) const
+std::span<const RetroFuturaGUI::Vector4> RetroFuturaGUI::TableText::GetTextColors(const ColorState colorState) const
 {
     switch(colorState)
     {

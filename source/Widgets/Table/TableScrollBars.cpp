@@ -15,13 +15,13 @@ void RetroFuturaGUI::TableScrollBars::Follow()
     if(!table)
         return;
 
-    const glm::vec2
+    const Vector2
         scroll { table->GetScrollPosition() },
         maxScroll { table->GetMaxScroll() },
         extent { table->GetContentExtent() };
     const f32
-        movedDown { followBar(_vertical, scroll.y, maxScroll.y, extent.y) },
-        movedAcross { followBar(_horizontal, scroll.x, maxScroll.x, extent.x) };
+        movedDown { followBar(_vertical, scroll._Y, maxScroll._Y, extent._Y) },
+        movedAcross { followBar(_horizontal, scroll._X, maxScroll._X, extent._X) };
 
     if(0.0f <= movedDown)
         table->SetVerticalScrollPosition(movedDown);
@@ -37,8 +37,8 @@ bool RetroFuturaGUI::TableScrollBars::IsOverflowing(const bool vertical) const
     if(!table)
         return false;
 
-    const glm::vec2 maxScroll { table->GetMaxScroll() };
-    return 0.0f < (vertical ? maxScroll.y : maxScroll.x);
+    const Vector2 maxScroll { table->GetMaxScroll() };
+    return 0.0f < (vertical ? maxScroll._Y : maxScroll._X);
 }
 
 f32 RetroFuturaGUI::TableScrollBars::followBar(Bar& bar, const f32 scroll, const f32 maxScroll, const f32 extent)
@@ -68,7 +68,7 @@ f32 RetroFuturaGUI::TableScrollBars::followBar(Bar& bar, const f32 scroll, const
 
     if(share != bar._ShownShare)
     {
-        slider->GetIndicator().SetSize(glm::vec2(share, 100.0f), ElementSizing::Percent);
+        slider->GetIndicator().SetSize(Vector2(share, 100.0f), ElementSizing::Percent);
         bar._ShownShare = share;
     }
 

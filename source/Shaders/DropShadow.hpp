@@ -38,7 +38,7 @@ namespace RetroFuturaGUI
 
     //Called by what casts it
         /// @brief Returns how far the shadow is moved, in pixels with y up, from the degree and the distance set
-        glm::vec2 GetOffset() const;
+        Vector2 GetOffset() const;
 
     private:
         const FlavorEffect& pickFlavor(const FlavorPart& part) const override;
@@ -49,7 +49,7 @@ namespace RetroFuturaGUI
         friend class ShadowRectangle; //draws it.
 
         /// @brief The values shown now, on their way to the ones set.
-        glm::vec2 getShownOffset() const;
+        Vector2 getShownOffset() const;
         f32 getShownBlur() const;
         f32 getShownScale() const;
 

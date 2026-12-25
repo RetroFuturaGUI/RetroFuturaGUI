@@ -4,6 +4,7 @@
 #include "PlatformBridge.hpp"
 #include <array>
 #include <optional>
+#include <algorithm>
 
 
 RetroFuturaGUI::MenuBar::MenuBar(std::string_view name, Projection* projection, IWidget* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
@@ -22,8 +23,8 @@ RetroFuturaGUI::MenuBar::MenuBar(std::string_view name, Projection* projection, 
     //Items show nothing behind their widgets until the app gives them colors.
     for(const ColorState state : { ColorState::Enabled, ColorState::Disabled, ColorState::Hover, ColorState::Clicked })
     {
-        _itemStyle.GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.0f) }, state);
-        _itemStyle.GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.0f) }, state);
+        _itemStyle.GetBackground().SetBuiltInColors(styleKey(), std::array { Vector4(0.0f) }, state);
+        _itemStyle.GetBorder().SetBuiltInColors(styleKey(), std::array { Vector4(0.0f) }, state);
     }
 }
 
@@ -40,7 +41,7 @@ void RetroFuturaGUI::MenuBar::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     _background.SetPosition(position);
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.01f));
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, 0.01f));
 
     placeItems();
 }
@@ -64,13 +65,13 @@ f32 RetroFuturaGUI::MenuBar::GetMargin() const
     return _margin;
 }
 
-void RetroFuturaGUI::MenuBar::SetInnerPadding(const glm::vec4& padding)
+void RetroFuturaGUI::MenuBar::SetInnerPadding(const Vector4& padding)
 {
-    _innerPadding = (glm::max)(padding, glm::vec4(0.0f));
+    _innerPadding = Vector4::Maximum(padding, Vector4(0.0f));
     placeItems();
 }
 
-const glm::vec4& RetroFuturaGUI::MenuBar::GetInnerPadding() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::MenuBar::GetInnerPadding() const
 {
     return _innerPadding;
 }
@@ -227,7 +228,7 @@ void RetroFuturaGUI::MenuBar::followPointer()
     if(pointer._IsCaptured)
         return; //ScrollView above has taken the pointer
 
-    glm::vec2 mousePos { pointer._Position };
+    Vector2 mousePos { pointer._Position };
     bool
         isMouseButtonPressed { pointer._LeftButtonPressed },
         isMouseInside { pointer._HasPosition && isPointInside(mousePos) };
@@ -235,7 +236,7 @@ void RetroFuturaGUI::MenuBar::followPointer()
     updateWindowDrag(MouseState
     {
         ._WorldPoint = mousePos,
-        ._WindowPoint = glm::i32vec2(static_cast<i32>(mousePos.x), static_cast<i32>(_projection.GetResolution().y - mousePos.y)), //undo the bottom-up flip, the window moves in top-down coordinates
+        ._WindowPoint = IntVector2(static_cast<i32>(mousePos._X), static_cast<i32>(_projection.GetResolution()._Y - mousePos._Y)), //undo the bottom-up flip, the window moves in top-down coordinates
         ._HasPosition = pointer._HasPosition,
         ._IsPressed = isMouseButtonPressed
     });
@@ -259,7 +260,7 @@ void RetroFuturaGUI::MenuBar::followPointer()
 
     for(uSize index { 0 }; index < _itemFlex.size(); ++index)
     {
-        if(!isPointInsideRect(mousePos, glm::vec3(cellSize(index), _size._Z), cellPosition(index), glm::vec3(0.0f)))
+        if(!isPointInsideRect(mousePos, Vector3(cellSize(index), _size._Z), cellPosition(index), Vector3(0.0f)))
             continue;
 
         _hoveredItemIndex = index;
@@ -334,17 +335,17 @@ void RetroFuturaGUI::MenuBar::updateWindowDrag(const MouseState& mouse)
         return;
 
     // How far the cursor has moved from the point it took hold of
-    const glm::i32vec2 slip { mouse._WindowPoint - _dragGrabPoint };
+    const IntVector2 slip { mouse._WindowPoint - _dragGrabPoint };
 
-    if(0 == slip.x && 0 == slip.y)
+    if(0 == slip._X && 0 == slip._Y)
         return;
 
     i32 windowX { 0 }, windowY { 0 };
     _parentWindow->GetPosition(windowX, windowY);
-    _parentWindow->SetPosition(windowX + slip.x, windowY + slip.y);
+    _parentWindow->SetPosition(windowX + slip._X, windowY + slip._Y);
 }
 
-bool RetroFuturaGUI::MenuBar::isPointInsideDragCell(const glm::vec2& point) const
+bool RetroFuturaGUI::MenuBar::isPointInsideDragCell(const Vector2& point) const
 {
     uSize index { 0 };
 
@@ -360,7 +361,7 @@ bool RetroFuturaGUI::MenuBar::isPointInsideDragCell(const glm::vec2& point) cons
         if(!dynamic_cast<Label*>(item.get()))
             continue;
 
-        if(!isPointInsideRect(point, glm::vec3(cellSize(cell), _size._Z), cellPosition(cell), glm::vec3(0.0f)))
+        if(!isPointInsideRect(point, Vector3(cellSize(cell), _size._Z), cellPosition(cell), Vector3(0.0f)))
             continue;
 
         return true;
@@ -369,7 +370,7 @@ bool RetroFuturaGUI::MenuBar::isPointInsideDragCell(const glm::vec2& point) cons
     return false;
 }
 
-bool RetroFuturaGUI::MenuBar::isPointInsideUndockCell(const glm::vec2& point) const
+bool RetroFuturaGUI::MenuBar::isPointInsideUndockCell(const Vector2& point) const
 {
     uSize index { 0 };
 
@@ -391,7 +392,7 @@ bool RetroFuturaGUI::MenuBar::isPointInsideUndockCell(const glm::vec2& point) co
         if(!item->IsEnabled())
             continue;
 
-        if(!isPointInsideRect(point, glm::vec3(cellSize(cell), _size._Z), cellPosition(cell), glm::vec3(0.0f)))
+        if(!isPointInsideRect(point, Vector3(cellSize(cell), _size._Z), cellPosition(cell), Vector3(0.0f)))
             continue;
 
         return true;
@@ -480,23 +481,23 @@ void RetroFuturaGUI::MenuBar::followWindowCorners()
         return;
 
     //Clockwise from the top left, as the radii run, and the way each corner lies from the center
-    constexpr std::array CornerDirections { glm::vec2(-1.0f, 1.0f), glm::vec2(1.0f, 1.0f), glm::vec2(1.0f, -1.0f), glm::vec2(-1.0f, -1.0f) };
+    constexpr std::array CornerDirections { Vector2(-1.0f, 1.0f), Vector2(1.0f, 1.0f), Vector2(1.0f, -1.0f), Vector2(-1.0f, -1.0f) };
     const CutShape windowShape { window->GetBackgroundShape() };
-    const glm::vec2
+    const Vector2
         windowHalfSize { windowShape._Size * 0.5f },
         barCenter { _position._X, _position._Y },
         barHalfSize { _size.GetXY() * 0.5f };
 
-    glm::vec4
+    Vector4
         backgroundRadii { _background.GetCornerRadii() },
         borderRadii { _border.GetCornerRadii() };
     bool followsAny { false };
 
-    for(glm::length_t corner = 0; 4 > corner; ++corner)
+    for(uSize corner = 0; 4 > corner; ++corner)
     {
-        const glm::vec2 direction { CornerDirections[corner] };
-        const glm::vec2 inset { glm::abs((windowShape._Center + direction * windowHalfSize) - (barCenter + direction * barHalfSize)) };
-        const f32 depth { (glm::max)(inset.x, inset.y) }; //how far inside the window's corner the bar's lies
+        const Vector2 direction { CornerDirections[corner] };
+        const Vector2 inset { ((windowShape._Center + direction * windowHalfSize) - (barCenter + direction * barHalfSize)).GetAbsolute() };
+        const f32 depth { std::max(inset._X, inset._Y) }; //how far inside the window's corner the bar's lies
         const f32 windowRadius { windowShape._CornerRadii[corner] };
 
         //A corner further in than the window's rounding lies along a straight edge, or in the open, and keeps its own radius
@@ -508,8 +509,8 @@ void RetroFuturaGUI::MenuBar::followWindowCorners()
         followsAny = true;
     }
 
-    _background.setDrawnCornerRadii(followsAny ? std::optional<glm::vec4>(backgroundRadii) : std::nullopt);
-    _border.setDrawnCornerRadii(followsAny ? std::optional<glm::vec4>(borderRadii) : std::nullopt);
+    _background.setDrawnCornerRadii(followsAny ? std::optional<Vector4>(backgroundRadii) : std::nullopt);
+    _border.setDrawnCornerRadii(followsAny ? std::optional<Vector4>(borderRadii) : std::nullopt);
 }
 
 void RetroFuturaGUI::MenuBar::updateLayout()
@@ -526,7 +527,7 @@ void RetroFuturaGUI::MenuBar::placeItems()
 
     for(const std::unique_ptr<IWidget>& item : _itemFlex)
     {
-        const glm::vec3 center { cellPosition(index) };
+        const Vector3 center { cellPosition(index) };
         const bool fillsLength { FlexSizing::Star == GetFlexDefinition(index)._FlexSizing };
         const f32 cellLength { _resolvedCellSizes[index] };
         ++index;
@@ -537,11 +538,11 @@ void RetroFuturaGUI::MenuBar::placeItems()
         //A Star item takes the length its share leaves it, so a title's text can start at the cell's edge. Its thickness stays its own
         if(fillsLength)
         {
-            const glm::vec3 size { item->GetSize() };
-            item->SetSize(isHorizontal() ? glm::vec3(cellLength, size.y, size.z) : glm::vec3(size.x, cellLength, size.z));
+            const Vector3 size { item->GetSize() };
+            item->SetSize(isHorizontal() ? Vector3(cellLength, size._Y, size._Z) : Vector3(size._X, cellLength, size._Z));
         }
 
-        item->SetPosition(glm::vec3(center.x, center.y, center.z + 0.02f));
+        item->SetPosition(Vector3(center._X, center._Y, center._Z + 0.02f));
     }
 }
 
@@ -567,29 +568,29 @@ f32 RetroFuturaGUI::MenuBar::alignAlongEdge(const f32 edgeLength, const f32 barL
     return center;
 }
 
-glm::vec3 RetroFuturaGUI::MenuBar::calculateDockedPosition() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::MenuBar::calculateDockedPosition() const
 {
-    const glm::vec2 resolution { _projection.GetResolution() };
+    const Vector2 resolution { _projection.GetResolution() };
     f32
-        x { resolution.x * 0.5f },
-        y { resolution.y * 0.5f };
+        x { resolution._X * 0.5f },
+        y { resolution._Y * 0.5f };
 
     switch(_dockingEdge)
     {
         case DockingEdge::Left:
             x = _margin + _size._X * 0.5f;
-            y = alignAlongEdge(resolution.y, _size._Y);
+            y = alignAlongEdge(resolution._Y, _size._Y);
         break;
         case DockingEdge::Right:
-            x = resolution.x - _margin - _size._X * 0.5f;
-            y = alignAlongEdge(resolution.y, _size._Y);
+            x = resolution._X - _margin - _size._X * 0.5f;
+            y = alignAlongEdge(resolution._Y, _size._Y);
         break;
         case DockingEdge::Top:
-            x = alignAlongEdge(resolution.x, _size._X);
-            y = resolution.y - _margin - _size._Y * 0.5f;
+            x = alignAlongEdge(resolution._X, _size._X);
+            y = resolution._Y - _margin - _size._Y * 0.5f;
         break;
         case DockingEdge::Bottom:
-            x = alignAlongEdge(resolution.x, _size._X);
+            x = alignAlongEdge(resolution._X, _size._X);
             y = _margin + _size._Y * 0.5f;
         break;
         default:
@@ -597,7 +598,7 @@ glm::vec3 RetroFuturaGUI::MenuBar::calculateDockedPosition() const
         break;
     }
 
-    return glm::vec3(x, y, _position._Z);
+    return Vector3(x, y, _position._Z);
 }
 
 bool RetroFuturaGUI::MenuBar::isHorizontal() const
@@ -614,8 +615,8 @@ void RetroFuturaGUI::MenuBar::resolveCellSizes()
 
     const bool horizontal { isHorizontal() };
     const f32
-        lengthExtent { horizontal ? contentSize().x : contentSize().y }, // along the bar
-        thicknessExtent { horizontal ? contentSize().y : contentSize().x };// across it
+        lengthExtent { horizontal ? contentSize()._X : contentSize()._Y }, // along the bar
+        thicknessExtent { horizontal ? contentSize()._Y : contentSize()._X };// across it
 
     f32
         sizedTotal { 0.0f },
@@ -665,27 +666,27 @@ void RetroFuturaGUI::MenuBar::resolveCellSizes()
     }
 }
 
-glm::vec2 RetroFuturaGUI::MenuBar::contentSize() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::MenuBar::contentSize() const
 {
-    const glm::vec2 padded { _innerPadding.y + _innerPadding.w, _innerPadding.x + _innerPadding.z };
+    const Vector2 padded { _innerPadding._Y + _innerPadding._W, _innerPadding._X + _innerPadding._Z };
     return Vector2::Maximum(_size.GetXY() - padded, Vector2());
 }
 
-glm::vec2 RetroFuturaGUI::MenuBar::contentCenter() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::MenuBar::contentCenter() const
 {
     //Y runs up, so the top padding moves the room down
-    return _position.GetXY() + glm::vec2(_innerPadding.w - _innerPadding.y, _innerPadding.z - _innerPadding.x) * 0.5f;
+    return _position.GetXY() + Vector2(_innerPadding._W - _innerPadding._Y, _innerPadding._Z - _innerPadding._X) * 0.5f;
 }
 
-glm::vec2 RetroFuturaGUI::MenuBar::cellSize(const uSize index) const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::MenuBar::cellSize(const uSize index) const
 {
     if(index >= _resolvedCellSizes.size())
-        return glm::vec2(0.0f);
+        return Vector2(0.0f);
 
     if(isHorizontal())
-        return glm::vec2(_resolvedCellSizes[index], contentSize().y);
+        return Vector2(_resolvedCellSizes[index], contentSize()._Y);
 
-    return glm::vec2(contentSize().x, _resolvedCellSizes[index]);
+    return Vector2(contentSize()._X, _resolvedCellSizes[index]);
 }
 
 f32 RetroFuturaGUI::MenuBar::cellOffset(const uSize index) const
@@ -698,23 +699,23 @@ f32 RetroFuturaGUI::MenuBar::cellOffset(const uSize index) const
     return offset;
 }
 
-glm::vec3 RetroFuturaGUI::MenuBar::cellPosition(const uSize index) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::MenuBar::cellPosition(const uSize index) const
 {
-    const glm::vec2
+    const Vector2
         center { contentCenter() },
         size { contentSize() };
 
     if(index >= _resolvedCellSizes.size())
-        return glm::vec3(center, _position._Z);
+        return Vector3(center, _position._Z);
 
     const f32
         offset { cellOffset(index) },
         extent { _resolvedCellSizes[index] };
 
     if(isHorizontal())
-        return glm::vec3(center.x - size.x * 0.5f + offset + extent * 0.5f, center.y, _position._Z);
+        return Vector3(center._X - size._X * 0.5f + offset + extent * 0.5f, center._Y, _position._Z);
 
-    return glm::vec3(center.x, center.y + size.y * 0.5f - offset - extent * 0.5f, _position._Z);
+    return Vector3(center._X, center._Y + size._Y * 0.5f - offset - extent * 0.5f, _position._Z);
 }
 
 RetroFuturaGUI::ColorState RetroFuturaGUI::MenuBar::itemState(const uSize index) const
@@ -740,8 +741,8 @@ void RetroFuturaGUI::MenuBar::drawItems()
 
     for(const std::unique_ptr<IWidget>& item : _itemFlex)
     {
-        const glm::vec3 center { cellPosition(index) };
-        const glm::vec2 cell { cellSize(index) };
+        const Vector3 center { cellPosition(index) };
+        const Vector2 cell { cellSize(index) };
         _itemStyle.SetColorState(itemState(index));
         ++index;
 
@@ -763,12 +764,12 @@ void RetroFuturaGUI::MenuBar::drawSeparatorLines()
     if(2 > _itemFlex.size())
         return;
 
-    const glm::vec2
+    const Vector2
         center { contentCenter() },
         size { contentSize() };
-    const glm::vec2 lineSize { isHorizontal()
-        ? glm::vec2(_separatorLinesThickness, size.y)
-        : glm::vec2(size.x, _separatorLinesThickness) };
+    const Vector2 lineSize { isHorizontal()
+        ? Vector2(_separatorLinesThickness, size._Y)
+        : Vector2(size._X, _separatorLinesThickness) };
 
     _separatorLine.SetSize(lineSize);
 
@@ -777,11 +778,11 @@ void RetroFuturaGUI::MenuBar::drawSeparatorLines()
     {
         //The seam is the near edge of this cell, which is where the previous one ended.
         const f32 offset { cellOffset(seam) };
-        const glm::vec3 seamCenter { isHorizontal()
-            ? glm::vec3(center.x - size.x * 0.5f + offset, center.y, _position._Z)
-            : glm::vec3(center.x, center.y + size.y * 0.5f - offset, _position._Z) };
+        const Vector3 seamCenter { isHorizontal()
+            ? Vector3(center._X - size._X * 0.5f + offset, center._Y, _position._Z)
+            : Vector3(center._X, center._Y + size._Y * 0.5f - offset, _position._Z) };
 
-        _separatorLine.SetPosition(seamCenter + glm::vec3(0.0f, 0.0f, 0.015f));
+        _separatorLine.SetPosition(seamCenter + Vector3(0.0f, 0.0f, 0.015f));
         _separatorLine.Draw();
     }
 }

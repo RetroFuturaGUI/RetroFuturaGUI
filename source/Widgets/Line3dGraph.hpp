@@ -36,7 +36,7 @@ namespace RetroFuturaGUI
 
         /// @brief Binds the points of line lineIndex, in the holder's axes' values. They aren't copied but read every frame, so
         ///        they may change in place. An empty span takes the line's data away
-        void SetData(const uSize lineIndex, std::span<const glm::vec3> points);
+        void SetData(const uSize lineIndex, std::span<const Vector3> points);
 
         /// @brief Binds a grid of heights, in the Y axis' values, and draws each of its rows as a line: along the X axis over
         ///        SetGridRange, the rows spread along the Z axis, as a Surface3dGraph lays out the same grid. Each line is
@@ -48,23 +48,23 @@ namespace RetroFuturaGUI
         ///        its first row to its last. -1 to 1 on both by default
         /// @bechaml name XRange
         /// @bechaml group XRange ZRange
-        void SetGridRange(const glm::vec2& xRange, const glm::vec2& zRange);
+        void SetGridRange(const Vector2& xRange, const Vector2& zRange);
 
         /// @brief Returns the values a bound grid spans on the X axis, from its first column to its last
-        const glm::vec2& GetXRange() const;
+        const Vector2& GetXRange() const;
 
         /// @brief Returns the values a bound grid spans on the Z axis, from its first row to its last
-        const glm::vec2& GetZRange() const;
+        const Vector2& GetZRange() const;
 
         /// @brief Fixes the heights the color map's first and last colors stand for, x and y. Without it they follow the bound
         ///        grid's lowest and highest height
-        void SetColorRange(const glm::vec2& range);
+        void SetColorRange(const Vector2& range);
 
         /// @brief Has the color map follow the bound grid's lowest and highest height again (default)
         void FollowDataColorRange();
 
         /// @brief Returns the heights the color map's first and last colors stand for now
-        glm::vec2 GetColorRange() const;
+        Vector2 GetColorRange() const;
 
         /// @brief Returns the colors a bound grid's lines take by height, from the lowest's to the highest's
         ColorMap& GetColorMap();
@@ -96,10 +96,10 @@ namespace RetroFuturaGUI
         LineGraphMask GetGraphMask() const;
 
         /// @brief Sets the color of line lineIndex, its markers and its label. It may be set before the line is bound.
-        void SetLineColor(const uSize lineIndex, const glm::vec4 color);
+        void SetLineColor(const uSize lineIndex, const Vector4 color);
 
         /// @brief Returns the color of line lineIndex, transparent for a line that doesn't exist yet
-        glm::vec4 GetLineColor(const uSize lineIndex) const;
+        Vector4 GetLineColor(const uSize lineIndex) const;
 
         /// @brief Sets the width of every line, in screen pixels, however far away it lies. The hovered line is drawn
         ///        _hoverThicknessIncrease wider
@@ -181,7 +181,7 @@ namespace RetroFuturaGUI
 
         /// @brief The point of a line, in the axes' values, moved by the displacement and the pulse: alongLine from 0 at the
         ///        line's start to 1 at its end
-        glm::vec3 movePoint(const glm::vec3& value, const f32 alongLine, const glm::vec3& middle, const f32 scale) const;
+        Vector3 movePoint(const Vector3& value, const f32 alongLine, const Vector3& middle, const f32 scale) const;
 
         void drawLines();
         void drawLine(const uSize lineIndex, const f32 thickness);
@@ -208,13 +208,13 @@ namespace RetroFuturaGUI
 
         /// @brief How far a window point lies from what the graph mask draws of the line, its line or markers growth pixels
         ///        larger, and the line's point nearest it on the screen. Nothing when it lies on neither
-        std::optional<f32> measureHover(const glm::vec2& windowPoint, const uSize lineIndex, const f32 growth, uSize& outPoint) const;
+        std::optional<f32> measureHover(const Vector2& windowPoint, const uSize lineIndex, const f32 growth, uSize& outPoint) const;
 
         /// @brief "Label: (x, y, z)", or whichever of the two is shown
         std::string composeHoverText() const;
 
         /// @brief The line's color, as a span of one for a text: the Polyline3d's own, so it outlives the text drawing with it
-        std::span<const glm::vec4> getLineColors(const uSize lineIndex) const;
+        std::span<const Vector4> getLineColors(const uSize lineIndex) const;
 
         /// @brief Has the glow take the graph part of the widget's flavors again when they changed since it last did
         void followGlowFlavors();
@@ -223,19 +223,19 @@ namespace RetroFuturaGUI
             _hoverThicknessIncrease = 2.0f,
             _markerDepth = 0.5f; //how much nearer than its point a marker lies, so the line doesn't cut through it
 
-        std::vector<std::span<const glm::vec3>> _data {};
+        std::vector<std::span<const Vector3>> _data {};
         ValueGrid _grid {};
-        std::vector<std::vector<glm::vec3>> _gridRows {};
+        std::vector<std::vector<Vector3>> _gridRows {};
         std::vector<f32> _lineHeights {};
-        glm::vec2
+        Vector2
             _xRange { -1.0f, 1.0f },
             _zRange { -1.0f, 1.0f },
             _gridRange { 0.0f }; //the bound grid's lowest and highest height
-        std::optional<glm::vec2> _fixedColorRange {};
+        std::optional<Vector2> _fixedColorRange {};
         ColorMap _colorMap {};
         Displacement _displacement {};
         Pulse _pulse {};
-        std::vector<std::vector<glm::vec3>> _points {}; //the data in the box's layout
+        std::vector<std::vector<Vector3>> _points {}; //the data in the box's layout
         std::vector<std::unique_ptr<Polyline3d>> _lines {};
         PointMarker _pointMarker { &_projection };
         LineLabels _lineLabels { &_projection };

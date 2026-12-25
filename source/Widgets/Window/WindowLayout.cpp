@@ -81,24 +81,24 @@ void RetroFuturaGUI::Window::RemoveScene(Scene* scene)
 void RetroFuturaGUI::Window::UpdateLayout()
 {
     const Transitions::InstantScope instant { true }; //the window lays its scenes out at once, whatever transitions their widgets have
-    ScreenRect client { ._Origin = glm::vec2(0.0f), ._Extent = glm::vec2((f32)_width, (f32)_height) };
+    ScreenRect client { ._Origin = Vector2(0.0f), ._Extent = Vector2((f32)_width, (f32)_height) };
 
     const f32
         glowMargin { getFrameGlowMargin() },
         frameWidth { getLaidOutFrameWidth() };
-    _laidOutFrame = glm::vec2(glowMargin, frameWidth);
+    _laidOutFrame = Vector2(glowMargin, frameWidth);
     placeParts(glowMargin);
 
-    glm::vec2 backgroundShrink { 0.0f };
+    Vector2 backgroundShrink { 0.0f };
 
     //Inside the frame's glow, the frame and the gap to it, unless the window fills the screen and has neither. A tab shows no frame either
     if(!fillsScreen() && !IsInTab())
     {
-        const glm::vec2 limit { client._Extent * 0.5f };
-        const glm::vec2 shrink { (glm::min)(glm::vec2(glowMargin + frameWidth + _borderGap), limit) };
+        const Vector2 limit { client._Extent * 0.5f };
+        const Vector2 shrink { Vector2::Minimum(Vector2(glowMargin + frameWidth + _borderGap), limit) };
         client._Origin += shrink;
         client._Extent -= shrink * 2.0f;
-        backgroundShrink = 0.0f < _borderGap ? shrink : (glm::min)(glm::vec2(glowMargin), limit); //without a gap the fill reaches under the frame
+        backgroundShrink = 0.0f < _borderGap ? shrink : Vector2::Minimum(Vector2(glowMargin), limit); //without a gap the fill reaches under the frame
     }
 
     insetBackground(backgroundShrink);
@@ -112,8 +112,8 @@ void RetroFuturaGUI::Window::UpdateLayout()
 
         const ScreenRect strip { reserveEdge(scene->GetReservedEdge(), scene->GetReservedThickness(), client) };
 
-        scene->SetPosition(glm::vec3(strip.GetCenter(), scene->GetPosition().z));
-        scene->SetSize(glm::vec3(strip._Extent, scene->GetSize().z));
+        scene->SetPosition(Vector3(strip.GetCenter(), scene->GetPosition()._Z));
+        scene->SetSize(Vector3(strip._Extent, scene->GetSize()._Z));
     }
 
     _clientRect = client;
@@ -124,15 +124,15 @@ void RetroFuturaGUI::Window::UpdateLayout()
         if(!scene || scene->HasReservedEdge())
             continue;
 
-        scene->SetPosition(glm::vec3(client.GetCenter(), scene->GetPosition().z));
-        scene->SetSize(glm::vec3(client._Extent, scene->GetSize().z));
+        scene->SetPosition(Vector3(client.GetCenter(), scene->GetPosition()._Z));
+        scene->SetSize(Vector3(client._Extent, scene->GetSize()._Z));
     }
 
     if(!_lasagna)
         return;
 
-    _lasagna->SetPosition(glm::vec3(client.GetCenter(), _lasagna->GetPosition()._Z));
-    _lasagna->SetSize(glm::vec3(client._Extent, _projection->GetDepth())); //the depth its layers spread over, flat under perspective.
+    _lasagna->SetPosition(Vector3(client.GetCenter(), _lasagna->GetPosition()._Z));
+    _lasagna->SetSize(Vector3(client._Extent, _projection->GetDepth())); //the depth its layers spread over, flat under perspective.
 }
 
 void RetroFuturaGUI::Window::SetPerspective(const f32 viewingDistance)
@@ -175,7 +175,7 @@ RetroFuturaGUI::Transition RetroFuturaGUI::Window::GetTransition(const Transitio
     return Transitions::Resolve(_transitionSettings, property);
 }
 
-glm::vec4 RetroFuturaGUI::Window::GetDrawnCornerRadii() const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::Window::GetDrawnCornerRadii() const
 {
     return drawnCornerRadii(_backgroundCornerRadii);
 }
@@ -185,23 +185,23 @@ RetroFuturaGUI::CutShape RetroFuturaGUI::Window::GetBackgroundShape() const
     return getBackgroundCutShape();
 }
 
-glm::vec4 RetroFuturaGUI::Window::drawnCornerRadii(const glm::vec4& asked) const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::Window::drawnCornerRadii(const Vector4& asked) const
 {
     //The whole screen (Android) has the device's corners, none of its own
     if(fillsScreen())
-        return glm::vec4(0.0f);
+        return Vector4(0.0f);
 
     if(IsInTab())
         return _tabCornerRadii;
 
-    glm::vec4 radii { asked };
+    Vector4 radii { asked };
 
     if(!_noCornerRadiiWhenDocked)
         return radii;
 
-    const glm::bvec4 squared { getSquaredCorners() };
+    const std::array<bool, 4> squared { getSquaredCorners() };
 
-    for(glm::length_t corner = 0; 4 > corner; ++corner)
+    for(uSize corner = 0; 4 > corner; ++corner)
     {
         if(squared[corner])
             radii[corner] = 0.0f;
@@ -213,31 +213,31 @@ glm::vec4 RetroFuturaGUI::Window::drawnCornerRadii(const glm::vec4& asked) const
 RetroFuturaGUI::ScreenRect RetroFuturaGUI::Window::reserveEdge(const DockEdge edge, const f32 thickness, ScreenRect& client)
 {
     const bool horizontal { edge == DockEdge::Left || edge == DockEdge::Right };
-    const f32 taken { std::clamp(thickness, 0.0f, horizontal ? client._Extent.x : client._Extent.y) };
+    const f32 taken { std::clamp(thickness, 0.0f, horizontal ? client._Extent._X : client._Extent._Y) };
 
     ScreenRect strip { ._Origin = client._Origin, ._Extent = client._Extent };
 
     switch(edge)
     {
     case DockEdge::Top:
-        strip._Origin.y = client._Origin.y + client._Extent.y - taken;
-        strip._Extent.y = taken;
-        client._Extent.y -= taken;
+        strip._Origin._Y = client._Origin._Y + client._Extent._Y - taken;
+        strip._Extent._Y = taken;
+        client._Extent._Y -= taken;
     break;
     case DockEdge::Bottom:
-        strip._Extent.y = taken;
-        client._Origin.y += taken;
-        client._Extent.y -= taken;
+        strip._Extent._Y = taken;
+        client._Origin._Y += taken;
+        client._Extent._Y -= taken;
     break;
     case DockEdge::Left:
-        strip._Extent.x = taken;
-        client._Origin.x += taken;
-        client._Extent.x -= taken;
+        strip._Extent._X = taken;
+        client._Origin._X += taken;
+        client._Extent._X -= taken;
     break;
     case DockEdge::Right:
-        strip._Origin.x = client._Origin.x + client._Extent.x - taken;
-        strip._Extent.x = taken;
-        client._Extent.x -= taken;
+        strip._Origin._X = client._Origin._X + client._Extent._X - taken;
+        strip._Extent._X = taken;
+        client._Extent._X -= taken;
     break;
     }
 
@@ -260,7 +260,7 @@ bool RetroFuturaGUI::Window::updateSize()
 
     _window->GetSize(_width, _height);
 
-    if (_lastSize == glm::ivec2(_width, _height))
+    if (_lastSize == IntVector2(_width, _height))
     {
         //The frame's width or its glow changed, through a setter or the flavors, so the content moves in or out with them
         if(isFrameLayoutStale())
@@ -284,13 +284,13 @@ void RetroFuturaGUI::Window::placeParts(const f32 glowMargin)
     if(!_border)
         return;
 
-    const glm::vec2 windowSize { (f32)_width, (f32)_height };
+    const Vector2 windowSize { (f32)_width, (f32)_height };
     _background->SetSize(windowSize);
-    _background->SetPosition(glm::vec3(windowSize * 0.5f, -1.0f));
+    _background->SetPosition(Vector3(windowSize * 0.5f, -1.0f));
 
     //The frame keeps its width and moves in by the glow's, so the glow around it stays inside the window
-    _border->SetSize((glm::max)(windowSize - glm::vec2(glowMargin * 2.0f), glm::vec2(0.0f)));
-    _border->SetPosition(glm::vec3(windowSize * 0.5f, 0.0f));
+    _border->SetSize(Vector2::Maximum(windowSize - Vector2(glowMargin * 2.0f), Vector2(0.0f)));
+    _border->SetPosition(Vector3(windowSize * 0.5f, 0.0f));
 
     //The glow shines from the frame's inner edge into the gap too, as around a widget's border
     _border->_hasBackgroundGap = 0.0f < _borderGap && 0.0f < getLaidOutFrameWidth();
@@ -325,7 +325,7 @@ f32 RetroFuturaGUI::Window::getFrameGlowMargin() const
 
 bool RetroFuturaGUI::Window::isFrameLayoutStale() const
 {
-    return glm::vec2(getFrameGlowMargin(), getLaidOutFrameWidth()) != _laidOutFrame;
+    return Vector2(getFrameGlowMargin(), getLaidOutFrameWidth()) != _laidOutFrame;
 }
 
 void RetroFuturaGUI::Window::drawContent()
@@ -343,10 +343,10 @@ void RetroFuturaGUI::Window::drawContent()
         Shader::ClearDepth();
 
         //Cut to its area, so what reaches past it (a widget with a negative padding) never covers a neighbouring scene
-        const glm::vec3
+        const Vector3
             position { scene->GetPosition() },
             size { scene->GetSize() };
-        const Shader::ClipScope clip { glm::vec4(position.x - size.x * 0.5f, position.y - size.y * 0.5f, size.x, size.y), position.z, *_projection };
+        const Shader::ClipScope clip { Vector4(position._X - size._X * 0.5f, position._Y - size._Y * 0.5f, size._X, size._Y), position._Z, *_projection };
         scene->Draw();
     }
 
@@ -374,13 +374,13 @@ f32 RetroFuturaGUI::Window::GetBorderGap() const
     return _borderGap;
 }
 
-void RetroFuturaGUI::Window::insetBackground(const glm::vec2& shrink)
+void RetroFuturaGUI::Window::insetBackground(const Vector2& shrink)
 {
     if(!_background)
         return;
 
     //Top, right, bottom, left. The window cuts itself to the fill (getBackgroundCutShape), so the gap is cut away with it
-    _background->setInset(glm::vec4(shrink.y, shrink.x, shrink.y, shrink.x));
+    _background->setInset(Vector4(shrink._Y, shrink._X, shrink._Y, shrink._X));
 }
 
 void RetroFuturaGUI::Window::drawFrame()
@@ -426,8 +426,8 @@ void RetroFuturaGUI::Window::cutToOutline()
     //The frame's shape grown by its glow, which lies around it
     const f32 glowMargin { getFrameGlowMargin() };
     CutShape outline { getFrameCutShape() };
-    outline._Size += glm::vec2(glowMargin * 2.0f);
-    outline._CornerRadii += glm::vec4(glowMargin);
+    outline._Size += Vector2(glowMargin * 2.0f);
+    outline._CornerRadii += Vector4(glowMargin);
 
     const std::array shapes { getBackgroundCutShape(), outline };
     cutToShapes(shapes);
@@ -441,32 +441,32 @@ void RetroFuturaGUI::Window::cutToShapes(std::span<const CutShape> shapes)
     if(IsInTab())
         return;
 
-    const glm::vec2 windowSize { (f32)_width, (f32)_height };
+    const Vector2 windowSize { (f32)_width, (f32)_height };
 
     //A docked or maximized window's square corners leave nothing to erase.
     for(const CutShape& shape : shapes)
     {
-        const glm::vec2 halfSize { shape._Size * 0.5f };
+        const Vector2 halfSize { shape._Size * 0.5f };
         const bool coversWindow
         {
-            glm::all(glm::lessThanEqual(shape._Center - halfSize, glm::vec2(0.0f)))
-            && glm::all(glm::greaterThanEqual(shape._Center + halfSize, windowSize))
+            (shape._Center - halfSize).IsAtMost(Vector2(0.0f))
+            && (shape._Center + halfSize).IsAtLeast(windowSize)
         };
 
-        if(coversWindow && glm::vec4(0.0f) == shape._CornerRadii)
+        if(coversWindow && Vector4(0.0f) == shape._CornerRadii)
             return;
     }
 
     _shapeCut->SetSize(windowSize);
-    _shapeCut->SetPosition(glm::vec3(windowSize * 0.5f, 0.0f));
+    _shapeCut->SetPosition(Vector3(windowSize * 0.5f, 0.0f));
     _shapeCut->SetShapes(shapes);
     _shapeCut->Draw();
 }
 
 RetroFuturaGUI::CutShape RetroFuturaGUI::Window::getBackgroundCutShape() const
 {
-    const glm::vec2 windowSize { (f32)_width, (f32)_height };
-    const CutShape wholeWindow { ._Center = windowSize * 0.5f, ._Size = windowSize, ._CornerRadii = glm::vec4(0.0f), ._CutCorners = CutCorners::None };
+    const Vector2 windowSize { (f32)_width, (f32)_height };
+    const CutShape wholeWindow { ._Center = windowSize * 0.5f, ._Size = windowSize, ._CornerRadii = Vector4(0.0f), ._CutCorners = CutCorners::None };
 
     if(!_background)
         return wholeWindow;
@@ -480,8 +480,8 @@ RetroFuturaGUI::CutShape RetroFuturaGUI::Window::getBackgroundCutShape() const
 
 RetroFuturaGUI::CutShape RetroFuturaGUI::Window::getFrameCutShape() const
 {
-    const glm::vec2 windowSize { (f32)_width, (f32)_height };
-    const CutShape wholeWindow { ._Center = windowSize * 0.5f, ._Size = windowSize, ._CornerRadii = glm::vec4(0.0f), ._CutCorners = CutCorners::None };
+    const Vector2 windowSize { (f32)_width, (f32)_height };
+    const CutShape wholeWindow { ._Center = windowSize * 0.5f, ._Size = windowSize, ._CornerRadii = Vector4(0.0f), ._CutCorners = CutCorners::None };
 
     if(!_border)
         return wholeWindow;
@@ -511,7 +511,7 @@ void RetroFuturaGUI::Window::updateLasagna()
 
 void RetroFuturaGUI::Window::applyCornerRadii()
 {
-    const glm::vec4
+    const Vector4
         backgroundRadii { drawnCornerRadii(_backgroundCornerRadii) },
         borderRadii { drawnCornerRadii(_borderCornerRadii) };
 
@@ -528,10 +528,10 @@ void RetroFuturaGUI::Window::applyCornerRadii()
        _border->setDrawnCornerRadii(borderRadii);
 }
 
-void RetroFuturaGUI::Window::takeCornerRadii(glm::vec4& asked, const IWidgetDecoration& part)
+void RetroFuturaGUI::Window::takeCornerRadii(Vector4& asked, const IWidgetDecoration& part)
 {
     asked = part.GetCornerRadii();
-    _appliedBackgroundCornerRadii = glm::vec4(-1.0f); //the drawn radii are handed over again at the next draw
+    _appliedBackgroundCornerRadii = Vector4(-1.0f); //the drawn radii are handed over again at the next draw
 }
 
 bool RetroFuturaGUI::Window::isSceneShown(const Scene* scene) const

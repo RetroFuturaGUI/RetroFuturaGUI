@@ -5,7 +5,10 @@
 #include "DialogKit.hpp"
 #include "Popup.hpp"
 #include "ScreenBadge.hpp"
-#include <glm/glm.hpp>
+#include "Matrix3.hpp"
+#include "Vector4.hpp"
+#include "Vector3.hpp"
+#include "Vector2.hpp"
 #include <array>
 #include <chrono>
 #include <memory>
@@ -93,7 +96,7 @@ namespace RetroFuturaGUI
         /// @brief The line from the preview's camera through the pointer, in desk space
         struct PointerRay
         {
-            glm::vec3
+            Vector3
                 _Origin { 0.0f },
                 _Direction { 0.0f, 0.0f, -1.0f };
         };
@@ -102,13 +105,13 @@ namespace RetroFuturaGUI
         void build(const std::string& mainName);
 
         /// @brief Builds the panel's fields, a row each, their labels in the first column of the panel
-        void attachPanel(Lasagna& lasagna, const AxisDefinition& axis, const glm::vec2& windowSize);
+        void attachPanel(Lasagna& lasagna, const AxisDefinition& axis, const Vector2& windowSize);
 
         /// @brief Builds a label in the panel's first column of the row
-        void attachLabel(Lasagna& lasagna, const uSize row, std::string_view text, const AxisDefinition& axis, const glm::vec2& windowSize);
+        void attachLabel(Lasagna& lasagna, const uSize row, std::string_view text, const AxisDefinition& axis, const Vector2& windowSize);
 
         /// @brief Builds a number field over count columns of the row, column value columns past the panel's first one
-        void attachNumber(Lasagna& lasagna, const NumberField field, const uSize row, const uSize column, const uSize count, const AxisDefinition& axis, const glm::vec2& windowSize);
+        void attachNumber(Lasagna& lasagna, const NumberField field, const uSize row, const uSize column, const uSize count, const AxisDefinition& axis, const Vector2& windowSize);
 
         /// @brief Builds the preview: a box and a picture for each connected screen, the sensor bar and its LEDs
         void attachPreview(Lasagna& lasagna);
@@ -133,7 +136,7 @@ namespace RetroFuturaGUI
         void startGrab();
 
         /// @brief Moves, lifts, turns or tilts the grabbed box or bar to where the pointer is now, snapped unless Alt is held
-        void followGrab(const glm::vec2& point);
+        void followGrab(const Vector2& point);
 
         /// @brief Shows each screen's number on it and on its box, for a few seconds
         void identify();
@@ -149,15 +152,15 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the line from the preview's camera through a point of the window, in desk space. Nothing while the
         ///        preview has no size
-        std::optional<PointerRay> getPointerRay(const glm::vec2& windowPoint) const;
+        std::optional<PointerRay> getPointerRay(const Vector2& windowPoint) const;
 
         /// @brief Returns the box's middle moved, within the snap distance, so a face lies flush against a neighbour's face that
         ///        is parallel to it, or level with a neighbour's. Along the directions the drag moves it in only
-        glm::vec3 snapBox(const std::string& name, const glm::vec3& middle, const bool isLifting) const;
+        Vector3 snapBox(const std::string& name, const Vector3& middle, const bool isLifting) const;
 
         /// @brief Returns the sensor bar's centre moved onto the top or bottom edge of a box, centred on it, within the snap distance.
         ///        Moved across the desk, only its distance across counts, and it takes the edge's height
-        glm::vec3 snapSensorBar(const glm::vec3& centre, const bool isLifting) const;
+        Vector3 snapSensorBar(const Vector3& centre, const bool isLifting) const;
 
         /// @brief Returns the angle in degrees on a neighbour's, or square to it or turned round from it, within a few degrees,
         ///        else in steps. The screen of that name isn't a neighbour of itself
@@ -189,13 +192,10 @@ namespace RetroFuturaGUI
         bool isMainSelected() const;
 
         /// @brief Returns the turn from desk space into the preview's units, by the view's yaw and pitch
-        glm::mat3 getViewTurn() const;
+        Matrix3 getViewTurn() const;
 
         /// @brief Returns a point of the desk in the preview's units, in mm from its middle
-        glm::vec3 toPreview(const glm::vec3& deskPoint) const;
-
-        /// @brief Returns how a widget turned along the axes is placed: its rotation in degrees, Z * Y * X as IWidget composes it
-        static glm::vec3 getRotation(const glm::mat3& axes);
+        Vector3 toPreview(const Vector3& deskPoint) const;
 
         /// @brief Returns how a screen's box stands as the system turns its picture
         static std::string_view getOrientationText(const ScreenOrientation orientation);
@@ -246,17 +246,17 @@ namespace RetroFuturaGUI
         std::chrono::steady_clock::time_point _identifyStart {};
 
         //The view of the preview.
-        glm::vec3 _target { 0.0f }; //mm in desk space. The middle of the desk, which the view turns around
+        Vector3 _target { 0.0f }; //mm in desk space. The middle of the desk, which the view turns around
         f32
             _radius { 500.0f }, //mm from the middle to the farthest corner of the desk
             _yaw { 0.0f }, //degrees the view has gone around the desk to the left
             _pitch { 25.0f }, //degrees the view looks down onto the desk
             _zoom { 1.0f };
-        glm::vec3 _shownExtent { 0.0f };
+        Vector3 _shownExtent { 0.0f };
         bool _isPreviewChanged { true };
 
         //The pointer over the preview.
-        glm::vec2
+        Vector2
             _pressPoint { 0.0f },
             _lastPoint { 0.0f };
         bool
@@ -269,7 +269,7 @@ namespace RetroFuturaGUI
             _clickedScreen {}, //the box the press going on began on, as its OnClick tells
             _grabbedScreen {};
         Grab _grab { Grab::View };
-        glm::vec3
+        Vector3
             _grabStart { 0.0f }, //where the grabbed box's middle or the bar's centre was when the drag began
             _grabPoint { 0.0f }, //where the pointer met the plane it moves along
             _grabPlaneNormal { 0.0f, 1.0f, 0.0f };
@@ -314,19 +314,19 @@ namespace RetroFuturaGUI
             _sensorBarOverhang { 20.0f }, //mm the sensor bar reaches past each LED group's centre
             _sensorBarThickness { 20.0f },
             _ledSide { 8.0f };
-        inline static const glm::vec4
+        inline static const Vector4
             _boxColor { 0.13f, 0.13f, 0.15f, 1.0f },
             _edgeColor { 0.42f, 0.42f, 0.48f, 1.0f },
             _selectedEdgeColor { 0.35f, 0.65f, 1.0f, 1.0f },
             _sensorBarColor { 0.06f, 0.06f, 0.07f, 1.0f },
             _ledColor { 0.85f, 0.15f, 0.35f, 1.0f },
             _eyeColor { 1.0f, 0.82f, 0.29f, 1.0f };
-        inline static const std::array<glm::vec4, 4> _dotColors //as the controller test's Wii Remote page shows them
+        inline static const std::array<Vector4, 4> _dotColors //as the controller test's Wii Remote page shows them
         {
-            glm::vec4(0.1f, 1.0f, 1.0f, 1.0f),
-            glm::vec4(1.0f, 0.42f, 0.62f, 1.0f),
-            glm::vec4(1.0f, 0.82f, 0.29f, 1.0f),
-            glm::vec4(0.49f, 1.0f, 0.42f, 1.0f)
+            Vector4(0.1f, 1.0f, 1.0f, 1.0f),
+            Vector4(1.0f, 0.42f, 0.62f, 1.0f),
+            Vector4(1.0f, 0.82f, 0.29f, 1.0f),
+            Vector4(0.49f, 1.0f, 0.42f, 1.0f)
         };
     };
 }

@@ -16,8 +16,8 @@ void RetroFuturaGUI::ShadowRectangle::SetCaster(const ShadowCaster& caster)
     _blur = _shadow->getShownBlur();
     _shapeSize = caster._Size * scale;
     _ringWidth = caster._RingWidth * scale;
-    SetSize(_shapeSize + glm::vec2(_blur + 2.0f));
-    SetPosition(caster._Position + glm::vec3(_shadow->getShownOffset(), -_depthOffset));
+    SetSize(_shapeSize + Vector2(_blur + 2.0f));
+    SetPosition(caster._Position + Vector3(_shadow->getShownOffset(), -_depthOffset));
     SetCornerRadii(caster._CornerRadii * scale);
     SetCutCorners(caster._CutCorners);
     SetSkew(caster._Skew);

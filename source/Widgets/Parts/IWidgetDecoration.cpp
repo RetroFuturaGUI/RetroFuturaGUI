@@ -7,15 +7,15 @@ RetroFuturaGUI::IWidgetDecoration::IWidgetDecoration(Projection* projection, std
 
 }
 
-void RetroFuturaGUI::IWidgetDecoration::SetColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::IWidgetDecoration::SetColors(std::span<const Vector4> colors, const ColorState state)
 {
     _ownColors[static_cast<uSize>(state)].assign(colors.begin(), colors.end());
     setColors();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::IWidgetDecoration::GetShownColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::IWidgetDecoration::GetShownColors(const ColorState state) const
 {
-    if(const std::vector<glm::vec4>* colors { findColors(state) })
+    if(const std::vector<Vector4>* colors { findColors(state) })
         return *colors;
 
     if(ColorState::Enabled == state)
@@ -24,18 +24,18 @@ const std::vector<glm::vec4>& RetroFuturaGUI::IWidgetDecoration::GetShownColors(
     return GetShownColors(ColorState::Enabled); //a state nothing sets, such as Selected, looks like Enabled
 }
 
-const std::vector<glm::vec4>* RetroFuturaGUI::IWidgetDecoration::findColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>* RetroFuturaGUI::IWidgetDecoration::findColors(const ColorState state) const
 {
-    const std::vector<glm::vec4>& own { _ownColors[static_cast<uSize>(state)] };
+    const std::vector<Vector4>& own { _ownColors[static_cast<uSize>(state)] };
 
     if(!own.empty())
         return &own;
 
     //A part without a widget's flavors (a sub-part, a window's) goes from its own colors straight to its built-in ones
-    if(const std::vector<glm::vec4>* styled { _flavors ? StylingManager::FindColors(getFlavors(), _stylePart, state) : nullptr })
+    if(const std::vector<Vector4>* styled { _flavors ? StylingManager::FindColors(getFlavors(), _stylePart, state) : nullptr })
         return styled;
 
-    const std::vector<glm::vec4>& builtIn { _builtInColors[static_cast<uSize>(state)] };
+    const std::vector<Vector4>& builtIn { _builtInColors[static_cast<uSize>(state)] };
     return builtIn.empty() ? nullptr : &builtIn;
 }
 
@@ -62,12 +62,12 @@ void RetroFuturaGUI::IWidgetDecoration::setInvalid(const bool isInvalid)
     setColors();
 }
 
-glm::vec4 RetroFuturaGUI::IWidgetDecoration::GetCornerRadii() const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::IWidgetDecoration::GetCornerRadii() const
 {
    return _cornerRadii;
 }
 
-void RetroFuturaGUI::IWidgetDecoration::SetCornerRadii(const glm::vec4& radii)
+void RetroFuturaGUI::IWidgetDecoration::SetCornerRadii(const Vector4& radii)
 {
     _ownCornerRadii = radii;
     resolveCornerShape();
@@ -133,19 +133,19 @@ f32 RetroFuturaGUI::IWidgetDecoration::GetSkew() const
     return _skew;
 }
 
-void RetroFuturaGUI::IWidgetDecoration::SetBuiltInColors(const StyleKey&, std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::IWidgetDecoration::SetBuiltInColors(const StyleKey&, std::span<const Vector4> colors, const ColorState state)
 {
     _builtInColors[static_cast<uSize>(state)].assign(colors.begin(), colors.end());
     setColors();
 }
 
-void RetroFuturaGUI::IWidgetDecoration::SetBuiltInCornerRadii(const StyleKey&, const glm::vec4& radii)
+void RetroFuturaGUI::IWidgetDecoration::SetBuiltInCornerRadii(const StyleKey&, const Vector4& radii)
 {
     _builtInCornerRadii = radii;
     resolveCornerShape();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::IWidgetDecoration::getOwnColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::IWidgetDecoration::getOwnColors(const ColorState state) const
 {
     return _ownColors[static_cast<uSize>(state)];
 }
@@ -184,7 +184,7 @@ void RetroFuturaGUI::IWidgetDecoration::setStyleSource(const std::vector<u32>* f
 void RetroFuturaGUI::IWidgetDecoration::resolveCornerShape()
 {
     //A part without a widget's flavors (a sub-part, a window's) goes from its own values straight to its built-in ones.
-    const glm::vec4 radii { _ownCornerRadii.value_or(_flavors ? StylingManager::FindCornerRadii(getFlavors(), _stylePart).value_or(_builtInCornerRadii) : _builtInCornerRadii) };
+    const Vector4 radii { _ownCornerRadii.value_or(_flavors ? StylingManager::FindCornerRadii(getFlavors(), _stylePart).value_or(_builtInCornerRadii) : _builtInCornerRadii) };
     const CutCorners cutCorners { _ownCutCorners.value_or(_flavors ? StylingManager::FindCutCorners(getFlavors(), _stylePart).value_or(CutCorners::None) : CutCorners::None) };
     const f32 skew { _ownSkew.value_or(_flavors ? StylingManager::FindSkew(getFlavors(), _stylePart).value_or(0.0f) : 0.0f) };
 
@@ -236,12 +236,12 @@ bool RetroFuturaGUI::IWidgetDecoration::resetPartSetting(const StyleSetting)
 {
     return false;
 }
-glm::vec4 RetroFuturaGUI::IWidgetDecoration::getDrawnCornerRadii() const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::IWidgetDecoration::getDrawnCornerRadii() const
 {
     return _drawnCornerRadii.value_or(_cornerRadii);
 }
 
-void RetroFuturaGUI::IWidgetDecoration::setDrawnCornerRadii(const std::optional<glm::vec4>& radii)
+void RetroFuturaGUI::IWidgetDecoration::setDrawnCornerRadii(const std::optional<Vector4>& radii)
 {
     if(radii == _drawnCornerRadii)
         return;

@@ -155,18 +155,18 @@ u32 RetroFuturaGUI::StylingManager::GetGeneration()
     return _generation;
 }
 
-const std::vector<glm::vec4>* RetroFuturaGUI::StylingManager::FindColors(std::span<const u32> flavorHashes, const StylePart part, const ColorState state)
+const std::vector<RetroFuturaGUI::Vector4>* RetroFuturaGUI::StylingManager::FindColors(std::span<const u32> flavorHashes, const StylePart part, const ColorState state)
 {
-    return FindFirst<const std::vector<glm::vec4>*>(flavorHashes, part, [state](const FlavorPart& style) -> const std::vector<glm::vec4>*
+    return FindFirst<const std::vector<Vector4>*>(flavorHashes, part, [state](const FlavorPart& style) -> const std::vector<Vector4>*
     {
-        const std::vector<glm::vec4>& colors { style.GetColors(state) };
+        const std::vector<Vector4>& colors { style.GetColors(state) };
         return colors.empty() ? nullptr : &colors;
     });
 }
 
-std::optional<glm::vec4> RetroFuturaGUI::StylingManager::FindCornerRadii(std::span<const u32> flavorHashes, const StylePart part)
+std::optional<RetroFuturaGUI::Vector4> RetroFuturaGUI::StylingManager::FindCornerRadii(std::span<const u32> flavorHashes, const StylePart part)
 {
-    return FindFirst<std::optional<glm::vec4>>(flavorHashes, part, [](const FlavorPart& style) { return style.GetCornerRadii(); });
+    return FindFirst<std::optional<Vector4>>(flavorHashes, part, [](const FlavorPart& style) { return style.GetCornerRadii(); });
 }
 
 std::optional<RetroFuturaGUI::CutCorners> RetroFuturaGUI::StylingManager::FindCutCorners(std::span<const u32> flavorHashes, const StylePart part)

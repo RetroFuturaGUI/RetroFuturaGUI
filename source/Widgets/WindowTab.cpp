@@ -24,7 +24,7 @@ RetroFuturaGUI::WindowTab::WindowTab(std::string_view name, Projection* projecti
 RetroFuturaGUI::WindowTab::~WindowTab()
 {
     //Every window becomes a free one again, where the content area was. No signals: whoever connected them may be gone already.
-    const glm::ivec4 content { getContentScreenRect() };
+    const IntVector4 content { getContentScreenRect() };
     std::vector<Field> fields { std::move(_fields) };
     _fields.clear();
     _selectedItem = nullptr;
@@ -37,7 +37,7 @@ RetroFuturaGUI::WindowTab::~WindowTab()
         if(!window)
             continue;
 
-        window->leaveTab(glm::ivec2(content.x, content.y));
+        window->leaveTab(content.GetXY());
     }
 
     Window* host { GetHostWindow() };
@@ -98,12 +98,12 @@ bool RetroFuturaGUI::WindowTab::RemoveWindow(Window* window)
         return false;
 
     //It stays where its content was
-    const glm::ivec4 content { getContentScreenRect() };
+    const IntVector4 content { getContentScreenRect() };
 
     if(eraseField(index))
         reselectAfterErase(index);
 
-    window->leaveTab(glm::ivec2(content.x, content.y));
+    window->leaveTab(content.GetXY());
     _onWindowRemoved.Emit(window);
     _onWindowRemovedAsync.EmitAsync(window);
     return true;
@@ -257,15 +257,15 @@ void RetroFuturaGUI::WindowTab::interactSelectedWindow()
 
     const ScreenRect area { getContentArea() };
 
-    if(1.0f > area._Extent.x || 1.0f > area._Extent.y)
+    if(1.0f > area._Extent._X || 1.0f > area._Extent._Y)
         return;
 
-    const glm::ivec4 screen { getContentScreenRect() };
-    const glm::mat4& frame { Shader::GetDrawFrame() };
+    const IntVector4 screen { getContentScreenRect() };
+    const Matrix4& frame { Shader::GetDrawFrame() };
     const Window::TabPlacement placement
     {
         ._ContentArea = area,
-        ._ScreenPosition = glm::ivec2(screen.x, screen.y),
+        ._ScreenPosition = screen.GetXY(),
         ._CornerRadii = _contentCornerRadii,
         ._HostView = _projection.GetProjectionMatrix() * frame,
         ._Depth = _position._Z,
@@ -274,15 +274,15 @@ void RetroFuturaGUI::WindowTab::interactSelectedWindow()
     selectedWindow->interactInHost(placement); //nothing of this WindowTab is used after it: the window's widgets may take it out
 }
 
-bool RetroFuturaGUI::WindowTab::isPullingOut(const uSize index, const glm::vec2& point) const
+bool RetroFuturaGUI::WindowTab::isPullingOut(const uSize index, const Vector2& point) const
 {
-    const glm::vec4 strip { getStripRect() };
+    const Vector4 strip { getStripRect() };
     const f32 fontSize { _titleFontSize };
 
     //Above or below the strip. A long sideways drag raises the threshold, so reordering doesn't pull a field out by accident.
     const f32
         verticalThreshold { _pullOutDistance * fontSize + std::clamp((_sidewaysTravel - 2.0f * fontSize) * 0.2f, 0.0f, 4.0f * fontSize) }, //ImGui's numbers
-        outsideStrip { std::max(strip.y - point.y, point.y - (strip.y + strip.w)) };
+        outsideStrip { std::max(strip._Y - point._Y, point._Y - (strip._Y + strip._W)) };
 
     if(outsideStrip >= verticalThreshold)
         return true;
@@ -290,14 +290,14 @@ bool RetroFuturaGUI::WindowTab::isPullingOut(const uSize index, const glm::vec2&
     //Past the first or the last field
     const f32 pastEndThreshold { _pullOutPastEndDistance * fontSize };
 
-    if(0 == index && slotRect(0).x - point.x > pastEndThreshold)
+    if(0 == index && slotRect(0)._X - point._X > pastEndThreshold)
         return true;
 
-    const glm::vec4 last { slotRect(_fields.size() - 1) };
-    return _fields.size() - 1 == index && point.x - (last.x + last.z) > pastEndThreshold;
+    const Vector4 last { slotRect(_fields.size() - 1) };
+    return _fields.size() - 1 == index && point._X - (last._X + last._Z) > pastEndThreshold;
 }
 
-void RetroFuturaGUI::WindowTab::pullOut(const uSize index, const glm::vec2& point)
+void RetroFuturaGUI::WindowTab::pullOut(const uSize index, const Vector2& point)
 {
     Window* window { windowOf(index) };
 
@@ -306,9 +306,9 @@ void RetroFuturaGUI::WindowTab::pullOut(const uSize index, const glm::vec2& poin
 
     //The cursor holds the window where it held the field, so the window's top-left lands where the field's was. Never past its
     //right edge, though, when the field was wider than the window.
-    const i32 widest { std::max(window->_untabbedSize.x - 1, 0) };
-    const glm::ivec2
-        grabPoint { std::min(static_cast<i32>(std::lround(_grabOffset.x)), widest), static_cast<i32>(std::lround(_grabOffset.y)) },
+    const i32 widest { std::max(window->_untabbedSize._X - 1, 0) };
+    const IntVector2
+        grabPoint { std::min(static_cast<i32>(std::lround(_grabOffset._X)), widest), static_cast<i32>(std::lround(_grabOffset._Y)) },
         position { toScreen(point) - grabPoint };
 
     _pressedItem = nullptr;
@@ -333,8 +333,8 @@ RetroFuturaGUI::Window* RetroFuturaGUI::WindowTab::windowOf(const uSize index) c
 
 RetroFuturaGUI::ScreenRect RetroFuturaGUI::WindowTab::getContentArea() const
 {
-    const glm::vec4 content { getContentRect() };
-    return ScreenRect { ._Origin = glm::vec2(content.x, content.y), ._Extent = glm::vec2(content.z, content.w) };
+    const Vector4 content { getContentRect() };
+    return ScreenRect { ._Origin = content.GetXY(), ._Extent = content.GetZW() };
 }
 
 void RetroFuturaGUI::WindowTab::syncDropPreview()
@@ -348,13 +348,13 @@ void RetroFuturaGUI::WindowTab::syncDropPreview()
     scrollSlotIntoView(_previewSlot); //kept in view while the fields don't fit, so it also scrolls the strip toward its ends
 
     const Transition transition { Transitions::Resolve(_transitionSettings, TransitionProperty::Position) };
-    const glm::vec4 slot { slotRect(_previewSlot) };
-    const glm::vec2 target { slot.x, slot.z };
+    const Vector4 slot { slotRect(_previewSlot) };
+    const Vector2 target { slot._X, slot._Z };
 
     //The preview field opens from nothing where it will stand, while the others narrow to make room
     if(!_isPreviewShown)
     {
-        _previewShown.Jump(glm::vec2(slot.x, 0.0f));
+        _previewShown.Jump(Vector2(slot._X, 0.0f));
         _isPreviewShown = true;
     }
 
@@ -364,9 +364,9 @@ void RetroFuturaGUI::WindowTab::syncDropPreview()
     _previewShown.Set(target, transition);
 }
 
-bool RetroFuturaGUI::WindowTab::isTurnedIn(const glm::mat4& frame) const
+bool RetroFuturaGUI::WindowTab::isTurnedIn(const Matrix4& frame) const
 {
-    if(glm::mat4(1.0f) != frame)
+    if(Matrix4() != frame)
         return true;
 
     const Window* host { GetHostWindow() };
@@ -380,27 +380,27 @@ bool RetroFuturaGUI::WindowTab::isTurnedIn(const glm::mat4& frame) const
     return host->_projection->GetProjectionMatrix() != _projection.GetProjectionMatrix(); //an Environment's own view, say
 }
 
-glm::ivec2 RetroFuturaGUI::WindowTab::toScreen(const glm::vec2& point) const
+RetroFuturaGUI::IntVector2 RetroFuturaGUI::WindowTab::toScreen(const Vector2& point) const
 {
     const Window* host { GetHostWindow() };
 
     //Turned, the point shows where the view through the frame takes it
     if(host && isTurnedIn(getFrame()))
     {
-        const glm::vec4 clip { _projection.GetProjectionMatrix() * getFrame() * glm::vec4(point, _position._Z, 1.0f) };
+        const Vector4 clip { _projection.GetProjectionMatrix() * getFrame() * Vector4(point, _position._Z, 1.0f) };
 
-        if(0.0f < clip.w)
-            return host->windowPointToScreen((glm::vec2(clip) / clip.w * 0.5f + 0.5f) * _projection.GetResolution());
+        if(0.0f < clip._W)
+            return host->windowPointToScreen((clip.GetXY() / clip._W * 0.5f + 0.5f) * _projection.GetResolution());
     }
 
     //consider OPenGL-style window coordinates (bottom-left is 0,0)
-    const glm::ivec2 local { static_cast<i32>(std::lround(point.x)), static_cast<i32>(std::lround(_projection.GetResolution().y - point.y)) };
+    const IntVector2 local { static_cast<i32>(std::lround(point._X)), static_cast<i32>(std::lround(_projection.GetResolution()._Y - point._Y)) };
 
     if(!_parentWindow)
         return local;
 
-    glm::ivec2 windowPosition { 0 };
-    _parentWindow->GetPosition(windowPosition.x, windowPosition.y);
+    IntVector2 windowPosition { 0 };
+    _parentWindow->GetPosition(windowPosition._X, windowPosition._Y);
     return windowPosition + local;
 }
 
@@ -413,15 +413,15 @@ void RetroFuturaGUI::WindowTab::drawSelectedWindow()
 
     const ScreenRect area { getContentArea() };
 
-    if(1.0f > area._Extent.x || 1.0f > area._Extent.y)
+    if(1.0f > area._Extent._X || 1.0f > area._Extent._Y)
         return;
 
-    const glm::ivec4 screen { getContentScreenRect() };
-    const glm::mat4& frame { Shader::GetDrawFrame() };
+    const IntVector4 screen { getContentScreenRect() };
+    const Matrix4& frame { Shader::GetDrawFrame() };
     const Window::TabPlacement placement
     {
         ._ContentArea = area,
-        ._ScreenPosition = glm::ivec2(screen.x, screen.y),
+        ._ScreenPosition = screen.GetXY(),
         ._CornerRadii = _contentCornerRadii,
         ._HostView = _projection.GetProjectionMatrix() * frame,
         ._Depth = _position._Z,
@@ -435,25 +435,25 @@ void RetroFuturaGUI::WindowTab::drawDropPreview()
     if(!_showsDropPreview)
         return;
 
-    glm::vec4 rect { slotRect(_previewSlot) };
+    Vector4 rect { slotRect(_previewSlot) };
 
     if(!isInFieldArea(rect))
         return;
 
-    const glm::vec2 shown { _previewShown.Get() };
-    rect.x = shown.x;
-    rect.z = shown.y;
+    const Vector2 shown { _previewShown.Get() };
+    rect._X = shown._X;
+    rect._Z = shown._Y;
 
     //See-through, since the window isn't in yet: the selected field's look at half its opacity. Copies, since the title only points at the colors it draws
-    std::vector<glm::vec4>
+    std::vector<Vector4>
         background { _fieldStyle.GetBackground().GetShownColors(ColorState::Selected) },
         titleColors { _titleColors._Enabled };
 
-    for(glm::vec4& color : background)
-        color.a *= 0.5f;
+    for(Vector4& color : background)
+        color._A *= 0.5f;
 
-    for(glm::vec4& color : titleColors)
-        color.a *= 0.6f;
+    for(Vector4& color : titleColors)
+        color._A *= 0.6f;
 
     const f32 z { _position._Z + _zStep * 2.0f };
     _previewFieldStyle.GetBackground().SetColors(background, ColorState::Enabled);
@@ -516,7 +516,7 @@ void RetroFuturaGUI::WindowTab::closeField(const uSize index)
     surface->SetShouldClose(true);
 }
 
-bool RetroFuturaGUI::WindowTab::dragsOutOfStrip(const uSize index, const glm::vec2& point)
+bool RetroFuturaGUI::WindowTab::dragsOutOfStrip(const uSize index, const Vector2& point)
 {
     if(!isPullingOut(index, point))
         return false;
@@ -545,7 +545,7 @@ void RetroFuturaGUI::WindowTab::titleFontChanged()
     applyTitleFont(_previewTitle.get());
 }
 
-bool RetroFuturaGUI::WindowTab::isStripUnder(const glm::ivec2& screenPoint) const
+bool RetroFuturaGUI::WindowTab::isStripUnder(const IntVector2& screenPoint) const
 {
     if(!_isShown)
         return false;
@@ -559,30 +559,30 @@ bool RetroFuturaGUI::WindowTab::isStripUnder(const glm::ivec2& screenPoint) cons
     return contains(getStripRect(), fromScreen(screenPoint));
 }
 
-glm::vec2 RetroFuturaGUI::WindowTab::fromScreen(const glm::ivec2& screenPoint) const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::WindowTab::fromScreen(const IntVector2& screenPoint) const
 {
     const Window* host { GetHostWindow() };
 
     //Turned, where the view through the point meets the untilted strip. Far off when it is seen edge-on
     if(host && isTurnedIn(getFrame()))
-        return toOwnLayoutPoint(host->screenToWindowPoint(screenPoint)).value_or(glm::vec2(std::numeric_limits<f32>::lowest()));
+        return toOwnLayoutPoint(host->screenToWindowPoint(screenPoint)).value_or(Vector2(std::numeric_limits<f32>::lowest()));
 
-    glm::ivec2 windowPosition { 0 };
+    IntVector2 windowPosition { 0 };
 
     if(_parentWindow)
-        _parentWindow->GetPosition(windowPosition.x, windowPosition.y);
+        _parentWindow->GetPosition(windowPosition._X, windowPosition._Y);
 
-    const glm::ivec2 local { screenPoint - windowPosition };
-    return glm::vec2(static_cast<f32>(local.x), _projection.GetResolution().y - static_cast<f32>(local.y));
+    const IntVector2 local { screenPoint - windowPosition };
+    return Vector2(static_cast<f32>(local._X), _projection.GetResolution()._Y - static_cast<f32>(local._Y));
 }
 
-uSize RetroFuturaGUI::WindowTab::dropSlotAt(const glm::ivec2& screenPoint) const
+uSize RetroFuturaGUI::WindowTab::dropSlotAt(const IntVector2& screenPoint) const
 {
     //The slot whose stretch, with half the spacing on either side, the cursor lies over, as the strip is drawn now
     const f32
-        x { fromScreen(screenPoint).x },
+        x { fromScreen(screenPoint)._X },
         step { getFieldWidth() + _fieldSpacing },
-        first { slotRect(0).x - _fieldSpacing * 0.5f };
+        first { slotRect(0)._X - _fieldSpacing * 0.5f };
 
     if(0.0f >= step || x <= first)
         return 0;
@@ -590,34 +590,34 @@ uSize RetroFuturaGUI::WindowTab::dropSlotAt(const glm::ivec2& screenPoint) const
     return std::min(static_cast<uSize>((x - first) / step), _fields.size());
 }
 
-glm::ivec4 RetroFuturaGUI::WindowTab::getContentScreenRect() const
+RetroFuturaGUI::IntVector4 RetroFuturaGUI::WindowTab::getContentScreenRect() const
 {
     const ScreenRect area { getContentArea() };
 
     //Turned, the box around its corners as they show
     if(isTurnedIn(getFrame()))
     {
-        glm::ivec2
+        IntVector2
             low { std::numeric_limits<i32>::max() },
             high { std::numeric_limits<i32>::lowest() };
 
-        for(const glm::vec2 corner : { area._Origin, area._Origin + glm::vec2(area._Extent.x, 0.0f), area._Origin + area._Extent, area._Origin + glm::vec2(0.0f, area._Extent.y) })
+        for(const Vector2 corner : { area._Origin, area._Origin + Vector2(area._Extent._X, 0.0f), area._Origin + area._Extent, area._Origin + Vector2(0.0f, area._Extent._Y) })
         {
-            const glm::ivec2 shown { toScreen(corner) };
-            low = glm::min(low, shown);
-            high = glm::max(high, shown);
+            const IntVector2 shown { toScreen(corner) };
+            low = IntVector2::Minimum(low, shown);
+            high = IntVector2::Maximum(high, shown);
         }
 
-        return glm::ivec4(low, glm::max(high - low, glm::ivec2(1)));
+        return IntVector4(low, IntVector2::Maximum(high - low, IntVector2(1)));
     }
 
-    const glm::ivec2 topLeft { toScreen(glm::vec2(area._Origin.x, area._Origin.y + area._Extent.y)) };
-    return glm::ivec4
+    const IntVector2 topLeft { toScreen(Vector2(area._Origin._X, area._Origin._Y + area._Extent._Y)) };
+    return IntVector4
     (
-        topLeft.x,
-        topLeft.y,
-        std::max(static_cast<i32>(std::lround(area._Extent.x)), 1),
-        std::max(static_cast<i32>(std::lround(area._Extent.y)), 1)
+        topLeft._X,
+        topLeft._Y,
+        std::max(static_cast<i32>(std::lround(area._Extent._X)), 1),
+        std::max(static_cast<i32>(std::lround(area._Extent._Y)), 1)
     );
 }
 

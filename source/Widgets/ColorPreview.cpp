@@ -29,8 +29,8 @@ RetroFuturaGUI::ColorPreview::ColorPreview(std::string_view name, Projection* pr
     _checkeredBackground->SetSecondaryRasterColor(_secondaryCheckeredColor);
     _checkeredBackground->SetPrimaryRasterWidthTransfer(_checkeredSquareWidth);
     _checkeredBackground->SetRasterDegree(0.0f);
-    _colorRect->SetColors(std::span<const glm::vec4>(&_previewColor, 1));
-    _opaqueColorRect->SetColors(std::span<const glm::vec4>(&_opaquePreviewColor, 1));
+    _colorRect->SetColors(std::span<const Vector4>(&_previewColor, 1));
+    _opaqueColorRect->SetColors(std::span<const Vector4>(&_opaquePreviewColor, 1));
 }
 
 void RetroFuturaGUI::ColorPreview::Draw()
@@ -53,15 +53,15 @@ void RetroFuturaGUI::ColorPreview::Draw()
     _border.Draw();
 }
 
-const glm::vec4& RetroFuturaGUI::ColorPreview::GetColor() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::ColorPreview::GetColor() const
 {
     return _previewColor;
 }
 
-void RetroFuturaGUI::ColorPreview::SetPreviewColor(const glm::vec4& color)
+void RetroFuturaGUI::ColorPreview::SetPreviewColor(const Vector4& color)
 {
     _previewColor = color;
-    _opaquePreviewColor = glm::vec4(glm::vec3(color), 1.0f);
+    _opaquePreviewColor = Vector4(color.GetXYZ(), 1.0f);
 
     if(!_colorRect)
         return;
@@ -69,8 +69,8 @@ void RetroFuturaGUI::ColorPreview::SetPreviewColor(const glm::vec4& color)
     if(!_opaqueColorRect)
         return;
 
-    _colorRect->SetColors(std::span<const glm::vec4>(&_previewColor, 1));
-    _opaqueColorRect->SetColors(std::span<const glm::vec4>(&_opaquePreviewColor, 1));
+    _colorRect->SetColors(std::span<const Vector4>(&_previewColor, 1));
+    _opaqueColorRect->SetColors(std::span<const Vector4>(&_opaquePreviewColor, 1));
 }
 
 void RetroFuturaGUI::ColorPreview::applySize(const Vector3& size)
@@ -119,31 +119,31 @@ void RetroFuturaGUI::ColorPreview::alignColorPreview()
         return;
 
     _border.SetSize(_size.GetXY());
-    _border.SetPosition(_position + glm::vec3(0.0f, 0.0f, 0.02f));
+    _border.SetPosition(_position + Vector3(0.0f, 0.0f, 0.02f));
 
     if(!_isDualPreviewEnabled)
     {
-        _checkeredBackground->SetSize(glm::vec2(_size._X, _size._Y));
+        _checkeredBackground->SetSize(_size.GetXY());
         _checkeredBackground->SetPosition(_position);
         _colorRect->SetSize(_size.GetXY());
-        _colorRect->SetPosition(_position + glm::vec3(0.0f, 0.0f, 0.01f));
+        _colorRect->SetPosition(_position + Vector3(0.0f, 0.0f, 0.01f));
         return;
     }
 
     const bool horizontal { _previewAlignment == DualPreviewAlignment::Horizontal };
-    const glm::vec2 halfSize { horizontal ? glm::vec2(_size._X * 0.5f, _size._Y) : glm::vec2(_size._X, _size._Y * 0.5f) };
+    const Vector2 halfSize { horizontal ? Vector2(_size._X * 0.5f, _size._Y) : Vector2(_size._X, _size._Y * 0.5f) };
 
-    const glm::vec3 checkeredOffset { horizontal
-        ? glm::vec3(-halfSize.x * 0.5f, 0.0f, 0.0f)
-        : glm::vec3(0.0f, halfSize.y * 0.5f, 0.0f) };
+    const Vector3 checkeredOffset { horizontal
+        ? Vector3(-halfSize._X * 0.5f, 0.0f, 0.0f)
+        : Vector3(0.0f, halfSize._Y * 0.5f, 0.0f) };
 
     //The checkerboard and the color over it take one half, the opaque color the other.
     _checkeredBackground->SetSize(halfSize);
     _checkeredBackground->SetPosition(_position + checkeredOffset);
     _colorRect->SetSize(halfSize);
-    _colorRect->SetPosition(_position + checkeredOffset + glm::vec3(0.0f, 0.0f, 0.01f));
+    _colorRect->SetPosition(_position + checkeredOffset + Vector3(0.0f, 0.0f, 0.01f));
     _opaqueColorRect->SetSize(halfSize);
-    _opaqueColorRect->SetPosition(_position - checkeredOffset + glm::vec3(0.0f, 0.0f, 0.01f));
+    _opaqueColorRect->SetPosition(_position - checkeredOffset + Vector3(0.0f, 0.0f, 0.01f));
 }
 
 RetroFuturaGUI::Border& RetroFuturaGUI::ColorPreview::GetBorder()

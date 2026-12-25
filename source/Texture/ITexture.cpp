@@ -38,7 +38,7 @@ void RetroFuturaGUI::ITexture::Bind(const u32 unit) const
     glBindTexture(GL_TEXTURE_2D, _id);
 }
 
-glm::i32vec2 RetroFuturaGUI::ITexture::GetResolution() const
+RetroFuturaGUI::IntVector2 RetroFuturaGUI::ITexture::GetResolution() const
 {
     return _resolution;
 }

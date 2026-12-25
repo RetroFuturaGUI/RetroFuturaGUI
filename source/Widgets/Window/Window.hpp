@@ -19,6 +19,7 @@
 #include "WidgetReference.hpp"
 #include "Controllers.hpp"
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <filesystem>
 #include <list>
@@ -39,11 +40,11 @@ namespace RetroFuturaGUI
     /// @brief An axis-aligned region of the window in projection space, with its origin at the bottom-left corner. Widgets take their position as a centre, so GetCenter() converts.
     struct ScreenRect
     {
-        glm::vec2
+        Vector2
             _Origin { 0.0f },
             _Extent { 0.0f };
 
-        glm::vec2 GetCenter() const
+        Vector2 GetCenter() const
         {
             return _Origin + _Extent * 0.5f;
         }
@@ -83,7 +84,7 @@ namespace RetroFuturaGUI
         void SetWindowSize(i32 width, i32 height);
 
         /// @brief Returns the window's width and height. While in a tab, the ones it takes again once out of it
-        glm::ivec2 GetWindowSize() const;
+        IntVector2 GetWindowSize() const;
 
         /// @brief Sets the window's width.
         void SetWidth(i32 width);
@@ -166,9 +167,9 @@ namespace RetroFuturaGUI
         /// @brief Connects a slot to files dropped on the window, from another program or another of the app's windows: their
         ///        UTF-8 paths, and where the pointer was, in window coordinates. Sent from the next Interact, never from inside the
         ///        system's message handling. A window under a popup takes no drops, like a window under a native modal dialog.
-        void Connect_OnFilesDropped(const typename Signal<std::vector<std::string>, glm::vec2>::Slot& slot, const bool async);
+        void Connect_OnFilesDropped(const typename Signal<std::vector<std::string>, Vector2>::Slot& slot, const bool async);
 
-        void Disconnect_OnFilesDropped(const typename Signal<std::vector<std::string>, glm::vec2>::Slot& slot);
+        void Disconnect_OnFilesDropped(const typename Signal<std::vector<std::string>, Vector2>::Slot& slot);
 
     //Selection
         /// @brief Returns the widget the keys or a controller selected in this window's docking group, or nullptr. While the
@@ -240,7 +241,7 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the radii the background is drawn with: the ones set on it, with the corners where docked windows meet
         ///        squared. A widget lining the window's edge, such as a window bar, can match its own corners to them
-        glm::vec4 GetDrawnCornerRadii() const;
+        Vector4 GetDrawnCornerRadii() const;
 
         /// @brief Returns the shape the background is drawn in, in window pixels: its center, size, the radii it shows now (squared
         ///        where docked windows meet, mid-transition included) and its cut corners. What the window's content is cut to
@@ -422,13 +423,13 @@ namespace RetroFuturaGUI
         struct DroppedFiles
         {
             std::vector<std::string> _Paths {};
-            glm::vec2 _Position { 0.0f }; //window coordinates
+            Vector2 _Position { 0.0f }; //window coordinates
         };
 
         /// @brief A screen rectangle in screen coordinates, y running downward: where a window is, or would be once docked.
         struct DockRect
         {
-            glm::ivec2
+            IntVector2
                 _Position { 0 },
                 _Size { 0 };
         };
@@ -456,7 +457,7 @@ namespace RetroFuturaGUI
             const Window* _Group { nullptr }; //the root of its window's docking group
             const Window* _Window { nullptr }; //the window its keys arrive at
             u32 _Priority { 0 }; //Tab's order, lower first. The window's own widgets, its scenes in their order, then those docked to an edge, like a title bar
-            glm::vec2
+            Vector2
                 _Min { 0.0f },
                 _Max { 0.0f };
         };
@@ -574,7 +575,7 @@ namespace RetroFuturaGUI
         static ControllerReading readController(const PlatformBridge::Controller& controller);
 
         /// @brief The direction a stick is pushed in snapped to its larger axis. None within the dead zone
-        static SelectionDirection snapStick(const glm::vec2& stick);
+        static SelectionDirection snapStick(const Vector2& stick);
 
         /// @brief The direction of the first of a directional pad's arrows held down. None without one
         static SelectionDirection toDirection(const bool up, const bool down, const bool left, const bool right);
@@ -620,11 +621,11 @@ namespace RetroFuturaGUI
 
         /// @brief Brings this window to the front. Its group keeps the widget it had selected in it, else selects the candidate
         ///        of this window ahead of the point, or the one nearest its top left
-        void enterWindow(const glm::vec2& from, const SelectionDirection direction);
+        void enterWindow(const Vector2& from, const SelectionDirection direction);
 
         /// @brief The group's candidate ahead in the direction from the point, the one straight ahead winning over a nearer one
         ///        off to the side. Only those of the given window, unless it is nullptr. nullptr when there is none
-        const SelectionCandidate* findCandidateAhead(const glm::vec2& from, const SelectionDirection direction, const Window* inWindow) const;
+        const SelectionCandidate* findCandidateAhead(const Vector2& from, const SelectionDirection direction, const Window* inWindow) const;
 
         /// @brief The group's candidate nearest its top left, or that of the given window's candidates, unless it is nullptr. Also
         ///        nullptr when there is none
@@ -634,15 +635,15 @@ namespace RetroFuturaGUI
         const SelectionCandidate* findSelectedCandidate() const;
 
         /// @brief The direction as a step on the screen, y running downward. None has no length
-        static glm::vec2 getDirectionAxis(const SelectionDirection direction);
+        static Vector2 getDirectionAxis(const SelectionDirection direction);
 
         /// @brief How far a rectangle on the screen lies to the side of the point, along the across axis. To its nearest edge,
         ///        0 while it spans the point
-        static f32 getDistanceAcross(const glm::vec2& from, const glm::vec2& min, const glm::vec2& max, const glm::vec2& across);
+        static f32 getDistanceAcross(const Vector2& from, const Vector2& min, const Vector2& max, const Vector2& across);
 
         /// @brief Adds a widget that interacts this frame to its docking group's candidates. Called by IWidget::Interact with its
         ///        scene, nullptr for none, and its rectangle's corners in its window's pixels, y running upward. Not for a widget under a popup
-        static void addSelectionCandidate(IWidget& widget, const Scene* scene, const glm::vec2& windowMin, const glm::vec2& windowMax);
+        static void addSelectionCandidate(IWidget& widget, const Scene* scene, const Vector2& windowMin, const Vector2& windowMax);
 
         /// @brief Whether the widget is the selected one of the group in front and the selection shows
         static bool isSelectionShownOn(const IWidget& widget);
@@ -686,7 +687,7 @@ namespace RetroFuturaGUI
 
         /// @brief Draws the background's fill this far inside the window on each side, x left and right, y top and bottom.
         ///        UpdateLayout gives it the frame's width and the gap while there is a gap, else none
-        void insetBackground(const glm::vec2& shrink);
+        void insetBackground(const Vector2& shrink);
 
         /// @brief Sizes the background to the whole window and the frame to it less the glow's margin on each side, and tells
         ///        the frame whether there is a gap for its inward glow. Called by UpdateLayout
@@ -733,11 +734,11 @@ namespace RetroFuturaGUI
         void applyCornerRadii();
 
         /// @brief Keeps the radii a part shows through its style layers as the ones asked for
-        void takeCornerRadii(glm::vec4& asked, const IWidgetDecoration& part);
+        void takeCornerRadii(Vector4& asked, const IWidgetDecoration& part);
 
         /// @brief The radii with the corners where docked windows meet squared, or the tab's while the window is in a tab. None
         ///        when the window is the whole screen
-        glm::vec4 drawnCornerRadii(const glm::vec4& radii) const;
+        Vector4 drawnCornerRadii(const Vector4& radii) const;
 
         /// @brief Whether the window is the whole screen, as on Android (Surface::FillsScreen)
         bool fillsScreen() const;
@@ -785,7 +786,7 @@ namespace RetroFuturaGUI
         void layoutDockedWindows();
 
         /// @brief Moves and resizes the window for the docking layout, and remembers where it put it.
-        void setDockedGeometry(const glm::ivec2& position, const glm::ivec2& size);
+        void setDockedGeometry(const IntVector2& position, const IntVector2& size);
 
         /// @brief Adds this window's edge gaps, then those of the windows docked to it and so on, to gaps
         void collectEdgeGaps(std::vector<EdgeGaps>& gaps);
@@ -800,7 +801,7 @@ namespace RetroFuturaGUI
 
         /// @brief Asks the system to move and size the native window, which it does a little later, and waits for it to report
         ///        that before followDocking takes a reported geometry for a move from elsewhere. Nothing when it is there already
-        void requestGeometry(const glm::ivec2& position, const glm::ivec2& size);
+        void requestGeometry(const IntVector2& position, const IntVector2& size);
 
         /// @brief Whether the geometry requestGeometry asked for is still on its way, the reported one being older. Gives up
         ///        after _maxAwaitedFrames, so a geometry the system never grants is taken as it is. Counts one frame per call
@@ -831,10 +832,10 @@ namespace RetroFuturaGUI
         DockRect dockSlot(const DockRect& host, const DockEdge edge, const uSize index, const uSize count, const i32 depth, const i32 gap) const;
 
         /// @brief The corners where a docked window meets this one, clockwise from the top-left like the radii.
-        glm::bvec4 getSquaredCorners() const;
+        std::array<bool, 4> getSquaredCorners() const;
 
         /// @brief Marks the two corners at the ends of an edge.
-        static void squareEdgeCorners(glm::bvec4& squared, const DockEdge edge);
+        static void squareEdgeCorners(std::array<bool, 4>& squared, const DockEdge edge);
 
         /// @brief The edge across from the given one.
         static DockEdge oppositeEdge(const DockEdge edge);
@@ -854,11 +855,11 @@ namespace RetroFuturaGUI
         uSize dockIndexFor(const DockRect& dragged, const DockEdge edge) const;
 
         /// @brief Shows the docking preview over the given place on the screen, rounded with the given radii, creating it the first time.
-        void showDockPreview(const DockRect& slot, const glm::vec4& cornerRadii);
+        void showDockPreview(const DockRect& slot, const Vector4& cornerRadii);
 
         /// @brief This window's corner radii with the corners that would meet a window it docks to on the given edge squared, the
         ///        way they will be once it is docked.
-        glm::vec4 cornerRadiiDockedAt(const glm::vec4& radii, const DockEdge edge) const;
+        Vector4 cornerRadiiDockedAt(const Vector4& radii, const DockEdge edge) const;
 
         /// @brief Hides the docking preview, if it shows: fades it out over its Opacity transition, at once without one.
         void hideDockPreview();
@@ -916,15 +917,15 @@ namespace RetroFuturaGUI
 
         /// @brief Takes this window out of its WindowTab. It gets back the size it had before, with its top-left corner at the given
         ///        place on the screen, and shows once it has drawn a frame of its own.
-        void leaveTab(const glm::ivec2& position);
+        void leaveTab(const IntVector2& position);
 
         /// @brief Where a WindowTab's content area lies, as the WindowTab hands it to its selected window
         struct TabPlacement
         {
             ScreenRect _ContentArea {}; //in the WindowTab's untilted layout, the host window's pixels, y running upward
-            glm::ivec2 _ScreenPosition { 0 }; //the content area's top-left corner on the screen, around it while it is turned
-            glm::vec4 _CornerRadii { 0.0f };
-            glm::mat4 _HostView { 1.0f }; //the WindowTab's projection times the frame it draws in
+            IntVector2 _ScreenPosition { 0 }; //the content area's top-left corner on the screen, around it while it is turned
+            Vector4 _CornerRadii { 0.0f };
+            Matrix4 _HostView {}; //the WindowTab's projection times the frame it draws in
             f32 _Depth { 0.0f }; //where the WindowTab lies in that layout
             bool _IsFlat { true }; //drawn through a viewport. Otherwise turned. Placed through _HostView
         };
@@ -947,12 +948,12 @@ namespace RetroFuturaGUI
         ///        drawn and read through.
         /// @return the content area in whole framebuffer pixels: left, bottom, width and height. A host that is in a tab itself is
         ///         drawn into its own host's framebuffer, so the area is shifted by where the host lies there
-        glm::ivec4 placeInHost(const TabPlacement& placement);
+        IntVector4 placeInHost(const TabPlacement& placement);
 
         /// @brief The frame that lays this window's content onto a turned content area: its projection times the frame is the
         ///        host's view of the area, x, y and w taken from the content flattened onto it, depth from the content's own,
         ///        so the content keeps its stacking while it lies flat on the area
-        glm::mat4 getTurnedContentFrame(const TabPlacement& placement) const;
+        Matrix4 getTurnedContentFrame(const TabPlacement& placement) const;
 
         /// @brief Gives the turned content area a fresh depth buffer: the far depth across the area, the host's depth left as it
         ///        is around it. Shader::ClearDepth calls it while the content draws turned
@@ -960,10 +961,10 @@ namespace RetroFuturaGUI
 
         /// @brief The point of this window, in its pixels with y running upward, that lies under the given point of the screen.
         ///        Turned in a tab, through the host's point
-        glm::vec2 screenToWindowPoint(const glm::ivec2& screenPoint) const;
+        Vector2 screenToWindowPoint(const IntVector2& screenPoint) const;
 
         /// @brief The point of the screen that lies over the given point of this window. Turned in a tab, through the host's point
-        glm::ivec2 windowPointToScreen(const glm::vec2& windowPoint) const;
+        IntVector2 windowPointToScreen(const Vector2& windowPoint) const;
 
         /// @brief For a widget in a window that is turned in a tab: the cursor, read through the host's, in the window's pixels
         /// @return false for any other window, whose widgets read the cursor from its native window
@@ -972,7 +973,7 @@ namespace RetroFuturaGUI
         /// @brief Moves the window with the cursor, held at the given point, until the left button is let go, then ends the drag,
         ///        which docks or tabs it where its preview showed. For a window just pulled out of a tab, since the press that
         ///        drags it began in another window.
-        void beginCursorDrag(const glm::ivec2& grabPoint);
+        void beginCursorDrag(const IntVector2& grabPoint);
 
         /// @brief Called after each draw: keeps the cursor at the grab point while the window follows it.
         void followCursor();
@@ -1033,7 +1034,7 @@ namespace RetroFuturaGUI
         void watchLayout();
 
         /// @brief Moves a window saved where no monitor shows it anymore onto the primary monitor's work area.
-        static glm::ivec4 keepOnMonitors(const glm::ivec4& rect);
+        static IntVector4 keepOnMonitors(const IntVector4& rect);
 
         /// @brief Returns the window with the given name, or nullptr.
         static Window* findWindow(std::string_view name);
@@ -1091,13 +1092,13 @@ namespace RetroFuturaGUI
             _requestedCursorIcon { PlatformBridge::CursorIcon::Arrow }; //what a widget under the mouse asked for this frame
         WheelParts _takenWheelParts { WheelParts::None }; //of this frame's wheel and pinch, by the widgets drawn so far
         std::vector<DroppedFiles> _droppedFiles {};
-        Signal<std::vector<std::string>, glm::vec2>
+        Signal<std::vector<std::string>, Vector2>
             _onFilesDropped,
             _onFilesDroppedAsync;
 
     //Selection
         WidgetReference<IWidget> _selectedWidget {}; //kept by a docking group's root for the whole group
-        glm::vec2 _selectedCenter { 0.0f }; //where the selected widget last lay on the screen, so a direction moves on from there once it stops interacting
+        Vector2 _selectedCenter { 0.0f }; //where the selected widget last lay on the screen, so a direction moves on from there once it stops interacting
         static inline std::vector<SelectionCandidate>
             _selectionCandidates {}, //this frame's, as the widgets interact
             _lastSelectionCandidates {}; //last frame's, which the directions choose from
@@ -1107,7 +1108,7 @@ namespace RetroFuturaGUI
         static inline u32 _foregroundControllerId { 0 };
         static inline SelectionDirection _heldControllerDirection { SelectionDirection::None };
         static inline std::chrono::steady_clock::time_point _nextControllerRepeat {};
-        static inline glm::ivec2 _lastCursorPosition { 0 };
+        static inline IntVector2 _lastCursorPosition { 0 };
         static inline u32 _escapePressCountSeen { 0 }; //once per press, so a held Escape doesn't repeat Back
         static inline bool
             _wasConfirmKeyDown { false },
@@ -1129,8 +1130,8 @@ namespace RetroFuturaGUI
         // scenes - borrowed, owned by whoever loaded them
         std::vector<Scene*> _scenes {};
         ScreenRect _clientRect {};
-        glm::ivec2 _lastSize = { _width, _height };
-        glm::vec4
+        IntVector2 _lastSize = { _width, _height };
+        Vector4
             _backgroundCornerRadii { 0.0f }, //the radii asked for, before docking squares any corner
             _borderCornerRadii { 0.0f },
             _appliedBackgroundCornerRadii { -1.0f }, //what the background and border last got, so they are only set again on a change
@@ -1153,15 +1154,15 @@ namespace RetroFuturaGUI
         f32
             _dockingPadding { 0.0f },
             _borderGap { 0.0f };
-        glm::vec2 _laidOutFrame { -1.0f }; //the glow's margin and the frame's width UpdateLayout last laid out for
+        Vector2 _laidOutFrame { -1.0f }; //the glow's margin and the frame's width UpdateLayout last laid out for
         static inline bool _noCornerRadiiWhenDocked { true };
         Window* _dockHost { nullptr };
         DockEdge _dockHostEdge { DockEdge::Top };
         i32 _undockedLength { 0 }; //length before docking for restore when undocking
-        glm::ivec2 //Where the docking layout last saw or put the window, so a move or resize from anywhere else stands out
+        IntVector2 //Where the docking layout last saw or put the window, so a move or resize from anywhere else stands out
             _dockedPosition { 0 },
             _dockedSize { 0 };
-        glm::ivec2 //What requestGeometry last asked the system for. Until it reports it, it still reports where the window was
+        IntVector2 //What requestGeometry last asked the system for. Until it reports it, it still reports where the window was
             _awaitedPosition { 0 },
             _awaitedSize { 0 };
         u32 _awaitedFrames { 0 }; //how many more frames the docking waits for it, 0 when it awaits nothing
@@ -1173,7 +1174,7 @@ namespace RetroFuturaGUI
 
     //Dragging to dock
         bool _isDragged { false };
-        glm::ivec2 _dragStartPosition { 0 };
+        IntVector2 _dragStartPosition { 0 };
         DockSnap _dockSnap {};
         static constexpr i32 _snapDistance { 32 };
         std::unique_ptr<Window> _dockPreview { nullptr }; //created the first time this window is dragged near an edge
@@ -1186,12 +1187,12 @@ namespace RetroFuturaGUI
     //Tabs
         WindowTab* _tabHost { nullptr }; //the WindowTab this window is docked into/which window draws it
         std::vector<WindowTab*> _windowTabs {}; //the WindowTabs in this window's scenes, registered by them
-        glm::ivec2
+        IntVector2
             _untabbedSize { 0 },
             _cursorGrabPoint { 0 }; //where the cursor holds the window while it follows the cursor after being pulled out of a tab
-        glm::vec4 _tabCornerRadii { 0.0f }; //the content area's radii, which the window takes while it is in a tab
-        glm::ivec2 _hostFramebufferOrigin { 0 }; //where its content area lies in the framebuffer it is drawn into while in a tab
-        glm::mat4 _turnedContentFrame { 1.0f }; //the frame its content is drawn and read through while it is turned in a tab.
+        Vector4 _tabCornerRadii { 0.0f }; //the content area's radii, which the window takes while it is in a tab
+        IntVector2 _hostFramebufferOrigin { 0 }; //where its content area lies in the framebuffer it is drawn into while in a tab
+        Matrix4 _turnedContentFrame {}; //the frame its content is drawn and read through while it is turned in a tab.
         std::unique_ptr<Plane> _turnedDepthReset { nullptr }; //the content area, drawn into the depth buffer only, made when first turned.
         bool
             _followsCursor { false }, //whether window should move when pulled out off a tab
@@ -1199,7 +1200,7 @@ namespace RetroFuturaGUI
 
     //Screens
         std::string _screenName {}; //the screen it was last seen on.
-        glm::ivec2 _screenResolution { 0 };
+        IntVector2 _screenResolution { 0 };
         ScreenOrientation _screenOrientation { ScreenOrientation::Landscape };
         bool _isScreenSeen { false };
         Signal<>
@@ -1215,7 +1216,7 @@ namespace RetroFuturaGUI
         static inline bool
             _isLayoutLoaded { false },
             _isLayoutChanged { false };
-        glm::ivec2
+        IntVector2
             _normalPosition { 0 },
             _normalSize { 0 };
         bool

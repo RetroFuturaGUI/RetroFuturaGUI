@@ -149,7 +149,7 @@ namespace RetroFuturaGUI
             _hasOwnFont { false },
             _wasRightButtonPressed { false },
             _hasPendingItemClose { false };
-        glm::vec2 _pointerPosition { 0.0f }; //in the host window
+        Vector2 _pointerPosition { 0.0f }; //in the host window
         f32 _depth { 0.0f }; //the widget's, or the window's front when it is seen through a view
         std::vector<uSize> _clickedPath {};
         Signal<std::vector<uSize>>

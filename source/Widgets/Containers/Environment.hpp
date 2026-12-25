@@ -2,7 +2,6 @@
 #include "IncludeHelper.hpp"
 #include "IWidget.hpp"
 #include "IContainer.hpp"
-#include <glm/gtc/quaternion.hpp>
 #include <concepts>
 #include <memory>
 #include <print>
@@ -11,6 +10,9 @@
 #include <utility>
 #include <vector>
 #include "Frame.hpp"
+#include "Matrix4.hpp"
+#include "Vector4.hpp"
+#include "Vector3.hpp"
 
 namespace RetroFuturaGUI
 {
@@ -28,7 +30,7 @@ namespace RetroFuturaGUI
     /// @brief Where a widget sits inside an Environment in environment units (-1.0f ... 1.0f)
     struct EnvironmentPlacement
     {
-        glm::vec3
+        Vector3
             _Position { 0.0f },
             _Size { 1.0f },     // For a Model this is the scale applied to its mesh, so a mesh modelled within -1 ... 1 fills a box of the default extent.
             _Rotation { 0.0f }; // Degrees, applied in the same Z * Y * X order as IWidget::SetRotation, before the Environment's own rotation.
@@ -108,10 +110,10 @@ namespace RetroFuturaGUI
 
         /// @brief Sets half the box's size on each axis, in environment units, and refits everything inside.
         /// @return false when any component is not positive, in which case nothing is changed.
-        bool SetExtent(const glm::vec3& extent);
+        bool SetExtent(const Vector3& extent);
 
         /// @brief Returns half the box's size on each axis, in environment units.
-        const glm::vec3& GetExtent() const;
+        const Vector3& GetExtent() const;
 
         /// @brief Sets how the box is scaled into the Environment's rectangle, and refits everything inside.
         void SetFit(const EnvironmentFit fit);
@@ -123,7 +125,7 @@ namespace RetroFuturaGUI
         f32 GetScale() const;
 
         /// @brief Converts a point from environment units to window coordinates, through the Environment's position, rotation and scale.
-        glm::vec3 ToWindow(const glm::vec3& point) const;
+        Vector3 ToWindow(const Vector3& point) const;
 
         /// @brief Sets whether drawing is cut off at the Environment's rectangle. Off by default. Cover, KeepHeight and KeepWidth
         ///        need it to keep overhanging content off neighbouring widgets
@@ -152,10 +154,10 @@ namespace RetroFuturaGUI
         ///        further. The room's far end moves along, so coming closer doesn't cut it off. Fishtank VR sets it from where
         ///        the viewer's head is. Only shows while the Environment has a perspective of its own
         /// @bechaml internal
-        void SetEyeOffset(const glm::vec3& offset);
+        void SetEyeOffset(const Vector3& offset);
 
         /// @brief Returns how far the eye is moved away from where SetPerspective puts it (in pixels)
-        const glm::vec3& GetEyeOffset() const;
+        const Vector3& GetEyeOffset() const;
 
         /// @brief Keeps the room level while its window leans back by degrees, around the window's level line at axisHeight (pixels
         ///        from its bottom). Everything inside turns the other way around that line, so the room is seen as through a
@@ -208,18 +210,18 @@ namespace RetroFuturaGUI
         void interactWidgets();
 
         /// @brief From this window's pixels back to the environment's own units, which a view's camera looks at
-        glm::mat4 getUnitsFromLayout() const;
+        Matrix4 getUnitsFromLayout() const;
 
         /// @brief Draws every shown widget in attachment order
         void drawWidgets();
 
         /// @brief Draws the widgets once more through a camera looking at them in environment units, for an EnvironmentView, with
         ///        their open lists over them.
-        void drawThrough(const glm::mat4& camera);
+        void drawThrough(const Matrix4& camera);
 
         /// @brief Passes the widgets the frame's input through a camera looking at them in environment units, for an
         ///        EnvironmentView the pointer is over
-        void interactThrough(const glm::mat4& camera);
+        void interactThrough(const Matrix4& camera);
 
         /// @brief Passes the frame's update on to every widget, hidden ones included.
         void update() override;
@@ -237,7 +239,7 @@ namespace RetroFuturaGUI
 
         /// @brief The direction from where the widget shows, in units, toward what it looks at, in the Environment's frame. Zero
         ///        while there is nothing to look at
-        glm::vec3 getLookDirection(const EnvironmentEntry& entry, const glm::vec3& position, const uSize depth) const;
+        Vector3 getLookDirection(const EnvironmentEntry& entry, const Vector3& position, const uSize depth) const;
         void drawDebugBox();
 
         /// @brief Brings the projection the widgets inside draw through up-to-date. the window's, or the Environment's own at the
@@ -249,14 +251,14 @@ namespace RetroFuturaGUI
 
         /// @brief The frame its widgets draw and take the pointer in, which turns the level room into the leaning window. The
         ///        identity without a window tilt
-        glm::mat4 getWindowTiltFrame() const;
+        Matrix4 getWindowTiltFrame() const;
 
         static constexpr f32 _farDistanceFactor { 10.0f }; //how far the room reaches past the eye, in viewing distances
 
         Projection _viewProjection; //declared before the widgets which point at it (so it outlives them)
         bool _hasOwnProjection { false }; //a perspective or a flat projection of its own, whatever its window shows
         f32 _viewingDistance { 1000.0f }; //pixels from the eye at rest to the Environment's center.
-        glm::vec3 _eyeOffset { 0.0f }; //pixels from the eye at rest.
+        Vector3 _eyeOffset { 0.0f }; //pixels from the eye at rest.
         f32
             _windowTilt { 0.0f }, //degrees the window leans back
             _windowTiltHeight { 0.0f }; //pixels from the window's bottom to the line it leans back around
@@ -264,12 +266,12 @@ namespace RetroFuturaGUI
         std::vector<std::unique_ptr<IWidget>> _removedWidgets {}; //destroyed at the start of the next Interact
         std::vector<EnvironmentView*> _views {}; //showing this Environment, each adding and removing itself
         EnvironmentView* _heldView { nullptr }; //the view a press held now began on, which keeps the input until it is let go
-        glm::vec3 _extent { 1.0f };
+        Vector3 _extent { 1.0f };
         EnvironmentFit _fit { EnvironmentFit::Contain };
         f32 _scale { 1.0f };
-        glm::quat _orientation { glm::vec3(0.0f) };
+        Matrix3 _orientation {};
         std::unique_ptr<Frame> _debugBox { nullptr };
-        std::vector<glm::vec4> _debugBoxColor { glm::vec4(0.35f, 0.9f, 1.0f, 1.0f) };
+        std::vector<Vector4> _debugBoxColor { Vector4(0.35f, 0.9f, 1.0f, 1.0f) };
         bool
             _clippingOn { false },
             _drawDebugBox { false },

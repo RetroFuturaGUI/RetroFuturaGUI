@@ -1,6 +1,7 @@
 #pragma once
 #include "config.hpp"
-#include <glm/glm.hpp>
+#include "Vector4.hpp"
+#include "Vector2.hpp"
 #include <optional>
 #include <string>
 #include <vector>
@@ -42,7 +43,7 @@ namespace RetroFuturaGUI
     struct SvgSegment
     {
         SvgSegmentType _Type { SvgSegmentType::Line };
-        glm::vec2
+        Vector2
             _Control1 { 0.0f },
             _Control2 { 0.0f },
             _End { 0.0f };
@@ -51,7 +52,7 @@ namespace RetroFuturaGUI
     /// @brief One outline of a shape: where it starts, its segments, and whether it closes back to its start
     struct SvgContour
     {
-        glm::vec2 _Start { 0.0f };
+        Vector2 _Start { 0.0f };
         std::vector<SvgSegment> _Segments {};
         bool _Closed { false };
     };
@@ -59,7 +60,7 @@ namespace RetroFuturaGUI
     /// @brief How a shape's outlines are stroked. The width is in the drawing's pixels
     struct SvgStroke
     {
-        glm::vec4 _Color { 0.0f };
+        Vector4 _Color { 0.0f };
         f32
             _Width { 1.0f },
             _MiterLimit { 4.0f };
@@ -73,7 +74,7 @@ namespace RetroFuturaGUI
     {
         std::string _Name {}; //empty when it has none
         std::vector<SvgContour> _Contours {};
-        std::optional<glm::vec4> _Fill {};
+        std::optional<Vector4> _Fill {};
         SvgFillRule _FillRule { SvgFillRule::NonZero };
         std::optional<SvgStroke> _Stroke {};
     };
@@ -82,7 +83,7 @@ namespace RetroFuturaGUI
     ///        kind of it is named once in _Warnings
     struct SvgDrawing
     {
-        glm::vec2 _Size { 0.0f }; //the drawing's own size in pixels, from its width and height or its view box
+        Vector2 _Size { 0.0f }; //the drawing's own size in pixels, from its width and height or its view box
         std::vector<SvgShape> _Shapes {};
         std::vector<std::string> _Warnings {};
     };

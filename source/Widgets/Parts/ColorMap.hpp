@@ -20,17 +20,17 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the colors, from the lowest value's to the highest's, over every flavor. None leave them to the widget's
         ///        flavors and the built-in ones
-        void SetColors(std::span<const glm::vec4> colors);
+        void SetColors(std::span<const Vector4> colors);
 
         /// @brief Returns the colors set on the map itself, empty when unset
-        const std::vector<glm::vec4>& GetColors() const;
+        const std::vector<Vector4>& GetColors() const;
 
         /// @brief Returns the colors that show: the map's own, else its widget's flavors', else the built-in ones
-        const std::vector<glm::vec4>& GetShownColors() const;
+        const std::vector<Vector4>& GetShownColors() const;
 
     //Called by the widget that owns the part, which alone holds a StyleKey
         /// @brief Sets the built-in colors. The widget type's own look, which everything else overrides
-        void SetBuiltInColors(const StyleKey& key, std::span<const glm::vec4> colors);
+        void SetBuiltInColors(const StyleKey& key, std::span<const Vector4> colors);
 
     private:
         /// @brief Nothing to hand on: the colors are taken through the layers whenever they are read

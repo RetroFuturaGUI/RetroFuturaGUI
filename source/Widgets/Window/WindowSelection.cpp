@@ -171,14 +171,14 @@ bool RetroFuturaGUI::Window::isCursorMoved()
         return false;
 
     //Read through the first window wherever the cursor is. Its place there plus the window's own is its place on the screen
-    glm::ivec2
+    IntVector2
         cursor { 0 },
         windowPosition { 0 };
 
-    if(!surface->GetMousePosition(cursor.x, cursor.y))
+    if(!surface->GetMousePosition(cursor._X, cursor._Y))
         return false;
 
-    surface->GetPosition(windowPosition.x, windowPosition.y);
+    surface->GetPosition(windowPosition._X, windowPosition._Y);
     cursor += windowPosition;
 
     const bool isMoved { cursor != _lastCursorPosition };
@@ -347,7 +347,7 @@ RetroFuturaGUI::Window::ControllerReading RetroFuturaGUI::Window::readController
             PlatformBridge::Controllers::IsGameCubeButtonDown(id, PlatformBridge::GameCubeButton::DirectionalPadDown),
             PlatformBridge::Controllers::IsGameCubeButtonDown(id, PlatformBridge::GameCubeButton::DirectionalPadLeft),
             PlatformBridge::Controllers::IsGameCubeButtonDown(id, PlatformBridge::GameCubeButton::DirectionalPadRight)) };
-        const glm::vec2 stick { PlatformBridge::Controllers::GetGameCubeAxis(id, PlatformBridge::GameCubeAxis::StickX), PlatformBridge::Controllers::GetGameCubeAxis(id, PlatformBridge::GameCubeAxis::StickY) };
+        const Vector2 stick { PlatformBridge::Controllers::GetGameCubeAxis(id, PlatformBridge::GameCubeAxis::StickX), PlatformBridge::Controllers::GetGameCubeAxis(id, PlatformBridge::GameCubeAxis::StickY) };
 
         return ControllerReading
         {
@@ -370,7 +370,7 @@ RetroFuturaGUI::Window::ControllerReading RetroFuturaGUI::Window::readController
         PlatformBridge::Controllers::IsButtonDown(id, PlatformBridge::ControllerButton::DirectionalPadDown),
         PlatformBridge::Controllers::IsButtonDown(id, PlatformBridge::ControllerButton::DirectionalPadLeft),
         PlatformBridge::Controllers::IsButtonDown(id, PlatformBridge::ControllerButton::DirectionalPadRight)) };
-    const glm::vec2 stick
+    const Vector2 stick
     {
         controller._Axes[static_cast<uSize>(PlatformBridge::ControllerAxis::LeftStickX)],
         controller._Axes[static_cast<uSize>(PlatformBridge::ControllerAxis::LeftStickY)]
@@ -386,15 +386,15 @@ RetroFuturaGUI::Window::ControllerReading RetroFuturaGUI::Window::readController
     };
 }
 
-RetroFuturaGUI::SelectionDirection RetroFuturaGUI::Window::snapStick(const glm::vec2& stick)
+RetroFuturaGUI::SelectionDirection RetroFuturaGUI::Window::snapStick(const Vector2& stick)
 {
-    if(_stickDeadZone > std::max(std::abs(stick.x), std::abs(stick.y)))
+    if(_stickDeadZone > std::max(std::abs(stick._X), std::abs(stick._Y)))
         return SelectionDirection::None;
 
-    if(std::abs(stick.x) > std::abs(stick.y))
-        return 0.0f < stick.x ? SelectionDirection::Right : SelectionDirection::Left;
+    if(std::abs(stick._X) > std::abs(stick._Y))
+        return 0.0f < stick._X ? SelectionDirection::Right : SelectionDirection::Left;
 
-    return 0.0f < stick.y ? SelectionDirection::Up : SelectionDirection::Down;
+    return 0.0f < stick._Y ? SelectionDirection::Up : SelectionDirection::Down;
 }
 
 RetroFuturaGUI::SelectionDirection RetroFuturaGUI::Window::toDirection(const bool up, const bool down, const bool left, const bool right)
@@ -510,15 +510,15 @@ void RetroFuturaGUI::Window::selectNextWidget()
         if(first->_Priority != second->_Priority)
             return first->_Priority < second->_Priority;
 
-        return first->_Min.y < second->_Min.y;
+        return first->_Min._Y < second->_Min._Y;
     });
     std::vector<const SelectionCandidate*> readingOrder {};
 
     while(!remaining.empty())
     {
         const SelectionCandidate* top { remaining.front() };
-        const auto rowEnd { std::stable_partition(remaining.begin(), remaining.end(), [top](const SelectionCandidate* candidate) { return top->_Priority == candidate->_Priority && candidate->_Min.y < top->_Max.y; }) };
-        std::sort(remaining.begin(), rowEnd, [](const SelectionCandidate* first, const SelectionCandidate* second) { return first->_Min.x < second->_Min.x; });
+        const auto rowEnd { std::stable_partition(remaining.begin(), remaining.end(), [top](const SelectionCandidate* candidate) { return top->_Priority == candidate->_Priority && candidate->_Min._Y < top->_Max._Y; }) };
+        std::sort(remaining.begin(), rowEnd, [](const SelectionCandidate* first, const SelectionCandidate* second) { return first->_Min._X < second->_Min._X; });
         readingOrder.insert(readingOrder.end(), remaining.begin(), rowEnd);
         remaining.erase(remaining.begin(), rowEnd);
     }
@@ -591,14 +591,14 @@ void RetroFuturaGUI::Window::stepToWindow(const Window* front, const i32 step)
     if(!target)
         return;
 
-    target->enterWindow(glm::vec2(0.0f), SelectionDirection::None);
+    target->enterWindow(Vector2(0.0f), SelectionDirection::None);
 }
 
 void RetroFuturaGUI::Window::moveToWindowAhead(const SelectionDirection direction)
 {
-    const glm::vec2
+    const Vector2
         axis { getDirectionAxis(direction) },
-        across { -axis.y, axis.x };
+        across { -axis._Y, axis._X };
     Window* best { nullptr };
     f32 bestScore { std::numeric_limits<f32>::max() };
 
@@ -611,10 +611,10 @@ void RetroFuturaGUI::Window::moveToWindowAhead(const SelectionDirection directio
             continue;
 
         const DockRect rect { window->getScreenRect() };
-        const glm::vec2
+        const Vector2
             min { rect._Position },
-            max { glm::vec2(rect._Position) + glm::vec2(rect._Size) };
-        const f32 distanceAhead { glm::dot((min + max) * 0.5f - _selectedCenter, axis) };
+            max { Vector2(rect._Position) + Vector2(rect._Size) };
+        const f32 distanceAhead { ((min + max) * 0.5f - _selectedCenter).DotProduct(axis) };
 
         if(0.0f >= distanceAhead)
             continue;
@@ -634,7 +634,7 @@ void RetroFuturaGUI::Window::moveToWindowAhead(const SelectionDirection directio
     best->enterWindow(_selectedCenter, direction);
 }
 
-void RetroFuturaGUI::Window::enterWindow(const glm::vec2& from, const SelectionDirection direction)
+void RetroFuturaGUI::Window::enterWindow(const Vector2& from, const SelectionDirection direction)
 {
     if(_window)
         _window->Focus();
@@ -661,11 +661,11 @@ void RetroFuturaGUI::Window::enterWindow(const glm::vec2& from, const SelectionD
     group->select(*candidate);
 }
 
-const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findCandidateAhead(const glm::vec2& from, const SelectionDirection direction, const Window* inWindow) const
+const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findCandidateAhead(const Vector2& from, const SelectionDirection direction, const Window* inWindow) const
 {
-    const glm::vec2
+    const Vector2
         axis { getDirectionAxis(direction) },
-        across { -axis.y, axis.x };
+        across { -axis._Y, axis._X };
     const SelectionCandidate* best { nullptr };
     f32 bestScore { std::numeric_limits<f32>::max() };
 
@@ -677,7 +677,7 @@ const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findCa
         if(inWindow && inWindow != candidate._Window)
             continue;
 
-        const f32 distanceAhead { glm::dot((candidate._Min + candidate._Max) * 0.5f - from, axis) };
+        const f32 distanceAhead { ((candidate._Min + candidate._Max) * 0.5f - from).DotProduct(axis) };
 
         if(0.0f >= distanceAhead)
             continue;
@@ -696,14 +696,14 @@ const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findCa
 
 const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findFirstCandidate(const Window* inWindow) const
 {
-    glm::vec2 topLeft { std::numeric_limits<f32>::max() };
+    Vector2 topLeft { std::numeric_limits<f32>::max() };
 
     for(const SelectionCandidate& candidate : _lastSelectionCandidates)
     {
         if(this != candidate._Group || !candidate._Widget || (inWindow && inWindow != candidate._Window))
             continue;
 
-        topLeft = glm::min(topLeft, candidate._Min);
+        topLeft = Vector2::Minimum(topLeft, candidate._Min);
     }
 
     const SelectionCandidate* best { nullptr };
@@ -714,7 +714,7 @@ const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findFi
         if(this != candidate._Group || !candidate._Widget || (inWindow && inWindow != candidate._Window))
             continue;
 
-        const f32 distance { glm::distance(candidate._Min, topLeft) };
+        const f32 distance { candidate._Min.GetDistance(topLeft) };
 
         if(distance >= bestDistance)
             continue;
@@ -741,31 +741,31 @@ const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findSe
     return &*found;
 }
 
-f32 RetroFuturaGUI::Window::getDistanceAcross(const glm::vec2& from, const glm::vec2& min, const glm::vec2& max, const glm::vec2& across)
+f32 RetroFuturaGUI::Window::getDistanceAcross(const Vector2& from, const Vector2& min, const Vector2& max, const Vector2& across)
 {
     //To the rectangle's nearest edge: none while it spans the point, so a wide widget straight ahead wins over a nearer one off to the side (sideways counting double)
-    const glm::vec2 nearest { glm::clamp(from, min, max) };
-    return std::abs(glm::dot(nearest - from, across));
+    const Vector2 nearest { Vector2::Clamp(from, min, max) };
+    return std::abs((nearest - from).DotProduct(across));
 }
 
-glm::vec2 RetroFuturaGUI::Window::getDirectionAxis(const SelectionDirection direction)
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Window::getDirectionAxis(const SelectionDirection direction)
 {
     switch(direction)
     {
         case SelectionDirection::Up:
-            return glm::vec2(0.0f, -1.0f);
+            return Vector2(0.0f, -1.0f);
         case SelectionDirection::Down:
-            return glm::vec2(0.0f, 1.0f);
+            return Vector2(0.0f, 1.0f);
         case SelectionDirection::Left:
-            return glm::vec2(-1.0f, 0.0f);
+            return Vector2(-1.0f, 0.0f);
         case SelectionDirection::Right:
-            return glm::vec2(1.0f, 0.0f);
+            return Vector2(1.0f, 0.0f);
         default:
-            return glm::vec2(0.0f);
+            return Vector2(0.0f);
     }
 }
 
-void RetroFuturaGUI::Window::addSelectionCandidate(IWidget& widget, const Scene* scene, const glm::vec2& windowMin, const glm::vec2& windowMax)
+void RetroFuturaGUI::Window::addSelectionCandidate(IWidget& widget, const Scene* scene, const Vector2& windowMin, const Vector2& windowMax)
 {
     //A world's widgets lie in the window of the view that shows them
     Surface* surface { EnvironmentView::redirectWindow(widget.GetParentWindow()) };
@@ -795,7 +795,7 @@ void RetroFuturaGUI::Window::addSelectionCandidate(IWidget& widget, const Scene*
         scenePlace { window->_scenes.end() == sceneFound ? 0 : static_cast<u32>(std::distance(window->_scenes.begin(), sceneFound)) + 1 },
         priority { scene && scene->HasReservedEdge() ? sceneCount + scenePlace : scenePlace };
 
-    const glm::vec2
+    const Vector2
         first { window->windowPointToScreen(windowMin) },
         second { window->windowPointToScreen(windowMax) };
     const SelectionCandidate candidate
@@ -804,8 +804,8 @@ void RetroFuturaGUI::Window::addSelectionCandidate(IWidget& widget, const Scene*
         ._Group = group,
         ._Window = keyboardWindow,
         ._Priority = priority,
-        ._Min = glm::min(first, second),
-        ._Max = glm::max(first, second)
+        ._Min = Vector2::Minimum(first, second),
+        ._Max = Vector2::Maximum(first, second)
     };
     _selectionCandidates.push_back(candidate);
 

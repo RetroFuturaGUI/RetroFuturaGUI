@@ -3,6 +3,7 @@
 #include "Surface.hpp"
 #include "Shader.hpp"
 #include "Window.hpp"
+#include "Math.hpp"
 #include <algorithm>
 #include <cmath>
 #include <format>
@@ -12,7 +13,7 @@ RetroFuturaGUI::GraphHolder::GraphHolder(std::string_view name, Projection* proj
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::GraphHolder;
-    _boxFaces.SetBuiltInColors(styleKey(), std::array { glm::vec4(1.0f, 1.0f, 1.0f, 0.04f) }, ColorState::Enabled);
+    _boxFaces.SetBuiltInColors(styleKey(), std::array { Vector4(1.0f, 1.0f, 1.0f, 0.04f) }, ColorState::Enabled);
     _boxFaces.SetTransitionSettings(&_transitionSettings);
     useSubPartFlavors(_boxFaces, StylePart::BoxFaces);
 
@@ -94,7 +95,7 @@ bool RetroFuturaGUI::GraphHolder::IsWidgetShown(std::string_view name) const
 
 void RetroFuturaGUI::GraphHolder::SetAxisRange(const GraphAxis axis, const f32 min, const f32 max, const bool emitSignal)
 {
-    _ranges[indexOf(axis)] = glm::vec2(min, max);
+    _ranges[indexOf(axis)] = Vector2(min, max);
     placeWidgets(); //what isn't a graph sits at a value of the data, which now lies elsewhere in the box
 
     if(emitSignal)
@@ -103,27 +104,27 @@ void RetroFuturaGUI::GraphHolder::SetAxisRange(const GraphAxis axis, const f32 m
 
 f32 RetroFuturaGUI::GraphHolder::GetAxisMin(const GraphAxis axis) const
 {
-    return _ranges[indexOf(axis)].x;
+    return _ranges[indexOf(axis)]._X;
 }
 
 f32 RetroFuturaGUI::GraphHolder::GetAxisMax(const GraphAxis axis) const
 {
-    return _ranges[indexOf(axis)].y;
+    return _ranges[indexOf(axis)]._Y;
 }
 
 f32 RetroFuturaGUI::GraphHolder::GetShownAxisMin(const GraphAxis axis) const
 {
-    return getShownRange(static_cast<glm::length_t>(indexOf(axis))).x;
+    return getShownRange(static_cast<uSize>(indexOf(axis)))._X;
 }
 
 f32 RetroFuturaGUI::GraphHolder::GetShownAxisMax(const GraphAxis axis) const
 {
-    return getShownRange(static_cast<glm::length_t>(indexOf(axis))).y;
+    return getShownRange(static_cast<uSize>(indexOf(axis)))._Y;
 }
 
 void RetroFuturaGUI::GraphHolder::SetZoom(const f32 zoom, const bool emitSignal)
 {
-    const f32 limited { std::clamp(zoom, _zoomLimits.x, _zoomLimits.y) };
+    const f32 limited { std::clamp(zoom, _zoomLimits._X, _zoomLimits._Y) };
 
     if(limited == _zoom)
         return;
@@ -143,18 +144,18 @@ f32 RetroFuturaGUI::GraphHolder::GetZoom() const
 void RetroFuturaGUI::GraphHolder::SetZoomLimits(const f32 minimum, const f32 maximum)
 {
     const f32 least { (std::max)(minimum, std::numeric_limits<f32>::min()) };
-    _zoomLimits = glm::vec2(least, (std::max)(least, maximum));
+    _zoomLimits = Vector2(least, (std::max)(least, maximum));
     SetZoom(_zoom, false);
 }
 
 f32 RetroFuturaGUI::GraphHolder::GetMinimumZoom() const
 {
-    return _zoomLimits.x;
+    return _zoomLimits._X;
 }
 
 f32 RetroFuturaGUI::GraphHolder::GetMaximumZoom() const
 {
-    return _zoomLimits.y;
+    return _zoomLimits._Y;
 }
 
 void RetroFuturaGUI::GraphHolder::Connect_OnAxisRangesChanged(const typename Signal<>::Slot& slot, const bool async)
@@ -221,13 +222,13 @@ bool RetroFuturaGUI::GraphHolder::AreBoxFacesShown() const
     return _areBoxFacesShown;
 }
 
-void RetroFuturaGUI::GraphHolder::SetViewRotation(const glm::vec2& degrees)
+void RetroFuturaGUI::GraphHolder::SetViewRotation(const Vector2& degrees)
 {
     //Tilted no further than looking straight down or up, and turned around within one round
-    _viewRotation = glm::vec2(std::clamp(degrees.x, -90.0f, 90.0f), std::remainder(degrees.y, 360.0f));
+    _viewRotation = Vector2(std::clamp(degrees._X, -90.0f, 90.0f), std::remainder(degrees._Y, 360.0f));
 }
 
-glm::vec2 RetroFuturaGUI::GraphHolder::GetViewRotation() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::GraphHolder::GetViewRotation() const
 {
     return _viewRotation;
 }
@@ -252,7 +253,7 @@ void RetroFuturaGUI::GraphHolder::Draw()
 
     {
         //Until this block ends, the data and the models zoomed past the box are cut at its faces. The cut's constructor sets the box, its destructor takes it away again
-        const Shader::VolumeClipScope cut { _position, _size + glm::vec3(_cutTolerance) };
+        const Shader::VolumeClipScope cut { _position, _size + Vector3(_cutTolerance) };
 
         for(uSize index { 0 }; index < _entries.size(); ++index)
         {
@@ -351,7 +352,7 @@ void RetroFuturaGUI::GraphHolder::placeWidget(const EnvironmentEntry& entry) con
     if(dynamic_cast<const I3dGraph*>(entry._Widget.get()))
     {
         entry._Widget->SetSize(_size);
-        entry._Widget->SetRotation(glm::vec3(0.0f));
+        entry._Widget->SetRotation(Vector3(0.0f));
         entry._Widget->SetPosition(_position);
         return;
     }
@@ -381,40 +382,40 @@ RetroFuturaGUI::EnvironmentPlacement RetroFuturaGUI::GraphHolder::getShownPlacem
     return shown;
 }
 
-glm::vec3 RetroFuturaGUI::GraphHolder::valueToLayout(const glm::vec3& value) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::GraphHolder::valueToLayout(const Vector3& value) const
 {
-    glm::vec3 layoutPoint { _position };
+    Vector3 layoutPoint { _position };
 
-    for(glm::length_t axis { 0 }; 3 > axis; ++axis)
+    for(uSize axis { 0 }; 3 > axis; ++axis)
         layoutPoint[axis] += (getAxisFraction(axis, value[axis]) * 2.0f - 1.0f) * _size[axis];
 
     return layoutPoint;
 }
 
-f32 RetroFuturaGUI::GraphHolder::getAxisFraction(const glm::length_t axis, const f32 value) const
+f32 RetroFuturaGUI::GraphHolder::getAxisFraction(const uSize axis, const f32 value) const
 {
-    const glm::vec2 range { getShownRange(axis) };
-    const f32 span { range.y - range.x };
+    const Vector2 range { getShownRange(axis) };
+    const f32 span { range._Y - range._X };
 
     if(0.0f == span)
         return 0.5f; //a range without length puts everything in the middle
 
-    return (value - range.x) / span;
+    return (value - range._X) / span;
 }
 
-glm::vec2 RetroFuturaGUI::GraphHolder::getShownRange(const glm::length_t axis) const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::GraphHolder::getShownRange(const uSize axis) const
 {
-    const glm::vec2& range { _ranges[axis] };
+    const Vector2& range { _ranges[axis] };
     const f32
-        middle { (range.x + range.y) * 0.5f },
-        shownHalf { (range.y - range.x) * 0.5f / _zoom };
-    return glm::vec2(middle - shownHalf, middle + shownHalf);
+        middle { (range._X + range._Y) * 0.5f },
+        shownHalf { (range._Y - range._X) * 0.5f / _zoom };
+    return Vector2(middle - shownHalf, middle + shownHalf);
 }
 
-bool RetroFuturaGUI::GraphHolder::isInsideBox(const glm::vec3& layoutPoint) const
+bool RetroFuturaGUI::GraphHolder::isInsideBox(const Vector3& layoutPoint) const
 {
-    const glm::vec3 fromCenter { glm::abs(layoutPoint - glm::vec3(_position)) };
-    return glm::all(glm::lessThanEqual(fromCenter, glm::vec3(_size) + _cutTolerance));
+    const Vector3 fromCenter { (layoutPoint - _position).GetAbsolute() };
+    return fromCenter.IsAtMost(_size + _cutTolerance);
 }
 
 void RetroFuturaGUI::GraphHolder::placeWidgets() const
@@ -429,7 +430,7 @@ void RetroFuturaGUI::GraphHolder::emitAxisRangesChanged()
     _onAxisRangesChangedAsync.EmitAsync();
 }
 
-RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::getAxis(const glm::length_t axis)
+RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::getAxis(const uSize axis)
 {
     switch(axis)
     {
@@ -442,7 +443,7 @@ RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::getAxis(const glm::len
     }
 }
 
-const RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::getAxis(const glm::length_t axis) const
+const RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::getAxis(const uSize axis) const
 {
     switch(axis)
     {
@@ -455,14 +456,13 @@ const RetroFuturaGUI::DiagramAxis& RetroFuturaGUI::GraphHolder::getAxis(const gl
     }
 }
 
-glm::mat4 RetroFuturaGUI::GraphHolder::getViewTurn() const
+RetroFuturaGUI::Matrix4 RetroFuturaGUI::GraphHolder::getViewTurn() const
 {
     //Around the box's own up axis first, then tilted toward or away from the viewer, both around its center
-    const glm::vec2 radians { glm::radians(_viewRotation) };
-    return glm::translate(glm::mat4(1.0f), glm::vec3(_position))
-        * glm::rotate(glm::mat4(1.0f), radians.x, glm::vec3(1.0f, 0.0f, 0.0f))
-        * glm::rotate(glm::mat4(1.0f), radians.y, glm::vec3(0.0f, 1.0f, 0.0f))
-        * glm::translate(glm::mat4(1.0f), glm::vec3(-_position));
+    return Matrix4::Translation(_position)
+        * Matrix4::Rotation(Vector3(_viewRotation._X, 0.0f, 0.0f))
+        * Matrix4::Rotation(Vector3(0.0f, _viewRotation._Y, 0.0f))
+        * Matrix4::Translation(-_position);
 }
 
 void RetroFuturaGUI::GraphHolder::followDrag(const PointerState& pointer, const bool isPressStart)
@@ -487,14 +487,14 @@ void RetroFuturaGUI::GraphHolder::followDrag(const PointerState& pointer, const 
         return;
 
     //A press that stays put is a click on what lies under it, not a turn
-    if(!_isTurning && _dragThreshold > glm::distance(pointer._WindowPosition, _pressPosition))
+    if(!_isTurning && _dragThreshold > pointer._WindowPosition.GetDistance(_pressPosition))
         return;
 
     _isTurning = true;
     _hasPendingDoubleClick = false; //a turn between two presses makes no double-click
-    const glm::vec2 moved { pointer._WindowPosition - _lastDragPosition };
+    const Vector2 moved { pointer._WindowPosition - _lastDragPosition };
     _lastDragPosition = pointer._WindowPosition;
-    SetViewRotation(_viewRotation + glm::vec2(-moved.y, moved.x) * _turnPerPixel); //dragged up, the front rises; across, it follows
+    SetViewRotation(_viewRotation + Vector2(-moved._Y, moved._X) * _turnPerPixel); //dragged up, the front rises; across, it follows
     requestCursorIcon(PlatformBridge::CursorIcon::Hand);
 }
 
@@ -516,9 +516,9 @@ void RetroFuturaGUI::GraphHolder::followZoom(const PointerState& pointer, const 
     WheelParts takenParts { WheelParts::None };
     f32 factor { 1.0f };
 
-    if(0.0f != pointer._Wheel.y)
+    if(0.0f != pointer._Wheel._Y)
     {
-        factor *= std::pow(_zoomPerNotch, pointer._Wheel.y);
+        factor *= std::pow(_zoomPerNotch, pointer._Wheel._Y);
         takenParts = takenParts | WheelParts::Vertical;
     }
 
@@ -536,14 +536,14 @@ void RetroFuturaGUI::GraphHolder::followZoom(const PointerState& pointer, const 
     SetZoom(_zoom * factor, true);
 }
 
-void RetroFuturaGUI::GraphHolder::followDoubleClick(const glm::vec2& windowPosition)
+void RetroFuturaGUI::GraphHolder::followDoubleClick(const Vector2& windowPosition)
 {
     const std::chrono::steady_clock::time_point now { std::chrono::steady_clock::now() };
     const bool isDoubleClick
     {
         _hasPendingDoubleClick
         && now - _lastClickTime <= PlatformBridge::Input::GetDoubleClickTime()
-        && _dragThreshold >= glm::distance(windowPosition, _lastClickPosition)
+        && _dragThreshold >= windowPosition.GetDistance(_lastClickPosition)
     };
     _hasPendingDoubleClick = !isDoubleClick; //a third press starts over instead of making a second double-click
     _lastClickTime = now;
@@ -555,30 +555,30 @@ void RetroFuturaGUI::GraphHolder::followDoubleClick(const glm::vec2& windowPosit
     SetZoom(1.0f, true);
 }
 
-bool RetroFuturaGUI::GraphHolder::isOverBox(const glm::vec2& windowPoint) const
+bool RetroFuturaGUI::GraphHolder::isOverBox(const Vector2& windowPoint) const
 {
     //Each face is a convex quad on the screen; the point lies over the box when it lies inside one of them
-    for(glm::length_t axis { 0 }; 3 > axis; ++axis)
+    for(uSize axis { 0 }; 3 > axis; ++axis)
     {
-        const glm::length_t
+        const uSize
             first { (axis + 1) % 3 },
             second { (axis + 2) % 3 };
 
         for(const f32 side : { -1.0f, 1.0f })
         {
-            std::array<glm::vec2, 4> corners {};
+            std::array<Vector2, 4> corners {};
             bool isOnScreen { true };
-            const std::array<glm::vec2, 4> signs { glm::vec2(-1.0f, -1.0f), glm::vec2(1.0f, -1.0f), glm::vec2(1.0f, 1.0f), glm::vec2(-1.0f, 1.0f) };
+            const std::array<Vector2, 4> signs { Vector2(-1.0f, -1.0f), Vector2(1.0f, -1.0f), Vector2(1.0f, 1.0f), Vector2(-1.0f, 1.0f) };
 
             for(uSize corner { 0 }; 4 > corner; ++corner)
             {
-                glm::vec3 point { _position };
+                Vector3 point { _position };
                 point[axis] += side * _size[axis];
-                point[first] += signs[corner].x * _size[first];
-                point[second] += signs[corner].y * _size[second];
-                const std::optional<glm::vec2> onWindow { toWindow(toDrawn(point)) };
+                point[first] += signs[corner]._X * _size[first];
+                point[second] += signs[corner]._Y * _size[second];
+                const std::optional<Vector2> onWindow { toWindow(toDrawn(point)) };
                 isOnScreen = isOnScreen && onWindow.has_value();
-                corners[corner] = onWindow.value_or(glm::vec2(0.0f));
+                corners[corner] = onWindow.value_or(Vector2(0.0f));
             }
 
             if(!isOnScreen)
@@ -591,10 +591,10 @@ bool RetroFuturaGUI::GraphHolder::isOverBox(const glm::vec2& windowPoint) const
 
             for(uSize corner { 0 }; 4 > corner; ++corner)
             {
-                const glm::vec2
+                const Vector2
                     edge { corners[(corner + 1) % 4] - corners[corner] },
                     toPoint { windowPoint - corners[corner] };
-                const f32 turn { edge.x * toPoint.y - edge.y * toPoint.x };
+                const f32 turn { edge._X * toPoint._Y - edge._Y * toPoint._X };
                 lowest = (std::min)(lowest, turn);
                 highest = (std::max)(highest, turn);
             }
@@ -607,39 +607,39 @@ bool RetroFuturaGUI::GraphHolder::isOverBox(const glm::vec2& windowPoint) const
     return false;
 }
 
-glm::vec3 RetroFuturaGUI::GraphHolder::toDrawn(const glm::vec3& layoutPoint)
+RetroFuturaGUI::Vector3 RetroFuturaGUI::GraphHolder::toDrawn(const Vector3& layoutPoint)
 {
-    return glm::vec3(Shader::GetDrawFrame() * glm::vec4(layoutPoint, 1.0f));
+    return (Shader::GetDrawFrame() * Vector4(layoutPoint, 1.0f)).GetXYZ();
 }
 
-std::optional<glm::vec2> RetroFuturaGUI::GraphHolder::toWindow(const glm::vec3& drawnPoint) const
+std::optional<RetroFuturaGUI::Vector2> RetroFuturaGUI::GraphHolder::toWindow(const Vector3& drawnPoint) const
 {
-    const glm::vec4 clip { _projection.GetProjectionMatrix() * glm::vec4(drawnPoint, 1.0f) };
+    const Vector4 clip { _projection.GetProjectionMatrix() * Vector4(drawnPoint, 1.0f) };
 
-    if(0.0001f >= clip.w)
+    if(0.0001f >= clip._W)
         return std::nullopt;
 
-    const glm::vec2 resolution { glm::max(_projection.GetResolution(), glm::vec2(1.0f)) };
-    return (glm::vec2(clip) / clip.w * 0.5f + 0.5f) * resolution;
+    const Vector2 resolution { Vector2::Maximum(_projection.GetResolution(), Vector2(1.0f)) };
+    return (clip.GetXY() / clip._W * 0.5f + 0.5f) * resolution;
 }
 
-bool RetroFuturaGUI::GraphHolder::isBackFace(const glm::length_t axis, const f32 side) const
+bool RetroFuturaGUI::GraphHolder::isBackFace(const uSize axis, const f32 side) const
 {
-    glm::vec3
+    Vector3
         normal { 0.0f },
         center { _position };
     normal[axis] = side;
     center[axis] += side * _size[axis];
 
     //Under perspective toward the eye, else straight out of the screen
-    const glm::mat4& frame { Shader::GetDrawFrame() };
-    const glm::vec3
-        drawnCenter { frame * glm::vec4(center, 1.0f) },
-        drawnNormal { glm::mat3(frame) * normal };
-    const std::optional<glm::vec3> eye { _projection.GetEyePosition() };
-    const glm::vec3 toEye { eye ? *eye - drawnCenter : glm::vec3(0.0f, 0.0f, 1.0f) };
+    const Matrix4& frame { Shader::GetDrawFrame() };
+    const Vector3
+        drawnCenter { (frame * Vector4(center, 1.0f)).GetXYZ() },
+        drawnNormal { frame.GetMatrix3() * normal };
+    const std::optional<Vector3> eye { _projection.GetEyePosition() };
+    const Vector3 toEye { eye ? *eye - drawnCenter : Vector3(0.0f, 0.0f, 1.0f) };
 
-    return 0.0f > glm::dot(drawnNormal, toEye);
+    return 0.0f > drawnNormal.DotProduct(toEye);
 }
 
 void RetroFuturaGUI::GraphHolder::drawBoxFaces()
@@ -647,7 +647,7 @@ void RetroFuturaGUI::GraphHolder::drawBoxFaces()
     if(!_areBoxFacesShown)
         return;
 
-    for(glm::length_t axis { 0 }; 3 > axis; ++axis)
+    for(uSize axis { 0 }; 3 > axis; ++axis)
     {
         for(const f32 side : { -1.0f, 1.0f })
         {
@@ -657,13 +657,13 @@ void RetroFuturaGUI::GraphHolder::drawBoxFaces()
     }
 }
 
-void RetroFuturaGUI::GraphHolder::drawBoxFace(const glm::length_t axis, const f32 side)
+void RetroFuturaGUI::GraphHolder::drawBoxFace(const uSize axis, const f32 side)
 {
     //A plane lies across x and y; turned so it lies across the face: an X face across z and y, a Y face across x and z
-    static constexpr std::array<glm::vec3, 3> faceRotations { glm::vec3(0.0f, -90.0f, 0.0f), glm::vec3(90.0f, 0.0f, 0.0f), glm::vec3(0.0f) };
-    const std::array<glm::vec2, 3> faceSizes { glm::vec2(_size._Z, _size._Y), glm::vec2(_size._X, _size._Z), glm::vec2(_size._X, _size._Y) };
+    static constexpr std::array<Vector3, 3> faceRotations { Vector3(0.0f, -90.0f, 0.0f), Vector3(90.0f, 0.0f, 0.0f), Vector3(0.0f) };
+    const std::array<Vector2, 3> faceSizes { Vector2(_size._Z, _size._Y), Vector2(_size._X, _size._Z), _size.GetXY() };
 
-    glm::vec3 center { _position };
+    Vector3 center { _position };
     center[axis] += side * _size[axis];
     _boxFaces.SetSize(faceSizes[axis] * 2.0f);
     _boxFaces.SetRotation(faceRotations[axis]);
@@ -673,7 +673,7 @@ void RetroFuturaGUI::GraphHolder::drawBoxFace(const glm::length_t axis, const f3
 
 void RetroFuturaGUI::GraphHolder::layOutAxes()
 {
-    for(glm::length_t axis { 0 }; 3 > axis; ++axis)
+    for(uSize axis { 0 }; 3 > axis; ++axis)
     {
         AxisLayout& layout { _axisLayouts[axis] };
         layout._Numbers.clear();
@@ -686,29 +686,29 @@ void RetroFuturaGUI::GraphHolder::layOutAxes()
     }
 }
 
-void RetroFuturaGUI::GraphHolder::pickAxisEdge(const glm::length_t axis, AxisLayout& layout) const
+void RetroFuturaGUI::GraphHolder::pickAxisEdge(const uSize axis, AxisLayout& layout) const
 {
-    const glm::length_t
+    const uSize
         first { (axis + 1) % 3 },
         second { (axis + 2) % 3 };
-    const std::optional<glm::vec2> centerOnWindow { toWindow(toDrawn(_position)) };
+    const std::optional<Vector2> centerOnWindow { toWindow(toDrawn(_position)) };
     f32 bestScore { std::numeric_limits<f32>::max() };
     f32 bestDepth { std::numeric_limits<f32>::lowest() };
 
     //The four edges along the axis
-    for(const glm::vec2 signs : { glm::vec2(-1.0f, -1.0f), glm::vec2(1.0f, -1.0f), glm::vec2(1.0f, 1.0f), glm::vec2(-1.0f, 1.0f) })
+    for(const Vector2 signs : { Vector2(-1.0f, -1.0f), Vector2(1.0f, -1.0f), Vector2(1.0f, 1.0f), Vector2(-1.0f, 1.0f) })
     {
-        glm::vec3 middle { _position };
-        middle[first] += signs.x * _size[first];
-        middle[second] += signs.y * _size[second];
-        glm::vec3
+        Vector3 middle { _position };
+        middle[first] += signs._X * _size[first];
+        middle[second] += signs._Y * _size[second];
+        Vector3
             start { middle },
             end { middle };
         start[axis] -= _size[axis];
         end[axis] += _size[axis];
 
-        const glm::vec3 drawnMiddle { toDrawn(middle) };
-        const std::optional<glm::vec2>
+        const Vector3 drawnMiddle { toDrawn(middle) };
+        const std::optional<Vector2>
             startOnWindow { toWindow(toDrawn(start)) },
             endOnWindow { toWindow(toDrawn(end)) },
             middleOnWindow { toWindow(drawnMiddle) };
@@ -717,46 +717,46 @@ void RetroFuturaGUI::GraphHolder::pickAxisEdge(const glm::length_t axis, AxisLay
             continue;
 
         // An axis running up the screen goes on the leftmost edge, any other on the lowest; of two alike, the nearer one
-        const glm::vec2 along { *endOnWindow - *startOnWindow };
-        const bool runsUp { std::abs(along.y) > std::abs(along.x) };
-        const f32 score { runsUp ? middleOnWindow->x : middleOnWindow->y };
+        const Vector2 along { *endOnWindow - *startOnWindow };
+        const bool runsUp { std::abs(along._Y) > std::abs(along._X) };
+        const f32 score { runsUp ? middleOnWindow->_X : middleOnWindow->_Y };
         const bool isAlike { 1.0f > std::abs(score - bestScore) };
 
-        if(isAlike ? drawnMiddle.z <= bestDepth : score > bestScore)
+        if(isAlike ? drawnMiddle._Z <= bestDepth : score > bestScore)
             continue;
 
         bestScore = score;
-        bestDepth = drawnMiddle.z;
+        bestDepth = drawnMiddle._Z;
         layout._Start = start;
         layout._End = end;
 
         // Across the axis on the screen, away from the box's center
-        const f32 alongLength { glm::length(along) };
-        glm::vec2 outward { runsUp ? glm::vec2(-1.0f, 0.0f) : glm::vec2(0.0f, -1.0f) };
+        const f32 alongLength { along.GetLength() };
+        Vector2 outward { runsUp ? Vector2(-1.0f, 0.0f) : Vector2(0.0f, -1.0f) };
 
         if(0.0f < alongLength)
-            outward = glm::vec2(-along.y, along.x) / alongLength;
+            outward = Vector2(-along._Y, along._X) / alongLength;
 
-        if(centerOnWindow && 0.0f > glm::dot(outward, *middleOnWindow - *centerOnWindow))
+        if(centerOnWindow && 0.0f > outward.DotProduct(*middleOnWindow - *centerOnWindow))
             outward = -outward;
 
         layout._Outward = outward;
     }
 }
 
-void RetroFuturaGUI::GraphHolder::pickAxisNumbers(const glm::length_t axis, AxisLayout& layout)
+void RetroFuturaGUI::GraphHolder::pickAxisNumbers(const uSize axis, AxisLayout& layout)
 {
     DiagramAxis& diagramAxis { getAxis(axis) };
     const f64
-        min { static_cast<f64>(getShownRange(axis).x) },
-        max { static_cast<f64>(getShownRange(axis).y) },
+        min { static_cast<f64>(getShownRange(axis)._X) },
+        max { static_cast<f64>(getShownRange(axis)._Y) },
         low { (std::min)(min, max) },
         high { (std::max)(min, max) };
 
     if(!std::isfinite(low) || !std::isfinite(high))
         return;
 
-    const std::optional<glm::vec2>
+    const std::optional<Vector2>
         startOnWindow { toWindow(toDrawn(layout._Start)) },
         endOnWindow { toWindow(toDrawn(layout._End)) };
 
@@ -764,17 +764,17 @@ void RetroFuturaGUI::GraphHolder::pickAxisNumbers(const glm::length_t axis, Axis
         return;
 
     // A number needs its width where the axis runs across the screen, its height where it runs up it
-    const glm::vec2 along { *endOnWindow - *startOnWindow };
-    const f32 length { glm::length(along) };
+    const Vector2 along { *endOnWindow - *startOnWindow };
+    const f32 length { along.GetLength() };
 
     if(1.0f > length)
         return; //seen end on, the axis has no room for numbers
 
-    const glm::vec2 direction { glm::abs(along / length) };
+    const Vector2 direction { (along / length).GetAbsolute() };
     const f32
         glyphSize { diagramAxis._rangeNumbers.GetElement().GetGlyphSize() },
         widest { (std::max)(diagramAxis.measureNumber(std::format("{:.2f}", low)), diagramAxis.measureNumber(std::format("{:.2f}", high))) },
-        needed { direction.x * widest + direction.y * glyphSize + _axisTextGap * 2.0f };
+        needed { direction._X * widest + direction._Y * glyphSize + _axisTextGap * 2.0f };
     const f64 step { chooseStep(low, high, length, needed, diagramAxis._rangeStep) };
 
     if(0.0 >= step)
@@ -797,7 +797,7 @@ void RetroFuturaGUI::GraphHolder::pickAxisNumbers(const glm::length_t axis, Axis
 
 void RetroFuturaGUI::GraphHolder::drawRangeLines()
 {
-    for(glm::length_t axis { 0 }; 3 > axis; ++axis)
+    for(uSize axis { 0 }; 3 > axis; ++axis)
     {
         const DiagramAxis& diagramAxis { getAxis(axis) };
 
@@ -806,15 +806,15 @@ void RetroFuturaGUI::GraphHolder::drawRangeLines()
 
         _boxLine.SetColor(firstColorOf(diagramAxis._rangeLines));
         _boxLine.SetThickness(diagramAxis._rangeLineWidth);
-        _boxLine.SetGlow(0.0f, glm::vec4(0.0f));
+        _boxLine.SetGlow(0.0f, Vector4(0.0f));
 
         //On each back face along the axis, a line across it at every number
-        for(glm::length_t faceAxis { 0 }; 3 > faceAxis; ++faceAxis)
+        for(uSize faceAxis { 0 }; 3 > faceAxis; ++faceAxis)
         {
             if(faceAxis == axis)
                 continue;
 
-            const glm::length_t acrossAxis { 3 - axis - faceAxis };
+            const uSize acrossAxis { 3 - axis - faceAxis };
 
             for(const f32 side : { -1.0f, 1.0f })
             {
@@ -823,14 +823,14 @@ void RetroFuturaGUI::GraphHolder::drawRangeLines()
 
                 for(const AxisNumber& number : _axisLayouts[axis]._Numbers)
                 {
-                    glm::vec3 start { _position };
+                    Vector3 start { _position };
                     start[axis] += (number._Fraction * 2.0f - 1.0f) * _size[axis];
                     start[faceAxis] += side * (_size[faceAxis] - _rangeLineInset);
-                    glm::vec3 end { start };
+                    Vector3 end { start };
                     start[acrossAxis] -= _size[acrossAxis];
                     end[acrossAxis] += _size[acrossAxis];
 
-                    const std::array<glm::vec3, 2> points { start, end };
+                    const std::array<Vector3, 2> points { start, end };
                     _boxLine.SetPoints(points);
                     _boxLine.Draw();
                 }
@@ -841,17 +841,17 @@ void RetroFuturaGUI::GraphHolder::drawRangeLines()
 
 void RetroFuturaGUI::GraphHolder::drawAxisLines()
 {
-    for(glm::length_t axis { 0 }; 3 > axis; ++axis)
+    for(uSize axis { 0 }; 3 > axis; ++axis)
     {
         const DiagramAxis& diagramAxis { getAxis(axis) };
 
         if(!diagramAxis.IsShown() || 0.0f >= diagramAxis._axisLineWidth)
             continue;
 
-        const std::array<glm::vec3, 2> points { _axisLayouts[axis]._Start, _axisLayouts[axis]._End };
+        const std::array<Vector3, 2> points { _axisLayouts[axis]._Start, _axisLayouts[axis]._End };
         _boxLine.SetColor(firstColorOf(diagramAxis._axisLine));
         _boxLine.SetThickness(diagramAxis._axisLineWidth);
-        _boxLine.SetGlow(0.0f, glm::vec4(0.0f));
+        _boxLine.SetGlow(0.0f, Vector4(0.0f));
         _boxLine.SetPoints(points);
         _boxLine.Draw();
     }
@@ -861,7 +861,7 @@ void RetroFuturaGUI::GraphHolder::drawAxisTexts()
 {
     _drawnTextBoxes.clear();
 
-    for(glm::length_t axis { 0 }; 3 > axis; ++axis)
+    for(uSize axis { 0 }; 3 > axis; ++axis)
     {
         DiagramAxis& diagramAxis { getAxis(axis) };
 
@@ -869,8 +869,8 @@ void RetroFuturaGUI::GraphHolder::drawAxisTexts()
             continue;
 
         const AxisLayout& layout { _axisLayouts[axis] };
-        const glm::vec2 outward { layout._Outward };
-        const glm::vec3 drawnOutward { outward, 0.0f };
+        const Vector2 outward { layout._Outward };
+        const Vector3 drawnOutward { outward, 0.0f };
         const f32
             numberGlyphHalf { diagramAxis._rangeNumbers.GetElement().GetGlyphSize() * 0.5f },
             edgeGap { diagramAxis._axisLineWidth * 0.5f + _axisTextGap };
@@ -881,14 +881,14 @@ void RetroFuturaGUI::GraphHolder::drawAxisTexts()
         {
             const f32
                 width { diagramAxis.measureNumber(number._Text) },
-                reach { std::abs(outward.x) * width * 0.5f + std::abs(outward.y) * numberGlyphHalf };
-            const glm::vec3
-                drawnPlace { toDrawn(glm::mix(layout._Start, layout._End, number._Fraction)) },
+                reach { std::abs(outward._X) * width * 0.5f + std::abs(outward._Y) * numberGlyphHalf };
+            const Vector3
+                drawnPlace { toDrawn(Vector3::Interpolate(layout._Start, layout._End, number._Fraction)) },
                 drawnCenter { drawnPlace + drawnOutward * (edgeGap + reach) };
             farthestReach = (std::max)(farthestReach, reach * 2.0f);
 
             //Where two axes meet at a corner of the box, their end numbers would lie on each other: the later one is left out
-            if(!takeTextBox(drawnCenter, glm::vec2(width * 0.5f, numberGlyphHalf)))
+            if(!takeTextBox(drawnCenter, Vector2(width * 0.5f, numberGlyphHalf)))
                 continue;
 
             drawUprightText(diagramAxis._rangeNumbers, number._Text, drawnCenter);
@@ -900,35 +900,35 @@ void RetroFuturaGUI::GraphHolder::drawAxisTexts()
         if(title.empty())
             continue;
 
-        const f32 titleReach { std::abs(outward.x) * diagramAxis._title.GetWidth() * 0.5f + std::abs(outward.y) * diagramAxis._title.GetElement().GetGlyphSize() * 0.5f };
-        const glm::vec3 drawnMiddle { toDrawn((layout._Start + layout._End) * 0.5f) };
+        const f32 titleReach { std::abs(outward._X) * diagramAxis._title.GetWidth() * 0.5f + std::abs(outward._Y) * diagramAxis._title.GetElement().GetGlyphSize() * 0.5f };
+        const Vector3 drawnMiddle { toDrawn((layout._Start + layout._End) * 0.5f) };
         drawUprightText(diagramAxis._title, title, drawnMiddle + drawnOutward * (edgeGap + farthestReach + _axisTextGap + titleReach));
     }
 }
 
-void RetroFuturaGUI::GraphHolder::drawUprightText(WidgetText& text, const std::string& string, const glm::vec3& drawnCenter)
+void RetroFuturaGUI::GraphHolder::drawUprightText(WidgetText& text, const std::string& string, const Vector3& drawnCenter)
 {
     if(string != text.GetString())
         text.SetString(string, false);
 
     Text& element { text.GetElement() };
     const f32 glyphSize { element.GetGlyphSize() };
-    text.SetSize(glm::vec2(text.GetWidth() + 2.0f, glyphSize * 2.0f)); //a clip box that just holds it
-    element.SetRotation(glm::vec3(0.0f));
+    text.SetSize(Vector2(text.GetWidth() + 2.0f, glyphSize * 2.0f)); //a clip box that just holds it
+    element.SetRotation(Vector3(0.0f));
 
     //Placed where the frame puts the point, then drawn without it, so it faces the screen
-    const Shader::FrameScope upright { glm::mat4(1.0f), Shader::FrameComposition::Instead };
-    text.SetPosition(drawnCenter + glm::vec3(0.0f, glyphSize * _textCenterOffset, 0.0f));
+    const Shader::FrameScope upright { Matrix4(), Shader::FrameComposition::Instead };
+    text.SetPosition(drawnCenter + Vector3(0.0f, glyphSize * _textCenterOffset, 0.0f));
     text.Draw();
 }
 
-bool RetroFuturaGUI::GraphHolder::takeTextBox(const glm::vec3& drawnCenter, const glm::vec2& halfSize)
+bool RetroFuturaGUI::GraphHolder::takeTextBox(const Vector3& drawnCenter, const Vector2& halfSize)
 {
-    const glm::vec4 box { glm::vec2(drawnCenter) - halfSize, glm::vec2(drawnCenter) + halfSize };
+    const Vector4 box { drawnCenter.GetXY() - halfSize, drawnCenter.GetXY() + halfSize };
 
-    for(const glm::vec4& taken : _drawnTextBoxes)
+    for(const Vector4& taken : _drawnTextBoxes)
     {
-        if(box.x < taken.z && taken.x < box.z && box.y < taken.w && taken.y < box.w)
+        if(box._X < taken._Z && taken._X < box._Z && box._Y < taken._W && taken._Y < box._W)
             return false;
     }
 
@@ -980,12 +980,12 @@ u32 RetroFuturaGUI::GraphHolder::decimalsOf(const f64 step)
     return 9;
 }
 
-glm::vec4 RetroFuturaGUI::GraphHolder::firstColorOf(const IWidgetDecoration& part)
+RetroFuturaGUI::Vector4 RetroFuturaGUI::GraphHolder::firstColorOf(const IWidgetDecoration& part)
 {
-    const std::vector<glm::vec4>& colors { part.GetShownColors(ColorState::Enabled) };
+    const std::vector<Vector4>& colors { part.GetShownColors(ColorState::Enabled) };
 
     if(colors.empty())
-        return glm::vec4(0.0f);
+        return Vector4(0.0f);
 
     return colors.front();
 }

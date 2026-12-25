@@ -380,7 +380,7 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the first and the last repeat, counted from the text itself, that reach into the clip box. Just the
         ///        text itself while it doesn't repeat
-        glm::ivec2 getScrollCopies() const;
+        IntVector2 getScrollCopies() const;
 
         /// @brief Places the text the given number of repeats further along its flow from where it was laid out
         void placeScrollCopy(const Vector2& laidOutPosition, const i32 copy);
@@ -555,7 +555,7 @@ namespace RetroFuturaGUI
             _rotationMatrix {};
         static inline constinit const f32 _1emFraction { 0.00390625f };
         static constexpr f32 _sameSpotDistance { 0.01f }; //boundaries closer than this along a line are at the same spot
-        static inline const glm::vec4 _defaultColor { 1.0f }; //what a text shows before it is given colors
+        static inline const Vector4 _defaultColor { 1.0f }; //what a text shows before it is given colors
         std::vector<LineRange> _lineRanges {}; //per line, laid out with the shaped lines.
         std::vector<std::vector<PlacedGlyph>> _shapedLines {}; //each line's glyphs, shaped when the text, the font or the flow changes
         std::vector<bool> _isLineRightToLeft {}; //per line, whether it reads right to left, which sets it against the text's right edge

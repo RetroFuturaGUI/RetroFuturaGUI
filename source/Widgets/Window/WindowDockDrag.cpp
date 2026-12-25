@@ -11,7 +11,7 @@ void RetroFuturaGUI::Window::BeginDrag()
 
     _isDragged = true;
     _dockSnap = {};
-    _window->GetPosition(_dragStartPosition.x, _dragStartPosition.y);
+    _window->GetPosition(_dragStartPosition._X, _dragStartPosition._Y);
 }
 
 void RetroFuturaGUI::Window::EndDrag()
@@ -64,10 +64,10 @@ void RetroFuturaGUI::Window::updateDockSnap()
     if(_dockSnap._Tab)
     {
         //get the content area it would fill, and a field with its title where it would drop
-        const glm::ivec4 content { _dockSnap._Tab->getContentScreenRect() };
+        const IntVector4 content { _dockSnap._Tab->getContentScreenRect() };
         _dockSnap._Tab->showDropPreview(_windowTitle, _dockSnap._Index);
         showDockPreview(DockRect 
-                            { ._Position = glm::ivec2(content.x, content.y), ._Size = glm::ivec2(content.z, content.w) },
+                            { ._Position = content.GetXY(), ._Size = content.GetZW() },
                                 _dockSnap._Tab->GetContentCornerRadii()
                         );
         return;
@@ -166,7 +166,7 @@ RetroFuturaGUI::Window::DockSnap RetroFuturaGUI::Window::findTabSnap() const
     if(!getCursorPosition(cursorX, cursorY))
         return {};
 
-    const glm::ivec2 cursor { getScreenRect()._Position + glm::ivec2(cursorX, cursorY) };
+    const IntVector2 cursor { getScreenRect()._Position + IntVector2(cursorX, cursorY) };
 
     for(Window* target : getAllWindows())
     {
@@ -207,7 +207,7 @@ RetroFuturaGUI::Window::DockSnap RetroFuturaGUI::Window::findTabSnap() const
 uSize RetroFuturaGUI::Window::dockIndexFor(const DockRect& dragged, const DockEdge edge) const
 {
     //Along the edge: y beside the window, x above or below it
-    const glm::length_t axis { DockEdge::Left == edge || DockEdge::Right == edge ? 1 : 0 };
+    const uSize axis { DockEdge::Left == edge || DockEdge::Right == edge ? 1u : 0u };
     const i32 draggedMiddle { dragged._Position[axis] + dragged._Size[axis] / 2 };
     uSize index { 0 };
 
@@ -225,18 +225,18 @@ uSize RetroFuturaGUI::Window::dockIndexFor(const DockRect& dragged, const DockEd
     return index;
 }
 
-void RetroFuturaGUI::Window::showDockPreview(const DockRect& slot, const glm::vec4& cornerRadii)
+void RetroFuturaGUI::Window::showDockPreview(const DockRect& slot, const Vector4& cornerRadii)
 {
-    if(0 >= slot._Size.x || 0 >= slot._Size.y)
+    if(0 >= slot._Size._X || 0 >= slot._Size._Y)
         return;
 
     if(!_dockPreview)
     {
-        _dockPreview = std::unique_ptr<Window>(new Window("DockPreview", slot._Size.x, slot._Size.y, WindowRole::DockPreview));
+        _dockPreview = std::unique_ptr<Window>(new Window("DockPreview", slot._Size._X, slot._Size._Y, WindowRole::DockPreview));
         _dockPreview->SetWindowTitle("Dock preview");
-        _dockPreview->GetBackground().SetColors(std::array { glm::vec4(0.3f, 0.55f, 1.0f, 0.25f) }, ColorState::Enabled);
+        _dockPreview->GetBackground().SetColors(std::array { Vector4(0.3f, 0.55f, 1.0f, 0.25f) }, ColorState::Enabled);
         _dockPreview->GetBorder().SetWidth(2.0f);
-        _dockPreview->GetBorder().SetColors(std::array { glm::vec4(0.45f, 0.7f, 1.0f, 0.85f) }, ColorState::Enabled);
+        _dockPreview->GetBorder().SetColors(std::array { Vector4(0.45f, 0.7f, 1.0f, 0.85f) }, ColorState::Enabled);
         _dockPreview->showInTaskbar(false); //an outline of where the window would go, not a window of its own to switch to
     }
 
@@ -249,10 +249,10 @@ void RetroFuturaGUI::Window::showDockPreview(const DockRect& slot, const glm::ve
     const DockRect current { _dockPreview->getScreenRect() };
 
     if(slot._Size != current._Size)
-        _dockPreview->_window->SetSize(slot._Size.x, slot._Size.y);
+        _dockPreview->_window->SetSize(slot._Size._X, slot._Size._Y);
 
     if(slot._Position != current._Position)
-        _dockPreview->_window->SetPosition(slot._Position.x, slot._Position.y);
+        _dockPreview->_window->SetPosition(slot._Position._X, slot._Position._Y);
 
     const bool isVisible { _dockPreview->_window->IsVisible() };
 
@@ -266,17 +266,17 @@ void RetroFuturaGUI::Window::showDockPreview(const DockRect& slot, const glm::ve
         _dockPreview->_window->Show();
 }
 
-glm::vec4 RetroFuturaGUI::Window::cornerRadiiDockedAt(const glm::vec4& asked, const DockEdge edge) const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::Window::cornerRadiiDockedAt(const Vector4& asked, const DockEdge edge) const
 {
-    glm::vec4 radii { asked };
+    Vector4 radii { asked };
 
     if(!_noCornerRadiiWhenDocked)
         return radii;
 
-    glm::bvec4 squared { false };
+    std::array<bool, 4> squared {};
     squareEdgeCorners(squared, oppositeEdge(edge));
 
-    for(glm::length_t corner = 0; 4 > corner; ++corner)
+    for(uSize corner = 0; 4 > corner; ++corner)
     {
         if(squared[corner])
             radii[corner] = 0.0f;
@@ -337,20 +337,20 @@ i32 RetroFuturaGUI::Window::dockDistance(const DockRect& dragged, const DockRect
     switch(edge)
     {
         case DockEdge::Top:
-            return std::abs(dragged._Position.y + dragged._Size.y - (host._Position.y - gap));
+            return std::abs(dragged._Position._Y + dragged._Size._Y - (host._Position._Y - gap));
         case DockEdge::Right:
-            return std::abs(dragged._Position.x - (host._Position.x + host._Size.x + gap));
+            return std::abs(dragged._Position._X - (host._Position._X + host._Size._X + gap));
         case DockEdge::Bottom:
-            return std::abs(dragged._Position.y - (host._Position.y + host._Size.y + gap));
+            return std::abs(dragged._Position._Y - (host._Position._Y + host._Size._Y + gap));
         default:
-            return std::abs(dragged._Position.x + dragged._Size.x - (host._Position.x - gap));
+            return std::abs(dragged._Position._X + dragged._Size._X - (host._Position._X - gap));
     }
 }
 
 i32 RetroFuturaGUI::Window::dockOverlap(const DockRect& dragged, const DockRect& host, const DockEdge edge)
 {
     //Along the edge: y beside the host, x above or below it
-    const glm::length_t axis { DockEdge::Left == edge || DockEdge::Right == edge ? 1 : 0 };
+    const uSize axis { DockEdge::Left == edge || DockEdge::Right == edge ? 1u : 0u };
     const i32
         start { std::max(dragged._Position[axis], host._Position[axis]) },
         end { std::min(dragged._Position[axis] + dragged._Size[axis], host._Position[axis] + host._Size[axis]) };

@@ -54,15 +54,15 @@ RetroFuturaGUI::Mesh::~Mesh() {}
 
 RetroFuturaGUI::SvgTexture::~SvgTexture() {}
 void RetroFuturaGUI::SvgTexture::Draw() {}
-void RetroFuturaGUI::SvgTexture::SetSize(const glm::vec2&) {}
-void RetroFuturaGUI::SvgTexture::SetPosition(const glm::vec3&) {}
-void RetroFuturaGUI::SvgTexture::SetRotation(const glm::vec3&) {}
+void RetroFuturaGUI::SvgTexture::SetSize(const Vector2&) {}
+void RetroFuturaGUI::SvgTexture::SetPosition(const Vector3&) {}
+void RetroFuturaGUI::SvgTexture::SetRotation(const Vector3&) {}
 void RetroFuturaGUI::SvgTexture::SetPathFill(std::string_view, const SvgPathFill&) {}
-void RetroFuturaGUI::SvgTexture::Rasterize(glm::i32vec2) {}
+void RetroFuturaGUI::SvgTexture::Rasterize(IntVector2) {}
 f32 RetroFuturaGUI::SvgTexture::GetAspectRatio() const { return 0.0f; }
 
 RetroFuturaGUI::Texture* RetroFuturaGUI::ResourceManager::GetTexture(std::string_view) { return nullptr; }
-std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::CreateSvgTexture(std::string_view, Projection*, const glm::i32vec2) { return nullptr; }
+std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::CreateSvgTexture(std::string_view, Projection*, const IntVector2) { return nullptr; }
 void RetroFuturaGUI::ResourceManager::Free(std::string_view) {}
 void RetroFuturaGUI::ResourceManager::Release() {}
 uSize RetroFuturaGUI::ResourceManager::hashPath(std::string_view path) { return std::hash<std::string_view> {}(path); }
@@ -82,17 +82,17 @@ void RetroFuturaGUI::IDropDown::DrawShown() {}
 void RetroFuturaGUI::IDropDown::CaptureUnderOpenList(const IHierarchyNode*, Surface*, PointerState&) {}
 RetroFuturaGUI::Surface* RetroFuturaGUI::EnvironmentView::redirectWindow(Surface* window) { return window; }
 const std::optional<RetroFuturaGUI::EnvironmentView::ViewPointer>& RetroFuturaGUI::EnvironmentView::getViewPointer() { return _viewPointer; }
-bool RetroFuturaGUI::IDropDown::IsOpenListAt(Surface*, const glm::vec2&) { return false; }
+bool RetroFuturaGUI::IDropDown::IsOpenListAt(Surface*, const Vector2&) { return false; }
 bool RetroFuturaGUI::TextEditor::HasKeyboardFocus() const { return false; }
 
 //The context menu's list of items. Never made, but a widget's destructor reaches it
 RetroFuturaGUI::IDropDown::~IDropDown() {}
-bool RetroFuturaGUI::IDropDown::IsPointInsideOpenDropDown(const glm::vec2&) const { return false; }
+bool RetroFuturaGUI::IDropDown::IsPointInsideOpenDropDown(const Vector2&) const { return false; }
 void RetroFuturaGUI::IDropDown::applyColors(const ColorState) {}
 bool RetroFuturaGUI::IDropDown::takeSelectionDirection(const SelectionDirection) { return false; }
 bool RetroFuturaGUI::IDropDown::takeSelectionBack() { return false; }
 void RetroFuturaGUI::ExtendedComboBox::Draw() {}
-bool RetroFuturaGUI::ExtendedComboBox::IsPointInsideOpenDropDown(const glm::vec2&) const { return false; }
+bool RetroFuturaGUI::ExtendedComboBox::IsPointInsideOpenDropDown(const Vector2&) const { return false; }
 void RetroFuturaGUI::ExtendedComboBox::SetDropDownPosition(const DropDownPosition) {}
 void RetroFuturaGUI::ExtendedComboBox::RemoveItem(const uSize) {}
 void RetroFuturaGUI::ExtendedComboBox::SetFontFamily(std::string_view, const f32, const FontSizeUnit, const PlatformBridge::Fonts::Slant, const PlatformBridge::Fonts::Weight) {}
@@ -123,7 +123,7 @@ void RetroFuturaGUI::Window::followDocking() {}
 void RetroFuturaGUI::Window::followMinimize() {}
 void RetroFuturaGUI::Window::updateDockSnap() {}
 void RetroFuturaGUI::Window::fadeDockPreview() {}
-glm::bvec4 RetroFuturaGUI::Window::getSquaredCorners() const { return glm::bvec4(true); } //the television's corners aren't cut.
+std::array<bool, 4> RetroFuturaGUI::Window::getSquaredCorners() const { return { true, true, true, true }; } //the television's corners aren't cut.
 
 RetroFuturaGUI::Window::DockRect RetroFuturaGUI::Window::getScreenRect() const
 {
@@ -132,7 +132,7 @@ RetroFuturaGUI::Window::DockRect RetroFuturaGUI::Window::getScreenRect() const
     if(!_window)
         return rect;
 
-    _window->GetSize(rect._Size.x, rect._Size.y);
+    _window->GetSize(rect._Size._X, rect._Size._Y);
     return rect;
 }
 
@@ -144,11 +144,11 @@ void RetroFuturaGUI::Window::resetShownTabs() {}
 bool RetroFuturaGUI::Window::readTurnedTabPointer(Surface*, PointerState&) { return false; }
 void RetroFuturaGUI::Window::followCursor() {}
 
-glm::ivec2 RetroFuturaGUI::Window::windowPointToScreen(const glm::vec2& windowPoint) const
+RetroFuturaGUI::IntVector2 RetroFuturaGUI::Window::windowPointToScreen(const Vector2& windowPoint) const
 {
     //The window is the screen, whose y runs downward
-    const f32 height { _projection ? _projection->GetResolution().y : 0.0f };
-    return glm::ivec2(static_cast<i32>(std::lround(windowPoint.x)), static_cast<i32>(std::lround(height - windowPoint.y)));
+    const f32 height { _projection ? _projection->GetResolution()._Y : 0.0f };
+    return IntVector2(static_cast<i32>(std::lround(windowPoint._X)), static_cast<i32>(std::lround(height - windowPoint._Y)));
 }
 
 //The layout file, for which the console has no place yet

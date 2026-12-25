@@ -16,7 +16,7 @@ namespace RetroFuturaGUI
         /// @brief One box of the highlight. A stretch of selected text drawn without a break
         struct LineArea
         {
-            glm::vec2
+            Vector2
                 _Center { 0.0f },
                 _Size { 0.0f };
         };
@@ -30,10 +30,10 @@ namespace RetroFuturaGUI
         auto operator =(SelectedArea&&) = delete;
 
         /// @brief Sets the highlight color(s), over every flavor. None leave them to the widget's flavors and the built-in ones
-        void SetColors(std::span<const glm::vec4> colors);
+        void SetColors(std::span<const Vector4> colors);
 
         /// @brief Returns the highlight color(s) set on the highlight itself, empty when unset
-        const std::vector<glm::vec4>& GetColors() const;
+        const std::vector<Vector4>& GetColors() const;
 
         /// @brief Sets the fill type (solid, linear/radial/huestar gradient)
         void SetFillType(const FillType fillType);
@@ -66,10 +66,10 @@ namespace RetroFuturaGUI
         f32 GetGradientRotationSpeed() const;
 
         /// @brief Sets the corner rounding radii
-        void SetCornerRadii(const glm::vec4& radii);
+        void SetCornerRadii(const Vector4& radii);
 
         /// @brief Returns the corner rounding radii that show
-        glm::vec4 GetCornerRadii() const;
+        Vector4 GetCornerRadii() const;
 
         /// @brief Leaves a fill setting to the widget's flavors and the built-in look (colors: set none instead)
         void ResetSetting(const StyleSetting setting);
@@ -79,14 +79,14 @@ namespace RetroFuturaGUI
         void Draw(std::span<const LineArea> areas);
 
         /// @brief Places the highlight. Only its depth lasts: Draw places every box
-        void SetPosition(const glm::vec3& position);
+        void SetPosition(const Vector3& position);
 
         /// @brief Has the colors move to new values over the widget's transitions
         void SetTransitionSettings(const TransitionSettings* settings);
 
     //Called by the widget that owns the part, which alone holds a StyleKey
         /// @brief Sets the built-in highlight colors. The widget type's own look, which everything else overrides
-        void SetBuiltInColors(const StyleKey& key, std::span<const glm::vec4> colors);
+        void SetBuiltInColors(const StyleKey& key, std::span<const Vector4> colors);
 
     private:
         void restyle() override;
@@ -102,6 +102,6 @@ namespace RetroFuturaGUI
             _gradientOffsetLayer {},
             _gradientDegreeLayer {},
             _gradientRotationSpeedLayer {};
-        LayeredSetting<glm::vec4> _cornerRadiiLayer {};
+        LayeredSetting<Vector4> _cornerRadiiLayer {};
     };
 }

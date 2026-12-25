@@ -1,17 +1,18 @@
 #include "Indicator.hpp"
 #include <array>
 #include <utility>
+#include <algorithm>
 
 RetroFuturaGUI::Indicator::Indicator(Projection* projection, IndicatorHooks hooks)
     : _background(projection), _border(projection), _onLayoutChange(std::move(hooks._OnLayoutChange))
 {
-    _background.SetBuiltInColors(StyleKey {}, std::array { glm::vec4(1.0f, 0.0f, 0.0f, 1.0f) }, ColorState::Enabled);
-    _background.SetBuiltInColors(StyleKey {}, std::array { glm::vec4(0.0f, 1.0f, 0.0f, 1.0f) }, ColorState::Clicked);
-    _background.SetBuiltInColors(StyleKey {}, std::array { glm::vec4(0.0f, 0.0f, 1.0f, 1.0f) }, ColorState::Hover);
-    _background.SetBuiltInColors(StyleKey {}, std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Disabled);
+    _background.SetBuiltInColors(StyleKey {}, std::array { Vector4(1.0f, 0.0f, 0.0f, 1.0f) }, ColorState::Enabled);
+    _background.SetBuiltInColors(StyleKey {}, std::array { Vector4(0.0f, 1.0f, 0.0f, 1.0f) }, ColorState::Clicked);
+    _background.SetBuiltInColors(StyleKey {}, std::array { Vector4(0.0f, 0.0f, 1.0f, 1.0f) }, ColorState::Hover);
+    _background.SetBuiltInColors(StyleKey {}, std::array { Vector4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Disabled);
 
     for(const ColorState state : { ColorState::Enabled, ColorState::Clicked, ColorState::Hover, ColorState::Disabled })
-        _border.SetBuiltInColors(StyleKey {}, std::array { glm::vec4(1.0f) }, state);
+        _border.SetBuiltInColors(StyleKey {}, std::array { Vector4(1.0f) }, state);
 }
 
 void RetroFuturaGUI::Indicator::Show(const bool show)
@@ -37,14 +38,14 @@ RetroFuturaGUI::IndicatorType RetroFuturaGUI::Indicator::GetType() const
     return _type;
 }
 
-void RetroFuturaGUI::Indicator::SetSize(const glm::vec2& size, const ElementSizing sizingMode)
+void RetroFuturaGUI::Indicator::SetSize(const Vector2& size, const ElementSizing sizingMode)
 {
     _size = size;
     _sizingMode = sizingMode;
     notifyLayoutChange();
 }
 
-glm::vec2 RetroFuturaGUI::Indicator::GetSize() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Indicator::GetSize() const
 {
     return _size;
 }
@@ -83,34 +84,34 @@ void RetroFuturaGUI::Indicator::Draw()
     _border.Draw();
 }
 
-void RetroFuturaGUI::Indicator::Fit(const glm::vec2& space)
+void RetroFuturaGUI::Indicator::Fit(const Vector2& space)
 {
-    const glm::vec2 asked { ElementSizing::Percent == _sizingMode ? space * _size * 0.01f : glm::min(_size, space) };
-    const glm::vec2 size { IndicatorType::Circle == _type ? glm::vec2(glm::min(asked.x, asked.y)) : asked }; //a circle fits the smaller side
+    const Vector2 asked { ElementSizing::Percent == _sizingMode ? space * _size * 0.01f : Vector2::Minimum(_size, space) };
+    const Vector2 size { IndicatorType::Circle == _type ? Vector2(std::min(asked._X, asked._Y)) : asked }; //a circle fits the smaller side
     _background.SetSize(size);
     _border.SetSize(size);
     applyType();
 }
 
-void RetroFuturaGUI::Indicator::Place(const glm::vec3& position, const glm::vec3& rotation)
+void RetroFuturaGUI::Indicator::Place(const Vector3& position, const Vector3& rotation)
 {
     _background.SetPosition(position);
     _background.SetRotation(rotation);
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.01f));
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, 0.01f));
     _border.SetRotation(rotation);
 }
 
-glm::vec2 RetroFuturaGUI::Indicator::GetDrawnSize() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Indicator::GetDrawnSize() const
 {
     return _background.GetSize();
 }
 
-glm::vec3 RetroFuturaGUI::Indicator::GetPosition() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::Indicator::GetPosition() const
 {
     return _background.GetPosition();
 }
 
-glm::vec3 RetroFuturaGUI::Indicator::GetRotation() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::Indicator::GetRotation() const
 {
     return _background.GetRotation();
 }
@@ -132,8 +133,8 @@ void RetroFuturaGUI::Indicator::applyType()
     if(IndicatorType::None == _type)
         return;
 
-    const glm::vec2 size { _background.GetSize() };
-    const glm::vec4 radii { IndicatorType::Stroke == _type ? 0.0f : glm::min(size.x, size.y) * 0.5f }; //a Circle is square, so both round fully
+    const Vector2 size { _background.GetSize() };
+    const Vector4 radii { IndicatorType::Stroke == _type ? 0.0f : std::min(size._X, size._Y) * 0.5f }; //a Circle is square, so both round fully
     _background.SetBuiltInCornerRadii(StyleKey {}, radii);
     _border.SetBuiltInCornerRadii(StyleKey {}, radii);
 }

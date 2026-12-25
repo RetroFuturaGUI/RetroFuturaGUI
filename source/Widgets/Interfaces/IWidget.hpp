@@ -291,13 +291,13 @@ namespace RetroFuturaGUI
         ///        widget's border gap transition (SetTransition(TransitionProperty::BorderGap, ...)). Until it is set the background
         ///        spans the whole widget, under the border. Only widgets with a background and a border have one.
         ///        The gap set wins over the widget's flavors' (Flavor::SetBorderGap)
-        void SetBorderGap(const glm::vec4& gap);
+        void SetBorderGap(const Vector4& gap);
 
         /// @brief Leaves the border gap to the widget's flavors and .default; without one the background spans the whole widget again
         void ResetBorderGap();
 
         /// @brief Returns the gap shown between the border and the background, per side: top, right, bottom, left
-        const glm::vec4& GetBorderGap() const;
+        const Vector4& GetBorderGap() const;
 
     protected:
     //Identity
@@ -371,10 +371,10 @@ namespace RetroFuturaGUI
 
         /// @brief Where a point of the window lies in this widget's own untilted layout. Through the frame it last took the
         ///        pointer or drew in the point readPointer gives as _Position
-        std::optional<glm::vec2> toOwnLayoutPoint(const glm::vec2& windowPoint) const;
+        std::optional<Vector2> toOwnLayoutPoint(const Vector2& windowPoint) const;
 
         /// @brief The frame the widget last took the pointer or drew in, its own tilt included
-        const glm::mat4& getFrame() const { return _frame; }
+        const Matrix4& getFrame() const { return _frame; }
 
         /// @brief change the cursor icon, such as the hand over a button. Call it every frame the mouse is over a widget to visualize an action can be performed. In a frame where no widget calls it, the cursor is the arrow.
         void requestCursorIcon(const PlatformBridge::CursorIcon icon) const;
@@ -411,7 +411,7 @@ namespace RetroFuturaGUI
 
         /// @brief The part of the widget the selection reaches, in its own layout. x and y its lower left corner, z and w its
         ///        size. The whole widget by default. A Tab's strip of fields, so its pages' widgets lie outside it
-        virtual glm::vec4 getSelectionArea() const;
+        virtual Vector4 getSelectionArea() const;
 
         /// @brief Takes the settings a widget type adds of its own through its flavors again. Its own value, else its first
         ///        flavor's, else the built-in one. Called whenever its flavors or a flavor changed, like the border gap
@@ -450,7 +450,7 @@ namespace RetroFuturaGUI
         virtual void applyRotation(const Vector3& rotation);
 
         /// @brief The matrix that tilts the widget's untilted layout by its rotation around its center. The identity remains unrotated
-        glm::mat4 getTilt() const;
+        Matrix4 getTilt() const;
 
         /// @brief Whether a container re-places the widget each frame. It has motions, follows a widget or looks at something
         static bool isPlacedEachFrame(const IWidget& widget);
@@ -461,7 +461,7 @@ namespace RetroFuturaGUI
         /// @brief The rotation in degrees that turns a widget's front along the direction, mirrored along the inversion's axes,
         ///        upright, with its own rotation turned inside that. Both in its container's frame. Its own rotation alone
         ///        without a direction
-        static glm::vec3 getLookingRotation(const glm::vec3& direction, const glm::vec3& ownRotation, const LookAtInversionMask inversion);
+        static Vector3 getLookingRotation(const Vector3& direction, const Vector3& ownRotation, const LookAtInversionMask inversion);
 
         /// @brief The angle in degrees the widget's shape leans by (IWidgetDecoration::SetSkew), so presses land on the shape as
         ///        drawn. 0 unless the widget gives its background's
@@ -469,16 +469,16 @@ namespace RetroFuturaGUI
 
         /// @brief Where a point of the window (bottom-up pixels) lies in an untilted layout drawn through the given frame. The
         ///        view through the point meets the layout's plane at the widget's depth
-        std::optional<glm::vec2> toLayoutPoint(const glm::vec2& windowPoint, const glm::mat4& frame) const;
+        std::optional<Vector2> toLayoutPoint(const Vector2& windowPoint, const Matrix4& frame) const;
 
         /// @brief The view through a point of the window (bottom-up pixels) in the widget's own untilted layout, as drawn
         ///        through its frame. Where it starts at the near end of the view-span and where it ends at the far one
-        std::pair<glm::vec3, glm::vec3> toOwnLayoutRay(const glm::vec2& windowPoint) const;
+        std::pair<Vector3, Vector3> toOwnLayoutRay(const Vector2& windowPoint) const;
 
     private:
         /// @brief The view through a point of the window in an untilted layout drawn through the given frame, from its near
         ///        to its far end
-        std::pair<glm::vec3, glm::vec3> toLayoutRay(const glm::vec2& windowPoint, const glm::mat4& frame) const;
+        std::pair<Vector3, Vector3> toLayoutRay(const Vector2& windowPoint, const Matrix4& frame) const;
 
         void updateTooltip();
         void updateContextMenu();
@@ -552,7 +552,7 @@ namespace RetroFuturaGUI
         static void filterThroughAncestors(const IHierarchyNode* node, const IHierarchyNode* reader, PointerState& pointer, const IHierarchyNode* top);
 
         /// @brief The pointer over an EnvironmentView, cast through its camera into the world this widget is in
-        PointerState readPointerThroughView(const glm::vec2& windowPoint, const IHierarchyNode* world) const;
+        PointerState readPointerThroughView(const Vector2& windowPoint, const IHierarchyNode* world) const;
 
         //Freed with the widget, which empties every WidgetReference to it
         std::shared_ptr<const bool> _lifetimeToken { std::make_shared<const bool>(true) };
@@ -568,7 +568,7 @@ namespace RetroFuturaGUI
             _isMoving { false },
             _isTurning { false };
 
-        glm::mat4 _frame { 1.0f }; //the frame the widget last took the pointer or drew in (its own tilt included) for readPointer
+        Matrix4 _frame {}; //the frame the widget last took the pointer or drew in (its own tilt included) for readPointer
 
     //Opacity: _opacity is drawn, _opacityTransition where it is going
         f32 _opacity { 1.0f };
@@ -577,7 +577,7 @@ namespace RetroFuturaGUI
 
     //Flavors: what the widget sets on itself, the shown values are _transitionSettings and _borderGap
         TransitionSettings _ownTransitions {};
-        std::optional<glm::vec4> _ownBorderGap {};
+        std::optional<Vector4> _ownBorderGap {};
         u32 _styleGeneration { 0 }; //the StylingManager's generation the flavors were last taken at
         StyleAccessor _styleAccessors { StyleAccessor::None };
         StyleScope _composedScope { StyleScope::None }; //what _flavorHashes was last put together for
@@ -597,8 +597,8 @@ namespace RetroFuturaGUI
     //Border gap: _borderGap is what shows, the background is drawn inside _backgroundInset (the border's width and the gap)
         Background* _gapBackground { nullptr };
         Border* _gapBorder { nullptr };
-        glm::vec4 _borderGap { 0.0f };
-        TransitionValue<glm::vec4> _backgroundInset;
+        Vector4 _borderGap { 0.0f };
+        TransitionValue<Vector4> _backgroundInset;
         f32 _gapBorderWidth { 0.0f }; //the border's width the inset was worked out with.
         bool
             _hasBorderGap { false },

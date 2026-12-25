@@ -181,8 +181,8 @@ namespace RetroFuturaGUI
         const std::optional<bool>& GetShown() const;
 
         /// @brief Sets the colors for a color state. No colors leave the state unset
-        void SetColors(std::span<const glm::vec4> colors, const ColorState state);
-        const std::vector<glm::vec4>& GetColors(const ColorState state) const;
+        void SetColors(std::span<const Vector4> colors, const ColorState state);
+        const std::vector<Vector4>& GetColors(const ColorState state) const;
 
         /// @brief Leaves a setting unset, so it comes from further down
         void Reset(const EffectSetting setting);
@@ -234,7 +234,7 @@ namespace RetroFuturaGUI
 
     private:
         Flash _flash {};
-        std::array<std::vector<glm::vec4>, ColorStateCount> _colors {}; //per ColorState, in its order
+        std::array<std::vector<Vector4>, ColorStateCount> _colors {}; //per ColorState, in its order
         std::optional<bool> _shown {};
         std::optional<f32> _degree {};
         std::optional<f32> _distance {};
@@ -265,17 +265,17 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the colors for a color state. One for a solid fill, the stops for a gradient. No colors leave the
         ///        state unset, so it comes from further down
-        void SetColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the colors set for a color state, empty when unset
-        const std::vector<glm::vec4>& GetColors(const ColorState state) const;
+        const std::vector<Vector4>& GetColors(const ColorState state) const;
 
         /// @brief Leaves a setting unset, so it comes from further down
         void Reset(const StyleSetting setting);
 
         /// @brief Sets the corner radii, clockwise from the top left
-        void SetCornerRadii(const glm::vec4& radii);
-        const std::optional<glm::vec4>& GetCornerRadii() const;
+        void SetCornerRadii(const Vector4& radii);
+        const std::optional<Vector4>& GetCornerRadii() const;
 
         /// @brief Sets which corners are cut off straight instead of rounded
         void SetCutCorners(const CutCorners corners);
@@ -326,12 +326,12 @@ namespace RetroFuturaGUI
         const std::optional<RasterPattern>& GetRasterPattern() const;
 
         /// @brief Sets the raster's primary color
-        void SetPrimaryRasterColor(const glm::vec4& value);
-        const std::optional<glm::vec4>& GetPrimaryRasterColor() const;
+        void SetPrimaryRasterColor(const Vector4& value);
+        const std::optional<Vector4>& GetPrimaryRasterColor() const;
 
         /// @brief Sets the raster's secondary color
-        void SetSecondaryRasterColor(const glm::vec4& value);
-        const std::optional<glm::vec4>& GetSecondaryRasterColor() const;
+        void SetSecondaryRasterColor(const Vector4& value);
+        const std::optional<Vector4>& GetSecondaryRasterColor() const;
 
         /// @brief Sets the gap between the widest raster elements, in pixels
         void SetRasterSpacing(const f32 value);
@@ -475,8 +475,8 @@ namespace RetroFuturaGUI
         const FlavorEffect& GetOutline() const;
 
     private:
-        std::array<std::vector<glm::vec4>, ColorStateCount> _colors {}; //per ColorState, in its order.
-        std::optional<glm::vec4> _cornerRadii {};
+        std::array<std::vector<Vector4>, ColorStateCount> _colors {}; //per ColorState, in its order.
+        std::optional<Vector4> _cornerRadii {};
         std::optional<CutCorners> _cutCorners {};
         std::optional<f32>
             _skew {},
@@ -492,8 +492,8 @@ namespace RetroFuturaGUI
         std::optional<f32> _gradientAnimationSpeed {};
         std::optional<f32> _gradientRotationSpeed {};
         std::optional<RasterPattern> _rasterPattern {};
-        std::optional<glm::vec4> _primaryRasterColor {};
-        std::optional<glm::vec4> _secondaryRasterColor {};
+        std::optional<Vector4> _primaryRasterColor {};
+        std::optional<Vector4> _secondaryRasterColor {};
         std::optional<f32> _rasterSpacing {};
         std::optional<f32> _rasterDegree {};
         std::optional<std::vector<f32>> _primaryRasterWidthTransfer {};
@@ -698,23 +698,23 @@ namespace RetroFuturaGUI
         auto operator =(FlavorTrackStyle&&) = delete;
 
         /// @brief Sets the cells' background colors. No colors leave them unset
-        void SetBackgroundColors(std::span<const glm::vec4> colors);
-        const std::vector<glm::vec4>& GetBackgroundColors() const;
+        void SetBackgroundColors(std::span<const Vector4> colors);
+        const std::vector<Vector4>& GetBackgroundColors() const;
 
         /// @brief Sets the colors of the border around each cell
-        void SetInnerBorderColors(std::span<const glm::vec4> colors);
-        const std::vector<glm::vec4>& GetInnerBorderColors() const;
+        void SetInnerBorderColors(std::span<const Vector4> colors);
+        const std::vector<Vector4>& GetInnerBorderColors() const;
 
         /// @brief Sets the text colors
-        void SetTextColors(std::span<const glm::vec4> colors);
-        const std::vector<glm::vec4>& GetTextColors() const;
+        void SetTextColors(std::span<const Vector4> colors);
+        const std::vector<Vector4>& GetTextColors() const;
 
         /// @brief Sets the icon colors: the checkmark of the track's checkbox cells
-        void SetIconColors(std::span<const glm::vec4> colors);
-        const std::vector<glm::vec4>& GetIconColors() const;
+        void SetIconColors(std::span<const Vector4> colors);
+        const std::vector<Vector4>& GetIconColors() const;
 
     private:
-        std::vector<glm::vec4>
+        std::vector<Vector4>
             _background {},
             _innerBorder {},
             _text {},
@@ -734,24 +734,24 @@ namespace RetroFuturaGUI
         auto operator =(FlavorCellStyle&&) = delete;
 
         /// @brief Sets the cells' background colors for a shared state. Enabled is each track's own, so it is ignored here
-        void SetBackgroundColors(std::span<const glm::vec4> colors, const ColorState state);
-        const std::vector<glm::vec4>& GetBackgroundColors(const ColorState state) const;
+        void SetBackgroundColors(std::span<const Vector4> colors, const ColorState state);
+        const std::vector<Vector4>& GetBackgroundColors(const ColorState state) const;
 
         /// @brief Sets the colors of the border around each cell for a shared state
-        void SetInnerBorderColors(std::span<const glm::vec4> colors, const ColorState state);
-        const std::vector<glm::vec4>& GetInnerBorderColors(const ColorState state) const;
+        void SetInnerBorderColors(std::span<const Vector4> colors, const ColorState state);
+        const std::vector<Vector4>& GetInnerBorderColors(const ColorState state) const;
 
         /// @brief Sets the text colors for a shared state
-        void SetTextColors(std::span<const glm::vec4> colors, const ColorState state);
-        const std::vector<glm::vec4>& GetTextColors(const ColorState state) const;
+        void SetTextColors(std::span<const Vector4> colors, const ColorState state);
+        const std::vector<Vector4>& GetTextColors(const ColorState state) const;
 
         /// @brief Sets the icon colors (the checkbox cells' checkmark) for a shared state
-        void SetIconColors(std::span<const glm::vec4> colors, const ColorState state);
-        const std::vector<glm::vec4>& GetIconColors(const ColorState state) const;
+        void SetIconColors(std::span<const Vector4> colors, const ColorState state);
+        const std::vector<Vector4>& GetIconColors(const ColorState state) const;
 
         /// @brief Sets the background colors of the track a drag would drop on
-        void SetDropTargetColors(std::span<const glm::vec4> colors);
-        const std::vector<glm::vec4>& GetDropTargetColors() const;
+        void SetDropTargetColors(std::span<const Vector4> colors);
+        const std::vector<Vector4>& GetDropTargetColors() const;
 
         /// @brief Sets the width of the border around each cell
         void SetInnerBorderWidth(const f32 width);
@@ -794,20 +794,20 @@ namespace RetroFuturaGUI
         auto operator =(FlavorHeaderStyle&&) = delete;
 
         /// @brief Sets the header cells' background colors for Enabled or Disabled. Any other state sets the Enabled ones
-        void SetBackgroundColors(std::span<const glm::vec4> colors, const ColorState state);
-        const std::vector<glm::vec4>& GetBackgroundColors(const ColorState state) const;
+        void SetBackgroundColors(std::span<const Vector4> colors, const ColorState state);
+        const std::vector<Vector4>& GetBackgroundColors(const ColorState state) const;
 
         /// @brief Sets the colors of the border around each header cell for Enabled or Disabled
-        void SetInnerBorderColors(std::span<const glm::vec4> colors, const ColorState state);
-        const std::vector<glm::vec4>& GetInnerBorderColors(const ColorState state) const;
+        void SetInnerBorderColors(std::span<const Vector4> colors, const ColorState state);
+        const std::vector<Vector4>& GetInnerBorderColors(const ColorState state) const;
 
         /// @brief Sets the colors of the border around the header band for Enabled or Disabled
-        void SetOuterBorderColors(std::span<const glm::vec4> colors, const ColorState state);
-        const std::vector<glm::vec4>& GetOuterBorderColors(const ColorState state) const;
+        void SetOuterBorderColors(std::span<const Vector4> colors, const ColorState state);
+        const std::vector<Vector4>& GetOuterBorderColors(const ColorState state) const;
 
         /// @brief Sets the header text colors for Enabled or Disabled
-        void SetTextColors(std::span<const glm::vec4> colors, const ColorState state);
-        const std::vector<glm::vec4>& GetTextColors(const ColorState state) const;
+        void SetTextColors(std::span<const Vector4> colors, const ColorState state);
+        const std::vector<Vector4>& GetTextColors(const ColorState state) const;
 
         /// @brief Sets the width of the border around each header cell
         void SetInnerBorderWidth(const f32 width);
@@ -1100,19 +1100,19 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the gap between the border and the background (top, right, bottom, left, in pixels) of every widget with
         ///        the flavor. See IWidget::SetBorderGap
-        void SetBorderGap(const glm::vec4& gap);
+        void SetBorderGap(const Vector4& gap);
 
         /// @brief Leaves the border gap unset, so it comes from further down
         void ResetBorderGap();
-        const std::optional<glm::vec4>& GetBorderGap() const;
+        const std::optional<Vector4>& GetBorderGap() const;
 
         /// @brief Sets the size of every widget with the flavor whose size nothing has set yet. Neither its own size nor a
         ///        container laying it out, as a Lasagna does a FILL widget
-        void SetSize(const glm::vec3& size);
+        void SetSize(const Vector3& size);
 
         /// @brief Leaves the size unset, so it comes from further down
         void ResetSize();
-        const std::optional<glm::vec3>& GetSize() const;
+        const std::optional<Vector3>& GetSize() const;
 
         /// @brief Turns, scales or moves every widget with the flavor as IWidget::RotateX and the others do, all the time or
         ///        while the widget is in the state. A widget's own motion of the same kind, axis and state wins, and so does
@@ -1225,8 +1225,8 @@ namespace RetroFuturaGUI
             _border {},
             _text {};
         TransitionSettings _transitions {};
-        std::optional<glm::vec4> _borderGap {};
-        std::optional<glm::vec3> _size {};
+        std::optional<Vector4> _borderGap {};
+        std::optional<Vector3> _size {};
         std::vector<Motion> _motions {};
         std::vector<std::string> _flavorNames {}; //borrowed, as given
         std::vector<u32> _flavorHashes {}; //the same, as StylingManager keeps them

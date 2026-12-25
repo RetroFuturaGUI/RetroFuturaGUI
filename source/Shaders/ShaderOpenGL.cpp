@@ -84,11 +84,11 @@ void RetroFuturaGUI::Shader::UseProgram()
     SetUniformMat4("uFrame", _drawFrame); //likewise YuvToRgb draws into a texture, never tilted
 
     if(0 < _clipPlaneCount)
-        SetUniformVec4("uClipPlanes", glm::value_ptr(_clipPlanes[0]), _clipPlaneCount); //outside every ClipScope the planes are off
+        SetUniformVec4("uClipPlanes", _clipPlanes[0]._Data, _clipPlaneCount); //outside every ClipScope the planes are off
 
     //Only programs cut to a volume have these. The others ignore them
     if(0 < _volumePlaneCount)
-        SetUniformVec4("uRfgVolumePlanes", glm::value_ptr(_volumePlanes[0]), _volumePlaneCount);
+        SetUniformVec4("uRfgVolumePlanes", _volumePlanes[0]._Data, _volumePlaneCount);
 
     SetUniformInt("uRfgVolumePlaneCount", static_cast<i32>(_volumePlaneCount));
 
@@ -121,7 +121,7 @@ void RetroFuturaGUI::Shader::SetUniformFloat(std::string_view name, const f32* v
     glUniform1fv(getUniformLocation(name), count, values);
 }
 
-void RetroFuturaGUI::Shader::SetUniformVec2(std::string_view name, const glm::vec2& value) const
+void RetroFuturaGUI::Shader::SetUniformVec2(std::string_view name, const Vector2& value) const
 {
     glUniform2fv(getUniformLocation(name), 1, &value[0]);
 }
@@ -136,7 +136,7 @@ void RetroFuturaGUI::Shader::SetUniformVec2(std::string_view name, f32 x, f32 y)
     glUniform2f(getUniformLocation(name), x, y);
 }
 
-void RetroFuturaGUI::Shader::SetUniformVec3(std::string_view name, const glm::vec3& value) const
+void RetroFuturaGUI::Shader::SetUniformVec3(std::string_view name, const Vector3& value) const
 {
     glUniform3fv(getUniformLocation(name), 1, &value[0]);
 }
@@ -151,7 +151,7 @@ void RetroFuturaGUI::Shader::SetUniformVec3(std::string_view name, f32 x, f32 y,
     glUniform3f(getUniformLocation(name), x, y, z);
 }
 
-void RetroFuturaGUI::Shader::SetUniformVec4(std::string_view name, const glm::vec4& value) const
+void RetroFuturaGUI::Shader::SetUniformVec4(std::string_view name, const Vector4& value) const
 {
     glUniform4fv(getUniformLocation(name), 1, &value[0]);
 }
@@ -166,19 +166,19 @@ void RetroFuturaGUI::Shader::SetUniformVec4(std::string_view name, f32 x, f32 y,
     glUniform4f(getUniformLocation(name), x, y, z, w);
 }
 
-void RetroFuturaGUI::Shader::SetUniformMat2(std::string_view name, const glm::mat2& mat) const
+void RetroFuturaGUI::Shader::SetUniformMat2(std::string_view name, const Matrix2& mat) const
 {
-    glUniformMatrix2fv(getUniformLocation(name), 1, GL_FALSE, &mat[0][0]);
+    glUniformMatrix2fv(getUniformLocation(name), 1, GL_FALSE, mat.GetData());
 }
 
-void RetroFuturaGUI::Shader::SetUniformMat3(std::string_view name, const glm::mat3& mat) const
+void RetroFuturaGUI::Shader::SetUniformMat3(std::string_view name, const Matrix3& mat) const
 {
-    glUniformMatrix3fv(getUniformLocation(name), 1, GL_FALSE, &mat[0][0]);
+    glUniformMatrix3fv(getUniformLocation(name), 1, GL_FALSE, mat.GetData());
 }
 
-void RetroFuturaGUI::Shader::SetUniformMat4(std::string_view name, const glm::mat4& mat) const
+void RetroFuturaGUI::Shader::SetUniformMat4(std::string_view name, const Matrix4& mat) const
 {
-    glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, &mat[0][0]);
+    glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, mat.GetData());
 }
 
 u32 RetroFuturaGUI::Shader::GetProgramId() const

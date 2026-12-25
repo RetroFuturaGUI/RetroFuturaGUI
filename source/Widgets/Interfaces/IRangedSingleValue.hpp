@@ -136,7 +136,7 @@ namespace RetroFuturaGUI
         void alignElementsToTrack() override;
 
         /// @brief Sets the value to where mousePos falls along the track - the inverse of how the indicator is placed.
-        void setValueFromMousePosition(const glm::vec2& mousePos);
+        void setValueFromMousePosition(const Vector2& mousePos);
 
         /// @brief Sets the value to a place along the track, 0 at the track's start and 1 at its end, and places the elements
         void setValueFromTrackFraction(const f32 trackFraction);

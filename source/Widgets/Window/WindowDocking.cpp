@@ -100,24 +100,24 @@ void RetroFuturaGUI::Window::giveUpSpan(const DockEdge edge, const i32 amount, c
     const DockRect rect { getDockingRect() };
     const bool acrossWidth { DockEdge::Left == edge || DockEdge::Right == edge };
     const i32
-        span { acrossWidth ? rect._Size.x : rect._Size.y },
+        span { acrossWidth ? rect._Size._X : rect._Size._Y },
         given { span - std::max(span - amount, _minWindowSpan) }; //a gap that shrinks gives space back the same way
 
-    glm::ivec2
+    IntVector2
         position { rect._Position },
         size { rect._Size };
 
     if(acrossWidth)
-        size.x -= given;
+        size._X -= given;
     else
-        size.y -= given;
+        size._Y -= given;
 
     //The left or top edge moves in toward the gap, the right or bottom one stays
     if(keepsOpposite && DockEdge::Left == edge)
-        position.x += given;
+        position._X += given;
 
     if(keepsOpposite && DockEdge::Top == edge)
-        position.y += given;
+        position._Y += given;
 
     requestGeometry(position, size);
 }
@@ -204,13 +204,13 @@ bool RetroFuturaGUI::Window::dockWindowAt(Window* window, const DockEdge edge, c
     if(isDockedTo(window))
         return false;
 
-    glm::ivec2 size { 0 };
-    window->_window->GetSize(size.x, size.y);
+    IntVector2 size { 0 };
+    window->_window->GetSize(size._X, size._Y);
 
     window->_dockHost = this;
     window->_dockHostEdge = edge;
     //The length this window's edge takes over, so undocking can give it back
-    window->_undockedLength = DockEdge::Left == edge || DockEdge::Right == edge ? size.y : size.x;
+    window->_undockedLength = DockEdge::Left == edge || DockEdge::Right == edge ? size._Y : size._X;
 
     std::list<Window*>& docked { dockedWindows(edge) };
     docked.insert(std::next(docked.begin(), static_cast<i64>(std::min(index, docked.size()))), window);
@@ -271,15 +271,15 @@ void RetroFuturaGUI::Window::restoreUndockedLength()
     if(0 >= length)
         return;
 
-    glm::ivec2 size { 0 };
-    _window->GetSize(size.x, size.y);
+    IntVector2 size { 0 };
+    _window->GetSize(size._X, size._Y);
 
     if(DockEdge::Left == _dockHostEdge || DockEdge::Right == _dockHostEdge)
-        size.y = length;
+        size._Y = length;
     else
-        size.x = length;
+        size._X = length;
 
-    _window->SetSize(size.x, size.y);
+    _window->SetSize(size._X, size._Y);
 }
 
 void RetroFuturaGUI::Window::layoutDockedWindows()
@@ -332,7 +332,7 @@ void RetroFuturaGUI::Window::layoutDockedWindows()
     }
 }
 
-void RetroFuturaGUI::Window::setDockedGeometry(const glm::ivec2& position, const glm::ivec2& size)
+void RetroFuturaGUI::Window::setDockedGeometry(const IntVector2& position, const IntVector2& size)
 {
     if(!_window)
         return;
@@ -348,7 +348,7 @@ void RetroFuturaGUI::Window::setDockedGeometry(const glm::ivec2& position, const
     _dockedSize = size;
 }
 
-void RetroFuturaGUI::Window::requestGeometry(const glm::ivec2& position, const glm::ivec2& size)
+void RetroFuturaGUI::Window::requestGeometry(const IntVector2& position, const IntVector2& size)
 {
     if(!_window)
         return;
@@ -362,10 +362,10 @@ void RetroFuturaGUI::Window::requestGeometry(const glm::ivec2& position, const g
     }
 
     if(size != current._Size)
-        _window->SetSize(size.x, size.y);
+        _window->SetSize(size._X, size._Y);
 
     if(position != current._Position)
-        _window->SetPosition(position.x, position.y);
+        _window->SetPosition(position._X, position._Y);
 
     _awaitedPosition = position;
     _awaitedSize = size;
@@ -416,7 +416,7 @@ void RetroFuturaGUI::Window::followDocking()
     }
 
     const DockRect reported { getScreenRect() };
-    const glm::ivec2
+    const IntVector2
         position { reported._Position },
         size { reported._Size };
 
@@ -444,7 +444,7 @@ void RetroFuturaGUI::Window::followDocking()
             return;
 
         //From where the root is going, which the system may not report yet while an earlier shift is on its way
-        const glm::ivec2 shift { position - _dockedPosition };
+        const IntVector2 shift { position - _dockedPosition };
         const DockRect rootRect { root->getDockingRect() };
         root->requestGeometry(rootRect._Position + shift, rootRect._Size);
     }
@@ -467,8 +467,8 @@ RetroFuturaGUI::Window::DockRect RetroFuturaGUI::Window::getScreenRect() const
     if(!_window)
         return rect;
 
-    _window->GetPosition(rect._Position.x, rect._Position.y);
-    _window->GetSize(rect._Size.x, rect._Size.y);
+    _window->GetPosition(rect._Position._X, rect._Position._Y);
+    _window->GetSize(rect._Size._X, rect._Size._Y);
     return rect;
 }
 
@@ -493,7 +493,7 @@ i32 RetroFuturaGUI::Window::edgeGap(const DockEdge edge, const Window* joining) 
 i32 RetroFuturaGUI::Window::dockDepth(const DockEdge edge) const
 {
     const DockRect rect { getDockingRect() };
-    return DockEdge::Left == edge || DockEdge::Right == edge ? rect._Size.x : rect._Size.y;
+    return DockEdge::Left == edge || DockEdge::Right == edge ? rect._Size._X : rect._Size._Y;
 }
 
 RetroFuturaGUI::Window::DockRect RetroFuturaGUI::Window::dockSlot(const DockRect& host, const DockEdge edge, const uSize index, const uSize count, const i32 depth, const i32 gap) const
@@ -501,7 +501,7 @@ RetroFuturaGUI::Window::DockRect RetroFuturaGUI::Window::dockSlot(const DockRect
     //The windows on an edge share its whole length, minus the gaps between them, and keep their own depth away from it
     const bool alongHeight { DockEdge::Left == edge || DockEdge::Right == edge };
     const i32
-        edgeLength { alongHeight ? host._Size.y : host._Size.x }, //Screen coordinates, so y runs downward.
+        edgeLength { alongHeight ? host._Size._Y : host._Size._X }, //Screen coordinates, so y runs downward
         windowCount { std::max(static_cast<i32>(count), 1) },
         slot { static_cast<i32>(index) },
         share { (edgeLength - gap * (windowCount - 1)) / windowCount },
@@ -512,19 +512,19 @@ RetroFuturaGUI::Window::DockRect RetroFuturaGUI::Window::dockSlot(const DockRect
     switch(edge)
     {
         case DockEdge::Top:
-            return DockRect { ._Position = host._Position + glm::ivec2(offset, -gap - depth), ._Size = glm::ivec2(length, depth) };
+            return DockRect { ._Position = host._Position + IntVector2(offset, -gap - depth), ._Size = IntVector2(length, depth) };
         case DockEdge::Right:
-            return DockRect { ._Position = host._Position + glm::ivec2(host._Size.x + gap, offset), ._Size = glm::ivec2(depth, length) };
+            return DockRect { ._Position = host._Position + IntVector2(host._Size._X + gap, offset), ._Size = IntVector2(depth, length) };
         case DockEdge::Bottom:
-            return DockRect { ._Position = host._Position + glm::ivec2(offset, host._Size.y + gap), ._Size = glm::ivec2(length, depth) };
+            return DockRect { ._Position = host._Position + IntVector2(offset, host._Size._Y + gap), ._Size = IntVector2(length, depth) };
         default:
-            return DockRect { ._Position = host._Position + glm::ivec2(-gap - depth, offset), ._Size = glm::ivec2(depth, length) };
+            return DockRect { ._Position = host._Position + IntVector2(-gap - depth, offset), ._Size = IntVector2(depth, length) };
     }
 }
 
-glm::bvec4 RetroFuturaGUI::Window::getSquaredCorners() const
+std::array<bool, 4> RetroFuturaGUI::Window::getSquaredCorners() const
 {
-    glm::bvec4 squared { false };
+    std::array<bool, 4> squared {};
 
     for(const DockEdge edge : { DockEdge::Top, DockEdge::Right, DockEdge::Bottom, DockEdge::Left })
     {
@@ -553,25 +553,25 @@ glm::bvec4 RetroFuturaGUI::Window::getSquaredCorners() const
     return squared;
 }
 
-void RetroFuturaGUI::Window::squareEdgeCorners(glm::bvec4& squared, const DockEdge edge)
+void RetroFuturaGUI::Window::squareEdgeCorners(std::array<bool, 4>& squared, const DockEdge edge)
 {
     switch(edge)
     {
         case DockEdge::Top:
-            squared.x = true;
-            squared.y = true;
+            squared[0] = true;
+            squared[1] = true;
         break;
         case DockEdge::Right:
-            squared.y = true;
-            squared.z = true;
+            squared[1] = true;
+            squared[2] = true;
         break;
         case DockEdge::Bottom:
-            squared.z = true;
-            squared.w = true;
+            squared[2] = true;
+            squared[3] = true;
         break;
         case DockEdge::Left:
-            squared.w = true;
-            squared.x = true;
+            squared[3] = true;
+            squared[0] = true;
         break;
         default:
         break;

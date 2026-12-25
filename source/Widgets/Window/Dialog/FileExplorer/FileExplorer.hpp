@@ -337,29 +337,28 @@ namespace RetroFuturaGUI
         };
 
     //View
-        /// @brief Builds the view's widgets, styled, placed and connected, for the mode and flags. Only a feature that is on gets
-        ///        its widget.
+        /// @brief Builds the view's widgets, styled, placed and connected, for the mode and flags. Only a feature that is on gets its widget
         /// @return false when one of the widgets every mode needs couldn't be built
         bool buildView(ViewHost& host, std::string_view title);
 
         /// @brief The bar with the title and the close button, in a window of its own. None on the whole screen (Android), which
         ///        the system's status bar lies over. Cancel closes the explorer there
         /// @return false when the bar couldn't be built
-        bool attachWindowBar(ViewHost& host, Lasagna& lasagna, const Surface& surface, std::string_view title, const glm::vec2& windowSize, ViewWidgets& built);
+        bool attachWindowBar(ViewHost& host, Lasagna& lasagna, const Surface& surface, std::string_view title, const Vector2& windowSize, ViewWidgets& built);
 
         /// @brief Gives a toggle the On accessor while it is on, so its scope's Button:on entry (the accent, by default) shows it
-        ///        without "on"/"off" text. Off, it looks like the other buttons.
+        ///        without "on"/"off" text. Off, it looks like the other buttons
         static void styleToggle(Button& toggle, const bool isOn);
 
         /// @brief A vertical slider in the explorer's look that scrolls a table, unscrolled at the top: the list's and the
         ///        preview details'. Its range is set once the table's content is known
         static void styleScrollBar(Slider& slider, const f32 step);
 
-        /// @brief Makes a ComboBox a menu: flat under its caption, one item per action, its list as wide as given.
-        static void styleMenu(ComboBox& menu, std::string_view caption, std::span<const MenuAction> actions, const glm::vec3& size, const f32 listWidth, const ViewFont& font);
+        /// @brief Makes a ComboBox a menu. Flat under its caption, one item per action, its list as wide as given
+        static void styleMenu(ComboBox& menu, std::string_view caption, std::span<const MenuAction> actions, const Vector3& size, const f32 listWidth, const ViewFont& font);
 
-        /// @brief The size of one button in the places list, which the logic fills.
-        static glm::vec3 placeButtonSize(const glm::vec2& windowSize, const ViewFont& font);
+        /// @brief The size of one button in the places list, which the logic fills
+        static Vector3 placeButtonSize(const Vector2& windowSize, const ViewFont& font);
 
         /// @brief Size, Modified and Type wide enough for "1023.9 KB", a date with minutes and a short type in the font, each with the sort arrow in its header; Name takes the rest.
         ///        The icons' column comes first. Square for plain rows, as wide as a thumbnail with hasThumbnails. Where the list, listWidth wide, would leave Name less than
@@ -374,42 +373,41 @@ namespace RetroFuturaGUI
         bool isNarrow() const;
 
     //Setup
-        /// @brief Returns the mode the flags pick: the one mode bit set, or SingleFile without any.
+        /// @brief Returns the mode the flags pick: the one mode bit set, or SingleFile without any
         static Mode modeOf(const FileExplorerFlags flags);
 
         /// @brief What both Opens do once the filter box's choices are known.
         bool openWithFilters(std::string_view startPath, const FileExplorerFlags flags, std::vector<Filter>&& filters);
 
-        /// @brief The filter box's choices for Open's extensions: all of them together, each one alone, and "All files" for ".*"
-        ///        or when none is usable.
+        /// @brief The filter box's choices for Open's extensions: all of them together, each one alone, and "All files" for ".*" or when none is usable
         static std::vector<Filter> filtersOf(std::string_view extensions);
 
-        /// @brief The filter box's choices for named filters, "All files" when there are none.
+        /// @brief The filter box's choices for named filters, "All files" when there are none
         static std::vector<Filter> filtersOf(const std::vector<FileFilter>& fileFilters);
 
-        /// @brief Splits Open's extensions at the commas into lowercase ".ext", without blanks or repeats. "*.mp3" and "mp3" become ".mp3".
+        /// @brief Splits Open's extensions at the commas into lowercase ".ext", without blanks or repeats. "*.mp3" and "mp3" become ".mp3"
         static std::vector<std::string> splitExtensions(std::string_view extensions);
 
-        /// @brief The extensions as a filter box shows them: ".cpp, .hpp".
+        /// @brief The extensions as a filter box shows them: ".cpp, .hpp"
         static std::string joinedExtensions(const std::vector<std::filesystem::path>& extensions);
 
         /// @brief Loads a Unicode block into the font unless it has it: Latin-1 for accented names, Geometric Shapes for the sort
-        ///        arrows. Only once, since extending again would replace the block.
+        ///        arrows. Only once, since extending again would replace the block
         static void ensureFontBlock(const ViewFont& font, const u32 first, const u32 last);
 
         /// @brief Loads the Geometric Shapes block (the sort arrows) into every font the list shows. The names' scripts come from the app's character sets
         void ensureFontBlocks() const;
 
         /// @brief Works out the fonts the list's cells and header and the buttons show through the File scope over the explorer's
-        ///        font, which the explorer measures its rows, columns and place buttons from.
-        /// @return true when one of them changed.
+        ///        font, which the explorer measures its rows, columns and place buttons from
+        /// @return true when one of them changed
         bool updateShownFonts();
 
         /// @brief Measures again from the fonts shown: the rows, the columns, the header, the scroll step, the place buttons and
-        ///        the preview's details. Called when a scope or flavor changed them while the explorer is open.
+        ///        the preview's details. Called when a scope or flavor changed them while the explorer is open
         void relayoutForFonts();
 
-        /// @brief Picks the table's selection mode and names the OK button.
+        /// @brief Picks the table's selection mode and names the OK button
         void applyMode();
         void addPlaces();
         void addPlaceButton(std::string_view text, const std::filesystem::path& place, const uSize index);
@@ -419,21 +417,21 @@ namespace RetroFuturaGUI
         void addFilters();
 
     //Browsing
-        /// @brief Opens the start folder, or the first of the working directory, home and the roots that can be listed.
+        /// @brief Opens the start folder or the first of the working directory, home and the roots that can be listed
         void navigateToStart(std::string_view startPath);
 
-        /// @brief Has the folder listed and shown. When it can't be listed the explorer stays where it was and says why.
+        /// @brief Has the folder listed and shown. When it can't be listed the explorer stays where it was and says why
         void navigateTo(const std::filesystem::path& directory, const bool addToHistory);
 
         /// @brief Lists the open folder again, keeping the selection and the scroll position. Nothing while another listing is
-        ///        on its way, since that one is newer.
+        ///        on its way, since that one is newer
         void relist();
 
         /// @brief Shows the listed entries again with the current Hidden files switch, filter and sort order, without asking the disk
-        ///        While a listing is on its way, that one is asked for again with them instead.
+        ///        While a listing is on its way, that one is asked for again with them instead
         void showEntries();
 
-        /// @brief Has the worker list a folder and show it; the listing arrives in update. Any listing asked for before is dropped.
+        /// @brief Has the worker list a folder and show it. The listing arrives in update. Any listing asked for before is dropped
         void requestListing(const std::filesystem::path& directory, ListingIntent&& intent);
 
         /// @brief Posts the job for a listing; the latest generation is the one shown.
@@ -442,27 +440,27 @@ namespace RetroFuturaGUI
         /// @brief The listing request with the current settings.
         ListingRequest listingRequest(const std::filesystem::path& directory) const;
 
-        /// @brief The worker's side: lists the folder unless the entries came along, then filters, sorts and formats them.
+        /// @brief The worker's side: lists the folder unless the entries came along, then filters, sorts and formats them
         static Listing makeListing(ListingRequest&& request, std::stop_token stop);
 
-        /// @brief The main thread's side: shows a listing that arrived, unless a newer one was asked for since.
+        /// @brief The main thread's side: shows a listing that arrived, unless a newer one was asked for since
         void showListing(Listing&& listing);
 
         /// @brief Runs each frame from the scene's OnUpdate, also while the explorer sits under a prompt: takes arrived listings,
-        ///        follows transfers and changes, and shows the thumbnails and the progress.
+        ///        follows transfers and changes, and shows the thumbnails and the progress
         void update();
 
-        /// @brief Shows the listings that arrived since the last frame.
+        /// @brief Shows the listings that arrived since the last frame
         void drainListings();
 
         /// @brief Lists the folder again once it changed: when the changes pause, or a second after the first at the latest,
-        ///        so a long copy into it still shows its progress.
+        ///        so a long copy into it still shows its progress
         void watchChanges();
 
-        /// @brief Says "Opening" in the status line once a listing has taken long enough to notice.
+        /// @brief Says "Opening" in the status line once a listing has taken long enough to notice
         void showProgress();
 
-        /// @brief The folder the list shows, or the one on its way, which Up goes above.
+        /// @brief The folder the list shows, or the one on its way, which Up goes above
         const std::filesystem::path& getTargetDirectory() const;
 
         /// @brief Fills the list with the shown rows' texts, as the worker wrote them, building the table's content here
@@ -483,19 +481,19 @@ namespace RetroFuturaGUI
         ///        selected" in MultiFile.
         void updateStatusNote();
 
-        /// @brief Has the preview pane show the selected rows' entries.
+        /// @brief Has the preview pane show the selected rows' entries
         void showPreview();
 
-        /// @brief Shows the message in the status line, or the note while there is none.
+        /// @brief Shows the message in the status line, or the note while there is none
         void showStatus();
 
-        /// @brief Names the columns, the sort column with ▲ or ▼ for its direction.
+        /// @brief Names the columns, the sort column with ▲ or ▼ for its direction
         void updateHeaderTexts();
 
-        /// @brief The paths of the selected rows.
+        /// @brief The paths of the selected rows
         std::vector<std::filesystem::path> getSelectedPaths() const;
 
-        /// @brief Selects the rows showing the given paths, and scrolls the first into view.
+        /// @brief Selects the rows showing the given paths, and scrolls the first into view
         void selectPaths(const std::vector<std::filesystem::path>& paths, const bool emitSignal);
 
         /// @brief The name the list shows. Without its extension while the Extensions switch is off. Folders keep theirs
@@ -507,10 +505,10 @@ namespace RetroFuturaGUI
         /// @brief The side of the icons in the first column: the row less the margins
         i32 getListIconSide() const;
 
-        /// @brief The rows' height: taller while thumbnails show.
+        /// @brief The rows' height: taller while thumbnails show
         f32 getListRowHeight() const;
 
-        /// @brief Gives the rows in view their thumbnails, made on the first use.
+        /// @brief Gives the rows in view their thumbnails, made on the first use
         void showThumbnails();
 
         /// @brief Has the slider step a row, which thumbnails make taller. _filesScrollBars moves it with the list
@@ -521,7 +519,7 @@ namespace RetroFuturaGUI
         void updateNavigationButtons();
 
         /// @brief Shows a message in the status line: an error, an outcome or a question. It stays until the next one, until
-        ///        another folder is opened, or until the user selects other rows. Empty takes it down.
+        ///        another folder is opened, or until the user selects other rows. Empty takes it down
         void setStatus(std::string_view text);
         const Filter& getCurrentFilter() const;
 
@@ -529,54 +527,53 @@ namespace RetroFuturaGUI
         void openSelectedFiles();
         void openSelectedFolder();
 
-        /// @brief Returns the file the name box names in the current folder, the filter's extension added when it has none.
+        /// @brief Returns the file the name box names in the current folder, the filter's extension added when it has none
         std::filesystem::path getNameBoxTarget() const;
 
-        /// @brief Closes with the file to write, after asking once when it exists already.
+        /// @brief Closes with the file to write, after asking once when it exists already
         void confirmWrite(const std::filesystem::path& target);
 
-        /// @brief Takes back the question whether to replace a file, since the name it was about changed.
+        /// @brief Takes back the question whether to replace a file, since the name it was about changed
         void disarmReplace();
         void closeWith(const std::vector<std::filesystem::path>& paths);
         std::string_view getOkButtonText() const;
 
     //New folder and Rename
-        /// @brief Asks for the new folder's name, a free one filled in, and makes the folder in the open folder.
+        /// @brief Asks for the new folder's name and makes the folder in the open folder
         void askNewFolderName();
 
-        /// @brief Makes a folder in the open folder and selects it once it shows.
+        /// @brief Makes a folder in the open folder and selects it once it shows
         void createFolder(std::string_view name);
 
         /// @brief Starts editing the selected row's name in the list. With extensions shown only the name before the extension
-        ///        is selected, so typing keeps it.
+        ///        is selected, so typing keeps it
         void startRename();
 
-        /// @brief Renames the file the edit started on to what the edit left in its cell, and selects it once it shows.
+        /// @brief Renames the file the edit started on to what the edit left in its cell and selects it once it shows
         void finishRename(std::string_view text);
 
-        /// @brief Returns whether a typed name can name a file in a folder; says why not in the status line.
+        /// @brief Returns whether a typed name can name a file in a folder and tells why it cannot in the status line
         bool isValidName(std::string_view name);
 
-        /// @brief The number of code points in UTF-8 text, which is what a text box counts in.
+        /// @brief The number of code points in UTF-8 text, which is what a text box counts in
         static uSize codePointCount(std::string_view text);
 
         /// @brief Makes a prompt the top popup over the explorer, its window holding the keys, and gives them back to the list
-        ///        once it's dismissed.
+        ///        once it's dismissed
         template<typename Prompt>
         Prompt* pushPrompt(std::unique_ptr<Prompt> prompt);
 
-        /// @brief Gives the keys back to the list, after a prompt or an edit.
+        /// @brief Gives the keys back to the list after a prompt or an edit
         void giveKeysToList();
 
     //Deleting and transfers
-        /// @brief Moves the selected items to the recycle bin. Those the bin can't take are asked about, to delete them for good.
+        /// @brief Moves the selected items to the recycle bin. Those the bin can't take are asked about to delete them permanently
         void deleteSelected();
 
-        /// @brief Deletes items for good, after asking unless SkipDeleteConfirmation is set.
+        /// @brief Deletes items for good, after asking unless SkipDeleteConfirmation is set
         void askDeletePermanently(std::vector<std::filesystem::path>&& paths);
 
-        /// @brief Puts the selected items on the clipboard, to be copied or moved where they are pasted, here or in the system's
-        ///        file manager.
+        /// @brief Puts the selected items on the clipboard, to be copied or moved where they are pasted, here or in the system's file manager
         void putSelectedOnClipboard(const PlatformBridge::Clipboard::FileOperation operation);
 
         /// @brief Copies or moves the files on the clipboard into the open folder. A folder pasted into itself is refused.
@@ -587,14 +584,12 @@ namespace RetroFuturaGUI
 
     //Drag and drop
         /// @brief Follows a drag of the selected rows: marks the folder row or place a drop would go into and says "Move to Music"
-        ///        or "Copy to Music", hands the drag to the system once the pointer leaves the window, and moves or copies on the
-        ///        drop.
-        void on_filesTable_selectionDrag(const Table::SelectionDragPhase phase, const glm::vec2& point);
+        ///        or "Copy to Music", hands the drag to the system once the pointer leaves the window, and moves or copies on the drop
+        void on_filesTable_selectionDrag(const Table::SelectionDragPhase phase, const Vector2& point);
 
         /// @brief Takes files dropped on the explorer's window from another program: copies them into the folder under the
-        ///        pointer, or the open one, and moves them with Shift held. Rows dragged out and dropped back are taken as a drag
-        ///        inside.
-        void on_window_filesDropped(const std::vector<std::string>& texts, const glm::vec2& point);
+        ///        pointer, or the open one, and moves them with Shift held. Rows dragged out and dropped back are taken as a drag inside
+        void on_window_filesDropped(const std::vector<std::string>& texts, const Vector2& point);
 
         /// @brief Has the explorer's window take files dragged onto it from any program while they hover. The folder row or place
         ///        a drop would go into is marked, the cursor shows a move or a copy, and the drop moves them (the same drive, or
@@ -602,7 +597,7 @@ namespace RetroFuturaGUI
         ///        go, through on_window_filesDropped
         void takeDropsWhileHovering();
 
-        /// @brief Stops taking drops while they hover, before the window goes.
+        /// @brief Stops taking drops while they hover before the window goes
         void stopTakingDrops();
 
         /// @brief Where files dragged over the window at the point (client pixels, y running downward) would go and what they
@@ -618,7 +613,7 @@ namespace RetroFuturaGUI
         /// @brief The folder a drop at the point goes into: a folder row, or a place button, and with isOpenFolderTaken the open
         ///        folder anywhere else. Empty when there is none. A dragged item, and the open folder for rows dragged from it,
         ///        never are.
-        std::filesystem::path dropFolderAt(const glm::vec2& point, const std::vector<std::filesystem::path>& dragged, const bool isOpenFolderTaken, std::optional<uSize>& rowOut, Button*& placeOut) const;
+        std::filesystem::path dropFolderAt(const Vector2& point, const std::vector<std::filesystem::path>& dragged, const bool isOpenFolderTaken, std::optional<uSize>& rowOut, Button*& placeOut) const;
 
         /// @brief Marks where a drop would go: the folder row, the place button, or nothing when both are empty.
         void showDropTarget(const std::optional<uSize> row, Button* place);
@@ -626,8 +621,8 @@ namespace RetroFuturaGUI
         /// @brief Draws a place button in the accent colors while a drop would go into it, and in its own otherwise.
         static void markPlace(Button* place, const bool isMarked);
 
-        /// @brief The window's size now, in the coordinates the widgets and the pointer use.
-        glm::vec2 getWindowSize() const;
+        /// @brief The window's size now in the coordinates the widgets and the pointer use
+        Vector2 getWindowSize() const;
 
         /// @brief Whether dropping the items into the folder moves them: Shift moves and Ctrl copies, otherwise items move
         ///        within their volume and are copied onto another.
@@ -960,7 +955,7 @@ namespace RetroFuturaGUI
     struct FileExplorerRequest
     {
         std::string _Title { "File Explorer" };
-        glm::ivec2 _Size { 1000, 680 };
+        IntVector2 _Size { 1000, 680 };
         std::string _StartPath {}; //UTF-8. Where navigation should start
         FileExplorer::FileExplorerFlags _Flags { FileExplorer::FileExplorerFlags::SingleFile };
         std::string _Extensions { ".*" }; //written as Open's extensions, used while there are no filters

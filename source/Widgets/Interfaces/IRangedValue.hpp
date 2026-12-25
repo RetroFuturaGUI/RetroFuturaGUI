@@ -129,11 +129,11 @@ namespace RetroFuturaGUI
         /// @brief Returns the size of the area the contents are laid out in, along the track's own axes (x along its length).
         ///        The widget less the border's width and the inner padding on every side. Measured from the border, which always
         ///        spans the whole widget, so a border gap that shrinks the background doesn't shrink it twice
-        glm::vec2 getContentSize() const;
+        Vector2 getContentSize() const;
 
         /// @brief The rotation the orientation gives the track. None for Horizontal. A quarter turn counter-clockwise for
         ///        Vertical. The widget's own rotation is in its frame
-        glm::vec3 orientedRotation() const;
+        Vector3 orientedRotation() const;
 
         /// @brief Turns the track to the orientation and places the indicator along it.
         void orientTrack();
@@ -308,7 +308,7 @@ namespace RetroFuturaGUI
             _innerPadding { 0.0f }; //between the border's inner edge and the contents, on every side
         std::optional<f32> _ownInnerPadding {}; //what the widget sets itself, which wins over its flavors.
         TrackDirection _trackDirection { TrackDirection::Normal };
-        glm::i32vec2 _previousIndicatorPosition { glm::i32vec2(0) };
+        Vector2 _previousIndicatorPosition { 0.0f };
 
         // Design
 

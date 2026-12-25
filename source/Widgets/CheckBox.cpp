@@ -19,7 +19,7 @@ RetroFuturaGUI::CheckBox::CheckBox(std::string_view name, Projection* projection
     useFlavors(&_background, &_border, nullptr);
     useSubPartFlavors(_checkmark, StylePart::Checkmark);
     _checkmark.SetColorState(_colorState); //colored from the start, so its flavors and Aesthetic show before the first hover
-    _border.SetBuiltInColors(styleKey(), std::array { glm::vec4(1.0f, 0.35f, 0.35f, 1.0f) }, ColorState::Invalid); //inheriting a value it has no reference to
+    _border.SetBuiltInColors(styleKey(), std::array { Vector4(1.0f, 0.35f, 0.35f, 1.0f) }, ColorState::Invalid); //inheriting a value it has no reference to
 }
 
 void RetroFuturaGUI::CheckBox::Draw()
@@ -54,9 +54,9 @@ void RetroFuturaGUI::CheckBox::applyPosition(const Vector3& position)
 
     IWidget::applyPosition(position);
     _background.SetPosition(position);
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.01f));
-    _inheritFill->SetPosition(position + glm::vec3(0.0f, 0.0f, 0.02f));
-    _checkmark.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.03f));
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, 0.01f));
+    _inheritFill->SetPosition(position + Vector3(0.0f, 0.0f, 0.02f));
+    _checkmark.SetPosition(position + Vector3(0.0f, 0.0f, 0.03f));
 }
 
 void RetroFuturaGUI::CheckBox::Toggle(const bool emitSignal)
@@ -145,7 +145,7 @@ void RetroFuturaGUI::CheckBox::updateInheritFillShape()
     _inheritFill->SetCutCorners(_background.GetCutCorners());
 }
 
-void RetroFuturaGUI::CheckBox::SetInheritColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::CheckBox::SetInheritColors(std::span<const Vector4> colors, const ColorState state)
 {
     if(ColorState::Selected == state || ColorState::Invalid == state)
         return; //the inherit fill keeps colors for Enabled, Disabled, Clicked and Hover only
@@ -170,7 +170,7 @@ void RetroFuturaGUI::CheckBox::SetInheritColors(std::span<const glm::vec4> color
     setInheritFillColors();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::CheckBox::GetInheritColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::CheckBox::GetInheritColors(const ColorState state) const
 {
     switch(state)
     {
@@ -286,7 +286,7 @@ void RetroFuturaGUI::CheckBox::interact()
     if(pointer._IsCaptured)
         return; //ScrollView above has taken the pointer
 
-    glm::vec2 mousePos { pointer._Position };
+    Vector2 mousePos { pointer._Position };
     bool
         isMouseButtonPressed { pointer._LeftButtonPressed },
         isMouseInside { pointer._HasPosition && isPointInside(mousePos) };
@@ -374,10 +374,10 @@ void RetroFuturaGUI::CheckBox::SetInnerPadding(const f32 pixels)
         return;
 
     _innerPadding = pixels;
-    Vector3 size { _size - glm::vec3(_border.GetWidth() * 2.0f, _border.GetWidth() * 2.0f, 0.0f) };
+    Vector3 size { _size - Vector3(_border.GetWidth() * 2.0f, _border.GetWidth() * 2.0f, 0.0f) };
 
     _inheritFill->SetSize(size.GetXY());
-    size -= glm::vec3( _innerPadding * 2.0f,  _innerPadding * 2.0f, 0.0f);
+    size -= Vector3( _innerPadding * 2.0f,  _innerPadding * 2.0f, 0.0f);
     _checkmark.SetSize(size.GetXY());
 }
 

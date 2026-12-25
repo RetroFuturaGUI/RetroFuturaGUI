@@ -2,7 +2,7 @@
 #include <algorithm>
 
 RetroFuturaGUI::DropShadow::DropShadow()
-    : StateFillStyle(glm::vec4(0.0f, 0.0f, 0.0f, 0.5f))
+    : StateFillStyle(Vector4(0.0f, 0.0f, 0.0f, 0.5f))
 {
     _degree.Jump(315.0f);
     _distance.Jump(4.0f);
@@ -54,12 +54,12 @@ f32 RetroFuturaGUI::DropShadow::GetScale() const
     return _scale.GetTarget();
 }
 
-glm::vec2 RetroFuturaGUI::DropShadow::GetOffset() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::DropShadow::GetOffset() const
 {
     return getOffset(_degree.GetTarget(), _distance.GetTarget());
 }
 
-glm::vec2 RetroFuturaGUI::DropShadow::getShownOffset() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::DropShadow::getShownOffset() const
 {
     return getOffset(_degree.Get(), _distance.Get());
 }

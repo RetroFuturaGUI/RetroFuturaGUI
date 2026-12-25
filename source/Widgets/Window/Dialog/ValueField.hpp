@@ -29,10 +29,9 @@ namespace RetroFuturaGUI
     };
 
     /// @brief The types a Value popup can ask for: any number (a text box that checks it), std::string (a text box), bool (a
-    ///        check box), glm::vec4 (a color picker with brightness and alpha), a ValueRange (a slider) and a ValueChoice
-    ///        (a combo box)
+    ///        check box), Vector4 (a color picker with brightness and alpha), a ValueRange (a slider) and a ValueChoice (a combo box)
     template<typename T>
-    concept ValueFieldType = NumericValueType<T> || std::same_as<T, std::string> || std::same_as<T, glm::vec4> || IsValueRange<T> || std::same_as<T, ValueChoice>;
+    concept ValueFieldType = NumericValueType<T> || std::same_as<T, std::string> || std::same_as<T, Vector4> || IsValueRange<T> || std::same_as<T, ValueChoice>;
 
     /// @brief One value a Value popup asks for: its label and the value it starts at.
     ///        ValueField { ._Label = "Count", ._Value = 3 } asks for an i32; a string literal asks for a std::string

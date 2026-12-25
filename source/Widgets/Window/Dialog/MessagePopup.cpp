@@ -56,14 +56,14 @@ RetroFuturaGUI::MessagePopup::MessagePopup(const PopupTypes type, std::string_vi
         return;
 
     //Wrapped at the width the margins leave; its lines, padded, make its row.
-    styleLabel(*descriptionLabel, "", glm::vec3(_width - 2.0f * _margin, _shortestDescription, 0.01f), font);
+    styleLabel(*descriptionLabel, "", Vector3(_width - 2.0f * _margin, _shortestDescription, 0.01f), font);
     descriptionLabel->GetText().EnableWordWrap(true);
     descriptionLabel->GetText().GetElement().SetAnchor(TextAnchor::Top);
     descriptionLabel->GetText().SetString(description, false);
     _description = descriptionLabel;
     _lasagna = lasagna;
     layoutToDescription(); //still hidden. The stack centers it at this size once it is pushed
-    const glm::vec2 windowSize { _width, heightFor(_descriptionHeight) };
+    const Vector2 windowSize { _width, heightFor(_descriptionHeight) };
     const AxisDefinition axis { axisFor(_descriptionHeight) };
 
     MenuBar* bar { attachBar(*host, *lasagna, titleOf(_type), _columnCount, _barHeight, windowSize, font) };
@@ -81,9 +81,9 @@ RetroFuturaGUI::MessagePopup::MessagePopup(const PopupTypes type, std::string_vi
     close->Connect_OnClick([this]() { Dismiss(); }, false);
 
     //A button that never takes the mouse, showing only its background: the image of its scope's Button:icon entry
-    icon->SetSize(glm::vec3(_iconSide, _iconSide, 0.01f));
-    icon->GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.0f) }, ColorState::Enabled);
-    icon->GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.0f) }, ColorState::Disabled);
+    icon->SetSize(Vector3(_iconSide, _iconSide, 0.01f));
+    icon->GetBackground().SetBuiltInColors(styleKey(), std::array { Vector4(0.0f) }, ColorState::Enabled);
+    icon->GetBackground().SetBuiltInColors(styleKey(), std::array { Vector4(0.0f) }, ColorState::Disabled);
     icon->GetBorder().SetBuiltInWidth(styleKey(), 0.0f);
     icon->SetEnabled(false, false);
     icon->SetStyleAccessors(StyleAccessor::Icon);
@@ -138,7 +138,7 @@ void RetroFuturaGUI::MessagePopup::layoutToDescription()
     const AxisDefinition axis { axisFor(descriptionHeight) };
     window->SetWindowSize(static_cast<i32>(_width), static_cast<i32>(height));
     _lasagna->SetAxisDefinition(axis);
-    _description->SetSize(cellSize(axis, glm::vec2(_width, height), _descriptionCell));
+    _description->SetSize(cellSize(axis, Vector2(_width, height), _descriptionCell));
 }
 
 f32 RetroFuturaGUI::MessagePopup::heightFor(const f32 descriptionHeight)

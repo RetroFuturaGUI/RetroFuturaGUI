@@ -11,19 +11,19 @@ RetroFuturaGUI::Icon::Icon(std::unique_ptr<SvgTexture> svg, std::string_view pat
     _colors.SetBuiltIn(colors._Selected, ColorState::Selected);
 }
 
-void RetroFuturaGUI::Icon::SetColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::Icon::SetColors(std::span<const Vector4> colors, const ColorState state)
 {
     _colors.SetOwn(colors, state);
     applyFill();
 }
 
-void RetroFuturaGUI::Icon::SetBuiltInColors(const StyleKey&, std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::Icon::SetBuiltInColors(const StyleKey&, std::span<const Vector4> colors, const ColorState state)
 {
     _colors.SetBuiltIn(colors, state);
     applyFill();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::Icon::GetColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::Icon::GetColors(const ColorState state) const
 {
     return _colors.GetOwn(state);
 }
@@ -133,7 +133,7 @@ void RetroFuturaGUI::Icon::Draw()
     _svg->Draw();
 }
 
-void RetroFuturaGUI::Icon::SetSize(const glm::vec2& size)
+void RetroFuturaGUI::Icon::SetSize(const Vector2& size)
 {
     if(!_svg)
         return;
@@ -141,7 +141,7 @@ void RetroFuturaGUI::Icon::SetSize(const glm::vec2& size)
     _svg->SetSize(size);
 }
 
-void RetroFuturaGUI::Icon::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::Icon::SetPosition(const Vector3& position)
 {
     if(!_svg)
         return;
@@ -149,7 +149,7 @@ void RetroFuturaGUI::Icon::SetPosition(const glm::vec3& position)
     _svg->SetPosition(position);
 }
 
-void RetroFuturaGUI::Icon::SetRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::Icon::SetRotation(const Vector3& rotation)
 {
     if(!_svg)
         return;
@@ -165,7 +165,7 @@ f32 RetroFuturaGUI::Icon::GetAspectRatio() const
     return _svg->GetAspectRatio();
 }
 
-void RetroFuturaGUI::Icon::Rasterize(const glm::i32vec2& resolution)
+void RetroFuturaGUI::Icon::Rasterize(const IntVector2& resolution)
 {
     if(!_svg)
         return;

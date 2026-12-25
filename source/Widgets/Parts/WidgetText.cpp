@@ -148,20 +148,20 @@ f32 RetroFuturaGUI::WidgetText::GetWidth() const
     return _text.GetWidth();
 }
 
-void RetroFuturaGUI::WidgetText::SetColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::WidgetText::SetColors(std::span<const Vector4> colors, const ColorState state)
 {
     colorsOf(_colors, state).assign(colors.begin(), colors.end());
     setColors();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::WidgetText::GetColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::WidgetText::GetColors(const ColorState state) const
 {
     return colorsOf(_colors, state);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::WidgetText::GetShownColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::WidgetText::GetShownColors(const ColorState state) const
 {
-    if(const std::vector<glm::vec4>* colors { findColors(state) })
+    if(const std::vector<Vector4>* colors { findColors(state) })
         return *colors;
 
     if(ColorState::Enabled == state)
@@ -170,18 +170,18 @@ const std::vector<glm::vec4>& RetroFuturaGUI::WidgetText::GetShownColors(const C
     return GetShownColors(ColorState::Enabled); //a state nothing sets, such as Selected, looks like Enabled
 }
 
-const std::vector<glm::vec4>* RetroFuturaGUI::WidgetText::findColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>* RetroFuturaGUI::WidgetText::findColors(const ColorState state) const
 {
-    const std::vector<glm::vec4>& own { colorsOf(_colors, state) };
+    const std::vector<Vector4>& own { colorsOf(_colors, state) };
 
     if(!own.empty())
         return &own;
 
     //A text without a widget's flavors goes from its own colors straight to its built-in ones
-    if(const std::vector<glm::vec4>* styled { _flavors ? StylingManager::FindColors(*_flavors, _stylePart, state) : nullptr })
+    if(const std::vector<Vector4>* styled { _flavors ? StylingManager::FindColors(*_flavors, _stylePart, state) : nullptr })
         return styled;
 
-    const std::vector<glm::vec4>& builtIn { colorsOf(_builtInColors, state) };
+    const std::vector<Vector4>& builtIn { colorsOf(_builtInColors, state) };
     return builtIn.empty() ? nullptr : &builtIn;
 }
 
@@ -202,7 +202,7 @@ void RetroFuturaGUI::WidgetText::setInvalid(const bool isInvalid)
     setColors();
 }
 
-void RetroFuturaGUI::WidgetText::SetBuiltInColors(const StyleKey&, std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::WidgetText::SetBuiltInColors(const StyleKey&, std::span<const Vector4> colors, const ColorState state)
 {
     colorsOf(_builtInColors, state).assign(colors.begin(), colors.end());
     setColors();
@@ -409,24 +409,24 @@ RetroFuturaGUI::RasterPattern RetroFuturaGUI::WidgetText::GetRasterPattern() con
     return _shader._RasterPattern.GetShownOr(ShaderLayers::DefaultRasterPattern);
 }
 
-void RetroFuturaGUI::WidgetText::SetPrimaryRasterColor(const glm::vec4& color)
+void RetroFuturaGUI::WidgetText::SetPrimaryRasterColor(const Vector4& color)
 {
     _shader._PrimaryRasterColor.Set(color);
     setShader();
 }
 
-const glm::vec4& RetroFuturaGUI::WidgetText::GetPrimaryRasterColor() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::WidgetText::GetPrimaryRasterColor() const
 {
     return _shader._PrimaryRasterColor.GetShownOr(ShaderLayers::DefaultPrimaryRasterColor);
 }
 
-void RetroFuturaGUI::WidgetText::SetSecondaryRasterColor(const glm::vec4& color)
+void RetroFuturaGUI::WidgetText::SetSecondaryRasterColor(const Vector4& color)
 {
     _shader._SecondaryRasterColor.Set(color);
     setShader();
 }
 
-const glm::vec4& RetroFuturaGUI::WidgetText::GetSecondaryRasterColor() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::WidgetText::GetSecondaryRasterColor() const
 {
     return _shader._SecondaryRasterColor.GetShownOr(ShaderLayers::DefaultSecondaryRasterColor);
 }
@@ -584,7 +584,7 @@ const RetroFuturaGUI::Text& RetroFuturaGUI::WidgetText::GetElement() const
     return _text;
 }
 
-std::vector<glm::vec4>& RetroFuturaGUI::WidgetText::colorsOf(StateColors& colors, const ColorState state)
+std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::WidgetText::colorsOf(StateColors& colors, const ColorState state)
 {
     switch(state)
     {
@@ -603,7 +603,7 @@ std::vector<glm::vec4>& RetroFuturaGUI::WidgetText::colorsOf(StateColors& colors
     }
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::WidgetText::colorsOf(const StateColors& colors, const ColorState state)
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::WidgetText::colorsOf(const StateColors& colors, const ColorState state)
 {
     switch(state)
     {

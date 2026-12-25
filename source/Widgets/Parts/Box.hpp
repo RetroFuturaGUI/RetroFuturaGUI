@@ -35,7 +35,7 @@ namespace RetroFuturaGUI
         void Draw();
 
         /// @brief Sizes and places the box, its border just in front of its background
-        void Place(const glm::vec2& size, const glm::vec3& position);
+        void Place(const Vector2& size, const Vector3& position);
 
         /// @brief Shows the colors of the given state
         void SetColorState(const ColorState state);

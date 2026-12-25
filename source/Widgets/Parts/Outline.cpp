@@ -5,7 +5,7 @@ RetroFuturaGUI::Outline::Outline(Text& text)
     : _text(text)
 {
     for(const ColorState state : { ColorState::Enabled, ColorState::Disabled, ColorState::Clicked, ColorState::Hover })
-        _builtInColors[static_cast<uSize>(state)] = { glm::vec4(0.0f, 0.0f, 0.0f, 1.0f) };
+        _builtInColors[static_cast<uSize>(state)] = { Vector4(0.0f, 0.0f, 0.0f, 1.0f) };
 }
 
 void RetroFuturaGUI::Outline::SetWidth(const f32 width)
@@ -19,13 +19,13 @@ f32 RetroFuturaGUI::Outline::GetWidth() const
     return _text.GetOutlineWidth();
 }
 
-void RetroFuturaGUI::Outline::SetColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::Outline::SetColors(std::span<const Vector4> colors, const ColorState state)
 {
     _ownColors[static_cast<uSize>(state)].assign(colors.begin(), colors.end());
     SetColorState(_colorState);
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::Outline::GetColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::Outline::GetColors(const ColorState state) const
 {
     return _ownColors[static_cast<uSize>(state)];
 }
@@ -168,23 +168,23 @@ void RetroFuturaGUI::Outline::restyle()
     resolveSettings();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::Outline::GetShownColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::Outline::GetShownColors(const ColorState state) const
 {
-    const std::vector<glm::vec4>& own { _ownColors[static_cast<uSize>(state)] };
+    const std::vector<Vector4>& own { _ownColors[static_cast<uSize>(state)] };
 
     if(!own.empty())
         return own;
 
-    const std::vector<glm::vec4>* styled { _flavors ? StylingManager::FindFirst<const std::vector<glm::vec4>*>(getFlavors(), _stylePart, [state](const FlavorPart& part) -> const std::vector<glm::vec4>*
+    const std::vector<Vector4>* styled { _flavors ? StylingManager::FindFirst<const std::vector<Vector4>*>(getFlavors(), _stylePart, [state](const FlavorPart& part) -> const std::vector<Vector4>*
     {
-        const std::vector<glm::vec4>& colors { part.GetOutline().GetColors(state) };
+        const std::vector<Vector4>& colors { part.GetOutline().GetColors(state) };
         return colors.empty() ? nullptr : &colors;
     }) : nullptr };
 
     if(styled)
         return *styled;
 
-    const std::vector<glm::vec4>& builtIn { _builtInColors[static_cast<uSize>(state)] };
+    const std::vector<Vector4>& builtIn { _builtInColors[static_cast<uSize>(state)] };
 
     if(!builtIn.empty() || ColorState::Enabled == state)
         return builtIn;

@@ -5,7 +5,6 @@
 #include "Interfaces/IDropDown.hpp"
 #include "ResourceManager.hpp"
 #include "SvgTexture.hpp"
-#include <glm/ext/vector_float3.hpp>
 #include <memory>
 #include <iterator>
 
@@ -82,7 +81,7 @@ void RetroFuturaGUI::ComboBox::applySize(const Vector3& size)
 
 
 
-void RetroFuturaGUI::ComboBox::placeItemText(Text& item, const glm::vec3& center, const f32 width) const
+void RetroFuturaGUI::ComboBox::placeItemText(Text& item, const Vector3& center, const f32 width) const
 {
     const f32
         boxBorder { _border.GetWidth() },
@@ -91,7 +90,7 @@ void RetroFuturaGUI::ComboBox::placeItemText(Text& item, const glm::vec3& center
         parentWidth { 0.0f < width - inset ? width - inset : 0.0f },
         parentHeight { 0.0f < _size._Y - inset ? _size._Y - inset : 0.0f };
 
-    item.SetParentSize(glm::vec2(parentWidth, parentHeight));
+    item.SetParentSize(Vector2(parentWidth, parentHeight));
     item.SetPosition(center);
     item.SetTextAlignment(_textAlignment);
     item.SetTextPadding(_textPadding);
@@ -101,7 +100,7 @@ void RetroFuturaGUI::ComboBox::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     _background.SetPosition(position);
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, _zStep));
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, _zStep));
     updateDropDownGeometry();
 }
 
@@ -276,7 +275,7 @@ void RetroFuturaGUI::ComboBox::interact()
     if(pointer._IsCaptured)
         return; //ScrollView above has taken the pointer
 
-    const glm::vec2 mousePos { pointer._Position };
+    const Vector2 mousePos { pointer._Position };
     const bool
         isMousePressed { pointer._LeftButtonPressed },
         pressedThisFrame { isMousePressed && !_wasClicked },
@@ -411,7 +410,7 @@ void RetroFuturaGUI::ComboBox::updateItemGeometry()
     uSize row { 0 };
 
     if(getItemRow(_nthItemHovered, row))
-        _list.GetHighlight().SetPosition(itemRowCenter(row) - glm::vec3(0.0f, 0.0f, _zStep));
+        _list.GetHighlight().SetPosition(itemRowCenter(row) - Vector3(0.0f, 0.0f, _zStep));
 
     uSize itemIndex { 0 };
 

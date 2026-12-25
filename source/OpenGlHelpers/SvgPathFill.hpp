@@ -8,7 +8,7 @@ namespace RetroFuturaGUI
     struct SvgPathFill
     {
         FillType _FillType { FillType::Solid };
-        std::vector<glm::vec4> _Colors;
+        std::vector<Vector4> _Colors;
         f32
             _GradientDegree { 0.0f },
             _GradientOffset { 0.0f },

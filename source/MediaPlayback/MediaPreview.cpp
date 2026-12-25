@@ -34,7 +34,7 @@ RetroFuturaGUI::MediaPreviewResult RetroFuturaGUI::MediaPreview::readPreview(con
                 break;
             }
 
-            addDetail(result._Details, "Pixels", std::format("{} x {}", result._Picture->_SourceResolution.x, result._Picture->_SourceResolution.y));
+            addDetail(result._Details, "Pixels", std::format("{} x {}", result._Picture->_SourceResolution._X, result._Picture->_SourceResolution._Y));
         break;
         case MediaKind::Audio:
             if(!readAudio(path, pictureSide, result))

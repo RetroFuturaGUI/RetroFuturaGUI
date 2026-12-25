@@ -23,10 +23,10 @@ namespace RetroFuturaGUI
         auto operator =(Caret&&) = delete;
 
         /// @brief Sets the caret color(s), over every flavor. None leave them to the widget's flavors and the built-in ones
-        void SetColors(std::span<const glm::vec4> colors);
+        void SetColors(std::span<const Vector4> colors);
 
         /// @brief Returns the caret color(s) set on the caret itself, empty when unset
-        const std::vector<glm::vec4>& GetColors() const;
+        const std::vector<Vector4>& GetColors() const;
 
         /// @brief Sets the fill type (solid, linear/radial/huestar gradient)
         void SetFillType(const FillType fillType);
@@ -64,16 +64,16 @@ namespace RetroFuturaGUI
         void Draw();
 
         /// @brief Sizes the caret to the text it edits
-        void SetSize(const glm::vec2& size);
+        void SetSize(const Vector2& size);
 
         /// @brief Returns the caret's size, the one it glides to while it moves
-        glm::vec2 GetSize() const;
+        Vector2 GetSize() const;
 
         /// @brief Places the caret in the text at once, as when the widget moves
         void SetPosition(const Vector3& position);
 
         /// @brief Returns the caret's place, the one it glides to while it moves
-        glm::vec3 GetPosition() const;
+        Vector3 GetPosition() const;
 
         /// @brief Moves the caret to a new place and size in the text, gliding over the move transition. The first move jumps
         void MoveTo(const Vector3& position, const Vector2& size);

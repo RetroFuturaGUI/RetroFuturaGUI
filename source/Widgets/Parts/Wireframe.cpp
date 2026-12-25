@@ -2,7 +2,7 @@
 #include <algorithm>
 
 RetroFuturaGUI::Wireframe::Wireframe()
-    : StateFillStyle(glm::vec4(1.0f))
+    : StateFillStyle(Vector4(1.0f))
 {
     _width.Jump(2.0f);
 }

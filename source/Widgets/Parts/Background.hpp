@@ -45,24 +45,24 @@ namespace RetroFuturaGUI
 
         /// @brief Sizes the background.
         /// @bechaml internal
-        void SetSize(const glm::vec2& size) override;
+        void SetSize(const Vector2& size) override;
 
         /// @brief Places the background
         /// @bechaml internal
-        void SetPosition(const glm::vec3& position) override;
+        void SetPosition(const Vector3& position) override;
 
         /// @brief Turns the background
         /// @bechaml internal
-        void SetRotation(const glm::vec3& rotation) override;
+        void SetRotation(const Vector3& rotation) override;
 
         /// @brief Returns the background's size
-        glm::vec2 GetSize() const override;
+        Vector2 GetSize() const override;
 
         /// @brief Returns the background's position
-        glm::vec3 GetPosition() const override;
+        Vector3 GetPosition() const override;
 
         /// @brief Returns the background's rotation
-        glm::vec3 GetRotation() const override;
+        Vector3 GetRotation() const override;
 
         /// @brief Has the colors and corner radii move to new values over the owning widget's transitions.
         /// @bechaml internal
@@ -146,17 +146,17 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the background's raster's primary color. The dots, one of the two square colors, every other stripe, or the grid's
         ///        lines across the raster degree
-        void SetPrimaryRasterColor(const glm::vec4& color);
+        void SetPrimaryRasterColor(const Vector4& color);
 
         /// @brief Returns the background's raster's primary color
-        const glm::vec4& GetPrimaryRasterColor() const;
+        const Vector4& GetPrimaryRasterColor() const;
 
         /// @brief Sets the background's raster's secondary color. The other square color, the stripes between the primary ones, or the
         ///        grid's lines along the raster degree
-        void SetSecondaryRasterColor(const glm::vec4& color);
+        void SetSecondaryRasterColor(const Vector4& color);
 
         /// @brief Returns the background's raster's secondary color
-        const glm::vec4& GetSecondaryRasterColor() const;
+        const Vector4& GetSecondaryRasterColor() const;
 
         /// @brief Sets the gap, in pixels, between the widest raster elements: each element sits centered in a grid cell as large as
         ///        the largest width plus this gap, so 0 lets the widest elements touch while narrower ones keep more room. The
@@ -266,11 +266,11 @@ namespace RetroFuturaGUI
         /// @brief Sets or replaces the color override of a named path in an SVG background image. Does nothing for a picture.
         void SetImagePathFill(std::string_view name, const SvgPathFill& fill);
 
-        /// @brief Gives a named path in an SVG background image its own color back.
+        /// @brief Gives a named path in an SVG background image its own color back
         void ClearImagePathFill(std::string_view name);
 
-        /// @brief Returns the background colors configured for the given color state.
-        const std::vector<glm::vec4>& GetColors(const ColorState state) const;
+        /// @brief Returns the background colors configured for the given color state
+        const std::vector<Vector4>& GetColors(const ColorState state) const;
 
         /// @brief Sets the background fill type (solid, linear/radial/huestar gradient).
         void SetFillType(const FillType fillType);
@@ -326,15 +326,15 @@ namespace RetroFuturaGUI
         void cutBorderGaps();
 
         /// @brief Draws the fill this far inside the size and position set, per side: top, right, bottom, left. IWidget sets it for its border gap
-        void setInset(const glm::vec4& inset);
+        void setInset(const Vector4& inset);
 
         /// @brief Sizes and places the fill inside the size and position set, less the inset
         void applyInset();
 
     //Geometry
-        glm::vec2 _size { 0.0f }; //as set by the widget; GetSize returns it, whatever the inset
-        glm::vec3 _position { 0.0f };
-        glm::vec4 _inset { 0.0f };
+        Vector2 _size { 0.0f }; //as set by the widget; GetSize returns it, whatever the inset
+        Vector3 _position { 0.0f };
+        Vector4 _inset { 0.0f };
 
     //Elements
         std::unique_ptr<Plane> _backgroundPlane { nullptr };
@@ -346,7 +346,7 @@ namespace RetroFuturaGUI
         std::unique_ptr<InnerGlowRectangle> _innerGlowRectangle { nullptr };
         static constexpr f32 _innerGlowDepthOffset { 0.0005f }; //just in front of the background, which it lies over
         Border* _linkedBorder { nullptr }; //the widget's border, linked by IWidget::useBorderGap
-        std::vector<glm::vec4> _borderGapCutouts {}; //the linked border's gaps that cut the fill, packed as the border's, kept between draws
+        std::vector<Vector4> _borderGapCutouts {}; //the linked border's gaps that cut the fill, packed as the border's, kept between draws
         bool _isGlowOverBorder { false };
         static constexpr f32
             _glowDepthOffset { 0.0015f }, //behind the fill, in front of the drop shadow

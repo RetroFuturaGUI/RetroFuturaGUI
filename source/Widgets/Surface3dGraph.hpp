@@ -50,23 +50,23 @@ namespace RetroFuturaGUI
         ///        row to its last. -1 to 1 on both by default
         /// @bechaml name XRange
         /// @bechaml group XRange ZRange
-        void SetGridRange(const glm::vec2& xRange, const glm::vec2& zRange);
+        void SetGridRange(const Vector2& xRange, const Vector2& zRange);
 
         /// @brief Returns the values the grid spans on the X axis, from its first column to its last
-        const glm::vec2& GetXRange() const;
+        const Vector2& GetXRange() const;
 
         /// @brief Returns the values the grid spans on the Z axis, from its first row to its last
-        const glm::vec2& GetZRange() const;
+        const Vector2& GetZRange() const;
 
         /// @brief Fixes the heights the color map's first and last colors stand for, x and y. Without it they follow the data's
         ///        lowest and highest height. Heights beyond the range take the end colors
-        void SetColorRange(const glm::vec2& range);
+        void SetColorRange(const Vector2& range);
 
         /// @brief Has the color map follow the data's lowest and highest height again (default)
         void FollowDataColorRange();
 
         /// @brief Returns the heights the color map's first and last colors stand for now
-        glm::vec2 GetColorRange() const;
+        Vector2 GetColorRange() const;
 
         /// @brief Returns the colors the heights take, from the lowest's to the highest's
         ColorMap& GetColorMap();
@@ -91,7 +91,7 @@ namespace RetroFuturaGUI
         /// @brief A point of the mesh. Where it lies in the box's layout, and its height for the color map
         struct SurfaceVertex
         {
-            glm::vec3 _Position { 0.0f };
+            Vector3 _Position { 0.0f };
             f32 _Height { 0.0f };
         };
 
@@ -108,14 +108,14 @@ namespace RetroFuturaGUI
         void drawGridLines();
 
         /// @brief Draws one grid line through the mesh's points from first, step apart, count of them
-        void drawGridLine(Polyline3d& line, const uSize first, const uSize step, const uSize count, const glm::vec4& color, const f32 width);
+        void drawGridLine(Polyline3d& line, const uSize first, const uSize step, const uSize count, const Vector4& color, const f32 width);
 
         std::span<const f32> _heights {};
-        glm::vec2
+        Vector2
             _xRange { -1.0f, 1.0f },
             _zRange { -1.0f, 1.0f },
             _dataRange { 0.0f }; //the lowest and highest height last drawn
-        std::optional<glm::vec2> _fixedColorRange {};
+        std::optional<Vector2> _fixedColorRange {};
         uSize
             _columnCount { 0 },
             _meshRowCount { 0 }, //the grid the triangles were made for
@@ -123,7 +123,7 @@ namespace RetroFuturaGUI
             _indexCount { 0 },
             _bufferVertexCount { 0 };
         std::vector<SurfaceVertex> _vertices {};
-        std::vector<glm::vec3> _linePoints {}; //one grid line's points, gathered from the mesh's
+        std::vector<Vector3> _linePoints {}; //one grid line's points, gathered from the mesh's
         u32
             _vbo { 0 },
             _ebo { 0 };

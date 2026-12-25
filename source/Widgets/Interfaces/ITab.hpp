@@ -74,11 +74,11 @@ namespace RetroFuturaGUI
 
         /// @brief Sets a title's colors for Enabled, Disabled, Hover or Clicked. The selected field's title shows the same colors as
         ///        the others, so Selected is ignored
-        void SetTitleColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetTitleColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns a title's colors for Enabled, Disabled, Hover or Clicked. Selected shows the Enabled ones, as the selected field's
         ///        title does
-        const std::vector<glm::vec4>& GetTitleColors(const ColorState state) const;
+        const std::vector<Vector4>& GetTitleColors(const ColorState state) const;
 
         /// @brief Sets the space between a field's left edge and its title
         void SetTitlePadding(const f32 padding);
@@ -117,10 +117,10 @@ namespace RetroFuturaGUI
     //Content
         /// @brief Sets the corner radii of the content area, clockwise from the top-left. A WindowTab's docked window rounds its
         ///        own corners to them; a Tab rounds its background and border at the bottom to them
-        void SetContentCornerRadii(const glm::vec4& radii);
+        void SetContentCornerRadii(const Vector4& radii);
 
         /// @brief Returns the corner radii of the content area
-        const glm::vec4& GetContentCornerRadii() const;
+        const Vector4& GetContentCornerRadii() const;
 
         /// @brief Returns the background, under the strip and the content area
         Background& GetBackground();
@@ -141,19 +141,19 @@ namespace RetroFuturaGUI
             IHierarchyNode* _Item { nullptr }; //a Tab's page or a WindowTab's window
             std::string _Title {}; //what _TitleText shows
             std::unique_ptr<Text> _TitleText { nullptr };
-            TransitionValue<glm::vec2> _Shown {}; //the field's left edge and width as drawn, on their way to its slot
+            TransitionValue<Vector2> _Shown {}; //the field's left edge and width as drawn, on their way to its slot
             bool _HasShown { false }; //a field not shown yet stands in its slot at once
         };
 
         /// @brief The colors for every state a field and its parts can be in
         struct FieldColors
         {
-            std::vector<glm::vec4>
-                _Enabled { glm::vec4(0.0f) },
-                _Hover { glm::vec4(0.0f) },
-                _Clicked { glm::vec4(0.0f) },
-                _Disabled { glm::vec4(0.0f) },
-                _Selected { glm::vec4(0.0f) };
+            std::vector<Vector4>
+                _Enabled { Vector4(0.0f) },
+                _Hover { Vector4(0.0f) },
+                _Clicked { Vector4(0.0f) },
+                _Disabled { Vector4(0.0f) },
+                _Selected { Vector4(0.0f) };
         };
 
         /// @brief Sets the center of the whole strip and content area together
@@ -166,7 +166,7 @@ namespace RetroFuturaGUI
         bool takeSelectionDirection(const SelectionDirection direction) override;
 
         /// @brief The strip of fields. The content area is left to the shown page's own widgets
-        glm::vec4 getSelectionArea() const override;
+        Vector4 getSelectionArea() const override;
 
     //Hooks for the derived class
         /// @brief The field was selected. Emits the selection signal when emitSignal is set
@@ -183,7 +183,7 @@ namespace RetroFuturaGUI
 
         /// @brief Called while a field is dragged, past the drag threshold. True when the drag took the field off the strip, so it
         ///        isn't reordered. False unless overridden
-        virtual bool dragsOutOfStrip(const uSize index, const glm::vec2& point);
+        virtual bool dragsOutOfStrip(const uSize index, const Vector2& point);
 
         /// @brief The fields' order changed by a drag. Nothing unless overridden
         virtual void fieldsReordered();
@@ -228,30 +228,30 @@ namespace RetroFuturaGUI
         void followPointer();
 
         /// @brief Selects the field and remembers where it was grabbed, in case the press turns into a drag
-        void pressField(const uSize index, const glm::vec2& point);
+        void pressField(const uSize index, const Vector2& point);
 
         /// @brief Moves the pressed field with the cursor along the strip, reordering the fields
-        void dragField(const glm::vec2& point);
+        void dragField(const Vector2& point);
 
         /// @brief The field under the point, or _kNoField
-        uSize fieldAt(const glm::vec2& point) const;
+        uSize fieldAt(const Vector2& point) const;
 
         /// @brief The state a field draws in, given what the pointer is doing
         ColorState fieldState(const uSize index) const;
 
     //Layout, in window coordinates with y running upward. A rectangle is (left, bottom, width, height)
-        glm::vec4 getStripRect() const;
-        glm::vec4 getContentRect() const;
+        Vector4 getStripRect() const;
+        Vector4 getContentRect() const;
         f32 getFieldWidth() const;
 
         /// @brief Where the field at the given place sits, ignoring a drag
-        glm::vec4 slotRect(const uSize slot) const;
+        Vector4 slotRect(const uSize slot) const;
 
         /// @brief Where the field is drawn: on its way to its slot, or under the cursor while it is dragged
-        glm::vec4 fieldRect(const uSize index) const;
+        Vector4 fieldRect(const uSize index) const;
 
         /// @brief Returns the left edge and width a field is moving toward: its slot's, or where the cursor drags it
-        glm::vec2 getFieldTarget(const uSize index) const;
+        Vector2 getFieldTarget(const uSize index) const;
 
         /// @brief Moves every field toward its slot over the Position transition. The dragged field follows the cursor at once
         void syncFieldRects();
@@ -260,10 +260,10 @@ namespace RetroFuturaGUI
         uSize slotAt(const f32 x) const;
 
         /// @brief Whether any of the field lies in the field area. A field partly out of it is cut at its edge
-        bool isInFieldArea(const glm::vec4& field) const;
+        bool isInFieldArea(const Vector4& field) const;
 
         /// @brief Where the fields show. The whole strip, or between the scroll arrows while they don't fit
-        glm::vec4 getFieldArea() const;
+        Vector4 getFieldArea() const;
 
         /// @brief Whether the fields need more room than the strip has, at their minimum width
         bool isOverflowing() const;
@@ -278,7 +278,7 @@ namespace RetroFuturaGUI
         void scrollSlotIntoView(const uSize slot);
 
         /// @brief The scroll arrow on the given side, (left, bottom, width, height)
-        glm::vec4 scrollButtonRect(const bool isRight) const;
+        Vector4 scrollButtonRect(const bool isRight) const;
 
         /// @brief Whether fields are hidden on the given side, so its arrow shows
         bool hasHiddenFields(const bool isRight) const;
@@ -286,35 +286,35 @@ namespace RetroFuturaGUI
         /// @brief Scrolls by the wheel over the strip, a field per notch, horizontally or vertically
         void scrollByWheel(const PointerState& pointer);
 
-        glm::vec4 closeButtonRect(const glm::vec4& field) const;
-        glm::vec4 titleRect(const glm::vec4& field) const;
+        Vector4 closeButtonRect(const Vector4& field) const;
+        Vector4 titleRect(const Vector4& field) const;
 
     //Drawing
         /// @brief Draws every field, the dragged one over the others
         void drawFields();
         void drawField(const uSize index, const f32 z);
-        void drawFieldShape(const glm::vec4& rect, const f32 z, Box& style, const ColorState state);
-        void drawCloseButton(const glm::vec4& field, const f32 z, const ColorState state);
+        void drawFieldShape(const Vector4& rect, const f32 z, Box& style, const ColorState state);
+        void drawCloseButton(const Vector4& field, const f32 z, const ColorState state);
 
         /// @brief Draws the scroll arrows of the sides with hidden fields
         void drawScrollButtons(const f32 z);
         void drawScrollButton(const bool isRight, const f32 z);
-        void drawTitle(Text* title, const glm::vec4& field, const f32 z, const std::vector<glm::vec4>& colors);
+        void drawTitle(Text* title, const Vector4& field, const f32 z, const std::vector<Vector4>& colors);
         void applyTitleFont(Text* title) const;
 
         /// @brief The state a field's look shows. Disabled, Selected for the selected field, or the field's own
         static ColorState fieldStyleState(const ColorState state, const bool selected);
 
         /// @brief The colors to draw with. The selected ones for the selected field unless it is disabled, else the state's
-        static const std::vector<glm::vec4>& colorFor(const FieldColors& colors, const ColorState state, const bool selected);
+        static const std::vector<Vector4>& colorFor(const FieldColors& colors, const ColorState state, const bool selected);
 
         /// @brief The colors stored for the state
-        static std::vector<glm::vec4>& colorOf(FieldColors& colors, const ColorState state);
+        static std::vector<Vector4>& colorOf(FieldColors& colors, const ColorState state);
 
         /// @brief Whether any of the colors can be seen, so a fully transparent part isn't drawn at all
-        static bool isVisible(std::span<const glm::vec4> colors);
+        static bool isVisible(std::span<const Vector4> colors);
 
-        static bool contains(const glm::vec4& rect, const glm::vec2& point);
+        static bool contains(const Vector4& rect, const Vector2& point);
 
         /// @brief The UTF-8 path of an image in the Resources/Images folder next to the executable.
         static std::string getImagePath(std::string_view fileName);
@@ -325,8 +325,8 @@ namespace RetroFuturaGUI
         Border _border { &_projection };
         Box _fieldStyle { &_projection };
         IconButton
-            _closeButton { &_projection, ResourceManager::CreateSvgTexture(getImagePath("CloseIcon.svg"), &_projection, glm::i32vec2(32)), "CloseIcon" }, //its own, so its colors and size are this tab's alone.
-            _scrollButton { &_projection, ResourceManager::CreateSvgTexture(getImagePath("ScrollArrow.svg"), &_projection, glm::i32vec2(32)), "ScrollArrow" };
+            _closeButton { &_projection, ResourceManager::CreateSvgTexture(getImagePath("CloseIcon.svg"), &_projection, IntVector2(32)), "CloseIcon" }, //its own, so its colors and size are this tab's alone.
+            _scrollButton { &_projection, ResourceManager::CreateSvgTexture(getImagePath("ScrollArrow.svg"), &_projection, IntVector2(32)), "ScrollArrow" };
 
     //Design
         f32
@@ -336,15 +336,15 @@ namespace RetroFuturaGUI
             _fieldSpacing { 4.0f },
             _titlePadding { 12.0f },
             _closeButtonSize { 24.0f };
-        glm::vec4 _contentCornerRadii { 0.0f };
+        Vector4 _contentCornerRadii { 0.0f };
         FieldColors
             _titleColors
             {
-                ._Enabled = { glm::vec4(0.7f, 0.7f, 0.75f, 1.0f) },
-                ._Hover = { glm::vec4(0.9f, 0.9f, 0.95f, 1.0f) },
-                ._Clicked = { glm::vec4(1.0f) },
-                ._Disabled = { glm::vec4(0.4f, 0.4f, 0.45f, 1.0f) },
-                ._Selected = { glm::vec4(1.0f) }
+                ._Enabled = { Vector4(0.7f, 0.7f, 0.75f, 1.0f) },
+                ._Hover = { Vector4(0.9f, 0.9f, 0.95f, 1.0f) },
+                ._Clicked = { Vector4(1.0f) },
+                ._Disabled = { Vector4(0.4f, 0.4f, 0.45f, 1.0f) },
+                ._Selected = { Vector4(1.0f) }
             };
         std::string _titleFontFamily {};
         f32 _titleFontSize { FontManager::ToPixels(18.0f, FontSizeUnit::Points) }; //in pixels, as every stored font size
@@ -375,7 +375,7 @@ namespace RetroFuturaGUI
             _hoveredField { _kNoField },
             _hoveredCloseButton { _kNoField },
             _pressedCloseButton { _kNoField };
-        glm::vec2
+        Vector2
             _pressPoint { 0.0f },
             _grabOffset { 0.0f };
         f32

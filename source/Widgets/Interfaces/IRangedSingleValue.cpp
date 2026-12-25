@@ -1,5 +1,6 @@
 #include "IRangedSingleValue.hpp"
 #include "Surface.hpp"
+#include "Math.hpp"
 #include <algorithm>
 
 RetroFuturaGUI::IRangedSingleValue::IRangedSingleValue(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
@@ -154,7 +155,7 @@ void RetroFuturaGUI::IRangedSingleValue::alignElementsToTrack()
     setGraphPosition(trackFraction);
 }
 
-void RetroFuturaGUI::IRangedSingleValue::setValueFromMousePosition(const glm::vec2& mousePos)
+void RetroFuturaGUI::IRangedSingleValue::setValueFromMousePosition(const Vector2& mousePos)
 {
     const Background* track { getTrack() };
 
@@ -162,21 +163,21 @@ void RetroFuturaGUI::IRangedSingleValue::setValueFromMousePosition(const glm::ve
         return;
 
     // Revert the track's rotation to bring the mouse position into the track's local space where it always runs along the local X axis
-    const glm::vec2 translated { mousePos - glm::vec2(track->GetPosition().x, track->GetPosition().y) };
-    const f32 radians { glm::radians(-track->GetRotation().z) };
-    const glm::vec2 localMouse
+    const Vector2 translated { mousePos - Vector2(track->GetPosition()._X, track->GetPosition()._Y) };
+    const f32 radians { Math::DegreesToRadians(-track->GetRotation()._Z) };
+    const Vector2 localMouse
     (
-        translated.x * cos(radians) - translated.y * sin(radians),
-        translated.x * sin(radians) + translated.y * cos(radians)
+        translated._X * cos(radians) - translated._Y * sin(radians),
+        translated._X * sin(radians) + translated._Y * cos(radians)
     );
 
     // Must match the span setIndicatorPosition places the indicator across, or the cursor drifts from it mid-drag.
     const f32
-        trackLength { getContentSize().x },
-        indicatorLength { _indicator.GetDrawnSize().x },
+        trackLength { getContentSize()._X },
+        indicatorLength { _indicator.GetDrawnSize()._X },
         travelRange { 0.0f < trackLength - indicatorLength ? trackLength - indicatorLength : 0.0f },
         trackNearEdge { -trackLength * 0.5f },
-        mouseOffsetOnAxis { localMouse.x - trackNearEdge - indicatorLength * 0.5f },
+        mouseOffsetOnAxis { localMouse._X - trackNearEdge - indicatorLength * 0.5f },
         clampedOffset { 0.0f > mouseOffsetOnAxis ? 0.0f : (mouseOffsetOnAxis > travelRange ? travelRange : mouseOffsetOnAxis) },
         trackFraction { 0.0f != travelRange ? clampedOffset / travelRange : 0.0f };
 

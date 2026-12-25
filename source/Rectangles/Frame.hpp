@@ -86,12 +86,12 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the gaps as the shaders read them, one vec4 each: (edge + anchorFarCorner * 4, offset, length, repeat).
         ///        A background under the frame cuts the same stretches out of itself with them (IRectangle::SetEdgeCutouts).
-        std::span<const glm::vec4> GetPackedBorderGaps() const;
+        std::span<const Vector4> GetPackedBorderGaps() const;
 
     private:
         static constexpr uSize _maxBorderGapCount { 255 };
         f32 _borderWidth { 5.0f };
-        std::vector<glm::vec4> _borderGapData {};
+        std::vector<Vector4> _borderGapData {};
         uSize _borderGapCount { 0 };
     };
 }

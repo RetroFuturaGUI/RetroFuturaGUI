@@ -94,8 +94,8 @@ namespace RetroFuturaGUI
         static constexpr f32 DefaultGradientAnimationSpeed { 0.018f };
         static constexpr f32 DefaultGradientRotationSpeed { 1.2f };
         static constexpr RasterPattern DefaultRasterPattern { RasterPattern::Dotted };
-        inline static const glm::vec4 DefaultPrimaryRasterColor { 1.0f };
-        inline static const glm::vec4 DefaultSecondaryRasterColor { 1.0f };
+        inline static const Vector4 DefaultPrimaryRasterColor { 1.0f };
+        inline static const Vector4 DefaultSecondaryRasterColor { 1.0f };
         static constexpr f32 DefaultRasterSpacing { 0.0f };
         static constexpr f32 DefaultRasterDegree { 45.0f };
         inline static const std::vector<f32> DefaultPrimaryRasterWidthTransfer {};
@@ -124,8 +124,8 @@ namespace RetroFuturaGUI
         LayeredSetting<f32> _GradientAnimationSpeed {};
         LayeredSetting<f32> _GradientRotationSpeed {};
         LayeredSetting<RasterPattern> _RasterPattern {};
-        LayeredSetting<glm::vec4> _PrimaryRasterColor {};
-        LayeredSetting<glm::vec4> _SecondaryRasterColor {};
+        LayeredSetting<Vector4> _PrimaryRasterColor {};
+        LayeredSetting<Vector4> _SecondaryRasterColor {};
         LayeredSetting<f32> _RasterSpacing {};
         LayeredSetting<f32> _RasterDegree {};
         LayeredSetting<std::vector<f32>> _PrimaryRasterWidthTransfer {};
@@ -187,15 +187,15 @@ namespace RetroFuturaGUI
                     element.SetRasterPattern(*v);
             }
 
-            if constexpr (requires(Element& probe, glm::vec4 value) { probe.SetPrimaryRasterColor(value); })
+            if constexpr (requires(Element& probe, Vector4 value) { probe.SetPrimaryRasterColor(value); })
             {
-                if(glm::vec4* v { _PrimaryRasterColor.Resolve(flavorHashes, isStyled, part, DefaultPrimaryRasterColor, [](const FlavorPart& style) -> const std::optional<glm::vec4>& { return style.GetPrimaryRasterColor(); }) })
+                if(Vector4* v { _PrimaryRasterColor.Resolve(flavorHashes, isStyled, part, DefaultPrimaryRasterColor, [](const FlavorPart& style) -> const std::optional<Vector4>& { return style.GetPrimaryRasterColor(); }) })
                     element.SetPrimaryRasterColor(*v);
             }
 
-            if constexpr (requires(Element& probe, glm::vec4 value) { probe.SetSecondaryRasterColor(value); })
+            if constexpr (requires(Element& probe, Vector4 value) { probe.SetSecondaryRasterColor(value); })
             {
-                if(glm::vec4* v { _SecondaryRasterColor.Resolve(flavorHashes, isStyled, part, DefaultSecondaryRasterColor, [](const FlavorPart& style) -> const std::optional<glm::vec4>& { return style.GetSecondaryRasterColor(); }) })
+                if(Vector4* v { _SecondaryRasterColor.Resolve(flavorHashes, isStyled, part, DefaultSecondaryRasterColor, [](const FlavorPart& style) -> const std::optional<Vector4>& { return style.GetSecondaryRasterColor(); }) })
                     element.SetSecondaryRasterColor(*v);
             }
 

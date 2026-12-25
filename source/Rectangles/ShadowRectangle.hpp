@@ -7,9 +7,9 @@ namespace RetroFuturaGUI
     /// @brief The shape a ShadowRectangle casts a shadow of, as the caster draws it now
     struct ShadowCaster
     {
-        glm::vec2 _Size { 0.0f };
-        glm::vec3 _Position { 0.0f };
-        glm::vec4 _CornerRadii { 0.0f };
+        Vector2 _Size { 0.0f };
+        Vector3 _Position { 0.0f };
+        Vector4 _CornerRadii { 0.0f };
         CutCorners _CutCorners { CutCorners::None };
         f32 _Skew { 0.0f };
         f32 _RingWidth { 0.0f }; //a border's width, casting the shadow of its outline only. 0 casts the whole shape
@@ -32,7 +32,7 @@ namespace RetroFuturaGUI
 
     private:
         DropShadow* _shadow { nullptr };
-        glm::vec2 _shapeSize { 0.0f };
+        Vector2 _shapeSize { 0.0f };
         f32
             _blur { 0.0f },
             _ringWidth { 0.0f };

@@ -120,13 +120,13 @@ std::string RetroFuturaGUI::Window::writeLayout()
             isMaximized { window->IsMaximized() },
             isNormal { !isMaximized && !window->_window->IsMinimized() && !window->IsInTab() };
         const DockRect current { window->getScreenRect() };
-        const glm::ivec2
+        const IntVector2
             position { isNormal ? current._Position : window->_normalPosition },
             size { isNormal ? current._Size : window->_normalSize };
 
         text += std::format("\n[Window][{}]\nPosition={},{}\nSize={},{}\nMaximized={}\nUndockedLength={}\nUntabbedSize={},{}\n",
-                            window->GetName(), position.x, position.y, size.x, size.y, isMaximized ? 1 : 0, window->_undockedLength,
-                            window->_untabbedSize.x, window->_untabbedSize.y);
+                            window->GetName(), position._X, position._Y, size._X, size._Y, isMaximized ? 1 : 0, window->_undockedLength,
+                            window->_untabbedSize._X, window->_untabbedSize._Y);
 
         const Window* host { window->_dockHost };
 
@@ -177,7 +177,7 @@ void RetroFuturaGUI::Window::applyLayout(const std::string& text)
         std::string
             _Name {},
             _DockHost {};
-        glm::ivec2
+        IntVector2
             _Position { 0 },
             _Size { 0 },
             _UntabbedSize { 0 };
@@ -207,14 +207,14 @@ void RetroFuturaGUI::Window::applyLayout(const std::string& text)
         return number;
     };
 
-    const auto readPair = [&readInt](std::string_view value) -> glm::ivec2
+    const auto readPair = [&readInt](std::string_view value) -> IntVector2
     {
         const uSize comma { value.find(',') };
 
         if(std::string_view::npos == comma)
-            return glm::ivec2(0);
+            return IntVector2(0);
 
-        return glm::ivec2(readInt(value.substr(0, comma)), readInt(value.substr(comma + 1)));
+        return IntVector2(readInt(value.substr(0, comma)), readInt(value.substr(comma + 1)));
     };
 
     //Sections start with [Window][name] or [WindowTab][path]; lines starting with ; are comments
@@ -242,9 +242,9 @@ void RetroFuturaGUI::Window::applyLayout(const std::string& text)
             {
                 ._Name = line.substr(windowHeader.size(), line.size() - windowHeader.size() - 1),
                 ._DockHost = {},
-                ._Position = glm::ivec2(0),
-                ._Size = glm::ivec2(0),
-                ._UntabbedSize = glm::ivec2(0),
+                ._Position = IntVector2(0),
+                ._Size = IntVector2(0),
+                ._UntabbedSize = IntVector2(0),
                 ._UndockedLength = 0,
                 ._DockEdge = DockEdge::Top,
                 ._DockIndex = 0,
@@ -343,17 +343,17 @@ void RetroFuturaGUI::Window::applyLayout(const std::string& text)
         if(window->_dockHost && (saved._DockHost != window->_dockHost->GetName() || saved._DockEdge != window->_dockHostEdge))
             window->leaveDockHost();
 
-        if(!saved._HasRect || 0 >= saved._Size.x || 0 >= saved._Size.y || window->IsInTab())
+        if(!saved._HasRect || 0 >= saved._Size._X || 0 >= saved._Size._Y || window->IsInTab())
             continue;
 
         if(!window->_window)
             continue;
 
-        const glm::ivec4 rect { keepOnMonitors(glm::ivec4(saved._Position, saved._Size)) };
-        window->SetWindowSize(rect.z, rect.w);
-        window->_window->SetPosition(rect.x, rect.y);
-        window->_normalPosition = glm::ivec2(rect.x, rect.y);
-        window->_normalSize = glm::ivec2(rect.z, rect.w);
+        const IntVector4 rect { keepOnMonitors(IntVector4(saved._Position, saved._Size)) };
+        window->SetWindowSize(rect._Z, rect._W);
+        window->_window->SetPosition(rect._X, rect._Y);
+        window->_normalPosition = rect.GetXY();
+        window->_normalSize = rect.GetZW();
     }
 
     //2. Docking, each edge in its saved order
@@ -433,7 +433,7 @@ void RetroFuturaGUI::Window::applyLayout(const std::string& text)
         if(!window)
             continue;
 
-        if(0 < saved._UntabbedSize.x && 0 < saved._UntabbedSize.y)
+        if(0 < saved._UntabbedSize._X && 0 < saved._UntabbedSize._Y)
             window->_untabbedSize = saved._UntabbedSize;
 
         if(!saved._IsMaximized || window->IsInTab() || window->IsMaximized())
@@ -497,7 +497,7 @@ void RetroFuturaGUI::Window::watchLayout()
     markLayoutChanged();
 }
 
-glm::ivec4 RetroFuturaGUI::Window::keepOnMonitors(const glm::ivec4& rect)
+RetroFuturaGUI::IntVector4 RetroFuturaGUI::Window::keepOnMonitors(const IntVector4& rect)
 {
     const std::vector<PlatformBridge::MonitorInfo>& monitors { PlatformBridge::Monitors::GetMonitors() };
 
@@ -508,8 +508,8 @@ glm::ivec4 RetroFuturaGUI::Window::keepOnMonitors(const glm::ivec4& rect)
     for(const PlatformBridge::MonitorInfo& monitor : monitors)
     {
         const i32
-            overlapWidth { std::min(rect.x + rect.z, monitor._WorkX + monitor._WorkWidth) - std::max(rect.x, monitor._WorkX) },
-            overlapHeight { std::min(rect.y + _grabStripHeight, monitor._WorkY + monitor._WorkHeight) - std::max(rect.y, monitor._WorkY) };
+            overlapWidth { std::min(rect._X + rect._Z, monitor._WorkX + monitor._WorkWidth) - std::max(rect._X, monitor._WorkX) },
+            overlapHeight { std::min(rect._Y + _grabStripHeight, monitor._WorkY + monitor._WorkHeight) - std::max(rect._Y, monitor._WorkY) };
 
         if(_grabStripMinimumWidth <= overlapWidth && _grabStripHeight / 2 <= overlapHeight)
             return rect;
@@ -522,9 +522,9 @@ glm::ivec4 RetroFuturaGUI::Window::keepOnMonitors(const glm::ivec4& rect)
 
     //Centered on the primary monitor's work area, and no larger than it
     const i32
-        width { std::min(rect.z, primary->_WorkWidth) },
-        height { std::min(rect.w, primary->_WorkHeight) };
-    return glm::ivec4(primary->_WorkX + (primary->_WorkWidth - width) / 2, primary->_WorkY + (primary->_WorkHeight - height) / 2, width, height);
+        width { std::min(rect._Z, primary->_WorkWidth) },
+        height { std::min(rect._W, primary->_WorkHeight) };
+    return IntVector4(primary->_WorkX + (primary->_WorkWidth - width) / 2, primary->_WorkY + (primary->_WorkHeight - height) / 2, width, height);
 }
 
 RetroFuturaGUI::Window* RetroFuturaGUI::Window::findWindow(std::string_view name)

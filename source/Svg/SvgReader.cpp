@@ -1,5 +1,5 @@
 #include "SvgReader.hpp"
-#include <glm/gtc/constants.hpp>
+#include "Math.hpp"
 #include <algorithm>
 #include <cctype>
 #include <charconv>
@@ -17,7 +17,7 @@ std::optional<RetroFuturaGUI::SvgDrawing> RetroFuturaGUI::SvgReader::Read(std::s
         return std::nullopt;
 
     SvgDrawing drawing {};
-    Reading reading { ._Elements = elements, ._Drawing = drawing, ._ViewBoxSize = glm::vec2(0.0f) };
+    Reading reading { ._Elements = elements, ._Drawing = drawing, ._ViewBoxSize = Vector2(0.0f) };
     readRoot(reading, elements.front());
     return drawing;
 }
@@ -309,17 +309,17 @@ std::string_view RetroFuturaGUI::SvgReader::localName(const XmlElement& element)
 
 void RetroFuturaGUI::SvgReader::readRoot(Reading& reading, const XmlElement& root)
 {
-    const std::optional<glm::vec4> viewBox { readViewBox(root) };
-    const glm::vec2 viewBoxSize { viewBox.value_or(glm::vec4(0.0f)).z, viewBox.value_or(glm::vec4(0.0f)).w };
-    glm::vec2 size { readLength(root, "width", viewBoxSize.x, 0.0f), readLength(root, "height", viewBoxSize.y, 0.0f) };
+    const std::optional<Vector4> viewBox { readViewBox(root) };
+    const Vector2 viewBoxSize { viewBox.value_or(Vector4(0.0f))._Z, viewBox.value_or(Vector4(0.0f))._W };
+    Vector2 size { readLength(root, "width", viewBoxSize._X, 0.0f), readLength(root, "height", viewBoxSize._Y, 0.0f) };
 
     //A missing side follows the view box's proportions, or the other side's; without either, CSS's default of 300 by 150.
-    if(0.0f >= size.x && 0.0f >= size.y)
-        size = viewBox ? viewBoxSize : glm::vec2(300.0f, 150.0f);
-    else if(0.0f >= size.x)
-        size.x = viewBox ? size.y * viewBoxSize.x / viewBoxSize.y : 300.0f;
-    else if(0.0f >= size.y)
-        size.y = viewBox ? size.x * viewBoxSize.y / viewBoxSize.x : 150.0f;
+    if(0.0f >= size._X && 0.0f >= size._Y)
+        size = viewBox ? viewBoxSize : Vector2(300.0f, 150.0f);
+    else if(0.0f >= size._X)
+        size._X = viewBox ? size._Y * viewBoxSize._X / viewBoxSize._Y : 300.0f;
+    else if(0.0f >= size._Y)
+        size._Y = viewBox ? size._X * viewBoxSize._Y / viewBoxSize._X : 150.0f;
 
     reading._Drawing._Size = size;
     reading._ViewBoxSize = viewBox ? viewBoxSize : size;
@@ -329,11 +329,11 @@ void RetroFuturaGUI::SvgReader::readRoot(Reading& reading, const XmlElement& roo
     if(!style)
         return;
 
-    const glm::mat3 placement { viewBox ? viewBoxTransform(root, *viewBox, size) : glm::mat3(1.0f) };
+    const Matrix3 placement { viewBox ? viewBoxTransform(root, *viewBox, size) : Matrix3() };
     readChildren(reading, 0, readTransform(reading, root) * placement, *style);
 }
 
-std::optional<glm::vec4> RetroFuturaGUI::SvgReader::readViewBox(const XmlElement& root)
+std::optional<RetroFuturaGUI::Vector4> RetroFuturaGUI::SvgReader::readViewBox(const XmlElement& root)
 {
     const std::string* text { findAttribute(root, "viewBox") };
 
@@ -358,31 +358,31 @@ std::optional<glm::vec4> RetroFuturaGUI::SvgReader::readViewBox(const XmlElement
     if(0.0f >= values[2] || 0.0f >= values[3])
         return std::nullopt;
 
-    return glm::vec4(values[0], values[1], values[2], values[3]);
+    return Vector4(values[0], values[1], values[2], values[3]);
 }
 
-glm::mat3 RetroFuturaGUI::SvgReader::viewBoxTransform(const XmlElement& root, const glm::vec4& viewBox, const glm::vec2& size)
+RetroFuturaGUI::Matrix3 RetroFuturaGUI::SvgReader::viewBoxTransform(const XmlElement& root, const Vector4& viewBox, const Vector2& size)
 {
     const std::string placement { toLower(trim(attributeOr(root, "preserveAspectRatio", "xMidYMid meet"))) };
-    const glm::vec2
-        boxSize { viewBox.z, viewBox.w },
+    const Vector2
+        boxSize { viewBox._Z, viewBox._W },
         factors { size / boxSize };
 
     if(placement.starts_with("none"))
-        return scaling(factors) * translation(-glm::vec2(viewBox));
+        return scaling(factors) * translation(-viewBox.GetXY());
 
     //Meet shows the whole view box, slice covers the size with it; the align words say where the rest goes.
-    const f32 factor { std::string::npos != placement.find("slice") ? std::max(factors.x, factors.y) : std::min(factors.x, factors.y) };
-    const glm::vec2 align
+    const f32 factor { std::string::npos != placement.find("slice") ? std::max(factors._X, factors._Y) : std::min(factors._X, factors._Y) };
+    const Vector2 align
     {
         std::string::npos != placement.find("xmin") ? 0.0f : (std::string::npos != placement.find("xmax") ? 1.0f : 0.5f),
         std::string::npos != placement.find("ymin") ? 0.0f : (std::string::npos != placement.find("ymax") ? 1.0f : 0.5f)
     };
 
-    return translation((size - boxSize * factor) * align) * scaling(glm::vec2(factor)) * translation(-glm::vec2(viewBox));
+    return translation((size - boxSize * factor) * align) * scaling(Vector2(factor)) * translation(-viewBox.GetXY());
 }
 
-void RetroFuturaGUI::SvgReader::readElement(Reading& reading, const uSize index, const glm::mat3& transform, const Style& parentStyle)
+void RetroFuturaGUI::SvgReader::readElement(Reading& reading, const uSize index, const Matrix3& transform, const Style& parentStyle)
 {
     //Drawn only where something refers to them, which isn't read.
     static constexpr std::array<std::string_view, 13> definitions
@@ -421,7 +421,7 @@ void RetroFuturaGUI::SvgReader::readElement(Reading& reading, const uSize index,
     if(!style)
         return;
 
-    const glm::mat3 elementTransform { transform * readTransform(reading, element) };
+    const Matrix3 elementTransform { transform * readTransform(reading, element) };
     const bool isGroup { "g" == name || "a" == name || "switch" == name || "svg" == name };
     const bool paintsTwice { PaintType::None != style->_Fill._Type && PaintType::None != style->_Stroke._Type };
 
@@ -438,7 +438,7 @@ void RetroFuturaGUI::SvgReader::readElement(Reading& reading, const uSize index,
     if("svg" == name)
     {
         warn(reading._Drawing, "nested <svg> elements are drawn as groups, without a view box of their own");
-        const glm::vec2 offset { readLength(element, "x", reading._ViewBoxSize.x, 0.0f), readLength(element, "y", reading._ViewBoxSize.y, 0.0f) };
+        const Vector2 offset { readLength(element, "x", reading._ViewBoxSize._X, 0.0f), readLength(element, "y", reading._ViewBoxSize._Y, 0.0f) };
         readChildren(reading, index, elementTransform * translation(offset), *style);
         return;
     }
@@ -446,7 +446,7 @@ void RetroFuturaGUI::SvgReader::readElement(Reading& reading, const uSize index,
     addShape(reading, element, readOutlines(reading, element, name), elementTransform, *style);
 }
 
-void RetroFuturaGUI::SvgReader::readChildren(Reading& reading, const uSize index, const glm::mat3& transform, const Style& style)
+void RetroFuturaGUI::SvgReader::readChildren(Reading& reading, const uSize index, const Matrix3& transform, const Style& style)
 {
     for(const uSize child : reading._Elements[index]._Children)
         readElement(reading, child, transform, style);
@@ -454,39 +454,39 @@ void RetroFuturaGUI::SvgReader::readChildren(Reading& reading, const uSize index
 
 std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::readOutlines(Reading& reading, const XmlElement& element, std::string_view name)
 {
-    const glm::vec2 view { reading._ViewBoxSize };
-    const f32 diagonal { std::sqrt(0.5f * (view.x * view.x + view.y * view.y)) }; //what percentages of a radius refer to.
+    const Vector2 view { reading._ViewBoxSize };
+    const f32 diagonal { std::sqrt(0.5f * (view._X * view._X + view._Y * view._Y)) }; //what percentages of a radius refer to.
 
     if("path" == name)
         return parsePathData(reading, attributeOr(element, "d", ""));
 
     if("rect" == name)
     {
-        const glm::vec2
-            position { readLength(element, "x", view.x, 0.0f), readLength(element, "y", view.y, 0.0f) },
-            size { readLength(element, "width", view.x, 0.0f), readLength(element, "height", view.y, 0.0f) };
+        const Vector2
+            position { readLength(element, "x", view._X, 0.0f), readLength(element, "y", view._Y, 0.0f) },
+            size { readLength(element, "width", view._X, 0.0f), readLength(element, "height", view._Y, 0.0f) };
 
-        if(0.0f >= size.x || 0.0f >= size.y)
+        if(0.0f >= size._X || 0.0f >= size._Y)
             return {};
 
         //A missing radius takes the other's value, and neither may pass half the side.
-        glm::vec2 radii { readLength(element, "rx", view.x, -1.0f), readLength(element, "ry", view.y, -1.0f) };
-        radii.x = 0.0f > radii.x ? radii.y : radii.x;
-        radii.y = 0.0f > radii.y ? radii.x : radii.y;
-        radii = glm::clamp(radii, glm::vec2(0.0f), size * 0.5f);
+        Vector2 radii { readLength(element, "rx", view._X, -1.0f), readLength(element, "ry", view._Y, -1.0f) };
+        radii._X = 0.0f > radii._X ? radii._Y : radii._X;
+        radii._Y = 0.0f > radii._Y ? radii._X : radii._Y;
+        radii = Vector2::Clamp(radii, Vector2(0.0f), size * 0.5f);
         return { rectangleContour(position, size, radii) };
     }
 
     if("circle" == name || "ellipse" == name)
     {
-        const glm::vec2 center { readLength(element, "cx", view.x, 0.0f), readLength(element, "cy", view.y, 0.0f) };
+        const Vector2 center { readLength(element, "cx", view._X, 0.0f), readLength(element, "cy", view._Y, 0.0f) };
         //An ellipse needs both radii, as lunasvg draws it, so both of SvgImage's ways show the same.
-        const glm::vec2 radii
+        const Vector2 radii
         {
-            "ellipse" == name ? glm::vec2(readLength(element, "rx", view.x, 0.0f), readLength(element, "ry", view.y, 0.0f)) : glm::vec2(readLength(element, "r", diagonal, 0.0f))
+            "ellipse" == name ? Vector2(readLength(element, "rx", view._X, 0.0f), readLength(element, "ry", view._Y, 0.0f)) : Vector2(readLength(element, "r", diagonal, 0.0f))
         };
 
-        if(0.0f >= radii.x || 0.0f >= radii.y)
+        if(0.0f >= radii._X || 0.0f >= radii._Y)
             return {};
 
         return { ellipseContour(center, radii) };
@@ -494,8 +494,8 @@ std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::readOutlines(
 
     if("line" == name)
     {
-        SvgContour contour { ._Start = glm::vec2(readLength(element, "x1", view.x, 0.0f), readLength(element, "y1", view.y, 0.0f)), ._Segments = {}, ._Closed = false };
-        appendLine(contour, glm::vec2(readLength(element, "x2", view.x, 0.0f), readLength(element, "y2", view.y, 0.0f)));
+        SvgContour contour { ._Start = Vector2(readLength(element, "x1", view._X, 0.0f), readLength(element, "y1", view._Y, 0.0f)), ._Segments = {}, ._Closed = false };
+        appendLine(contour, Vector2(readLength(element, "x2", view._X, 0.0f), readLength(element, "y2", view._Y, 0.0f)));
         return { contour };
     }
 
@@ -505,7 +505,7 @@ std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::readOutlines(
     return {};
 }
 
-void RetroFuturaGUI::SvgReader::addShape(Reading& reading, const XmlElement& element, std::vector<SvgContour> contours, const glm::mat3& transform, const Style& style)
+void RetroFuturaGUI::SvgReader::addShape(Reading& reading, const XmlElement& element, std::vector<SvgContour> contours, const Matrix3& transform, const Style& style)
 {
     if(!style._Visible)
         return;
@@ -516,8 +516,8 @@ void RetroFuturaGUI::SvgReader::addShape(Reading& reading, const XmlElement& ele
         return;
 
     //A stroke grows with the transform's area, which is exact for uniform scaling.
-    const f32 width { style._StrokeWidth * std::sqrt(std::abs(glm::determinant(glm::mat2(transform)))) };
-    const std::optional<glm::vec4>
+    const f32 width { style._StrokeWidth * std::sqrt(std::abs(transform.GetDeterminant())) };
+    const std::optional<Vector4>
         fill { resolvePaint(style._Fill, style, style._FillOpacity) },
         strokeColor { resolvePaint(style._Stroke, style, style._StrokeOpacity) };
     std::optional<SvgStroke> stroke {};
@@ -549,29 +549,29 @@ void RetroFuturaGUI::SvgReader::addShape(Reading& reading, const XmlElement& ele
     reading._Drawing._Shapes.push_back(SvgShape { ._Name = attributeOr(element, "id", ""), ._Contours = std::move(contours), ._Fill = fill, ._FillRule = style._FillRule, ._Stroke = stroke });
 }
 
-std::optional<glm::vec4> RetroFuturaGUI::SvgReader::resolvePaint(const Paint& paint, const Style& style, const f32 opacity)
+std::optional<RetroFuturaGUI::Vector4> RetroFuturaGUI::SvgReader::resolvePaint(const Paint& paint, const Style& style, const f32 opacity)
 {
     if(PaintType::None == paint._Type)
         return std::nullopt;
 
-    glm::vec4 color { PaintType::CurrentColor == paint._Type ? style._Color : paint._Color };
-    color.a *= opacity * style._Opacity;
+    Vector4 color { PaintType::CurrentColor == paint._Type ? style._Color : paint._Color };
+    color._A *= opacity * style._Opacity;
     return color;
 }
 
-glm::mat3 RetroFuturaGUI::SvgReader::readTransform(Reading& reading, const XmlElement& element)
+RetroFuturaGUI::Matrix3 RetroFuturaGUI::SvgReader::readTransform(Reading& reading, const XmlElement& element)
 {
     const std::string* text { findAttribute(element, "transform") };
 
     if(!text)
-        return glm::mat3(1.0f);
+        return Matrix3();
 
-    const std::optional<glm::mat3> transform { parseTransform(*text) };
+    const std::optional<Matrix3> transform { parseTransform(*text) };
 
     if(!transform)
     {
         warn(reading._Drawing, "transforms that can't be read are left out");
-        return glm::mat3(1.0f);
+        return Matrix3();
     }
 
     return *transform;
@@ -639,7 +639,7 @@ std::optional<RetroFuturaGUI::SvgReader::Style> RetroFuturaGUI::SvgReader::resol
 void RetroFuturaGUI::SvgReader::applyProperty(Reading& reading, std::string_view name, std::string_view value, Style& style, f32& ownOpacity, bool& displayed, const Style& parent)
 {
     const std::string keyword { toLower(trim(value)) };
-    const f32 diagonal { std::sqrt(0.5f * (reading._ViewBoxSize.x * reading._ViewBoxSize.x + reading._ViewBoxSize.y * reading._ViewBoxSize.y)) };
+    const f32 diagonal { std::sqrt(0.5f * (reading._ViewBoxSize._X * reading._ViewBoxSize._X + reading._ViewBoxSize._Y * reading._ViewBoxSize._Y)) };
 
     if("inherit" == keyword)
     {
@@ -725,16 +725,16 @@ std::optional<RetroFuturaGUI::SvgReader::Paint> RetroFuturaGUI::SvgReader::parse
         keyword = std::string::npos == close ? std::string {} : std::string(trim(std::string_view(keyword).substr(close + 1)));
 
         if(keyword.empty() || keyword.starts_with("url("))
-            return Paint { ._Type = PaintType::None, ._Color = glm::vec4(0.0f) };
+            return Paint { ._Type = PaintType::None, ._Color = Vector4(0.0f) };
     }
 
     if("none" == keyword)
-        return Paint { ._Type = PaintType::None, ._Color = glm::vec4(0.0f) };
+        return Paint { ._Type = PaintType::None, ._Color = Vector4(0.0f) };
 
     if("currentcolor" == keyword)
-        return Paint { ._Type = PaintType::CurrentColor, ._Color = glm::vec4(0.0f) };
+        return Paint { ._Type = PaintType::CurrentColor, ._Color = Vector4(0.0f) };
 
-    const std::optional<glm::vec4> color { parseColor(keyword) };
+    const std::optional<Vector4> color { parseColor(keyword) };
 
     if(!color)
         return std::nullopt;
@@ -742,7 +742,7 @@ std::optional<RetroFuturaGUI::SvgReader::Paint> RetroFuturaGUI::SvgReader::parse
     return Paint { ._Type = PaintType::Color, ._Color = *color };
 }
 
-std::optional<glm::vec4> RetroFuturaGUI::SvgReader::parseColor(std::string_view text)
+std::optional<RetroFuturaGUI::Vector4> RetroFuturaGUI::SvgReader::parseColor(std::string_view text)
 {
     const std::string color { toLower(trim(text)) };
 
@@ -762,7 +762,7 @@ std::optional<glm::vec4> RetroFuturaGUI::SvgReader::parseColor(std::string_view 
             return isShort ? static_cast<f32>(value(digits[index]) * 17) / 255.0f : static_cast<f32>(value(digits[index * 2]) * 16 + value(digits[index * 2 + 1])) / 255.0f;
         };
         const bool hasAlpha { 4 == digits.size() || 8 == digits.size() };
-        return glm::vec4(channel(0), channel(1), channel(2), hasAlpha ? channel(3) : 1.0f);
+        return Vector4(channel(0), channel(1), channel(2), hasAlpha ? channel(3) : 1.0f);
     }
 
     if(color.starts_with("rgb(") || color.starts_with("rgba("))
@@ -798,18 +798,18 @@ std::optional<glm::vec4> RetroFuturaGUI::SvgReader::parseColor(std::string_view 
         if(3 > channelCount || color.size() <= position || ')' != color[position])
             return std::nullopt;
 
-        return glm::vec4(channels[0], channels[1], channels[2], channels[3]);
+        return Vector4(channels[0], channels[1], channels[2], channels[3]);
     }
 
     if("transparent" == color)
-        return glm::vec4(0.0f);
+        return Vector4(0.0f);
 
     const auto named { std::ranges::find(_namedColors, std::string_view(color), &NamedColor::_Name) };
 
     if(_namedColors.end() == named)
         return std::nullopt;
 
-    return glm::vec4(static_cast<f32>((named->_Rgb >> 16) & 0xFF) / 255.0f, static_cast<f32>((named->_Rgb >> 8) & 0xFF) / 255.0f, static_cast<f32>(named->_Rgb & 0xFF) / 255.0f, 1.0f);
+    return Vector4(static_cast<f32>((named->_Rgb >> 16) & 0xFF) / 255.0f, static_cast<f32>((named->_Rgb >> 8) & 0xFF) / 255.0f, static_cast<f32>(named->_Rgb & 0xFF) / 255.0f, 1.0f);
 }
 
 std::optional<f32> RetroFuturaGUI::SvgReader::parseOpacity(std::string_view text)
@@ -825,9 +825,9 @@ std::optional<f32> RetroFuturaGUI::SvgReader::parseOpacity(std::string_view text
     return std::clamp(isPercent ? *number / 100.0f : *number, 0.0f, 1.0f);
 }
 
-std::optional<glm::mat3> RetroFuturaGUI::SvgReader::parseTransform(std::string_view text)
+std::optional<RetroFuturaGUI::Matrix3> RetroFuturaGUI::SvgReader::parseTransform(std::string_view text)
 {
-    glm::mat3 matrix { 1.0f };
+    Matrix3 matrix {};
     uSize position { 0 };
     skipSpaces(text, position);
 
@@ -869,21 +869,21 @@ std::optional<glm::mat3> RetroFuturaGUI::SvgReader::parseTransform(std::string_v
         }
 
         ++position;
-        const f32 radians { glm::radians(values[0]) };
-        glm::mat3 step { 1.0f };
+        const f32 radians { Math::DegreesToRadians(values[0]) };
+        Matrix3 step {};
 
         if("matrix" == name && 6 == valueCount)
-            step = glm::mat3(values[0], values[1], 0.0f, values[2], values[3], 0.0f, values[4], values[5], 1.0f);
+            step = Matrix3(Vector3(values[0], values[1], 0.0f), Vector3(values[2], values[3], 0.0f), Vector3(values[4], values[5], 1.0f));
         else if("translate" == name && (1 == valueCount || 2 == valueCount))
-            step = translation(glm::vec2(values[0], values[1]));
+            step = translation(Vector2(values[0], values[1]));
         else if("scale" == name && (1 == valueCount || 2 == valueCount))
-            step = scaling(glm::vec2(values[0], 1 == valueCount ? values[0] : values[1]));
+            step = scaling(Vector2(values[0], 1 == valueCount ? values[0] : values[1]));
         else if("rotate" == name && (1 == valueCount || 3 == valueCount))
-            step = translation(glm::vec2(values[1], values[2])) * glm::mat3(std::cos(radians), std::sin(radians), 0.0f, -std::sin(radians), std::cos(radians), 0.0f, 0.0f, 0.0f, 1.0f) * translation(-glm::vec2(values[1], values[2]));
+            step = translation(Vector2(values[1], values[2])) * Matrix3(Vector3(std::cos(radians), std::sin(radians), 0.0f), Vector3(-std::sin(radians), std::cos(radians), 0.0f), Vector3(0.0f, 0.0f, 1.0f)) * translation(-Vector2(values[1], values[2]));
         else if("skewX" == name && 1 == valueCount)
-            step = glm::mat3(1.0f, 0.0f, 0.0f, std::tan(radians), 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+            step = Matrix3(Vector3(1.0f, 0.0f, 0.0f), Vector3(std::tan(radians), 1.0f, 0.0f), Vector3(0.0f, 0.0f, 1.0f));
         else if("skewY" == name && 1 == valueCount)
-            step = glm::mat3(1.0f, std::tan(radians), 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+            step = Matrix3(Vector3(1.0f, std::tan(radians), 0.0f), Vector3(0.0f, 1.0f, 0.0f), Vector3(0.0f, 0.0f, 1.0f));
         else
             return std::nullopt;
 
@@ -897,7 +897,7 @@ std::optional<glm::mat3> RetroFuturaGUI::SvgReader::parseTransform(std::string_v
 std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::parsePathData(Reading& reading, std::string_view data)
 {
     std::vector<SvgContour> contours {};
-    glm::vec2
+    Vector2
         current { 0.0f },
         subpathStart { 0.0f },
         cubicControl { 0.0f }, //the last cubic's second control point, which S mirrors.
@@ -914,7 +914,7 @@ std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::parsePathData
         skipSeparator(data, position);
         return number;
     };
-    const auto readPoint = [&readValue](const glm::vec2& origin) -> std::optional<glm::vec2>
+    const auto readPoint = [&readValue](const Vector2& origin) -> std::optional<Vector2>
     {
         const std::optional<f32> x { readValue() };
 
@@ -926,7 +926,7 @@ std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::parsePathData
         if(!y)
             return std::nullopt;
 
-        return origin + glm::vec2(*x, *y);
+        return origin + Vector2(*x, *y);
     };
 
     skipSpaces(data, position);
@@ -946,7 +946,7 @@ std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::parsePathData
         }
 
         const bool relative { 0 != std::islower(static_cast<unsigned char>(command)) };
-        const glm::vec2 origin { relative ? current : glm::vec2(0.0f) };
+        const Vector2 origin { relative ? current : Vector2(0.0f) };
         const char type { static_cast<char>(std::toupper(static_cast<unsigned char>(command))) };
 
         //Drawing needs a subpath; after Z, a new one starts where the closed one did.
@@ -966,7 +966,7 @@ std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::parsePathData
 
         if('M' == type)
         {
-            const std::optional<glm::vec2> point { readPoint(origin) };
+            const std::optional<Vector2> point { readPoint(origin) };
             read = point.has_value();
             current = point.value_or(current);
             subpathStart = current;
@@ -985,12 +985,12 @@ std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::parsePathData
         }
         else if('L' == type || 'H' == type || 'V' == type)
         {
-            std::optional<glm::vec2> end {};
+            std::optional<Vector2> end {};
 
             if('L' == type)
                 end = readPoint(origin);
             else if(const std::optional<f32> value { readValue() }; value)
-                end = 'H' == type ? glm::vec2(origin.x + *value, current.y) : glm::vec2(current.x, origin.y + *value);
+                end = 'H' == type ? Vector2(origin._X + *value, current._Y) : Vector2(current._X, origin._Y + *value);
 
             read = end.has_value();
 
@@ -1003,9 +1003,9 @@ std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::parsePathData
         else if('C' == type || 'S' == type)
         {
             const bool follows { 'C' == previous || 'S' == previous };
-            const std::optional<glm::vec2> control1 { 'C' == type ? readPoint(origin) : std::optional<glm::vec2>(follows ? 2.0f * current - cubicControl : current) };
-            const std::optional<glm::vec2> control2 { control1 ? readPoint(origin) : std::nullopt };
-            const std::optional<glm::vec2> end { control2 ? readPoint(origin) : std::nullopt };
+            const std::optional<Vector2> control1 { 'C' == type ? readPoint(origin) : std::optional<Vector2>(follows ? 2.0f * current - cubicControl : current) };
+            const std::optional<Vector2> control2 { control1 ? readPoint(origin) : std::nullopt };
+            const std::optional<Vector2> end { control2 ? readPoint(origin) : std::nullopt };
             read = end.has_value();
 
             if(read)
@@ -1019,8 +1019,8 @@ std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::parsePathData
         {
             //A quadratic curve is the cubic whose control points lie two thirds of the way to its own.
             const bool follows { 'Q' == previous || 'T' == previous };
-            const std::optional<glm::vec2> control { 'Q' == type ? readPoint(origin) : std::optional<glm::vec2>(follows ? 2.0f * current - quadraticControl : current) };
-            const std::optional<glm::vec2> end { control ? readPoint(origin) : std::nullopt };
+            const std::optional<Vector2> control { 'Q' == type ? readPoint(origin) : std::optional<Vector2>(follows ? 2.0f * current - quadraticControl : current) };
+            const std::optional<Vector2> end { control ? readPoint(origin) : std::nullopt };
             read = end.has_value();
 
             if(read)
@@ -1040,12 +1040,12 @@ std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::parsePathData
             skipSeparator(data, position);
             const std::optional<bool> sweep { largeArc ? readFlag(data, position) : std::nullopt };
             skipSeparator(data, position);
-            const std::optional<glm::vec2> end { sweep ? readPoint(origin) : std::nullopt };
+            const std::optional<Vector2> end { sweep ? readPoint(origin) : std::nullopt };
             read = end.has_value();
 
             if(read)
             {
-                appendArc(contours.back(), current, glm::vec2(*radiusX, *radiusY), *angle, *largeArc, *sweep, *end);
+                appendArc(contours.back(), current, Vector2(*radiusX, *radiusY), *angle, *largeArc, *sweep, *end);
                 current = *end;
             }
         }
@@ -1069,14 +1069,14 @@ std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::parsePathData
     return contours;
 }
 
-void RetroFuturaGUI::SvgReader::appendArc(SvgContour& contour, const glm::vec2& from, glm::vec2 radii, const f32 degrees, const bool largeArc, const bool sweep, const glm::vec2& to)
+void RetroFuturaGUI::SvgReader::appendArc(SvgContour& contour, const Vector2& from, Vector2 radii, const f32 degrees, const bool largeArc, const bool sweep, const Vector2& to)
 {
     if(from == to)
         return;
 
-    radii = glm::abs(radii);
+    radii = radii.GetAbsolute();
 
-    if(0.0f == radii.x || 0.0f == radii.y)
+    if(0.0f == radii._X || 0.0f == radii._Y)
     {
         appendLine(contour, to);
         return;
@@ -1084,19 +1084,19 @@ void RetroFuturaGUI::SvgReader::appendArc(SvgContour& contour, const glm::vec2& 
 
     //From the end points to the center, as the SVG specification's appendix B.2.4 derives it.
     const f32
-        angle { glm::radians(degrees) },
+        angle { Math::DegreesToRadians(degrees) },
         cosine { std::cos(angle) },
         sine { std::sin(angle) };
-    const glm::vec2 halfway { 0.5f * (from - to) };
-    const glm::vec2 turned { cosine * halfway.x + sine * halfway.y, -sine * halfway.x + cosine * halfway.y };
+    const Vector2 halfway { 0.5f * (from - to) };
+    const Vector2 turned { cosine * halfway._X + sine * halfway._Y, -sine * halfway._X + cosine * halfway._Y };
 
     //Radii too small to reach are scaled up just enough.
-    const f32 reach { (turned.x * turned.x) / (radii.x * radii.x) + (turned.y * turned.y) / (radii.y * radii.y) };
+    const f32 reach { (turned._X * turned._X) / (radii._X * radii._X) + (turned._Y * turned._Y) / (radii._Y * radii._Y) };
     radii *= 1.0f < reach ? std::sqrt(reach) : 1.0f;
 
     const f32
-        numerator { radii.x * radii.x * radii.y * radii.y - radii.x * radii.x * turned.y * turned.y - radii.y * radii.y * turned.x * turned.x },
-        denominator { radii.x * radii.x * turned.y * turned.y + radii.y * radii.y * turned.x * turned.x };
+        numerator { radii._X * radii._X * radii._Y * radii._Y - radii._X * radii._X * turned._Y * turned._Y - radii._Y * radii._Y * turned._X * turned._X },
+        denominator { radii._X * radii._X * turned._Y * turned._Y + radii._Y * radii._Y * turned._X * turned._X };
 
     if(0.0f == denominator)
     {
@@ -1105,91 +1105,91 @@ void RetroFuturaGUI::SvgReader::appendArc(SvgContour& contour, const glm::vec2& 
     }
 
     const f32 factor { (largeArc == sweep ? -1.0f : 1.0f) * std::sqrt(std::max(0.0f, numerator / denominator)) };
-    const glm::vec2 turnedCenter { factor * radii.x * turned.y / radii.y, -factor * radii.y * turned.x / radii.x };
-    const glm::vec2 center
+    const Vector2 turnedCenter { factor * radii._X * turned._Y / radii._Y, -factor * radii._Y * turned._X / radii._X };
+    const Vector2 center
     {
-        cosine * turnedCenter.x - sine * turnedCenter.y + 0.5f * (from.x + to.x),
-        sine * turnedCenter.x + cosine * turnedCenter.y + 0.5f * (from.y + to.y)
+        cosine * turnedCenter._X - sine * turnedCenter._Y + 0.5f * (from._X + to._X),
+        sine * turnedCenter._X + cosine * turnedCenter._Y + 0.5f * (from._Y + to._Y)
     };
 
-    const auto angleBetween = [](const glm::vec2& a, const glm::vec2& b) { return std::atan2(a.x * b.y - a.y * b.x, glm::dot(a, b)); };
-    const glm::vec2
+    const auto angleBetween = [](const Vector2& a, const Vector2& b) { return std::atan2(a._X * b._Y - a._Y * b._X, a.DotProduct(b)); };
+    const Vector2
         startDirection { (turned - turnedCenter) / radii },
         endDirection { (-turned - turnedCenter) / radii };
-    const f32 startAngle { angleBetween(glm::vec2(1.0f, 0.0f), startDirection) };
+    const f32 startAngle { angleBetween(Vector2(1.0f, 0.0f), startDirection) };
     f32 sweepAngle { angleBetween(startDirection, endDirection) };
 
     if(!sweep && 0.0f < sweepAngle)
-        sweepAngle -= glm::two_pi<f32>();
+        sweepAngle -= static_cast<f32>(Math::Tau);
     else if(sweep && 0.0f > sweepAngle)
-        sweepAngle += glm::two_pi<f32>();
+        sweepAngle += static_cast<f32>(Math::Tau);
 
     //At most a quarter turn per cubic, which follows an ellipse closely.
-    const uSize segmentCount { static_cast<uSize>(std::clamp(std::ceil(std::abs(sweepAngle) / glm::half_pi<f32>() - 0.001f), 1.0f, 4.0f)) };
+    const uSize segmentCount { static_cast<uSize>(std::clamp(std::ceil(std::abs(sweepAngle) / static_cast<f32>(Math::Pi * 0.5) - 0.001f), 1.0f, 4.0f)) };
     const f32 step { sweepAngle / static_cast<f32>(segmentCount) };
     const f32 handle { 4.0f / 3.0f * std::tan(0.25f * step) };
-    const auto pointAt = [&](const f32 at) { return center + glm::vec2(cosine * radii.x * std::cos(at) - sine * radii.y * std::sin(at), sine * radii.x * std::cos(at) + cosine * radii.y * std::sin(at)); };
-    const auto tangentAt = [&](const f32 at) { return glm::vec2(-cosine * radii.x * std::sin(at) - sine * radii.y * std::cos(at), -sine * radii.x * std::sin(at) + cosine * radii.y * std::cos(at)); };
+    const auto pointAt = [&](const f32 at) { return center + Vector2(cosine * radii._X * std::cos(at) - sine * radii._Y * std::sin(at), sine * radii._X * std::cos(at) + cosine * radii._Y * std::sin(at)); };
+    const auto tangentAt = [&](const f32 at) { return Vector2(-cosine * radii._X * std::sin(at) - sine * radii._Y * std::cos(at), -sine * radii._X * std::sin(at) + cosine * radii._Y * std::cos(at)); };
 
     for(uSize segment { 0 }; segmentCount > segment; ++segment)
     {
         const f32
             first { startAngle + step * static_cast<f32>(segment) },
             second { first + step };
-        const glm::vec2 end { segmentCount == segment + 1 ? to : pointAt(second) };
+        const Vector2 end { segmentCount == segment + 1 ? to : pointAt(second) };
         appendCubic(contour, pointAt(first) + handle * tangentAt(first), end - handle * tangentAt(second), end);
     }
 }
 
-void RetroFuturaGUI::SvgReader::appendLine(SvgContour& contour, const glm::vec2& end)
+void RetroFuturaGUI::SvgReader::appendLine(SvgContour& contour, const Vector2& end)
 {
-    contour._Segments.push_back(SvgSegment { ._Type = SvgSegmentType::Line, ._Control1 = glm::vec2(0.0f), ._Control2 = glm::vec2(0.0f), ._End = end });
+    contour._Segments.push_back(SvgSegment { ._Type = SvgSegmentType::Line, ._Control1 = Vector2(0.0f), ._Control2 = Vector2(0.0f), ._End = end });
 }
 
-void RetroFuturaGUI::SvgReader::appendCubic(SvgContour& contour, const glm::vec2& control1, const glm::vec2& control2, const glm::vec2& end)
+void RetroFuturaGUI::SvgReader::appendCubic(SvgContour& contour, const Vector2& control1, const Vector2& control2, const Vector2& end)
 {
     contour._Segments.push_back(SvgSegment { ._Type = SvgSegmentType::Cubic, ._Control1 = control1, ._Control2 = control2, ._End = end });
 }
 
-RetroFuturaGUI::SvgContour RetroFuturaGUI::SvgReader::rectangleContour(const glm::vec2& position, const glm::vec2& size, const glm::vec2& radii)
+RetroFuturaGUI::SvgContour RetroFuturaGUI::SvgReader::rectangleContour(const Vector2& position, const Vector2& size, const Vector2& radii)
 {
-    const glm::vec2 far { position + size };
-    SvgContour contour { ._Start = glm::vec2(position.x + radii.x, position.y), ._Segments = {}, ._Closed = true };
+    const Vector2 far { position + size };
+    SvgContour contour { ._Start = Vector2(position._X + radii._X, position._Y), ._Segments = {}, ._Closed = true };
 
-    if(0.0f >= radii.x || 0.0f >= radii.y)
+    if(0.0f >= radii._X || 0.0f >= radii._Y)
     {
-        appendLine(contour, glm::vec2(far.x, position.y));
+        appendLine(contour, Vector2(far._X, position._Y));
         appendLine(contour, far);
-        appendLine(contour, glm::vec2(position.x, far.y));
+        appendLine(contour, Vector2(position._X, far._Y));
         return contour;
     }
 
-    const glm::vec2 handle { _arcControl * radii };
-    appendLine(contour, glm::vec2(far.x - radii.x, position.y));
-    appendCubic(contour, glm::vec2(far.x - radii.x + handle.x, position.y), glm::vec2(far.x, position.y + radii.y - handle.y), glm::vec2(far.x, position.y + radii.y));
-    appendLine(contour, glm::vec2(far.x, far.y - radii.y));
-    appendCubic(contour, glm::vec2(far.x, far.y - radii.y + handle.y), glm::vec2(far.x - radii.x + handle.x, far.y), glm::vec2(far.x - radii.x, far.y));
-    appendLine(contour, glm::vec2(position.x + radii.x, far.y));
-    appendCubic(contour, glm::vec2(position.x + radii.x - handle.x, far.y), glm::vec2(position.x, far.y - radii.y + handle.y), glm::vec2(position.x, far.y - radii.y));
-    appendLine(contour, glm::vec2(position.x, position.y + radii.y));
-    appendCubic(contour, glm::vec2(position.x, position.y + radii.y - handle.y), glm::vec2(position.x + radii.x - handle.x, position.y), glm::vec2(position.x + radii.x, position.y));
+    const Vector2 handle { _arcControl * radii };
+    appendLine(contour, Vector2(far._X - radii._X, position._Y));
+    appendCubic(contour, Vector2(far._X - radii._X + handle._X, position._Y), Vector2(far._X, position._Y + radii._Y - handle._Y), Vector2(far._X, position._Y + radii._Y));
+    appendLine(contour, Vector2(far._X, far._Y - radii._Y));
+    appendCubic(contour, Vector2(far._X, far._Y - radii._Y + handle._Y), Vector2(far._X - radii._X + handle._X, far._Y), Vector2(far._X - radii._X, far._Y));
+    appendLine(contour, Vector2(position._X + radii._X, far._Y));
+    appendCubic(contour, Vector2(position._X + radii._X - handle._X, far._Y), Vector2(position._X, far._Y - radii._Y + handle._Y), Vector2(position._X, far._Y - radii._Y));
+    appendLine(contour, Vector2(position._X, position._Y + radii._Y));
+    appendCubic(contour, Vector2(position._X, position._Y + radii._Y - handle._Y), Vector2(position._X + radii._X - handle._X, position._Y), Vector2(position._X + radii._X, position._Y));
     return contour;
 }
 
-RetroFuturaGUI::SvgContour RetroFuturaGUI::SvgReader::ellipseContour(const glm::vec2& center, const glm::vec2& radii)
+RetroFuturaGUI::SvgContour RetroFuturaGUI::SvgReader::ellipseContour(const Vector2& center, const Vector2& radii)
 {
-    const glm::vec2 handle { _arcControl * radii };
-    SvgContour contour { ._Start = glm::vec2(center.x + radii.x, center.y), ._Segments = {}, ._Closed = true };
-    appendCubic(contour, glm::vec2(center.x + radii.x, center.y + handle.y), glm::vec2(center.x + handle.x, center.y + radii.y), glm::vec2(center.x, center.y + radii.y));
-    appendCubic(contour, glm::vec2(center.x - handle.x, center.y + radii.y), glm::vec2(center.x - radii.x, center.y + handle.y), glm::vec2(center.x - radii.x, center.y));
-    appendCubic(contour, glm::vec2(center.x - radii.x, center.y - handle.y), glm::vec2(center.x - handle.x, center.y - radii.y), glm::vec2(center.x, center.y - radii.y));
-    appendCubic(contour, glm::vec2(center.x + handle.x, center.y - radii.y), glm::vec2(center.x + radii.x, center.y - handle.y), glm::vec2(center.x + radii.x, center.y));
+    const Vector2 handle { _arcControl * radii };
+    SvgContour contour { ._Start = Vector2(center._X + radii._X, center._Y), ._Segments = {}, ._Closed = true };
+    appendCubic(contour, Vector2(center._X + radii._X, center._Y + handle._Y), Vector2(center._X + handle._X, center._Y + radii._Y), Vector2(center._X, center._Y + radii._Y));
+    appendCubic(contour, Vector2(center._X - handle._X, center._Y + radii._Y), Vector2(center._X - radii._X, center._Y + handle._Y), Vector2(center._X - radii._X, center._Y));
+    appendCubic(contour, Vector2(center._X - radii._X, center._Y - handle._Y), Vector2(center._X - handle._X, center._Y - radii._Y), Vector2(center._X, center._Y - radii._Y));
+    appendCubic(contour, Vector2(center._X + handle._X, center._Y - radii._Y), Vector2(center._X + radii._X, center._Y - handle._Y), Vector2(center._X + radii._X, center._Y));
     return contour;
 }
 
 std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::pointsContours(std::string_view points, const bool closed)
 {
-    std::vector<glm::vec2> corners {};
+    std::vector<Vector2> corners {};
     uSize position { 0 };
     skipSpaces(points, position);
 
@@ -1218,19 +1218,19 @@ std::vector<RetroFuturaGUI::SvgContour> RetroFuturaGUI::SvgReader::pointsContour
     return { contour };
 }
 
-glm::vec2 RetroFuturaGUI::SvgReader::transformPoint(const glm::mat3& transform, const glm::vec2& point)
+RetroFuturaGUI::Vector2 RetroFuturaGUI::SvgReader::transformPoint(const Matrix3& transform, const Vector2& point)
 {
-    return glm::vec2(transform * glm::vec3(point, 1.0f));
+    return (transform * Vector3(point, 1.0f)).GetXY();
 }
 
-glm::mat3 RetroFuturaGUI::SvgReader::translation(const glm::vec2& offset)
+RetroFuturaGUI::Matrix3 RetroFuturaGUI::SvgReader::translation(const Vector2& offset)
 {
-    return glm::mat3(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, offset.x, offset.y, 1.0f);
+    return Matrix3(Vector3(1.0f, 0.0f, 0.0f), Vector3(0.0f, 1.0f, 0.0f), Vector3(offset._X, offset._Y, 1.0f));
 }
 
-glm::mat3 RetroFuturaGUI::SvgReader::scaling(const glm::vec2& factors)
+RetroFuturaGUI::Matrix3 RetroFuturaGUI::SvgReader::scaling(const Vector2& factors)
 {
-    return glm::mat3(factors.x, 0.0f, 0.0f, 0.0f, factors.y, 0.0f, 0.0f, 0.0f, 1.0f);
+    return Matrix3(Vector3(factors._X, 0.0f, 0.0f), Vector3(0.0f, factors._Y, 0.0f), Vector3(0.0f, 0.0f, 1.0f));
 }
 
 std::optional<f32> RetroFuturaGUI::SvgReader::readNumber(std::string_view text, uSize& position)

@@ -1,10 +1,13 @@
 #pragma once
 #include "IGlyphSource.hpp"
+#include "Matrix3.hpp"
+#include "Vector4.hpp"
+#include "Vector3.hpp"
+#include "Vector2.hpp"
 #include <ft2build.h>
 #include FT_FREETYPE_H
 #include FT_OUTLINE_H
 #include <hb.h>
-#include <glm/glm.hpp>
 #include <vector>
 
 namespace RetroFuturaGUI
@@ -49,7 +52,7 @@ namespace RetroFuturaGUI
         ///        HarfBuzz puts every layer in a group of its own, so only that rectangle is laid down and cleared again.
         struct Group
         {
-            std::vector<glm::vec4> _Colors {};
+            std::vector<Vector4> _Colors {};
             u32 _Left { 0 }, // empty until something is drawn: the left edge right of the right one
                 _Top { 0 },
                 _Right { 0 },
@@ -74,7 +77,7 @@ namespace RetroFuturaGUI
         static void popGroup(hb_paint_funcs_t* funcs, void* data, hb_paint_composite_mode_t mode, void* userData);
 
         /// @brief Sets the bitmap's extent from 1/64 pixel bounds, a pixel to spare on every side, and clears what it draws into.
-        bool setBounds(const glm::vec2& lowest, const glm::vec2& highest);
+        bool setBounds(const Vector2& lowest, const Vector2& highest);
 
         /// @brief Fills the coverage of an outline already in place (1/64 pixels, y up), cut by the clip around it, and pushes it as the new clip.
         void pushClipOutline(FT_Outline* outline);
@@ -90,7 +93,7 @@ namespace RetroFuturaGUI
 
         /// @brief Lays a paint over the current group inside the current clip. colorAt(x, y, color) writes the premultiplied
         ///        color (four floats) at a point of the paint's own space, which the current transform takes to the bitmap.
-        ///        The pixel loops use plain floats and pointers, as glm and checked indexing cost a call each in Debug.
+        ///        The pixel loops use plain floats and pointers, as vectors and checked indexing cost a call each in Debug.
         template<typename ColorAt>
         void fill(const ColorAt& colorAt);
 
@@ -101,28 +104,31 @@ namespace RetroFuturaGUI
         /// @brief Writes the color (four floats) a gradient shows at t, which runs from 0 at its start to 1 at its end.
         static void colorAt(const ColorLine& line, const f32 t, f32* color);
 
-        static glm::vec4 toPremultiplied(const hb_color_t color);
+        static Vector4 toPremultiplied(const hb_color_t color);
 
         /// @brief Where a point lies along a gradient between two circles, the largest t whose circle passes through it.
         /// @return false when no circle of the gradient passes through the point, which then shows nothing.
         static bool getRadialPosition(const f32 x, const f32 y, const f32 x0, const f32 y0, const f32 radius0, const f32 x1, const f32 y1, const f32 radius1, f32* t);
 
         /// @brief Lays a group (source) onto the one beneath it (backdrop), both premultiplied, as the composite mode says.
-        static glm::vec4 composite(const glm::vec4& source, const glm::vec4& backdrop, const hb_paint_composite_mode_t mode);
+        static Vector4 composite(const Vector4& source, const Vector4& backdrop, const hb_paint_composite_mode_t mode);
 
         /// @brief The separable blend modes, on one channel of colors not premultiplied.
         static f32 blendChannel(const f32 source, const f32 backdrop, const hb_paint_composite_mode_t mode);
 
         /// @brief The hue, saturation, color and luminosity blend modes, on colors not premultiplied.
-        static glm::vec3 blendNonSeparable(const glm::vec3& source, const glm::vec3& backdrop, const hb_paint_composite_mode_t mode);
-        static f32 getLuminosity(const glm::vec3& color);
-        static glm::vec3 setLuminosity(const glm::vec3& color, const f32 luminosity);
-        static f32 getSaturation(const glm::vec3& color);
-        static glm::vec3 setSaturation(const glm::vec3& color, const f32 saturation);
+        static Vector3 blendNonSeparable(const Vector3& source, const Vector3& backdrop, const hb_paint_composite_mode_t mode);
+        static f32 getLuminosity(const Vector3& color);
+
+        /// @brief Returns one of FreeType's points, in the 64ths of a pixel it counts in
+        static Vector2 toVector(const FT_Vector& point);
+        static Vector3 setLuminosity(const Vector3& color, const f32 luminosity);
+        static f32 getSaturation(const Vector3& color);
+        static Vector3 setSaturation(const Vector3& color, const f32 saturation);
 
         FT_Face _face { nullptr };
         bool _isMeasuring { false }; // the first pass only finds the bounds, from the outlines clipped to
-        glm::vec2
+        Vector2
             _lowest { 0.0f }, // the bounds found while measuring, 1/64 pixels
             _highest { 0.0f };
         bool _hasBounds { false };
@@ -130,7 +136,7 @@ namespace RetroFuturaGUI
             _top { 0 };
         u32 _width { 0 },
             _height { 0 };
-        std::vector<glm::mat3> _transforms {};
+        std::vector<Matrix3> _transforms {};
         std::vector<Clip> _clips {};
         std::vector<Group> _groups {}; // the first is the glyph
         std::vector<Group> _spareGroups {}; // groups laid down and cleared, kept for the next push

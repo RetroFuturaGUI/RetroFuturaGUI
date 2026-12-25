@@ -40,7 +40,7 @@ namespace RetroFuturaGUI
 
     //Called by the part it belongs to
         /// @brief Returns how far the edges are moved, in pixels with y up, from the degree and the distance
-        glm::vec2 GetOffset() const;
+        Vector2 GetOffset() const;
 
         /// @brief Returns the inner glow's flash, which runs its opacity and reach through steps while the widget is in color state
         Flash& GetFlash();
@@ -51,7 +51,7 @@ namespace RetroFuturaGUI
         void resolveNumbers() override;
         bool resetNumber(const EffectSetting setting) override;
         void colorStateChanged(const ColorState state) override;
-        std::span<const glm::vec4> getDrawnColors() override;
+        std::span<const Vector4> getDrawnColors() override;
 
         friend class Text; //draws it.
         friend class InnerGlowRectangle; //draws it.
@@ -60,7 +60,7 @@ namespace RetroFuturaGUI
 
         /// @brief The values shown now, on their way to the ones set
         f32 getShownWidth() const;
-        glm::vec2 getShownOffset() const;
+        Vector2 getShownOffset() const;
 
         /// @brief The width drawn now: the one shown, grown by the flash
         f32 getDrawnWidth() const;

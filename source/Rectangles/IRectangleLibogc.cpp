@@ -7,7 +7,7 @@ void RetroFuturaGUI::IRectangle::drawShape(const f32 borderWidth)
 {
     updateShownCornerRadii();
     const f32 seconds { _stepClock.TakeSeconds() };
-    const std::span<const glm::vec4> colors { getDrawnColors() };
+    const std::span<const Vector4> colors { getDrawnColors() };
     advanceGradient(seconds);
 
     if(colors.empty())

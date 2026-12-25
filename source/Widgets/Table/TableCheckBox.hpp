@@ -2,7 +2,7 @@
 #include "ITableWidget.hpp"
 #include "IncludeHelper.hpp"
 #include "TableStyles.hpp"
-#include <glm/ext/vector_float4.hpp>
+#include "Vector3.hpp"
 
 namespace RetroFuturaGUI
 {
@@ -15,9 +15,9 @@ namespace RetroFuturaGUI
             void Draw() override;
 
             /// @brief Takes the cell's rect and keeps the largest centered square that fits inside the cell margin.
-            void SetSize(const glm::vec3& size) override;
-            void SetPosition(const glm::vec3& position) override;
-            void SetRotation(const glm::vec3& rotation) override;
+            void SetSize(const Vector3& size) override;
+            void SetPosition(const Vector3& position) override;
+            void SetRotation(const Vector3& rotation) override;
 
             /// @brief Sets the gap/padding between the cell's edge and the box, in pixels. Takes effect on the parent table's next layout pass.
             void SetPadding(const f32 padding);

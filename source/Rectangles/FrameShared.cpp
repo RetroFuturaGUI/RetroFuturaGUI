@@ -16,9 +16,9 @@ f32 RetroFuturaGUI::Frame::GetBorderWidth() const
     return _borderWidth;
 }
 
-std::span<const glm::vec4> RetroFuturaGUI::Frame::GetPackedBorderGaps() const
+std::span<const RetroFuturaGUI::Vector4> RetroFuturaGUI::Frame::GetPackedBorderGaps() const
 {
-    return std::span<const glm::vec4>(_borderGapData).first(_borderGapCount);
+    return std::span<const Vector4>(_borderGapData).first(_borderGapCount);
 }
 
 void RetroFuturaGUI::Frame::SetBorderGaps(std::span<const BorderGap> gaps)
@@ -30,7 +30,7 @@ void RetroFuturaGUI::Frame::SetBorderGaps(std::span<const BorderGap> gaps)
     {
         const BorderGap& gap = gaps[i];
         f32 packedEdge = static_cast<f32>(gap._Edge) + (gap._AnchorFarCorner ? 4.0f : 0.0f) + (gap._CutsBackground ? 8.0f : 0.0f); //bit 3 only the background reads.
-        _borderGapData[i] = glm::vec4(
+        _borderGapData[i] = Vector4(
             packedEdge,
             gap._Offset,
             gap._Length,

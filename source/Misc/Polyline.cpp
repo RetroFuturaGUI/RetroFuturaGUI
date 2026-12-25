@@ -1,5 +1,6 @@
 #include "Polyline.hpp"
 #include "ShaderManager.hpp"
+#include "Math.hpp"
 
 RetroFuturaGUI::Polyline::Polyline(Projection* projection)
     : _projection(*projection)
@@ -12,7 +13,7 @@ RetroFuturaGUI::Polyline::~Polyline()
     glDeleteBuffers(1, &_vbo);
 }
 
-void RetroFuturaGUI::Polyline::SetPoints(std::span<const glm::vec2> points)
+void RetroFuturaGUI::Polyline::SetPoints(std::span<const Vector2> points)
 {
     _vertexCount = 2 > points.size() ? 0 : points.size() + 2;
 
@@ -23,44 +24,40 @@ void RetroFuturaGUI::Polyline::SetPoints(std::span<const glm::vec2> points)
 
     if(_vertexCount > _bufferVertexCount)
     {
-        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(_vertexCount * sizeof(glm::vec2)), nullptr, GL_DYNAMIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(_vertexCount * sizeof(Vector2)), nullptr, GL_DYNAMIC_DRAW);
         _bufferVertexCount = _vertexCount;
     }
 
     // Line.vs reads a neighbour beyond each end of a segment, so the first and last points go in twice - where the neighbour
     // coincides, it cuts the end square
-    constexpr GLsizeiptr vertexSize { sizeof(glm::vec2) };
+    constexpr GLsizeiptr vertexSize { sizeof(Vector2) };
     glBufferSubData(GL_ARRAY_BUFFER, 0, vertexSize, &points.front());
     glBufferSubData(GL_ARRAY_BUFFER, vertexSize, static_cast<GLsizeiptr>(points.size_bytes()), points.data());
     glBufferSubData(GL_ARRAY_BUFFER, static_cast<GLintptr>(points.size() + 1) * vertexSize, vertexSize, &points.back());
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
-void RetroFuturaGUI::Polyline::SetSize(const glm::vec3& size)
+void RetroFuturaGUI::Polyline::SetSize(const Vector3& size)
 {
-    _scalingMatrix = glm::scale(glm::mat4(1.0f), glm::vec3(size.x, size.y, 1.0f));
+    _scalingMatrix = Matrix4::Scaling(Vector3(size._X, size._Y, 1.0f));
 }
 
-void RetroFuturaGUI::Polyline::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::Polyline::SetPosition(const Vector3& position)
 {
-    _translationMatrix = glm::translate(glm::mat4(1.0f), position);
+    _translationMatrix = Matrix4::Translation(position);
 }
 
-void RetroFuturaGUI::Polyline::SetRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::Polyline::SetRotation(const Vector3& rotation)
 {
-    const glm::vec3 radians { glm::radians(rotation) };
-    _rotationMatrix =
-        glm::rotate(glm::mat4(1.0f), radians.z, glm::vec3(0.0f, 0.0f, 1.0f)) *
-        glm::rotate(glm::mat4(1.0f), radians.y, glm::vec3(0.0f, 1.0f, 0.0f)) *
-        glm::rotate(glm::mat4(1.0f), radians.x, glm::vec3(1.0f, 0.0f, 0.0f));
+    _rotationMatrix = Matrix4::Rotation(rotation);
 }
 
-void RetroFuturaGUI::Polyline::SetColor(const glm::vec4& color)
+void RetroFuturaGUI::Polyline::SetColor(const Vector4& color)
 {
     _color = color;
 }
 
-const glm::vec4& RetroFuturaGUI::Polyline::GetColor() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::Polyline::GetColor() const
 {
     return _color;
 }
@@ -95,7 +92,7 @@ void RetroFuturaGUI::Polyline::Draw()
     glStencilFunc(GL_EQUAL, 0, 0xFF);
     glStencilOp(GL_KEEP, GL_KEEP, GL_INCR); //a pixel drawn once takes no second fragment
 
-    if(0.0f < _glowWidth && 0.0f < _glowColor.a)
+    if(0.0f < _glowWidth && 0.0f < _glowColor._A)
         drawPass(shader, _thickness + _glowWidth * 2.0f, _glowColor, _glowWidth);
 
     drawPass(shader, _thickness, _color, 0.0f);
@@ -104,13 +101,13 @@ void RetroFuturaGUI::Polyline::Draw()
     glDepthFunc(static_cast<GLenum>(depthFunction));
 }
 
-void RetroFuturaGUI::Polyline::SetGlow(const f32 width, const glm::vec4& color)
+void RetroFuturaGUI::Polyline::SetGlow(const f32 width, const Vector4& color)
 {
     _glowWidth = width;
     _glowColor = color;
 }
 
-void RetroFuturaGUI::Polyline::drawPass(Shader& shader, const f32 thickness, const glm::vec4& color, const f32 glowWidth)
+void RetroFuturaGUI::Polyline::drawPass(Shader& shader, const f32 thickness, const Vector4& color, const f32 glowWidth)
 {
     glClear(GL_STENCIL_BUFFER_BIT); //every pass starts with no pixel drawn
     shader.SetUniformVec4("uColor", color);
@@ -147,7 +144,7 @@ void RetroFuturaGUI::Polyline::setupMesh()
             for(GLuint point { 0 }; 4 > point; ++point)
             {
                 glEnableVertexAttribArray(point);
-                glVertexAttribPointer(point, 2, GL_FLOAT, GL_FALSE, sizeof(glm::vec2), reinterpret_cast<const void*>(point * sizeof(glm::vec2)));
+                glVertexAttribPointer(point, 2, GL_FLOAT, GL_FALSE, sizeof(Vector2), reinterpret_cast<const void*>(point * sizeof(Vector2)));
                 glVertexAttribDivisor(point, 1);
             }
         });

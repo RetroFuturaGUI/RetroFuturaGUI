@@ -29,13 +29,13 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the lines' color, over every flavor: the first of the colors shows. None leave it to the widget's flavors
         ///        and the built-in one
-        void SetColors(std::span<const glm::vec4> colors);
+        void SetColors(std::span<const Vector4> colors);
 
         /// @brief Returns the colors set on the lines themselves, empty when unset
-        const std::vector<glm::vec4>& GetColors() const;
+        const std::vector<Vector4>& GetColors() const;
 
         /// @brief Returns the colors that show: the lines' own, else their widget's flavors', else the built-in ones
-        const std::vector<glm::vec4>& GetShownColors() const;
+        const std::vector<Vector4>& GetShownColors() const;
 
         /// @brief Sets how wide the lines are, in screen pixels however far away they lie, over every flavor
         void SetWidth(const f32 width);
@@ -48,7 +48,7 @@ namespace RetroFuturaGUI
 
     //Called by the widget that owns the part, which alone holds a StyleKey
         /// @brief Sets the built-in color(s). The widget type's own look, which everything else overrides
-        void SetBuiltInColors(const StyleKey& key, std::span<const glm::vec4> colors);
+        void SetBuiltInColors(const StyleKey& key, std::span<const Vector4> colors);
 
         /// @brief Sets the built-in width, in screen pixels.
         void SetBuiltInWidth(const StyleKey& key, const f32 width);

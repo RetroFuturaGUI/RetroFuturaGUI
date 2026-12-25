@@ -89,7 +89,7 @@ void RetroFuturaGUI::Prefabs::MediaPlayerWithInfoCode::showDetails(const MediaDe
         _widgets._Details->SetValue(details[row].second, TrackIndex { ._Row = row, ._Column = 1, ._Layer = 0 }, false);
     }
 
-    _widgets._Details->SetScrollPosition(glm::vec2(0.0f)); //a new file's details start at the top
+    _widgets._Details->SetScrollPosition(Vector2(0.0f)); //a new file's details start at the top
 }
 
 void RetroFuturaGUI::Prefabs::MediaPlayerWithInfoCode::showTitle(std::string_view title)

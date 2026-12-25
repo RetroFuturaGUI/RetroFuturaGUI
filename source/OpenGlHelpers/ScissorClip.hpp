@@ -8,7 +8,7 @@ namespace RetroFuturaGUI
     {
     public:
         /// @brief Clips to box: left, bottom, width and height in framebuffer pixels
-        explicit ScissorClip(const glm::ivec4& box);
+        explicit ScissorClip(const IntVector4& box);
         ~ScissorClip();
         ScissorClip(const ScissorClip&) = delete;
         ScissorClip(ScissorClip&&) = delete;

@@ -100,7 +100,7 @@ namespace RetroFuturaGUI
         ///        wide, so what lies behind shows through the gaps as it does through the border. Takes the gaps as a Frame packs
         ///        them (Frame::GetPackedBorderGaps), the first 8 of them; none, or a depth of 0, cut nothing. Public on Plane and
         ///        InnerGlowRectangle.
-        void SetEdgeCutouts(std::span<const glm::vec4> packedGaps, const f32 depth);
+        void SetEdgeCutouts(std::span<const Vector4> packedGaps, const f32 depth);
 
         /// @brief Uploads the projection, the three matrices, the skew, the size in pixels, and the corner radii shown now when
         ///        the corners are rounded.
@@ -137,7 +137,7 @@ namespace RetroFuturaGUI
 
     //Edge cutouts
         static constexpr uSize _maxEdgeCutoutCount { 8 }; //as MAX_EDGE_CUTOUTS in EdgeCutout.glsl.
-        std::vector<glm::vec4> _edgeCutouts {};
+        std::vector<Vector4> _edgeCutouts {};
         f32 _edgeCutoutDepth { 0.0f };
 
     private:

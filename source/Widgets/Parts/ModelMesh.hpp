@@ -25,7 +25,7 @@ namespace RetroFuturaGUI
     public:
         /// @brief The mesh of the given name, turning and scaling around the center, in the model file's units. Its wireframe
         ///        fades over the model's transitions
-        ModelMesh(std::string_view name, const glm::vec3& center, const TransitionSettings* transitionSettings);
+        ModelMesh(std::string_view name, const Vector3& center, const TransitionSettings* transitionSettings);
         ModelMesh(const ModelMesh&) = delete;
         ModelMesh(ModelMesh&&) = delete;
         auto operator =(const ModelMesh&) = delete;
@@ -42,16 +42,16 @@ namespace RetroFuturaGUI
         bool IsShown() const;
 
         /// @brief Moves the mesh from where the file puts it, in the model file's units, so it scales with the model's size
-        void SetPosition(const glm::vec3& position);
-        const glm::vec3& GetPosition() const;
+        void SetPosition(const Vector3& position);
+        const Vector3& GetPosition() const;
 
         /// @brief Turns the mesh around the middle of the box around it, in degrees, in the Z * Y * X order widgets turn in
-        void SetRotation(const glm::vec3& rotation);
-        const glm::vec3& GetRotation() const;
+        void SetRotation(const Vector3& rotation);
+        const Vector3& GetRotation() const;
 
         /// @brief Scales the mesh around the middle of the box around it, a factor per axis. 1 by default
-        void SetSize(const glm::vec3& size);
-        const glm::vec3& GetSize() const;
+        void SetSize(const Vector3& size);
+        const Vector3& GetSize() const;
 
         /// @brief Turns the mesh around one of its own axes between two angles, in degrees, run after run, as IWidget::RotateZ
         ///        turns a widget, counted from its rotation. With a state the motion runs while the mesh is in it: hovered or
@@ -133,10 +133,10 @@ namespace RetroFuturaGUI
         void FollowModelDrawMask();
 
         /// @brief Sets the color ModelDrawMask::Color paints this mesh in, over the model's (Model::SetColor)
-        void SetColor(const glm::vec4& color);
+        void SetColor(const Vector4& color);
 
         /// @brief Returns the color set on this mesh, nothing while it takes the model's
-        const std::optional<glm::vec4>& GetColor() const;
+        const std::optional<Vector4>& GetColor() const;
 
         /// @brief Has this mesh take the model's color again (default)
         void FollowModelColor();
@@ -147,7 +147,7 @@ namespace RetroFuturaGUI
 
         /// @brief Where the mesh lies now within the model, in the model file's units: placed by its position, rotation and
         ///        size, with its motions on top, turned and scaled around its center
-        glm::mat4 getPlacement() const;
+        Matrix4 getPlacement() const;
 
         /// @brief Takes its flavors' motions again when a flavor changed since it last took them
         void followFlavors();
@@ -159,7 +159,7 @@ namespace RetroFuturaGUI
         void setColors(const ColorState state);
 
         std::string _name {};
-        glm::vec3
+        Vector3
             _center { 0.0f },
             _position { 0.0f },
             _rotation { 0.0f },
@@ -170,7 +170,7 @@ namespace RetroFuturaGUI
         u32 _styleGeneration { 0 }; //the StylingManager's generation the flavors' motions were last taken at
         Wireframe _wireframe {};
         std::optional<ModelDrawMask> _drawMask {}; //the texture and color bits; the wireframe's own Shown holds the Wireframe bit
-        std::optional<glm::vec4> _color {};
+        std::optional<Vector4> _color {};
         std::shared_ptr<const bool> _lifetimeToken { std::make_shared<const bool>(true) }; //expires with the mesh, for ModelMeshReference
     };
 

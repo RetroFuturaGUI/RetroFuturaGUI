@@ -61,7 +61,7 @@ void RetroFuturaGUI::Image::FitGeometryToTexture()
 
     //As wide as the box allows, then as tall as that width makes it, so a picture wider than the box shrinks instead of spilling out
     const f32 width { std::min(_size._X, _size._Y * _textureAspectRatio) };
-    _plane->SetSize(glm::vec2(width, width / _textureAspectRatio));
+    _plane->SetSize(Vector2(width, width / _textureAspectRatio));
 }
 
 void RetroFuturaGUI::Image::Draw()
@@ -88,10 +88,10 @@ f32 RetroFuturaGUI::Image::GetAspectRatio() const
     return _textureAspectRatio;
 }
 
-glm::i32vec2 RetroFuturaGUI::Image::GetResolution() const
+RetroFuturaGUI::IntVector2 RetroFuturaGUI::Image::GetResolution() const
 {
     if(!_texture)
-        return glm::i32vec2(0);
+        return IntVector2(0);
 
     return _texture->GetResolution();
 }

@@ -1,5 +1,4 @@
 #include "Projection.hpp"
-#include <glm/gtc/matrix_transform.hpp>
 #include <algorithm>
 #include <cmath>
 
@@ -11,7 +10,7 @@ Projection::Projection(const f32 width, const f32 height)
     setProjectionMatrix();
 }
 
-const glm::mat4& Projection::GetProjectionMatrix() const
+const Matrix4& Projection::GetProjectionMatrix() const
 {
     if(_viewOverride)
         return *_viewOverride;
@@ -21,17 +20,17 @@ const glm::mat4& Projection::GetProjectionMatrix() const
 
 void Projection::UpdateProjectionMatrix(const f32 width, const f32 height)
 {
-    _resolution.x = width;
-    _resolution.y = height;
+    _resolution._X = width;
+    _resolution._Y = height;
     setProjectionMatrix();
 }
 
-const glm::vec2& Projection::GetResolution() const
+const Vector2& Projection::GetResolution() const
 {
     return _resolution;
 }
 
-void Projection::SetPerspective(const f32 viewingDistance, const std::optional<glm::vec2>& vanishingPoint, const std::optional<f32>& farDistance)
+void Projection::SetPerspective(const f32 viewingDistance, const std::optional<Vector2>& vanishingPoint, const std::optional<f32>& farDistance)
 {
     _mode = ProjectionMode::Perspective;
     _viewingDistance = std::max(viewingDistance, 1.0f);
@@ -58,44 +57,44 @@ f32 Projection::GetViewingDistance() const
     return _viewingDistance;
 }
 
-std::optional<glm::vec3> Projection::GetEyePosition() const
+std::optional<Vector3> Projection::GetEyePosition() const
 {
     if(ProjectionMode::Orthographic == _mode)
         return std::nullopt;
 
-    return glm::vec3(_vanishingPoint.value_or(_resolution * 0.5f), _viewingDistance);
+    return Vector3(_vanishingPoint.value_or(_resolution * 0.5f), _viewingDistance);
 }
 
-glm::vec3 Projection::GetTowardEye(const glm::vec3& point) const
+Vector3 Projection::GetTowardEye(const Vector3& point) const
 {
-    const glm::mat4& matrix { GetProjectionMatrix() };
-    const auto row = [&matrix](const i32 index) { return glm::vec4(matrix[0][index], matrix[1][index], matrix[2][index], matrix[3][index]); };
-    const glm::vec4 eye { crossProduct(row(0), row(1), row(3)) };
+    const Matrix4& matrix { GetProjectionMatrix() };
+    const auto row = [&matrix](const uSize index) { return Vector4(matrix.GetValue(index, 0), matrix.GetValue(index, 1), matrix.GetValue(index, 2), matrix.GetValue(index, 3)); };
+    const Vector4 eye { crossProduct(row(0), row(1), row(3)) };
 
-    if(std::abs(eye.w) <= 1e-6f * glm::length(glm::vec3(eye)))
-        return glm::vec3(eye); //orthographic: the eye lies infinitely far along it
+    if(std::abs(eye._W) <= 1e-6f * eye.GetXYZ().GetLength())
+        return eye.GetXYZ(); //orthographic: the eye lies infinitely far along it
 
-    return glm::vec3(eye) / eye.w - point;
+    return eye.GetXYZ() / eye._W - point;
 }
 
-glm::vec4 Projection::crossProduct(const glm::vec4& first, const glm::vec4& second, const glm::vec4& third)
+Vector4 Projection::crossProduct(const Vector4& first, const Vector4& second, const Vector4& third)
 {
-    const auto determinant = [](const glm::vec3& a, const glm::vec3& b, const glm::vec3& c) { return glm::dot(a, glm::cross(b, c)); };
+    const auto determinant = [](const Vector3& a, const Vector3& b, const Vector3& c) { return a.DotProduct(b.CrossProduct(c)); };
 
-    return glm::vec4(
-         determinant(glm::vec3(first.y, first.z, first.w), glm::vec3(second.y, second.z, second.w), glm::vec3(third.y, third.z, third.w)),
-        -determinant(glm::vec3(first.x, first.z, first.w), glm::vec3(second.x, second.z, second.w), glm::vec3(third.x, third.z, third.w)),
-         determinant(glm::vec3(first.x, first.y, first.w), glm::vec3(second.x, second.y, second.w), glm::vec3(third.x, third.y, third.w)),
-        -determinant(glm::vec3(first.x, first.y, first.z), glm::vec3(second.x, second.y, second.z), glm::vec3(third.x, third.y, third.z)));
+    return Vector4(
+         determinant(Vector3(first._Y, first._Z, first._W), Vector3(second._Y, second._Z, second._W), Vector3(third._Y, third._Z, third._W)),
+        -determinant(Vector3(first._X, first._Z, first._W), Vector3(second._X, second._Z, second._W), Vector3(third._X, third._Z, third._W)),
+         determinant(Vector3(first._X, first._Y, first._W), Vector3(second._X, second._Y, second._W), Vector3(third._X, third._Y, third._W)),
+        -determinant(Vector3(first._X, first._Y, first._Z), Vector3(second._X, second._Y, second._Z), Vector3(third._X, third._Y, third._Z)));
 }
 
 void Projection::setProjectionMatrix()
 {
     if(ProjectionMode::Orthographic == _mode)
     {
-        _projectionMatrix = glm::ortho(
-            0.0f, _resolution.x,
-            0.0f, _resolution.y,
+        _projectionMatrix = Matrix4::Orthographic(
+            0.0f, _resolution._X,
+            0.0f, _resolution._Y,
             -_depth, _depth
         );
 
@@ -104,15 +103,15 @@ void Projection::setProjectionMatrix()
 
     // The eye looks at the vanishing point from viewingDistance in front of the screen plane. The view seen there spans the
     // window exactly, so z = 0 stays pixel-exact. Near and far keep the small stacking steps apart in the depth buffer
-    const glm::vec2 vanishingPoint { _vanishingPoint.value_or(_resolution * 0.5f) };
+    const Vector2 vanishingPoint { _vanishingPoint.value_or(_resolution * 0.5f) };
     const f32
         nearDistance { _viewingDistance * 0.25f },
         farDistance { std::max(_farDistance.value_or(_viewingDistance * 10.0f), nearDistance * 2.0f) },
         toNearPlane { nearDistance / _viewingDistance };
 
-    _projectionMatrix = glm::frustum(
-            -vanishingPoint.x * toNearPlane, (_resolution.x - vanishingPoint.x) * toNearPlane,
-            -vanishingPoint.y * toNearPlane, (_resolution.y - vanishingPoint.y) * toNearPlane,
+    _projectionMatrix = Matrix4::Frustum(
+            -vanishingPoint._X * toNearPlane, (_resolution._X - vanishingPoint._X) * toNearPlane,
+            -vanishingPoint._Y * toNearPlane, (_resolution._Y - vanishingPoint._Y) * toNearPlane,
             nearDistance, farDistance)
-        * glm::translate(glm::mat4(1.0f), glm::vec3(-vanishingPoint, -_viewingDistance));
+        * Matrix4::Translation(Vector3(-vanishingPoint, -_viewingDistance));
 }

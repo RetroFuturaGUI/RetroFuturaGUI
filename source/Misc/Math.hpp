@@ -1,5 +1,6 @@
 #pragma once
-#include "IncludeHelper.hpp"
+#include "config.hpp"
+#include "Vector3.hpp"
 #include <chrono>
 
 namespace RetroFuturaGUI
@@ -23,6 +24,22 @@ namespace RetroFuturaGUI
         static constexpr f32 DegreesToRadians(const f32 degrees)
         {
             return degrees * static_cast<f32>(Pi / 180.0);
+        }
+
+        static constexpr Vector3 DegreesToRadians(const Vector3& degrees)
+        {
+            return degrees * static_cast<f32>(Pi / 180.0);
+        }
+
+        /// @brief The angle in degrees, from one that drawing worked out in radians
+        static constexpr f32 RadiansToDegrees(const f32 radians)
+        {
+            return radians * static_cast<f32>(180.0 / Pi);
+        }
+
+        static constexpr Vector3 RadiansToDegrees(const Vector3& radians)
+        {
+            return radians * static_cast<f32>(180.0 / Pi);
         }
 
         /// @brief The sine of an angle in degrees, any angle, exact at multiples of 90° (Sine(180) is 0)

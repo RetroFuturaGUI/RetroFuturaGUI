@@ -268,7 +268,7 @@ namespace RetroFuturaGUI
         void checkForInsertKey();
 
         /// @brief Lays the caret behind or under the character it would overwrite, or a short way past the line's end where none is
-        void moveOverwriteCaret(Text& text, const glm::vec3& caretPosition, const f32 fullHeight);
+        void moveOverwriteCaret(Text& text, const Vector3& caretPosition, const f32 fullHeight);
 
         /// @brief Whether the caret is a block behind the text now
         bool isCaretBehindText() const;

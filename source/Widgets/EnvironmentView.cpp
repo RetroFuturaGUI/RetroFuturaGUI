@@ -2,7 +2,7 @@
 #include "TextureSizes.hpp"
 #include "Surface.hpp"
 #include "Shader.hpp"
-#include <glm/gtc/matrix_transform.hpp>
+#include "Math.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -73,38 +73,38 @@ bool RetroFuturaGUI::EnvironmentView::isWorldSeen() const
         return true;
 
     //From the side the window faces, as a screen standing there is only seen from its front
-    const glm::vec3 facing { glm::cross(_screenLowerRight - _screenLowerLeft, _screenUpperLeft - _screenLowerLeft) };
-    return 0.0f < glm::dot(_eye - _screenLowerLeft, facing);
+    const Vector3 facing { (_screenLowerRight - _screenLowerLeft).CrossProduct(_screenUpperLeft - _screenLowerLeft) };
+    return 0.0f < (_eye - _screenLowerLeft).DotProduct(facing);
 }
 
-glm::i32vec2 RetroFuturaGUI::EnvironmentView::getPictureSize() const
+RetroFuturaGUI::IntVector2 RetroFuturaGUI::EnvironmentView::getPictureSize() const
 {
     //The view's corners where they land in the window, through its tilt and the window's perspective. Counterclockwise from the bottom left
-    const glm::mat4 toClip { _projection.GetProjectionMatrix() * Shader::GetDrawFrame() };
-    const glm::vec2
+    const Matrix4 toClip { _projection.GetProjectionMatrix() * Shader::GetDrawFrame() };
+    const Vector2
         halfSize { _size.GetXY() * 0.5f },
         resolution { _projection.GetResolution() };
     const f32 contentScale { Surface::GetCurrentContentScale() }; //in the framebuffer's pixels, more of them on a dense screen
-    const glm::i32vec2 laidOutSize { std::max(1L, std::lround(_size._X * contentScale)), std::max(1L, std::lround(_size._Y * contentScale)) };
-    std::array<glm::vec2, 4> corners {};
-    const std::array<glm::vec2, 4> offsets { glm::vec2(-1.0f, -1.0f), glm::vec2(1.0f, -1.0f), glm::vec2(1.0f, 1.0f), glm::vec2(-1.0f, 1.0f) };
+    const IntVector2 laidOutSize { static_cast<i32>(std::max(1L, std::lround(_size._X * contentScale))), static_cast<i32>(std::max(1L, std::lround(_size._Y * contentScale))) };
+    std::array<Vector2, 4> corners {};
+    const std::array<Vector2, 4> offsets { Vector2(-1.0f, -1.0f), Vector2(1.0f, -1.0f), Vector2(1.0f, 1.0f), Vector2(-1.0f, 1.0f) };
 
     for(uSize corner = 0; 4 > corner; ++corner)
     {
-        const glm::vec4 clip { toClip * glm::vec4(glm::vec3(_position) + glm::vec3(offsets[corner] * halfSize, 0.0f), 1.0f) };
+        const Vector4 clip { toClip * Vector4(_position + Vector3(offsets[corner] * halfSize, 0.0f), 1.0f) };
 
-        if(1e-6f >= clip.w)
+        if(1e-6f >= clip._W)
             return laidOutSize; //a corner behind the eye: the laid out size is as good a guess as any
 
-        corners[corner] = (glm::vec2(clip) / clip.w * 0.5f + 0.5f) * resolution;
+        corners[corner] = (clip.GetXY() / clip._W * 0.5f + 0.5f) * resolution;
     }
 
     //As many pixels along each side as it spans at its longer edge, so nothing that shows is magnified
     const f32
-        width { std::max(glm::distance(corners[0], corners[1]), glm::distance(corners[3], corners[2])) * contentScale },
-        height { std::max(glm::distance(corners[0], corners[3]), glm::distance(corners[1], corners[2])) * contentScale };
+        width { std::max(corners[0].GetDistance(corners[1]), corners[3].GetDistance(corners[2])) * contentScale },
+        height { std::max(corners[0].GetDistance(corners[3]), corners[1].GetDistance(corners[2])) * contentScale };
     const i32 maxSide { getMaxPictureSide() };
-    return glm::i32vec2(std::clamp(static_cast<i32>(std::lround(width)), 1, maxSide), std::clamp(static_cast<i32>(std::lround(height)), 1, maxSide));
+    return IntVector2(std::clamp(static_cast<i32>(std::lround(width)), 1, maxSide), std::clamp(static_cast<i32>(std::lround(height)), 1, maxSide));
 }
 
 i32 RetroFuturaGUI::EnvironmentView::getMaxPictureSide()
@@ -133,24 +133,24 @@ RetroFuturaGUI::Environment* RetroFuturaGUI::EnvironmentView::GetWorld() const
     return _world.Get();
 }
 
-void RetroFuturaGUI::EnvironmentView::SetCamera(const glm::vec3& eye, const glm::vec3& target, const glm::vec3& up)
+void RetroFuturaGUI::EnvironmentView::SetCamera(const Vector3& eye, const Vector3& target, const Vector3& up)
 {
     _eye = eye;
     _target = target;
     _up = up;
 }
 
-const glm::vec3& RetroFuturaGUI::EnvironmentView::GetEye() const
+const RetroFuturaGUI::Vector3& RetroFuturaGUI::EnvironmentView::GetEye() const
 {
     return _eye;
 }
 
-const glm::vec3& RetroFuturaGUI::EnvironmentView::GetTarget() const
+const RetroFuturaGUI::Vector3& RetroFuturaGUI::EnvironmentView::GetTarget() const
 {
     return _target;
 }
 
-const glm::vec3& RetroFuturaGUI::EnvironmentView::GetUp() const
+const RetroFuturaGUI::Vector3& RetroFuturaGUI::EnvironmentView::GetUp() const
 {
     return _up;
 }
@@ -177,7 +177,7 @@ f32 RetroFuturaGUI::EnvironmentView::GetOrthographicHeight() const
     return _orthographicHeight;
 }
 
-void RetroFuturaGUI::EnvironmentView::SetScreen(const glm::vec3& lowerLeft, const glm::vec3& lowerRight, const glm::vec3& upperLeft)
+void RetroFuturaGUI::EnvironmentView::SetScreen(const Vector3& lowerLeft, const Vector3& lowerRight, const Vector3& upperLeft)
 {
     _cameraMode = CameraMode::OffAxis;
     _screenLowerLeft = lowerLeft;
@@ -185,7 +185,7 @@ void RetroFuturaGUI::EnvironmentView::SetScreen(const glm::vec3& lowerLeft, cons
     _screenUpperLeft = upperLeft;
 }
 
-void RetroFuturaGUI::EnvironmentView::SetEye(const glm::vec3& eye)
+void RetroFuturaGUI::EnvironmentView::SetEye(const Vector3& eye)
 {
     _eye = eye;
 }
@@ -233,21 +233,21 @@ bool RetroFuturaGUI::EnvironmentView::interactWorld(const bool isPressHeld)
     if(!isWorldSeen())
         return false;
 
-    glm::vec2 viewWindowPoint { 0.0f };
-    const std::optional<glm::vec2> onView { getPointerOnView(isPressHeld, viewWindowPoint) };
+    Vector2 viewWindowPoint { 0.0f };
+    const std::optional<Vector2> onView { getPointerOnView(isPressHeld, viewWindowPoint) };
 
     if(!onView)
         return false;
 
     //The world's widgets cast this point back through their projection, which the camera stands in for meanwhile
-    const glm::vec2 resolution { glm::max(world->_viewProjection.GetResolution(), glm::vec2(1.0f)) };
+    const Vector2 resolution { Vector2::Maximum(world->_viewProjection.GetResolution(), Vector2(1.0f)) };
     _viewPointer = ViewPointer { ._World = world, ._WindowPoint = (*onView * 0.5f + 0.5f) * resolution, ._Window = _parentWindow, ._ViewWindowPoint = viewWindowPoint };
     world->interactThrough(getCamera(_size._X / _size._Y, *world));
     _viewPointer.reset();
     return true;
 }
 
-std::optional<glm::vec2> RetroFuturaGUI::EnvironmentView::getPointerOnView(const bool anywhere, glm::vec2& outWindowPoint) const
+std::optional<RetroFuturaGUI::Vector2> RetroFuturaGUI::EnvironmentView::getPointerOnView(const bool anywhere, Vector2& outWindowPoint) const
 {
     const PointerState pointer { readPointer() };
     outWindowPoint = pointer._WindowPosition;
@@ -261,7 +261,7 @@ std::optional<glm::vec2> RetroFuturaGUI::EnvironmentView::getPointerOnView(const
     return (pointer._Position - _position.GetXY()) / (_size.GetXY() * 0.5f);
 }
 
-void RetroFuturaGUI::EnvironmentView::renderWorld(Environment& world, const glm::i32vec2& pixelSize)
+void RetroFuturaGUI::EnvironmentView::renderWorld(Environment& world, const IntVector2& pixelSize)
 {
     sizePicture(pixelSize);
 
@@ -275,14 +275,14 @@ void RetroFuturaGUI::EnvironmentView::renderWorld(Environment& world, const glm:
     const GLboolean hadScissorTest { glIsEnabled(GL_SCISSOR_TEST) };
 
     _framebuffer->Bind();
-    glViewport(0, 0, pixelSize.x, pixelSize.y);
+    glViewport(0, 0, pixelSize._X, pixelSize._Y);
     glDisable(GL_SCISSOR_TEST);
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f); //see-through where the world shows nothing
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
     {
         //In the world's own place and at full opacity: the picture then shows tilted, cut and faded with the view
-        const Shader::FrameScope frame { glm::mat4(1.0f), Shader::FrameComposition::Instead };
+        const Shader::FrameScope frame { Matrix4(), Shader::FrameComposition::Instead };
         const Shader::OpacityScope opacity { 1.0f, Shader::FrameComposition::Instead };
         const Shader::UnclippedScope unclipped {};
         _isDrawingWorld = true;
@@ -298,74 +298,74 @@ void RetroFuturaGUI::EnvironmentView::renderWorld(Environment& world, const glm:
         glEnable(GL_SCISSOR_TEST);
 }
 
-void RetroFuturaGUI::EnvironmentView::sizePicture(const glm::i32vec2& pixelSize)
+void RetroFuturaGUI::EnvironmentView::sizePicture(const IntVector2& pixelSize)
 {
     if(pixelSize == _pictureSize)
         return;
 
     _pictureSize = pixelSize;
     glBindTexture(GL_TEXTURE_2D, _pictureTexture);
-    TextureSizes::Upload(GL_RGBA8, pixelSize.x, pixelSize.y, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    TextureSizes::Upload(GL_RGBA8, pixelSize._X, pixelSize._Y, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
     glBindTexture(GL_TEXTURE_2D, 0);
     glBindRenderbuffer(GL_RENDERBUFFER, _depthBuffer);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, pixelSize.x, pixelSize.y);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, pixelSize._X, pixelSize._Y);
     glBindRenderbuffer(GL_RENDERBUFFER, 0);
 }
 
-glm::mat4 RetroFuturaGUI::EnvironmentView::getCamera(const f32 aspect, const Environment& world) const
+RetroFuturaGUI::Matrix4 RetroFuturaGUI::EnvironmentView::getCamera(const f32 aspect, const Environment& world) const
 {
-    const f32 worldRadius { glm::length(world.GetExtent()) };
+    const f32 worldRadius { world.GetExtent().GetLength() };
 
     if(CameraMode::OffAxis == _cameraMode)
         return getOffAxisCamera(world, worldRadius);
 
     const f32
-        distance { glm::length(_eye - _target) },
+        distance { (_eye - _target).GetLength() },
         reach { distance + 2.0f * worldRadius + 1.0f }; //the whole world behind the target
-    const glm::mat4 view { glm::lookAt(_eye, _target, _up) };
+    const Matrix4 view { Matrix4::LookAt(_eye, _target, _up) };
 
     if(CameraMode::Orthographic == _cameraMode)
     {
         const f32
             halfHeight { _orthographicHeight * 0.5f },
             halfWidth { halfHeight * aspect };
-        return glm::ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, -reach, reach) * view;
+        return Matrix4::Orthographic(-halfWidth, halfWidth, -halfHeight, halfHeight, -reach, reach) * view;
     }
 
     const f32 nearPlane { std::max(distance * 0.01f, 0.001f) };
-    return glm::perspective(glm::radians(_fieldOfView), aspect, nearPlane, reach) * view;
+    return Matrix4::Perspective(_fieldOfView, aspect, nearPlane, reach) * view;
 }
 
-glm::mat4 RetroFuturaGUI::EnvironmentView::getOffAxisCamera(const Environment& world, const f32 worldRadius) const
+RetroFuturaGUI::Matrix4 RetroFuturaGUI::EnvironmentView::getOffAxisCamera(const Environment& world, const f32 worldRadius) const
 {
     //The window's own right, up and the way it faces, toward the eye
-    const glm::vec3
-        right { glm::normalize(_screenLowerRight - _screenLowerLeft) },
-        up { glm::normalize(_screenUpperLeft - _screenLowerLeft) },
-        facing { glm::normalize(glm::cross(right, up)) },
+    const Vector3
+        right { (_screenLowerRight - _screenLowerLeft).GetNormalized() },
+        up { (_screenUpperLeft - _screenLowerLeft).GetNormalized() },
+        facing { right.CrossProduct(up).GetNormalized() },
         toLowerLeft { _screenLowerLeft - _eye },
         toLowerRight { _screenLowerRight - _eye },
         toUpperLeft { _screenUpperLeft - _eye };
 
     //An eye on or behind the window's plane sees nothing through it, so it stays a hair in front
-    const f32 distance { std::max(-glm::dot(toLowerLeft, facing), 0.001f) };
+    const f32 distance { std::max(-toLowerLeft.DotProduct(facing), 0.001f) };
 
     //As far as the world's own perspective reaches, so the room's far end shows here as on the main screen
     const f32 scale { world.GetScale() };
     const f32 worldReach { 0.0f < scale ? world.GetPerspective() * _farDistanceFactor / scale : 0.0f };
     const f32
         nearPlane { std::max(distance * 0.05f, 0.001f) },
-        farPlane { std::max(distance + 2.0f * worldRadius + 1.0f, worldReach + glm::length(_eye)) },
+        farPlane { std::max(distance + 2.0f * worldRadius + 1.0f, worldReach + _eye.GetLength()) },
         toNearPlane { nearPlane / distance };
 
-    const glm::mat4 projection { glm::frustum(
-        glm::dot(right, toLowerLeft) * toNearPlane, glm::dot(right, toLowerRight) * toNearPlane,
-        glm::dot(up, toLowerLeft) * toNearPlane, glm::dot(up, toUpperLeft) * toNearPlane,
+    const Matrix4 projection { Matrix4::Frustum(
+        right.DotProduct(toLowerLeft) * toNearPlane, right.DotProduct(toLowerRight) * toNearPlane,
+        up.DotProduct(toLowerLeft) * toNearPlane, up.DotProduct(toUpperLeft) * toNearPlane,
         nearPlane, farPlane) };
 
     //Turns the world so the window lies square to the camera, then moves the eye to the origin
-    const glm::mat4 squaring { glm::transpose(glm::mat4(glm::vec4(right, 0.0f), glm::vec4(up, 0.0f), glm::vec4(facing, 0.0f), glm::vec4(0.0f, 0.0f, 0.0f, 1.0f))) };
-    return projection * squaring * glm::translate(glm::mat4(1.0f), -_eye);
+    const Matrix4 squaring { Matrix4(Vector4(right, 0.0f), Vector4(up, 0.0f), Vector4(facing, 0.0f), Vector4(0.0f, 0.0f, 0.0f, 1.0f)).GetTransposed() };
+    return projection * squaring * Matrix4::Translation(-_eye);
 }
 
 const std::optional<RetroFuturaGUI::EnvironmentView::ViewPointer>& RetroFuturaGUI::EnvironmentView::getViewPointer()

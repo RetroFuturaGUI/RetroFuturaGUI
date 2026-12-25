@@ -21,8 +21,8 @@ void RetroFuturaGUI::Window::RequestCursorIcon(Surface* surface, const PlatformB
 
 void RetroFuturaGUI::Window::ReadWheel(Surface* surface, PointerState& pointer)
 {
-    pointer._Wheel = glm::vec2(0.0f);
-    pointer._Drag = glm::vec2(0.0f);
+    pointer._Wheel = Vector2(0.0f);
+    pointer._Drag = Vector2(0.0f);
     pointer._PinchScale = 1.0f;
 
     //The window on screen, which is the host's while this one sits in a tab. It reads the mouse each frame, so it keeps what was taken
@@ -41,18 +41,18 @@ void RetroFuturaGUI::Window::ReadWheel(Surface* surface, PointerState& pointer)
 
     //A finger's drag comes in the screen's pixels, y down, The layout's are fewer on a dense screen, and run up
     const f32 contentScale { window->_window->GetContentScale() };
-    const glm::vec2 drag { wheel._DragX / contentScale, -wheel._DragY / contentScale };
+    const Vector2 drag { wheel._DragX / contentScale, -wheel._DragY / contentScale };
 
     if(!HasWheelPart(window->_takenWheelParts, WheelParts::Horizontal))
     {
-        pointer._Wheel.x = wheel._X;
-        pointer._Drag.x = drag.x;
+        pointer._Wheel._X = wheel._X;
+        pointer._Drag._X = drag._X;
     }
 
     if(!HasWheelPart(window->_takenWheelParts, WheelParts::Vertical))
     {
-        pointer._Wheel.y = wheel._Y;
-        pointer._Drag.y = drag.y;
+        pointer._Wheel._Y = wheel._Y;
+        pointer._Drag._Y = drag._Y;
     }
 
     if(!HasWheelPart(window->_takenWheelParts, WheelParts::Pinch))
@@ -121,7 +121,7 @@ void RetroFuturaGUI::Window::FilterPointer(PointerState& pointer, [[maybe_unused
         pointer._IsCaptured = true;
 }
 
-void RetroFuturaGUI::Window::Connect_OnFilesDropped(const typename Signal<std::vector<std::string>, glm::vec2>::Slot& slot, const bool async)
+void RetroFuturaGUI::Window::Connect_OnFilesDropped(const typename Signal<std::vector<std::string>, Vector2>::Slot& slot, const bool async)
 {
     if(async)
         _onFilesDroppedAsync.Connect(slot);
@@ -129,7 +129,7 @@ void RetroFuturaGUI::Window::Connect_OnFilesDropped(const typename Signal<std::v
         _onFilesDropped.Connect(slot);
 }
 
-void RetroFuturaGUI::Window::Disconnect_OnFilesDropped(const typename Signal<std::vector<std::string>, glm::vec2>::Slot& slot)
+void RetroFuturaGUI::Window::Disconnect_OnFilesDropped(const typename Signal<std::vector<std::string>, Vector2>::Slot& slot)
 {
     _onFilesDropped.Disconnect(slot);
     _onFilesDroppedAsync.Disconnect(slot);
@@ -424,7 +424,7 @@ void RetroFuturaGUI::Window::dropCallback(Surface* surface, const int32_t pathCo
         y { 0 };
 
     if(window->getCursorPosition(x, y) && window->_projection)
-        dropped._Position = glm::vec2(static_cast<f32>(x), window->_projection->GetResolution().y - static_cast<f32>(y));
+        dropped._Position = Vector2(static_cast<f32>(x), window->_projection->GetResolution()._Y - static_cast<f32>(y));
 
     window->_droppedFiles.push_back(std::move(dropped));
 }

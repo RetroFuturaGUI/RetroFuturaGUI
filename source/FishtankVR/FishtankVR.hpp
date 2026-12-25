@@ -8,7 +8,8 @@
 #include "ScreenManager.hpp"
 #include "WidgetReference.hpp"
 #include "Controllers.hpp"
-#include <glm/glm.hpp>
+#include "Vector3.hpp"
+#include "Vector2.hpp"
 #include <chrono>
 #include <filesystem>
 #include <memory>
@@ -47,7 +48,7 @@ namespace RetroFuturaGUI
 
         /// @brief Returns where the source puts the viewer's eye this frame in mm from the screen's middle. x right, y up, z
         ///        toward the viewer. Nothing while it shows none, and for the Mouse which has no mm
-        const std::optional<glm::vec3>& GetEye() const;
+        const std::optional<Vector3>& GetEye() const;
 
         /// @brief Returns how far the head is turned left from facing the screen, in degrees, as the Wii Remote's MotionPlus
         ///        measures it. 0 without one
@@ -74,7 +75,7 @@ namespace RetroFuturaGUI
         {
             std::string _Name {}; //the system's name for the screen
             ScreenRectangle _Rectangle {}; //where the screen lies on the desktop
-            glm::vec2
+            Vector2
                 _Size { 0.0f }, //mm across and down its picture
                 _WindowPosition { 0.0f }, //the top-left corner on the desktop, y running downward
                 _WindowSize { 0.0f };
@@ -115,36 +116,36 @@ namespace RetroFuturaGUI
 
         /// @brief Returns how far the eye is from where the world's perspective puts it, in pixels, by the desk's source
         ///        Nothing while the source shows no eye.
-        std::optional<glm::vec3> findEyeOffset(const Environment& world);
+        std::optional<Vector3> findEyeOffset(const Environment& world);
 
         /// @brief The pointer over the window, as far from the screen as the world's own eye
-        std::optional<glm::vec3> findMouseEyeOffset(const Environment& world) const;
+        std::optional<Vector3> findMouseEyeOffset(const Environment& world) const;
 
         /// @brief Where the first connected Wii Remote puts the eye, in mm from the sensor bar's centre, along the bar's own axes
-        std::optional<glm::vec3> findWiiRemoteEye();
+        std::optional<Vector3> findWiiRemoteEye();
 
         /// @brief A slow figure-of-eight, sideways and in depth, in mm from the screen's middle
-        glm::vec3 getSimulatedEye() const;
+        Vector3 getSimulatedEye() const;
 
         /// @brief Returns the screen holding the window's middle, with its size from the desk, else guessed from its scaling
         ///        Nothing when the window lies on none.
         std::optional<WindowScreen> findWindowScreen();
 
         /// @brief Returns where the sensor bar's centre lies in desk space: where the desk puts it, else below the main screen's box
-        glm::vec3 getSensorBarCentre() const;
+        Vector3 getSensorBarCentre() const;
 
         /// @brief Turns a point in mm from the screen's middle into the window's pixels, through the window's place on the screen
-        static glm::vec3 toWindow(const glm::vec3& point, const WindowScreen& screen);
+        static Vector3 toWindow(const Vector3& point, const WindowScreen& screen);
 
         /// @brief Turns an eye in desk space into pixels away from where the world's perspective puts it, as seen from the main
         ///        screen's picture, which leans back by its tilt
-        glm::vec3 toEyeOffset(const glm::vec3& eye, const WindowScreen& screen, const Environment& world) const;
+        Vector3 toEyeOffset(const Vector3& eye, const WindowScreen& screen, const Environment& world) const;
 
         /// @brief Turns a point in mm from the screen's middle into the world's own units
-        static glm::vec3 toWorld(const glm::vec3& point, const WindowScreen& screen, const Environment& world);
+        static Vector3 toWorld(const Vector3& point, const WindowScreen& screen, const Environment& world);
 
         /// @brief Keeps the eye within the eye limit sideways, and some way in front of the screen
-        glm::vec3 limitEyeOffset(const glm::vec3& offset, const Environment& world) const;
+        Vector3 limitEyeOffset(const Vector3& offset, const Environment& world) const;
 
         /// @brief Opens a window on every other screen the desk has show the room, closes those no longer wanted, and has each
         ///        show the room through its screen from the eye the main screen shows it from
@@ -165,7 +166,7 @@ namespace RetroFuturaGUI
             _deskReadInterval { 1.0f }, //seconds between looks at whether the window layout file changed
             _simulatedPeriod { 12.0f }; //seconds for one figure-of-eight
 
-        static constexpr glm::vec3
+        static constexpr Vector3
             _simulatedCenter { 0.0f, 0.0f, 600.0f }, //mm from the screen's middle
             _simulatedReach { 150.0f, 0.0f, 150.0f }; //mm the eye swings away from the center, sideways and in depth
 
@@ -185,8 +186,8 @@ namespace RetroFuturaGUI
         std::chrono::steady_clock::time_point
             _start { std::chrono::steady_clock::now() },
             _lastUpdate { _start };
-        glm::vec3 _eyeOffset { 0.0f }; //pixels; the last one seen
-        std::optional<glm::vec3> _eye {}; //mm from the screen's middle this frame
+        Vector3 _eyeOffset { 0.0f }; //pixels; the last one seen
+        std::optional<Vector3> _eye {}; //mm from the screen's middle this frame
         f32
             _sinceSeen { _holdTime }, //seconds since the source last showed an eye
             _presence { 0.0f }; //0 the scene's own eye to 1 the viewer's

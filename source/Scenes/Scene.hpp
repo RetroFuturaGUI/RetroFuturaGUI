@@ -172,12 +172,12 @@ namespace RetroFuturaGUI
         std::vector<std::string> SetLasagnaAxis(const AxisDefinition& axisDefinition, Projection* projection);
 
     //Geometry
-        void SetSize(const glm::vec3& size);
-        const glm::vec3& GetSize() const;
-        void SetPosition(const glm::vec3& position);
-        const glm::vec3& GetPosition() const;
-        void SetRotation(const glm::vec3& rotation);
-        const glm::vec3& GetRotation() const;
+        void SetSize(const Vector3& size);
+        const Vector3& GetSize() const;
+        void SetPosition(const Vector3& position);
+        const Vector3& GetPosition() const;
+        void SetRotation(const Vector3& rotation);
+        const Vector3& GetRotation() const;
 
     //Docking
         /// @brief Docks the scene to an edge of the window's client area, reserving `thickness`
@@ -211,7 +211,7 @@ namespace RetroFuturaGUI
             _title {};
 
     //Geometry
-        glm::vec3
+        Vector3
             _size { 0.0f },
             _position { 0.0f },
             _rotation { 0.0f };

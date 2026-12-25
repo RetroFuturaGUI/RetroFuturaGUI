@@ -87,7 +87,7 @@ namespace RetroFuturaGUI
         /// @brief Returns the text shown in the closed box; see the other overload.
         const WidgetText& GetPreview() const;
 
-        bool IsPointInsideOpenDropDown(const glm::vec2& point) const override;
+        bool IsPointInsideOpenDropDown(const Vector2& point) const override;
 
         /// @brief Removes the item at the given index. The row goes, and the widget is destroyed, at the start of the next Interact, so the item's own slot may remove it.
         ///        Then the selection stays on its row. A removed selected row hands it to the row moving into its place, or to the new
@@ -122,12 +122,12 @@ namespace RetroFuturaGUI
         void updatePreviewTextGeometry();
 
         /// @brief Returns what is left of a box of the given width, the closed box's or the open list's, once the thickest of the two borders is taken off
-        glm::vec2 contentSize(const f32 width) const;
+        Vector2 contentSize(const f32 width) const;
 
         /// @brief Returns whether a world space point falls on a drop down one of the visible rows has open
-        bool isPointInsideItemDropDown(const glm::vec2& point) const;
+        bool isPointInsideItemDropDown(const Vector2& point) const;
 
-        void placeItemWidget(IWidget* item, const glm::vec3& center) const;
+        void placeItemWidget(IWidget* item, const Vector3& center) const;
 
     //Elements
         std::list<std::unique_ptr<IWidget>> _itemWidgets {}; //a removed item leaves an empty row until the next Interact

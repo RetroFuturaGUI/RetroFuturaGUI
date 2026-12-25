@@ -14,12 +14,12 @@ RetroFuturaGUI::Polyline3d::~Polyline3d()
     glDeleteBuffers(1, &_heightVbo);
 }
 
-void RetroFuturaGUI::Polyline3d::SetPoints(std::span<const glm::vec3> points)
+void RetroFuturaGUI::Polyline3d::SetPoints(std::span<const Vector3> points)
 {
     SetPoints(points, std::span<const f32> {});
 }
 
-void RetroFuturaGUI::Polyline3d::SetPoints(std::span<const glm::vec3> points, std::span<const f32> heights)
+void RetroFuturaGUI::Polyline3d::SetPoints(std::span<const Vector3> points, std::span<const f32> heights)
 {
     _vertexCount = 2 > points.size() ? 0 : points.size() + 2;
 
@@ -47,30 +47,30 @@ void RetroFuturaGUI::Polyline3d::SetPoints(std::span<const glm::vec3> points, st
 
     if(_vertexCount > _bufferVertexCount)
     {
-        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(_vertexCount * sizeof(glm::vec3)), nullptr, GL_DYNAMIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(_vertexCount * sizeof(Vector3)), nullptr, GL_DYNAMIC_DRAW);
         _bufferVertexCount = _vertexCount;
     }
 
     // Line3d.vs reads a neighbour beyond each end of a segment, so the first and last points go in twice - where the neighbour
     // coincides, it cuts the end square
-    constexpr GLsizeiptr vertexSize { sizeof(glm::vec3) };
+    constexpr GLsizeiptr vertexSize { sizeof(Vector3) };
     glBufferSubData(GL_ARRAY_BUFFER, 0, vertexSize, &points.front());
     glBufferSubData(GL_ARRAY_BUFFER, vertexSize, static_cast<GLsizeiptr>(points.size_bytes()), points.data());
     glBufferSubData(GL_ARRAY_BUFFER, static_cast<GLintptr>(points.size() + 1) * vertexSize, vertexSize, &points.back());
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
-void RetroFuturaGUI::Polyline3d::SetColor(const glm::vec4& color)
+void RetroFuturaGUI::Polyline3d::SetColor(const Vector4& color)
 {
     _color = color;
 }
 
-const glm::vec4& RetroFuturaGUI::Polyline3d::GetColor() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::Polyline3d::GetColor() const
 {
     return _color;
 }
 
-void RetroFuturaGUI::Polyline3d::SetColorMap(std::span<const glm::vec4> colors, const glm::vec2& range)
+void RetroFuturaGUI::Polyline3d::SetColorMap(std::span<const Vector4> colors, const Vector2& range)
 {
     _colorMap.assign(colors.begin(), colors.begin() + static_cast<std::ptrdiff_t>((std::min)(colors.size(), uSize { 255 })));
     _colorRange = range;
@@ -81,7 +81,7 @@ void RetroFuturaGUI::Polyline3d::SetThickness(const f32 thickness)
     _thickness = thickness;
 }
 
-void RetroFuturaGUI::Polyline3d::SetGlow(const f32 width, const glm::vec4& color)
+void RetroFuturaGUI::Polyline3d::SetGlow(const f32 width, const Vector4& color)
 {
     _glowWidth = width;
     _glowColor = color;
@@ -121,7 +121,7 @@ void RetroFuturaGUI::Polyline3d::Draw()
     glStencilOp(GL_KEEP, GL_KEEP, GL_INCR); //a pixel drawn once takes no second fragment
 
     //A glow fades out to nothing, so it hides nothing drawn after it, behind it, such as another line or marker
-    if(0.0f < _glowWidth && 0.0f < _glowColor.a)
+    if(0.0f < _glowWidth && 0.0f < _glowColor._A)
     {
         GLboolean writesDepth { GL_TRUE };
         glGetBooleanv(GL_DEPTH_WRITEMASK, &writesDepth);
@@ -136,7 +136,7 @@ void RetroFuturaGUI::Polyline3d::Draw()
     glDepthFunc(static_cast<GLenum>(depthFunction));
 }
 
-void RetroFuturaGUI::Polyline3d::drawPass(Shader& shader, const f32 thickness, const glm::vec4& color, const f32 glowWidth)
+void RetroFuturaGUI::Polyline3d::drawPass(Shader& shader, const f32 thickness, const Vector4& color, const f32 glowWidth)
 {
     if(!_vertexArray)
         return;
@@ -190,7 +190,7 @@ void RetroFuturaGUI::Polyline3d::setupMesh()
             for(GLuint point { 0 }; 4 > point; ++point)
             {
                 glEnableVertexAttribArray(point);
-                glVertexAttribPointer(point, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), reinterpret_cast<const void*>(point * sizeof(glm::vec3)));
+                glVertexAttribPointer(point, 3, GL_FLOAT, GL_FALSE, sizeof(Vector3), reinterpret_cast<const void*>(point * sizeof(Vector3)));
                 glVertexAttribDivisor(point, 1);
             }
 

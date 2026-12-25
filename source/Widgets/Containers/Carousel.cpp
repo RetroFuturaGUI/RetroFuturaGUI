@@ -1,10 +1,8 @@
-#define GLM_ENABLE_EXPERIMENTAL
 #include "Carousel.hpp"
 #include "Surface.hpp"
+#include "Math.hpp"
 #include <algorithm>
 #include <cmath>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtx/euler_angles.hpp>
 #include <iterator>
 #include <numbers>
 
@@ -275,7 +273,7 @@ void RetroFuturaGUI::Carousel::placeWidgets()
         //Size goes first, because some widgets lay out their parts from their size when they are moved
         const auto [ringOffset, towardFront] { getRingOffset(index, turn) };
         const EnvironmentPlacement shown { getShownPlacement(entry) };
-        const glm::vec3 position { _position + ringOffset + shown._Position * _size._Y };
+        const Vector3 position { _position + ringOffset + shown._Position * _size._Y };
         entry._Widget->SetSize(shown._Size * _size._Y);
         entry._Widget->SetRotation(getFacingRotation(position, shown._Rotation));
         entry._Widget->SetPosition(position);
@@ -288,72 +286,66 @@ void RetroFuturaGUI::Carousel::placeWidgets()
     std::ranges::stable_sort(_drawOrder, [&eyeDistances](const uSize first, const uSize second) { return eyeDistances[first] > eyeDistances[second]; });
 }
 
-std::pair<glm::vec3, f32> RetroFuturaGUI::Carousel::getRingOffset(const uSize index, const f32 turn) const
+std::pair<RetroFuturaGUI::Vector3, f32> RetroFuturaGUI::Carousel::getRingOffset(const uSize index, const f32 turn) const
 {
     if(_entries.empty())
-        return { glm::vec3(0.0f), 1.0f };
+        return { Vector3(0.0f), 1.0f };
 
     //The place at the front sits at angle 0. Turning on by one brings the place to its right (above for X) there
     const f32 angle { 2.0f * std::numbers::pi_v<f32> * (static_cast<f32>(index) - turn) / static_cast<f32>(_entries.size()) };
-    const glm::vec3 radius { _size * 0.5f };
+    const Vector3 radius { _size * 0.5f };
     const f32 sine { std::sin(angle) };
     const f32 cosine { std::cos(angle) };
 
     switch(_axis)
     {
         case Axis::X:
-            return { glm::vec3(0.0f, sine * radius.y, cosine * radius.z), cosine };
+            return { Vector3(0.0f, sine * radius._Y, cosine * radius._Z), cosine };
         case Axis::Z:
-            return { glm::vec3(sine * radius.x, -cosine * radius.y, 0.0f), cosine };
+            return { Vector3(sine * radius._X, -cosine * radius._Y, 0.0f), cosine };
         case Axis::Y:
         default:
-            return { glm::vec3(sine * radius.x, 0.0f, cosine * radius.z), cosine };
+            return { Vector3(sine * radius._X, 0.0f, cosine * radius._Z), cosine };
     }
 }
 
-glm::vec3 RetroFuturaGUI::Carousel::getFacingRotation(const glm::vec3& position, const glm::vec3& ownRotation) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::Carousel::getFacingRotation(const Vector3& position, const Vector3& ownRotation) const
 {
     //The eye is known where the Carousel last drew, so the direction to it is brought back into the Carousel's own frame, in
     //which its widgets are placed. A widget's front faces +z, and its top stays as upright on the screen as it can
-    const glm::mat3 toCarousel { glm::inverse(glm::mat3(getFrame())) };
-    const glm::vec3 inLayout { getFrame() * glm::vec4(position, 1.0f) };
-    const glm::vec3 towardEye { toCarousel * _projection.GetTowardEye(inLayout) };
+    const Matrix3 toCarousel { getFrame().GetMatrix3().GetInverse() };
+    const Vector3 inLayout { (getFrame() * Vector4(position, 1.0f)).GetXYZ() };
+    const Vector3 towardEye { toCarousel * _projection.GetTowardEye(inLayout) };
 
-    if(1e-6f >= glm::length(towardEye))
+    if(1e-6f >= towardEye.GetLength())
         return ownRotation;
 
-    const glm::vec3 forward { glm::normalize(towardEye) };
-    glm::vec3 right { glm::cross(toCarousel * glm::vec3(0.0f, 1.0f, 0.0f), forward) };
+    const Vector3 forward { towardEye.GetNormalized() };
+    Vector3 right { (toCarousel * Vector3(0.0f, 1.0f, 0.0f)).CrossProduct(forward) };
 
-    if(1e-6f >= glm::length(right))
-        right = toCarousel * glm::vec3(1.0f, 0.0f, 0.0f); //seen straight from above or below
+    if(1e-6f >= right.GetLength())
+        right = toCarousel * Vector3(1.0f, 0.0f, 0.0f); //seen straight from above or below
 
-    right = glm::normalize(right);
-    const glm::vec3 up { glm::cross(forward, right) };
+    right = right.GetNormalized();
+    const Vector3 up { forward.CrossProduct(right) };
 
     //Its own rotation on top, in the same Z * Y * X order IWidget::getTilt turns it in, and read back the same way
-    const glm::vec3 radians { glm::radians(ownRotation) };
-    const glm::mat4 own { glm::rotate(glm::mat4(1.0f), radians.z, glm::vec3(0.0f, 0.0f, 1.0f))
-        * glm::rotate(glm::mat4(1.0f), radians.y, glm::vec3(0.0f, 1.0f, 0.0f))
-        * glm::rotate(glm::mat4(1.0f), radians.x, glm::vec3(1.0f, 0.0f, 0.0f)) };
-    f32 angleZ { 0.0f }, angleY { 0.0f }, angleX { 0.0f };
-    glm::extractEulerAngleZYX(glm::mat4(glm::mat3(right, up, forward)) * own, angleZ, angleY, angleX);
-    return glm::degrees(glm::vec3(angleX, angleY, angleZ));
+    return (Matrix4(Matrix3(right, up, forward)) * Matrix4::Rotation(ownRotation)).GetRotation();
 }
 
-f32 RetroFuturaGUI::Carousel::getEyeDistance(const glm::vec3& position) const
+f32 RetroFuturaGUI::Carousel::getEyeDistance(const Vector3& position) const
 {
-    const glm::vec3 inLayout { getFrame() * glm::vec4(position, 1.0f) };
-    const glm::vec3 towardEye { _projection.GetTowardEye(inLayout) };
+    const Vector3 inLayout { (getFrame() * Vector4(position, 1.0f)).GetXYZ() };
+    const Vector3 towardEye { _projection.GetTowardEye(inLayout) };
 
     //Under perspective the direction reaches the eye itself. Orthographic, it only points where the eye looks from
     if(_projection.GetEyePosition())
-        return glm::length(towardEye);
+        return towardEye.GetLength();
 
-    if(1e-6f >= glm::length(towardEye))
+    if(1e-6f >= towardEye.GetLength())
         return 0.0f;
 
-    return -glm::dot(inLayout, glm::normalize(towardEye));
+    return -inLayout.DotProduct(towardEye.GetNormalized());
 }
 
 void RetroFuturaGUI::Carousel::turnBy(const i32 places, const bool emitSignal)

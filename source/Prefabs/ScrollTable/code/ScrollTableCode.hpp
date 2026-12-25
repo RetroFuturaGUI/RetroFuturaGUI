@@ -28,6 +28,6 @@ namespace RetroFuturaGUI::Prefabs
         std::unique_ptr<TableScrollBars> _scrollBars; //made once the widgets are there
         f32 _thickness { 14.0f };
         static constexpr f32 _collapsedShare { 0.0001f }; //a Lasagna track can't be 0 wide, so a hidden slider's is this thin
-        glm::vec2 _shownShares { -1.0f }; //the sliders' tracks as last set: x the vertical one's column, y the horizontal one's row
+        Vector2 _shownShares { -1.0f }; //the sliders' tracks as last set: x the vertical one's column, y the horizontal one's row
     };
 }

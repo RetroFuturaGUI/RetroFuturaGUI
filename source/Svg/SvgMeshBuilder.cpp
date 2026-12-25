@@ -1,4 +1,5 @@
 #include "SvgMeshBuilder.hpp"
+#include "Math.hpp"
 #if defined(_MSC_VER)
     #pragma warning(push)
     #pragma warning(disable: 4702) //Clipper2's error checks end in a throw, so the code after them never runs
@@ -12,7 +13,6 @@
 //crashes in this one's object pool. Renamed, this copy shares no names with it. mapbox:: below means the renamed one
 #define mapbox RetroFuturaGUI_mapbox
 #include <mapbox/earcut.hpp>
-#include <glm/gtc/constants.hpp>
 #include <algorithm>
 #include <cmath>
 #include <exception>
@@ -22,14 +22,14 @@
 //earcut reads a point's coordinates through these
 namespace mapbox::util
 {
-    template<> struct nth<0, glm::vec2>
+    template<> struct nth<0, RetroFuturaGUI::Vector2>
     {
-        static f32 get(const glm::vec2& point) { return point.x; }
+        static f32 get(const RetroFuturaGUI::Vector2& point) { return point._X; }
     };
 
-    template<> struct nth<1, glm::vec2>
+    template<> struct nth<1, RetroFuturaGUI::Vector2>
     {
-        static f32 get(const glm::vec2& point) { return point.y; }
+        static f32 get(const RetroFuturaGUI::Vector2& point) { return point._Y; }
     };
 }
 
@@ -46,7 +46,7 @@ RetroFuturaGUI::SvgMeshes RetroFuturaGUI::SvgMeshBuilder::Build(const SvgDrawing
     bool failed { false };
 
     //A mesh that came out empty, like a fill without area, is left out
-    const auto keep = [&meshes, &failed](std::optional<SvgMeshData> mesh, std::string name, const glm::vec4& color)
+    const auto keep = [&meshes, &failed](std::optional<SvgMeshData> mesh, std::string name, const Vector4& color)
     {
         if(!mesh)
         {
@@ -195,14 +195,14 @@ std::optional<std::vector<RetroFuturaGUI::SvgMeshBuilder::Area>> RetroFuturaGUI:
 
 std::optional<std::vector<RetroFuturaGUI::SvgMeshBuilder::Polyline>> RetroFuturaGUI::SvgMeshBuilder::flatten(const SvgShape& shape, const f32 tolerance)
 {
-    const auto isFinite = [](const glm::vec2& point) { return std::isfinite(point.x) && std::isfinite(point.y); };
+    const auto isFinite = [](const Vector2& point) { return std::isfinite(point._X) && std::isfinite(point._Y); };
     std::vector<Polyline> polylines {};
     uSize pointCount { 0 };
 
     for(const SvgContour& contour : shape._Contours)
     {
         Polyline polyline { ._Points = { contour._Start }, ._Closed = contour._Closed };
-        glm::vec2 current { contour._Start };
+        Vector2 current { contour._Start };
 
         for(const SvgSegment& segment : contour._Segments)
         {
@@ -233,10 +233,10 @@ std::optional<std::vector<RetroFuturaGUI::SvgMeshBuilder::Polyline>> RetroFutura
     return polylines;
 }
 
-void RetroFuturaGUI::SvgMeshBuilder::flattenCubic(std::vector<glm::vec2>& points, const glm::vec2& start, const SvgSegment& segment, const f32 tolerance)
+void RetroFuturaGUI::SvgMeshBuilder::flattenCubic(std::vector<Vector2>& points, const Vector2& start, const SvgSegment& segment, const f32 tolerance)
 {
     //Wang's formula: how many equal steps keep the pieces within the tolerance of the curve
-    const f32 bend { std::max(glm::length(start - 2.0f * segment._Control1 + segment._Control2), glm::length(segment._Control1 - 2.0f * segment._Control2 + segment._End)) };
+    const f32 bend { std::max((start - 2.0f * segment._Control1 + segment._Control2).GetLength(), (segment._Control1 - 2.0f * segment._Control2 + segment._End).GetLength()) };
     const f32 steps { std::ceil(std::sqrt(0.75f * bend / tolerance)) };
     const uSize stepCount { std::isfinite(steps) ? std::clamp(static_cast<uSize>(std::max(steps, 1.0f)), uSize { 1 }, _maximumCurveSteps) : _maximumCurveSteps };
 
@@ -258,7 +258,7 @@ std::vector<RetroFuturaGUI::SvgMeshBuilder::Polygon> RetroFuturaGUI::SvgMeshBuil
 
     for(const Polyline& polyline : polylines)
     {
-        const std::vector<glm::vec2>& points { polyline._Points };
+        const std::vector<Vector2>& points { polyline._Points };
         const uSize pointCount { points.size() };
 
         if(0 == pointCount)
@@ -268,9 +268,9 @@ std::vector<RetroFuturaGUI::SvgMeshBuilder::Polygon> RetroFuturaGUI::SvgMeshBuil
         if(1 == pointCount)
         {
             if(SvgLineCap::Round == stroke._Cap)
-                addPiece(pieces, arcPoints(points.front(), radius, 0.0f, glm::two_pi<f32>(), tolerance));
+                addPiece(pieces, arcPoints(points.front(), radius, 0.0f, static_cast<f32>(Math::Tau), tolerance));
             else if(SvgLineCap::Square == stroke._Cap)
-                addPiece(pieces, Polygon { points.front() + glm::vec2(-radius, -radius), points.front() + glm::vec2(radius, -radius), points.front() + glm::vec2(radius, radius), points.front() + glm::vec2(-radius, radius) });
+                addPiece(pieces, Polygon { points.front() + Vector2(-radius, -radius), points.front() + Vector2(radius, -radius), points.front() + Vector2(radius, radius), points.front() + Vector2(-radius, radius) });
 
             continue;
         }
@@ -279,10 +279,10 @@ std::vector<RetroFuturaGUI::SvgMeshBuilder::Polygon> RetroFuturaGUI::SvgMeshBuil
 
         for(uSize segment { 0 }; segmentCount > segment; ++segment)
         {
-            const glm::vec2
+            const Vector2
                 start { points[segment] },
                 end { points[(segment + 1) % pointCount] },
-                side { leftOf(glm::normalize(end - start)) * radius };
+                side { leftOf((end - start).GetNormalized()) * radius };
             addPiece(pieces, Polygon { start + side, start - side, end - side, end + side });
         }
 
@@ -292,32 +292,32 @@ std::vector<RetroFuturaGUI::SvgMeshBuilder::Polygon> RetroFuturaGUI::SvgMeshBuil
 
         for(uSize point { firstJoin }; joinEnd > point; ++point)
         {
-            const glm::vec2
+            const Vector2
                 previous { points[(point + pointCount - 1) % pointCount] },
                 current { points[point] },
                 next { points[(point + 1) % pointCount] };
-            addJoin(pieces, current, glm::normalize(current - previous), glm::normalize(next - current), stroke, tolerance);
+            addJoin(pieces, current, (current - previous).GetNormalized(), (next - current).GetNormalized(), stroke, tolerance);
         }
 
         if(polyline._Closed)
             continue;
 
-        addCap(pieces, points.front(), glm::normalize(points[0] - points[1]), stroke, tolerance);
-        addCap(pieces, points.back(), glm::normalize(points[pointCount - 1] - points[pointCount - 2]), stroke, tolerance);
+        addCap(pieces, points.front(), (points[0] - points[1]).GetNormalized(), stroke, tolerance);
+        addCap(pieces, points.back(), (points[pointCount - 1] - points[pointCount - 2]).GetNormalized(), stroke, tolerance);
     }
 
     return pieces;
 }
 
-void RetroFuturaGUI::SvgMeshBuilder::addJoin(std::vector<Polygon>& pieces, const glm::vec2& point, const glm::vec2& incoming, const glm::vec2& outgoing, const SvgStroke& stroke, const f32 tolerance)
+void RetroFuturaGUI::SvgMeshBuilder::addJoin(std::vector<Polygon>& pieces, const Vector2& point, const Vector2& incoming, const Vector2& outgoing, const SvgStroke& stroke, const f32 tolerance)
 {
     const f32
         radius { 0.5f * stroke._Width },
-        turn { std::atan2(incoming.x * outgoing.y - incoming.y * outgoing.x, glm::dot(incoming, outgoing)) }; //positive turning left
+        turn { std::atan2(incoming._X * outgoing._Y - incoming._Y * outgoing._X, incoming.DotProduct(outgoing)) }; //positive turning left
 
     //The outside of a left turn lies to the right. The two segments' quads leave a wedge open there
     const f32 side { 0.0f <= turn ? -1.0f : 1.0f };
-    const glm::vec2
+    const Vector2
         incomingOut { leftOf(incoming) * side },
         outgoingOut { leftOf(outgoing) * side },
         incomingCorner { point + incomingOut * radius },
@@ -328,14 +328,14 @@ void RetroFuturaGUI::SvgMeshBuilder::addJoin(std::vector<Polygon>& pieces, const
 
     //Each piece reaches half a radius into the turn, inside both segments' quads, instead of starting at the point on their
     //edges: rounded to Clipper2's grid, shared edges would leave slivers between the pieces, which then fade along them
-    const glm::vec2 outward { incomingOut + outgoingOut };
-    const glm::vec2 inside { point - (1.0e-6f < glm::length(outward) ? glm::normalize(outward) : incoming) * (0.5f * radius) };
+    const Vector2 outward { incomingOut + outgoingOut };
+    const Vector2 inside { point - (1.0e-6f < outward.GetLength() ? outward.GetNormalized() : incoming) * (0.5f * radius) };
 
     if(SvgLineJoin::Round == stroke._Join && !isSlight)
     {
         const f32
-            fromAngle { std::atan2(incomingOut.y, incomingOut.x) },
-            sweep { std::atan2(incomingOut.x * outgoingOut.y - incomingOut.y * outgoingOut.x, glm::dot(incomingOut, outgoingOut)) };
+            fromAngle { std::atan2(incomingOut._Y, incomingOut._X) },
+            sweep { std::atan2(incomingOut._X * outgoingOut._Y - incomingOut._Y * outgoingOut._X, incomingOut.DotProduct(outgoingOut)) };
         Polygon fan { arcPoints(point, radius, fromAngle, fromAngle + sweep, tolerance) };
         fan.insert(fan.begin(), inside);
         addPiece(pieces, std::move(fan));
@@ -347,17 +347,17 @@ void RetroFuturaGUI::SvgMeshBuilder::addJoin(std::vector<Polygon>& pieces, const
 
     if(SvgLineJoin::Miter == stroke._Join && !isSlight && std::isfinite(tipDistance) && stroke._MiterLimit >= tipDistance)
     {
-        addPiece(pieces, Polygon { inside, incomingCorner, point + glm::normalize(outward) * radius * tipDistance, outgoingCorner });
+        addPiece(pieces, Polygon { inside, incomingCorner, point + outward.GetNormalized() * radius * tipDistance, outgoingCorner });
         return;
     }
 
     addPiece(pieces, Polygon { inside, incomingCorner, outgoingCorner });
 }
 
-void RetroFuturaGUI::SvgMeshBuilder::addCap(std::vector<Polygon>& pieces, const glm::vec2& point, const glm::vec2& direction, const SvgStroke& stroke, const f32 tolerance)
+void RetroFuturaGUI::SvgMeshBuilder::addCap(std::vector<Polygon>& pieces, const Vector2& point, const Vector2& direction, const SvgStroke& stroke, const f32 tolerance)
 {
     const f32 radius { 0.5f * stroke._Width };
-    const glm::vec2
+    const Vector2
         side { leftOf(direction) * radius },
         inside { point - direction * (0.5f * radius) }; //half a radius back into the line's quad, as a join reaches in
 
@@ -371,8 +371,8 @@ void RetroFuturaGUI::SvgMeshBuilder::addCap(std::vector<Polygon>& pieces, const 
         return;
 
     //Half a circle from one side through the direction to the other
-    const f32 fromAngle { std::atan2(side.y, side.x) };
-    Polygon cap { arcPoints(point, radius, fromAngle, fromAngle - glm::pi<f32>(), tolerance) };
+    const f32 fromAngle { std::atan2(side._Y, side._X) };
+    Polygon cap { arcPoints(point, radius, fromAngle, fromAngle - static_cast<f32>(Math::Pi), tolerance) };
     cap.push_back(inside);
     addPiece(pieces, std::move(cap));
 }
@@ -390,12 +390,12 @@ void RetroFuturaGUI::SvgMeshBuilder::addPiece(std::vector<Polygon>& pieces, Poly
     pieces.push_back(std::move(piece));
 }
 
-RetroFuturaGUI::SvgMeshBuilder::Polygon RetroFuturaGUI::SvgMeshBuilder::arcPoints(const glm::vec2& center, const f32 radius, const f32 fromAngle, const f32 toAngle, const f32 tolerance)
+RetroFuturaGUI::SvgMeshBuilder::Polygon RetroFuturaGUI::SvgMeshBuilder::arcPoints(const Vector2& center, const f32 radius, const f32 fromAngle, const f32 toAngle, const f32 tolerance)
 {
     //Each step's chord sags at most the tolerance below the circle
     const f32
         sweep { toAngle - fromAngle },
-        stepAngle { tolerance < radius ? 2.0f * std::acos(1.0f - tolerance / radius) : glm::pi<f32>() },
+        stepAngle { tolerance < radius ? 2.0f * std::acos(1.0f - tolerance / radius) : static_cast<f32>(Math::Pi) },
         steps { std::ceil(std::abs(sweep) / stepAngle) };
     const uSize stepCount { std::isfinite(steps) ? std::clamp(static_cast<uSize>(std::max(steps, 1.0f)), uSize { 1 }, _maximumArcSteps) : _maximumArcSteps };
     Polygon points {};
@@ -404,7 +404,7 @@ RetroFuturaGUI::SvgMeshBuilder::Polygon RetroFuturaGUI::SvgMeshBuilder::arcPoint
     for(uSize step { 0 }; stepCount >= step; ++step)
     {
         const f32 angle { fromAngle + sweep * static_cast<f32>(step) / static_cast<f32>(stepCount) };
-        points.push_back(center + radius * glm::vec2(std::cos(angle), std::sin(angle)));
+        points.push_back(center + radius * Vector2(std::cos(angle), std::sin(angle)));
     }
 
     return points;
@@ -412,7 +412,7 @@ RetroFuturaGUI::SvgMeshBuilder::Polygon RetroFuturaGUI::SvgMeshBuilder::arcPoint
 
 std::optional<std::vector<RetroFuturaGUI::SvgMeshBuilder::Area>> RetroFuturaGUI::SvgMeshBuilder::boundaries(const std::vector<Polygon>& contours, const Winding winding)
 {
-    const auto isUsable = [](const glm::vec2& point) { return std::isfinite(point.x) && std::isfinite(point.y) && _maximumCoordinate >= std::abs(point.x) && _maximumCoordinate >= std::abs(point.y); };
+    const auto isUsable = [](const Vector2& point) { return std::isfinite(point._X) && std::isfinite(point._Y) && _maximumCoordinate >= std::abs(point._X) && _maximumCoordinate >= std::abs(point._Y); };
     Clipper2Lib::PathsD paths {};
     paths.reserve(contours.size());
 
@@ -424,8 +424,8 @@ std::optional<std::vector<RetroFuturaGUI::SvgMeshBuilder::Area>> RetroFuturaGUI:
         Clipper2Lib::PathD& path { paths.emplace_back() };
         path.reserve(contour.size());
 
-        for(const glm::vec2& point : contour)
-            path.emplace_back(static_cast<f64>(point.x), static_cast<f64>(point.y));
+        for(const Vector2& point : contour)
+            path.emplace_back(static_cast<f64>(point._X), static_cast<f64>(point._Y));
     }
 
     std::vector<Area> areas {};
@@ -528,7 +528,7 @@ std::optional<RetroFuturaGUI::SvgMeshData> RetroFuturaGUI::SvgMeshBuilder::meshF
         rings.insert(rings.end(), area._Holes.begin(), area._Holes.end());
 
         //Each point's way inward: half a pixel from both its edges
-        std::vector<glm::vec2>
+        std::vector<Vector2>
             points {},
             inward {};
 
@@ -538,15 +538,15 @@ std::optional<RetroFuturaGUI::SvgMeshData> RetroFuturaGUI::SvgMeshBuilder::meshF
 
             for(uSize point { 0 }; pointCount > point; ++point)
             {
-                const glm::vec2
+                const Vector2
                     previous { ring[(point + pointCount - 1) % pointCount] },
                     current { ring[point] },
                     next { ring[(point + 1) % pointCount] },
-                    incomingNormal { leftOf(glm::normalize(current - previous)) },
-                    outgoingNormal { leftOf(glm::normalize(next - current)) };
-                const f32 bend { 1.0f + glm::dot(incomingNormal, outgoingNormal) };
-                glm::vec2 offset { 1.0e-6f < bend ? (incomingNormal + outgoingNormal) / bend : incomingNormal };
-                const f32 stretch { glm::length(offset) };
+                    incomingNormal { leftOf((current - previous).GetNormalized()) },
+                    outgoingNormal { leftOf((next - current).GetNormalized()) };
+                const f32 bend { 1.0f + incomingNormal.DotProduct(outgoingNormal) };
+                Vector2 offset { 1.0e-6f < bend ? (incomingNormal + outgoingNormal) / bend : incomingNormal };
+                const f32 stretch { offset.GetLength() };
 
                 if(_maximumMiterStretch < stretch)
                     offset *= _maximumMiterStretch / stretch;
@@ -576,7 +576,7 @@ std::optional<RetroFuturaGUI::SvgMeshData> RetroFuturaGUI::SvgMeshBuilder::meshF
 
             for(u32 point { 0 }; pointCount > point; ++point)
             {
-                const glm::vec2
+                const Vector2
                     current { points[firstPoint + point] },
                     offset { inward[firstPoint + point] * halfPixel };
                 mesh._Vertices.push_back(SvgMeshVertex { ._Position = current + offset, ._EdgeDistance = halfPixel });
@@ -622,7 +622,7 @@ std::optional<RetroFuturaGUI::SvgMeshData> RetroFuturaGUI::SvgMeshBuilder::meshF
 
         for(const Polygon& ring : rings)
         {
-            for(const glm::vec2& point : ring)
+            for(const Vector2& point : ring)
                 mesh._Vertices.push_back(SvgMeshVertex { ._Position = point, ._EdgeDistance = halfPixel });
         }
 
@@ -644,8 +644,8 @@ std::optional<std::vector<RetroFuturaGUI::SvgMeshBuilder::Area>> RetroFuturaGUI:
         Clipper2Lib::PathD& path { paths.emplace_back() };
         path.reserve(ring.size());
 
-        for(const glm::vec2& point : ring)
-            path.emplace_back(static_cast<f64>(point.x), static_cast<f64>(point.y));
+        for(const Vector2& point : ring)
+            path.emplace_back(static_cast<f64>(point._X), static_cast<f64>(point._Y));
 
         if(isHole == (0.0f < doubleArea(ring)))
             std::ranges::reverse(path);
@@ -690,7 +690,7 @@ void RetroFuturaGUI::SvgMeshBuilder::addGlowBand(SvgMeshData& mesh, const std::v
 {
     //The rings never cross, so one point tells where a ring lies: in the innermost of the rings around it, as an island inside
     //a hole lies inside the hole's outline too
-    const auto innermost = [](const glm::vec2& point, const std::vector<const Polygon*>& candidates) -> const Polygon*
+    const auto innermost = [](const Vector2& point, const std::vector<const Polygon*>& candidates) -> const Polygon*
     {
         const Polygon* found { nullptr };
         f32 foundArea { 0.0f };
@@ -762,7 +762,7 @@ void RetroFuturaGUI::SvgMeshBuilder::addRingTriangles(SvgMeshData& mesh, const P
     const u32 firstVertex { static_cast<u32>(mesh._Vertices.size()) };
     std::vector<Polygon> rings { outline };
 
-    for(const glm::vec2& point : outline)
+    for(const Vector2& point : outline)
         mesh._Vertices.push_back(SvgMeshVertex { ._Position = point, ._EdgeDistance = outlineDistance });
 
     for(const Polygon* hole : holes)
@@ -772,7 +772,7 @@ void RetroFuturaGUI::SvgMeshBuilder::addRingTriangles(SvgMeshData& mesh, const P
 
         rings.push_back(*hole);
 
-        for(const glm::vec2& point : *hole)
+        for(const Vector2& point : *hole)
             mesh._Vertices.push_back(SvgMeshVertex { ._Position = point, ._EdgeDistance = holeDistance });
     }
 
@@ -780,17 +780,17 @@ void RetroFuturaGUI::SvgMeshBuilder::addRingTriangles(SvgMeshData& mesh, const P
         mesh._Indices.push_back(firstVertex + index);
 }
 
-bool RetroFuturaGUI::SvgMeshBuilder::isInside(const glm::vec2& point, const Polygon& polygon)
+bool RetroFuturaGUI::SvgMeshBuilder::isInside(const Vector2& point, const Polygon& polygon)
 {
     bool inside { false };
 
     for(uSize current { 0 }, previous { polygon.size() - 1 }; polygon.size() > current; previous = current++)
     {
-        const glm::vec2
+        const Vector2
             start { polygon[previous] },
             end { polygon[current] };
 
-        if((start.y > point.y) != (end.y > point.y) && point.x < start.x + (point.y - start.y) / (end.y - start.y) * (end.x - start.x))
+        if((start._Y > point._Y) != (end._Y > point._Y) && point._X < start._X + (point._Y - start._Y) / (end._Y - start._Y) * (end._X - start._X))
             inside = !inside;
     }
 
@@ -799,24 +799,24 @@ bool RetroFuturaGUI::SvgMeshBuilder::isInside(const glm::vec2& point, const Poly
 
 void RetroFuturaGUI::SvgMeshBuilder::removeRepeats(Polygon& loop, const f32 closeness)
 {
-    const auto isRepeat = [closeness](const glm::vec2& first, const glm::vec2& second) { return closeness >= glm::length(second - first); };
+    const auto isRepeat = [closeness](const Vector2& first, const Vector2& second) { return closeness >= (second - first).GetLength(); };
 
     //A spike's tip: The outline arrives and leaves back the way it came, its way back never farther than the closeness from its
     //way there. Clipper2's rounding keeps the two from matching exactly
-    const auto isTip = [closeness](const glm::vec2& before, const glm::vec2& tip, const glm::vec2& after)
+    const auto isTip = [closeness](const Vector2& before, const Vector2& tip, const Vector2& after)
     {
-        const glm::vec2
+        const Vector2
             arriving { tip - before },
             leaving { after - tip };
-        const f32 cross { arriving.x * leaving.y - arriving.y * leaving.x };
-        return 0.0f > glm::dot(arriving, leaving) && closeness * glm::length(arriving) >= std::abs(cross);
+        const f32 cross { arriving._X * leaving._Y - arriving._Y * leaving._X };
+        return 0.0f > arriving.DotProduct(leaving) && closeness * arriving.GetLength() >= std::abs(cross);
     };
 
     //A point repeating the last one kept, or making it a tip, replaces it, so a removed tip can't leave a new one behind
     Polygon kept {};
     kept.reserve(loop.size());
 
-    for(const glm::vec2& point : loop)
+    for(const Vector2& point : loop)
     {
         while(!kept.empty() && (isRepeat(kept.back(), point) || (1 < kept.size() && isTip(kept[kept.size() - 2], kept.back(), point))))
             kept.pop_back();
@@ -848,18 +848,18 @@ f32 RetroFuturaGUI::SvgMeshBuilder::doubleArea(const Polygon& polygon)
 
     for(uSize point { 0 }; polygon.size() > point; ++point)
     {
-        const glm::vec2
+        const Vector2
             current { polygon[point] },
             next { polygon[(point + 1) % polygon.size()] };
-        area += current.x * next.y - next.x * current.y;
+        area += current._X * next._Y - next._X * current._Y;
     }
 
     return area;
 }
 
-glm::vec2 RetroFuturaGUI::SvgMeshBuilder::leftOf(const glm::vec2& direction)
+RetroFuturaGUI::Vector2 RetroFuturaGUI::SvgMeshBuilder::leftOf(const Vector2& direction)
 {
-    return glm::vec2(-direction.y, direction.x);
+    return Vector2(-direction._Y, direction._X);
 }
 
 #undef mapbox

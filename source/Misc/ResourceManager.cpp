@@ -28,7 +28,7 @@ u32 RetroFuturaGUI::ResourceManager::GetTextureID(std::string_view path)
     return texture->GetID();
 }
 
-std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::CreateSvgTexture(std::string_view path, Projection* projection, const glm::i32vec2 initialResolution)
+std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::CreateSvgTexture(std::string_view path, Projection* projection, const IntVector2 initialResolution)
 {
     const std::string* source { findSvgSource(path) };
 
@@ -313,7 +313,7 @@ RetroFuturaGUI::ResourceManager::PreparedMesh RetroFuturaGUI::ResourceManager::p
     aiColor3D color { 1.0f, 1.0f, 1.0f };
 
     if(aiReturn_SUCCESS == material->Get(AI_MATKEY_COLOR_DIFFUSE, color))
-        mesh._Color = glm::vec4(color.r, color.g, color.b, 1.0f);
+        mesh._Color = Vector4(color.r, color.g, color.b, 1.0f);
 
     for(u32 i = 0; i < material->GetTextureCount(aiTextureType_DIFFUSE); ++i)
     {

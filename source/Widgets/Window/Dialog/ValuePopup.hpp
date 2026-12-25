@@ -73,7 +73,7 @@ namespace RetroFuturaGUI
         std::unique_ptr<ISceneHost> TakeHost();
 
         /// @brief Sets a color row's color, its brightness and alpha sliders and its preview
-        void SetColor(const uSize row, const glm::vec4& color);
+        void SetColor(const uSize row, const Vector4& color);
 
         /// @brief Shows a row's field as invalid (IWidget::SetInvalid: its scope's Invalid border) or not
         void MarkInvalid(const uSize row, const bool isInvalid);
@@ -100,7 +100,7 @@ namespace RetroFuturaGUI
                 return ValueRowKind::Text;
             else if constexpr (std::same_as<T, bool>)
                 return ValueRowKind::Check;
-            else if constexpr (std::same_as<T, glm::vec4>)
+            else if constexpr (std::same_as<T, Vector4>)
                 return ValueRowKind::Color;
             else if constexpr (IsValueRange<T>)
                 return ValueRowKind::Range;
@@ -183,7 +183,7 @@ namespace RetroFuturaGUI
         };
 
         /// @brief Builds a row's widgets in its Lasagna row
-        void attachRow(Lasagna& lasagna, const uSize lasagnaRow, const ValueRowKind kind, std::string_view label, const AxisDefinition& axis, const glm::vec2& windowSize);
+        void attachRow(Lasagna& lasagna, const uSize lasagnaRow, const ValueRowKind kind, std::string_view label, const AxisDefinition& axis, const Vector2& windowSize);
 
         /// @brief Follows a color row's sliders. The picker takes their brightness and alpha, the preview the color
         void followColor(const uSize row);
@@ -285,7 +285,7 @@ namespace RetroFuturaGUI
                 setText(row, value);
             else if constexpr (std::same_as<F, bool>)
                 setCheck(row, value);
-            else if constexpr (std::same_as<F, glm::vec4>)
+            else if constexpr (std::same_as<F, Vector4>)
                 _form.SetColor(row, value);
             else if constexpr (IsValueRange<F>)
                 setRange(row, value);
@@ -371,7 +371,7 @@ namespace RetroFuturaGUI
 
                 return checkBox->GetValue();
             }
-            else if constexpr (std::same_as<T, glm::vec4>)
+            else if constexpr (std::same_as<T, Vector4>)
             {
                 ColorPicker* colorPicker { _form.GetColorPicker(row) };
 

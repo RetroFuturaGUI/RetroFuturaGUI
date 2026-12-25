@@ -104,7 +104,7 @@ namespace RetroFuturaGUI
         u32 _GlyphIndex { 0 }, // the glyph in the block's source, when shaped
             _CodePoint { 0 }, // the character, when placed by itself because its source can't shape
             _Cluster { 0 }; // the first character it draws, counted in the text shaped
-        glm::vec2
+        Vector2
             _Advance { 0.0f }, // pixels at the font's size, y up; when shaped
             _Offset { 0.0f }; // from the pen to the glyph's origin
         bool _IsShaped { false },
@@ -222,7 +222,7 @@ namespace RetroFuturaGUI
         ///        edges and fading inward over width pixels, the edges measured from moved by offset (pixels, y up). Rendered
         ///        into the block's pages the first time, once per width (1/16 px below 512 px) and offset (whole pixels within 255).
         /// @return nullptr when nothing covers it, or no context is there to render it with
-        static const Glyph* FindPlacedGlyphInnerGlow(const PlacedGlyph& placed, const f32 width, const glm::vec2& offset);
+        static const Glyph* FindPlacedGlyphInnerGlow(const PlacedGlyph& placed, const f32 width, const Vector2& offset);
 
         /// @brief Extends an already-loaded fontset by loading glyphs for the given codepoint range from a fallback font family.
         static void ExtendFontset(std::string_view fontFamily, std::string_view fontFamilyExtension, const f32 size, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight weight, const u32 codePointFirst, const u32 codePointLast);
@@ -337,11 +337,11 @@ namespace RetroFuturaGUI
 
         /// @brief The key of an inner glow glyph in its block. Whether it is a shaped glyph's index or a code point, the width
         ///        in 1/16 px (13 bits), the offset in whole pixels (9 bits each), and the index or code point.
-        static u64 innerGlowGlyphKey(const PlacedGlyph& placed, const f32 width, const glm::ivec2& offset);
+        static u64 innerGlowGlyphKey(const PlacedGlyph& placed, const f32 width, const IntVector2& offset);
 
         /// @brief Turns a rendered glyph into its inner glow. Its coverage times how near each pixel lies to the edges moved by
         ///        offset (whole pixels, y up), full at them and nothing width pixels in
-        static void castInnerGlow(const f32 width, const glm::ivec2& offset, GlyphBitmap* bitmap);
+        static void castInnerGlow(const f32 width, const IntVector2& offset, GlyphBitmap* bitmap);
 
         /// @brief Keeps a rendered glyph's coverage only. A color glyph's alpha
         static void toCoverage(GlyphBitmap* bitmap);

@@ -1,7 +1,7 @@
 #pragma once
 #include "Vector2.hpp"
 #if defined(RFG_RENDERER_OPENGL) || defined(RFG_RENDERER_OPENGL_ES)
-    #include <glm/glm.hpp>
+    #include <glm/mat2x2.hpp>
 #endif
 
 namespace RetroFuturaGUI

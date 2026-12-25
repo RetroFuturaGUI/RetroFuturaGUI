@@ -33,13 +33,13 @@ namespace RetroFuturaGUI
         /// @brief Sets the colors shown in the given state, which win over every flavor. More than one color makes the fill a
         ///        gradient. No colors leave the state to the flavors and the default (black); a state none of them gives colors,
         ///        such as Selected, shows the Enabled ones
-        void SetColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the colors set on the outline itself for the given state, empty when unset
-        const std::vector<glm::vec4>& GetColors(const ColorState state) const;
+        const std::vector<Vector4>& GetColors(const ColorState state) const;
 
         /// @brief Returns the colors shown in a state: the outline's own, else its flavors', else its default; else the Enabled ones
-        const std::vector<glm::vec4>& GetShownColors(const ColorState state) const;
+        const std::vector<Vector4>& GetShownColors(const ColorState state) const;
 
         /// @brief Sets the fill type
         void SetFillType(const FillType fillType);
@@ -117,7 +117,7 @@ namespace RetroFuturaGUI
         std::span<const u32> getFlavors() const;
 
         Text& _text;
-        std::array<std::vector<glm::vec4>, ColorStateCount>
+        std::array<std::vector<Vector4>, ColorStateCount>
             _ownColors {}, //per ColorState, in its order
             _builtInColors {};
         ColorState _colorState { ColorState::Enabled };

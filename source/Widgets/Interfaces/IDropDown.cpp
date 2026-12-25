@@ -110,7 +110,7 @@ void RetroFuturaGUI::IDropDown::CaptureUnderOpenList(const IHierarchyNode* reade
     }
 }
 
-bool RetroFuturaGUI::IDropDown::IsOpenListAt(Surface* window, const glm::vec2& windowPoint)
+bool RetroFuturaGUI::IDropDown::IsOpenListAt(Surface* window, const Vector2& windowPoint)
 {
     return std::any_of(_dropDowns.begin(), _dropDowns.end(), [window, &windowPoint](const IDropDown* dropDown)
     {
@@ -137,7 +137,7 @@ bool RetroFuturaGUI::IDropDown::CloseOpenLists(Surface* window)
     return wasOpen;
 }
 
-bool RetroFuturaGUI::IDropDown::isListOver(const IHierarchyNode* reader, Surface* readerWindow, const glm::vec2& windowPoint) const
+bool RetroFuturaGUI::IDropDown::isListOver(const IHierarchyNode* reader, Surface* readerWindow, const Vector2& windowPoint) const
 {
     if(!_showDropDown && !_holdsPickPress)
         return false;
@@ -159,7 +159,7 @@ bool RetroFuturaGUI::IDropDown::isListOver(const IHierarchyNode* reader, Surface
     //menu over the view for one
     if(isReaderThroughView && isInside(viewPointer->_World))
     {
-        const std::optional<glm::vec2> listPoint { toLayoutPoint(windowPoint, _viewListFrame) };
+        const std::optional<Vector2> listPoint { toLayoutPoint(windowPoint, _viewListFrame) };
         return listPoint.has_value() && isPointInsideDropDown(*listPoint);
     }
 
@@ -168,14 +168,14 @@ bool RetroFuturaGUI::IDropDown::isListOver(const IHierarchyNode* reader, Surface
         if(_parentWindow != viewPointer->_Window)
             return false;
 
-        const std::optional<glm::vec2> listPoint { toLayoutPoint(viewPointer->_ViewWindowPoint, _listFrame) };
+        const std::optional<Vector2> listPoint { toLayoutPoint(viewPointer->_ViewWindowPoint, _listFrame) };
         return listPoint.has_value() && isPointInsideDropDown(*listPoint);
     }
 
     if(readerWindow != _parentWindow)
         return false;
 
-    const std::optional<glm::vec2> listPoint { toLayoutPoint(windowPoint, _listFrame) }; //the frame its widget drew in
+    const std::optional<Vector2> listPoint { toLayoutPoint(windowPoint, _listFrame) }; //the frame its widget drew in
     return listPoint.has_value() && isPointInsideDropDown(*listPoint);
 }
 
@@ -215,14 +215,14 @@ void RetroFuturaGUI::IDropDown::restoreShown(std::vector<IDropDown*>&& shown)
 void RetroFuturaGUI::IDropDown::updateDropDownGeometry()
 {
     const f32 panelHeight { _size._Y * static_cast<f32>(getVisibleItemCount()) };
-    const glm::vec3 center { getDropDownCenter() };
+    const Vector3 center { getDropDownCenter() };
 
-    _list.GetBackground().SetSize(glm::vec2(getDropDownWidth(), panelHeight));
+    _list.GetBackground().SetSize(Vector2(getDropDownWidth(), panelHeight));
     _list.GetBackground().SetPosition(center);
     _list.GetBorder().SetSize(_list.GetBackground().GetSize());
-    _list.GetBorder().SetPosition(center + glm::vec3(0.0f, 0.0f, _zStep * 3.0f));
+    _list.GetBorder().SetPosition(center + Vector3(0.0f, 0.0f, _zStep * 3.0f));
 
-    _list.GetHighlight().SetSize(glm::vec2(getDropDownWidth(), _size._Y));
+    _list.GetHighlight().SetSize(Vector2(getDropDownWidth(), _size._Y));
     updateDropDownArrowGeometry();
 }
 
@@ -242,31 +242,31 @@ f32 RetroFuturaGUI::IDropDown::getDropDownWidth() const
     return 0.0f < _dropDownWidth ? _dropDownWidth : _size._X;
 }
 
-glm::vec3 RetroFuturaGUI::IDropDown::getDropDownCenter() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::IDropDown::getDropDownCenter() const
 {
     const f32
         panelHeight { _size._Y * static_cast<f32>(getVisibleItemCount()) },
         panelWidth { getDropDownWidth() },
         nearEdgeShift { (panelWidth - _size._X) * 0.5f }; //a list wider than the box keeps its left edge on the box's
-    glm::vec2 localOffset {};
+    Vector2 localOffset {};
 
     switch(_dropDownPosition)
     {
         case DropDownPosition::Right:
-            localOffset = glm::vec2( (_size._X + panelWidth) * 0.5f, (_size._Y - panelHeight) * 0.5f);
+            localOffset = Vector2( (_size._X + panelWidth) * 0.5f, (_size._Y - panelHeight) * 0.5f);
         break;
         case DropDownPosition::Left:
-            localOffset = glm::vec2(-(_size._X + panelWidth) * 0.5f, (_size._Y - panelHeight) * 0.5f);
+            localOffset = Vector2(-(_size._X + panelWidth) * 0.5f, (_size._Y - panelHeight) * 0.5f);
         break;
         case DropDownPosition::Top:
-            localOffset = glm::vec2(nearEdgeShift,  (_size._Y + panelHeight) * 0.5f);
+            localOffset = Vector2(nearEdgeShift,  (_size._Y + panelHeight) * 0.5f);
         break;
         default:
-            localOffset = glm::vec2(nearEdgeShift, -(_size._Y + panelHeight) * 0.5f);
+            localOffset = Vector2(nearEdgeShift, -(_size._Y + panelHeight) * 0.5f);
     }
 
-    const glm::vec2 offset { localOffset }; //laid out untilted. The frame turns it with the widget
-    return glm::vec3(_position._X + offset.x, _position._Y + offset.y, _position._Z + _zOffset);
+    const Vector2 offset { localOffset }; //laid out untilted. The frame turns it with the widget
+    return Vector3(_position._X + offset._X, _position._Y + offset._Y, _position._Z + _zOffset);
 }
 
 void RetroFuturaGUI::IDropDown::drawDropDownArrow()
@@ -286,25 +286,25 @@ void RetroFuturaGUI::IDropDown::updateDropDownArrowGeometry()
         drawnWidth { isQuarterTurned ? height : width },
         drawnHeight { isQuarterTurned ? width : height },
         rightMargin { (_size._Y - drawnHeight) * 0.5f };
-    const glm::vec2 offset { glm::vec2(_size._X * 0.5f - rightMargin - drawnWidth * 0.5f, 0.0f) };
+    const Vector2 offset { Vector2(_size._X * 0.5f - rightMargin - drawnWidth * 0.5f, 0.0f) };
     _arrowSpace = rightMargin + drawnWidth;
 
-    _arrow.SetSize(glm::vec2(width, height));
-    _arrow.SetPosition(glm::vec3(_position._X + offset.x, _position._Y + offset.y, _position._Z + _zStep * 2.0f));
+    _arrow.SetSize(Vector2(width, height));
+    _arrow.SetPosition(Vector3(_position._X + offset._X, _position._Y + offset._Y, _position._Z + _zStep * 2.0f));
 
     switch(_dropDownPosition)
     {
         case DropDownPosition::Right:
-            _arrow.SetRotation(glm::vec3(0.0f, 0.0f, 90.0f));
+            _arrow.SetRotation(Vector3(0.0f, 0.0f, 90.0f));
         break;
         case DropDownPosition::Left:
-            _arrow.SetRotation(glm::vec3(0.0f, 0.0f, 270.0f));
+            _arrow.SetRotation(Vector3(0.0f, 0.0f, 270.0f));
         break;
         case DropDownPosition::Top:
-            _arrow.SetRotation(glm::vec3(0.0f, 0.0f, 180.0f));
+            _arrow.SetRotation(Vector3(0.0f, 0.0f, 180.0f));
         break;
         default:
-            _arrow.SetRotation(glm::vec3(0.0f));
+            _arrow.SetRotation(Vector3(0.0f));
     }
 }
 
@@ -327,13 +327,13 @@ bool RetroFuturaGUI::IDropDown::getItemRow(const uSize itemIndex, uSize& outRow)
     return true;
 }
 
-glm::vec3 RetroFuturaGUI::IDropDown::itemRowCenter(const uSize row) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::IDropDown::itemRowCenter(const uSize row) const
 {
-    const glm::vec3 panelCenter { getDropDownCenter() };
+    const Vector3 panelCenter { getDropDownCenter() };
     const f32 panelHeight { _size._Y * static_cast<f32>(getVisibleItemCount()) };
-    const glm::vec2 offset { glm::vec2(0.0f, panelHeight * 0.5f - _size._Y * (static_cast<f32>(row) + 0.5f)) };
+    const Vector2 offset { Vector2(0.0f, panelHeight * 0.5f - _size._Y * (static_cast<f32>(row) + 0.5f)) };
 
-    return glm::vec3(panelCenter.x + offset.x, panelCenter.y + offset.y, panelCenter.z + _zStep * 2.0f);
+    return Vector3(panelCenter._X + offset._X, panelCenter._Y + offset._Y, panelCenter._Z + _zStep * 2.0f);
 }
 
 void RetroFuturaGUI::IDropDown::applyColors(const ColorState state)
@@ -512,7 +512,7 @@ void RetroFuturaGUI::IDropDown::openListForSelection()
 
 void RetroFuturaGUI::IDropDown::scrollListByWheel(const PointerState& pointer, const bool isOverList)
 {
-    if(!_showDropDown || !isOverList || (0.0f == pointer._Wheel.y && 0.0f == pointer._Drag.y))
+    if(!_showDropDown || !isOverList || (0.0f == pointer._Wheel._Y && 0.0f == pointer._Drag._Y))
         return;
 
     const uSize visibleCount { getVisibleItemCount() };
@@ -523,11 +523,11 @@ void RetroFuturaGUI::IDropDown::scrollListByWheel(const PointerState& pointer, c
     Window::TakeWheel(_parentWindow, WheelParts::Vertical); //even at either end, so nothing under the list scrolls instead
     const u32 linesPerNotch { PlatformBridge::Input::GetWheelScrollLines() };
     const f32 rowsPerNotch { static_cast<f32>(0 == linesPerNotch ? visibleCount : linesPerNotch) };
-    _wheelRowRemainder -= pointer._Wheel.y * rowsPerNotch; //away from the user scrolls up, toward the first item
+    _wheelRowRemainder -= pointer._Wheel._Y * rowsPerNotch; //away from the user scrolls up, toward the first item
 
     //A finger dragging on a touch screen moves the rows with it: up shows the items further down
     if(0.0f < _size._Y)
-        _wheelRowRemainder += pointer._Drag.y / _size._Y;
+        _wheelRowRemainder += pointer._Drag._Y / _size._Y;
     const f32 wholeRows { std::trunc(_wheelRowRemainder) };
     _wheelRowRemainder -= wholeRows;
 
@@ -567,7 +567,7 @@ bool RetroFuturaGUI::IDropDown::IsLabelHiddenWhenOpen() const
     return _hideLabelWhenOpen;
 }
 
-bool RetroFuturaGUI::IDropDown::IsPointInsideOpenDropDown(const glm::vec2& point) const
+bool RetroFuturaGUI::IDropDown::IsPointInsideOpenDropDown(const Vector2& point) const
 {
     if(!_showDropDown)
         return false;
@@ -580,23 +580,23 @@ f32 RetroFuturaGUI::IDropDown::getLabelWidth() const
     return 0.0f < _size._X - _arrowSpace ? _size._X - _arrowSpace : 0.0f;
 }
 
-glm::vec3 RetroFuturaGUI::IDropDown::getLabelCenter() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::IDropDown::getLabelCenter() const
 {
-    return _position + glm::vec3(-_arrowSpace * 0.5f, 0.0f, _zStep * 2.0f);
+    return _position + Vector3(-_arrowSpace * 0.5f, 0.0f, _zStep * 2.0f);
 }
 
-bool RetroFuturaGUI::IDropDown::isPointInsideDropDown(const glm::vec2& point) const
+bool RetroFuturaGUI::IDropDown::isPointInsideDropDown(const Vector2& point) const
 {
-    return isPointInsideRect(point, glm::vec3(_list.GetBackground().GetSize(), 0.0f), _list.GetBackground().GetPosition(), glm::vec3(0.0f));
+    return isPointInsideRect(point, Vector3(_list.GetBackground().GetSize(), 0.0f), _list.GetBackground().GetPosition(), Vector3(0.0f));
 }
 
-bool RetroFuturaGUI::IDropDown::hoveredItemIndex(const glm::vec2& point, uSize& outIndex) const
+bool RetroFuturaGUI::IDropDown::hoveredItemIndex(const Vector2& point, uSize& outIndex) const
 {
-    const glm::vec3 rowSize { getDropDownWidth(), _size._Y, 0.0f };
+    const Vector3 rowSize { getDropDownWidth(), _size._Y, 0.0f };
 
     for(uSize row { 0 }; row < getVisibleItemCount(); ++row)
     {
-        if(!isPointInsideRect(point, rowSize, itemRowCenter(row), glm::vec3(0.0f)))
+        if(!isPointInsideRect(point, rowSize, itemRowCenter(row), Vector3(0.0f)))
             continue;
 
         outIndex = _firstVisibleItemIndex + row;

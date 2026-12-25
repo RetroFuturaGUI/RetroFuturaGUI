@@ -6,17 +6,17 @@ RetroFuturaGUI::Caret::Caret(Projection* projection)
     : _plane(projection)
 {
     _plane.SetFillType(FillType::Solid);
-    _colors.SetBuiltIn(std::array { glm::vec4(1.0f) }, ColorState::Enabled);
+    _colors.SetBuiltIn(std::array { Vector4(1.0f) }, ColorState::Enabled);
     applyStyle();
 }
 
-void RetroFuturaGUI::Caret::SetColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::Caret::SetColors(std::span<const Vector4> colors)
 {
     _colors.SetOwn(colors, ColorState::Enabled);
     applyStyle();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::Caret::GetColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::Caret::GetColors() const
 {
     return _colors.GetOwn(ColorState::Enabled);
 }
@@ -80,13 +80,13 @@ void RetroFuturaGUI::Caret::Draw()
     _plane.Draw();
 }
 
-void RetroFuturaGUI::Caret::SetSize(const glm::vec2& size)
+void RetroFuturaGUI::Caret::SetSize(const Vector2& size)
 {
     _size.Jump(size);
     _plane.SetSize(size);
 }
 
-glm::vec2 RetroFuturaGUI::Caret::GetSize() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Caret::GetSize() const
 {
     return _size.GetTarget();
 }
@@ -102,7 +102,7 @@ void RetroFuturaGUI::Caret::SetPosition(const Vector3& position)
     _plane.SetSize(_size.GetTarget());
 }
 
-glm::vec3 RetroFuturaGUI::Caret::GetPosition() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::Caret::GetPosition() const
 {
     return _position.GetTarget();
 }

@@ -32,9 +32,9 @@ namespace RetroFuturaGUI
         /// @brief What the YuvToRgb shader needs for one picture
         struct ColorConversion
         {
-            glm::vec3 _Offset { 0.0f };
-            glm::vec3 _Scale { 1.0f };
-            glm::mat3 _Matrix { 1.0f };
+            Vector3 _Offset { 0.0f };
+            Vector3 _Scale { 1.0f };
+            Matrix3 _Matrix {};
         };
 
         /// @brief The GL state the conversion pass changes. Update runs between the draws of other widgets, which expect their state exactly as they left it - so it's saved before the pass and restored after.

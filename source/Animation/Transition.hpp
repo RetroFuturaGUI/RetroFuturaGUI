@@ -122,11 +122,11 @@ namespace RetroFuturaGUI
         static f32 Ease(const f32 progress, const Easing easing);
 
         /// @brief Blends two colors with their alpha premultiplied, so a fade from transparent doesn't pass through a dark fringe.
-        static glm::vec4 BlendColor(const glm::vec4& from, const glm::vec4& to, const f32 amount);
+        static Vector4 BlendColor(const Vector4& from, const Vector4& to, const f32 amount);
 
         /// @brief Samples the colors at stopCount evenly spaced stops, wrapping around the way the gradient shader does, so two
         ///        gradients with different stop counts can blend stop by stop.
-        static void ResampleStops(std::span<const glm::vec4> colors, const uSize stopCount, std::vector<glm::vec4>& stops);
+        static void ResampleStops(std::span<const Vector4> colors, const uSize stopCount, std::vector<Vector4>& stops);
 
         /// @brief Returns the settings' own transition of one property, nothing when it follows the global default
         static const std::optional<Transition>& GetOverride(const TransitionSettings& settings, const TransitionProperty property);
@@ -141,7 +141,7 @@ namespace RetroFuturaGUI
     };
 
     /// @brief One value carried to its target over a transition, worked out from the clock whenever it is read. Works for every
-    ///        type with an Interpolate (Vector2, Vector3 and Vector4) or that glm::mix blends (f32 and glm's vectors)
+    ///        type with an Interpolate (Vector2, Vector3 and Vector4) or that std::lerp blends (f32)
     RFG_EXPORT template<typename T> class TransitionValue
     {
     public:
@@ -204,7 +204,7 @@ namespace RetroFuturaGUI
             if constexpr(requires { T::Interpolate(_from, _target, progress); })
                 return T::Interpolate(_from, _target, progress);
             else
-                return glm::mix(_from, _target, progress);
+                return std::lerp(_from, _target, progress);
         }
 
         T

@@ -13,7 +13,7 @@ RetroFuturaGUI::StringList::StringList(std::string_view name, Projection* projec
 void RetroFuturaGUI::StringList::Draw()
 {
     _itemText.followFlavors(); //a font, alignment or padding a flavor changed lays the items out again
-    const std::vector<glm::vec4>& colors { _itemText.GetShownColors(_shownState) }; //read every draw, so a changed color shows at once
+    const std::vector<Vector4>& colors { _itemText.GetShownColors(_shownState) }; //read every draw, so a changed color shows at once
 
     for(const std::unique_ptr<Text>& item : _items)
     {
@@ -187,7 +187,7 @@ void RetroFuturaGUI::StringList::placeItems()
     if(0 == rowCount)
         return;
 
-    const glm::vec2
+    const Vector2
         cellSize { _size._X / static_cast<f32>(_columnCount), _size._Y / static_cast<f32>(rowCount) },
         topLeft { _position._X - _size._X * 0.5f, _position._Y + _size._Y * 0.5f }; //y runs up the layout.
 
@@ -203,7 +203,7 @@ void RetroFuturaGUI::StringList::placeItems()
             column { ItemFlow::Down == _flow ? index / rowCount : index % _columnCount };
 
         item->SetParentSize(cellSize);
-        item->SetPosition(glm::vec3(topLeft.x + (static_cast<f32>(column) + 0.5f) * cellSize.x, topLeft.y - (static_cast<f32>(row) + 0.5f) * cellSize.y, _position._Z));
+        item->SetPosition(Vector3(topLeft._X + (static_cast<f32>(column) + 0.5f) * cellSize._X, topLeft._Y - (static_cast<f32>(row) + 0.5f) * cellSize._Y, _position._Z));
         item->SetTextAlignment(_alignment);
         item->SetTextPadding(_padding);
     }

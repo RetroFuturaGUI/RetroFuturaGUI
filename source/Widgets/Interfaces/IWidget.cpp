@@ -1,4 +1,3 @@
-#define GLM_ENABLE_EXPERIMENTAL
 #include "IWidget.hpp"
 #include "Math.hpp"
 #include "Surface.hpp"
@@ -20,8 +19,6 @@
 #include "Shader.hpp"
 #include <algorithm>
 #include <cmath>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtx/euler_angles.hpp>
 #include <limits>
 #include <memory>
 
@@ -204,47 +201,47 @@ void RetroFuturaGUI::IWidget::DrawAtOpacity()
     Draw();
 }
 
-glm::mat4 RetroFuturaGUI::IWidget::getTilt() const
+RetroFuturaGUI::Matrix4 RetroFuturaGUI::IWidget::getTilt() const
 {
     if(Vector3() == _rotation)
-        return glm::mat4(1.0f);
+        return Matrix4();
 
     // Turned around the center in the same Z * Y * X order every element composes its own rotation in
     return Matrix4::Translation(_position) * Matrix4::Rotation(_rotation) * Matrix4::Translation(-_position);
 }
 
-std::optional<glm::vec2> RetroFuturaGUI::IWidget::toLayoutPoint(const glm::vec2& windowPoint, const glm::mat4& frame) const
+std::optional<RetroFuturaGUI::Vector2> RetroFuturaGUI::IWidget::toLayoutPoint(const Vector2& windowPoint, const Matrix4& frame) const
 {
     const auto [rayStart, rayEnd] { toLayoutRay(windowPoint, frame) };
 
-    if(std::abs(rayEnd.z - rayStart.z) < 1e-6f)
+    if(std::abs(rayEnd._Z - rayStart._Z) < 1e-6f)
         return std::nullopt; //the layout's plane is edge-on to the view
 
     // Where the ray meets the layout's plane at the widget's depth
-    const f32 along { (_position._Z - rayStart.z) / (rayEnd.z - rayStart.z) };
-    return glm::vec2(rayStart + (rayEnd - rayStart) * along);
+    const f32 along { (_position._Z - rayStart._Z) / (rayEnd._Z - rayStart._Z) };
+    return (rayStart + (rayEnd - rayStart) * along).GetXY();
 }
 
-std::optional<glm::vec2> RetroFuturaGUI::IWidget::toOwnLayoutPoint(const glm::vec2& windowPoint) const
+std::optional<RetroFuturaGUI::Vector2> RetroFuturaGUI::IWidget::toOwnLayoutPoint(const Vector2& windowPoint) const
 {
     return toLayoutPoint(windowPoint, _frame);
 }
 
-std::pair<glm::vec3, glm::vec3> RetroFuturaGUI::IWidget::toOwnLayoutRay(const glm::vec2& windowPoint) const
+std::pair<RetroFuturaGUI::Vector3, RetroFuturaGUI::Vector3> RetroFuturaGUI::IWidget::toOwnLayoutRay(const Vector2& windowPoint) const
 {
     return toLayoutRay(windowPoint, _frame);
 }
 
-std::pair<glm::vec3, glm::vec3> RetroFuturaGUI::IWidget::toLayoutRay(const glm::vec2& windowPoint, const glm::mat4& frame) const
+std::pair<RetroFuturaGUI::Vector3, RetroFuturaGUI::Vector3> RetroFuturaGUI::IWidget::toLayoutRay(const Vector2& windowPoint, const Matrix4& frame) const
 {
     // The view through the window point from the near to the far end of the view-span. Taken back into the untilted layout
-    const glm::vec2 resolution { glm::max(_projection.GetResolution(), glm::vec2(1.0f)) };
-    const glm::vec2 clip { windowPoint / resolution * 2.0f - 1.0f };
-    const glm::mat4 toLayout { glm::inverse(_projection.GetProjectionMatrix() * frame) };
-    const glm::vec4
-        nearPoint { toLayout * glm::vec4(clip, -1.0f, 1.0f) },
-        farPoint { toLayout * glm::vec4(clip, 1.0f, 1.0f) };
-    return { glm::vec3(nearPoint) / nearPoint.w, glm::vec3(farPoint) / farPoint.w };
+    const Vector2 resolution { Vector2::Maximum(_projection.GetResolution(), Vector2(1.0f)) };
+    const Vector2 clip { windowPoint / resolution * 2.0f - 1.0f };
+    const Matrix4 toLayout { (_projection.GetProjectionMatrix() * frame).GetInverse() };
+    const Vector4
+        nearPoint { toLayout * Vector4(clip, -1.0f, 1.0f) },
+        farPoint { toLayout * Vector4(clip, 1.0f, 1.0f) };
+    return { nearPoint.GetXYZ() / nearPoint._W, farPoint.GetXYZ() / farPoint._W };
 }
 
 void RetroFuturaGUI::IWidget::SetOpacity(const f32 opacity)
@@ -445,33 +442,25 @@ bool RetroFuturaGUI::IWidget::isLooking(const IWidget& widget)
     return LookAtKind::Camera == widget._lookAtTarget._Kind || !widget._lookAtTarget._Widget.empty();
 }
 
-glm::vec3 RetroFuturaGUI::IWidget::getLookingRotation(const glm::vec3& direction, const glm::vec3& ownRotation, const LookAtInversionMask inversion)
+RetroFuturaGUI::Vector3 RetroFuturaGUI::IWidget::getLookingRotation(const Vector3& direction, const Vector3& ownRotation, const LookAtInversionMask inversion)
 {
-    if(1e-6f >= glm::length(direction))
+    if(1e-6f >= direction.GetLength())
         return ownRotation;
 
-    const glm::vec3 looked
+    const Vector3 looked
     {
-        HasLookAtInversion(inversion, LookAtInversionMask::X) ? -direction.x : direction.x,
-        HasLookAtInversion(inversion, LookAtInversionMask::Y) ? -direction.y : direction.y,
-        HasLookAtInversion(inversion, LookAtInversionMask::Z) ? -direction.z : direction.z
+        HasLookAtInversion(inversion, LookAtInversionMask::X) ? -direction._X : direction._X,
+        HasLookAtInversion(inversion, LookAtInversionMask::Y) ? -direction._Y : direction._Y,
+        HasLookAtInversion(inversion, LookAtInversionMask::Z) ? -direction._Z : direction._Z
     };
 
     //Turned around Y toward it, then tipped around X, so +z points along it and no roll keeps it upright
     const f32
-        yaw { std::atan2(looked.x, looked.z) },
-        pitch { -std::atan2(looked.y, glm::length(glm::vec2(looked.x, looked.z))) };
+        yaw { std::atan2(looked._X, looked._Z) },
+        pitch { -std::atan2(looked._Y, Vector2(looked._X, looked._Z).GetLength()) };
 
     //Its own rotation inside, in the same Z * Y * X order getTilt turns it in, and read back the same way
-    const glm::vec3 radians { glm::radians(ownRotation) };
-    const glm::mat4 turn { glm::rotate(glm::mat4(1.0f), yaw, glm::vec3(0.0f, 1.0f, 0.0f))
-        * glm::rotate(glm::mat4(1.0f), pitch, glm::vec3(1.0f, 0.0f, 0.0f))
-        * glm::rotate(glm::mat4(1.0f), radians.z, glm::vec3(0.0f, 0.0f, 1.0f))
-        * glm::rotate(glm::mat4(1.0f), radians.y, glm::vec3(0.0f, 1.0f, 0.0f))
-        * glm::rotate(glm::mat4(1.0f), radians.x, glm::vec3(1.0f, 0.0f, 0.0f)) };
-    f32 angleZ { 0.0f }, angleY { 0.0f }, angleX { 0.0f };
-    glm::extractEulerAngleZYX(turn, angleZ, angleY, angleX);
-    return glm::degrees(glm::vec3(angleX, angleY, angleZ));
+    return (Matrix4::Rotation(Math::RadiansToDegrees(Vector3(pitch, yaw, 0.0f))) * Matrix4::Rotation(ownRotation)).GetRotation();
 }
 
 void RetroFuturaGUI::IWidget::applyMotions()
@@ -649,7 +638,7 @@ RetroFuturaGUI::SelectionPress RetroFuturaGUI::IWidget::readSelectionPress() con
     return Window::readSelectionPress(*this);
 }
 
-glm::vec4 RetroFuturaGUI::IWidget::getSelectionArea() const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::IWidget::getSelectionArea() const
 {
     const Vector2 size { _size.GetXY() };
     return Vector4(_position.GetXY() - size * 0.5f, size);
@@ -661,26 +650,26 @@ void RetroFuturaGUI::IWidget::offerForSelection()
         return;
 
     //Its corners as the window shows them, through the frame it is drawn in, tilt and perspective included
-    const glm::mat4 toClip { _projection.GetProjectionMatrix() * _frame };
-    const glm::vec4 area { getSelectionArea() };
-    const glm::vec2
+    const Matrix4 toClip { _projection.GetProjectionMatrix() * _frame };
+    const Vector4 area { getSelectionArea() };
+    const Vector2
         resolution { _projection.GetResolution() },
-        lower { area.x, area.y },
-        upper { area.x + area.z, area.y + area.w };
-    glm::vec2
+        lower { area._X, area._Y },
+        upper { area._X + area._Z, area._Y + area._W };
+    Vector2
         windowMin { std::numeric_limits<f32>::max() },
         windowMax { std::numeric_limits<f32>::lowest() };
 
-    for(const glm::vec2& corner : { lower, glm::vec2(upper.x, lower.y), glm::vec2(lower.x, upper.y), upper })
+    for(const Vector2& corner : { lower, Vector2(upper._X, lower._Y), Vector2(lower._X, upper._Y), upper })
     {
-        const glm::vec4 clip { toClip * glm::vec4(corner, _position._Z, 1.0f) };
+        const Vector4 clip { toClip * Vector4(corner, _position._Z, 1.0f) };
 
-        if(0.0f >= clip.w)
+        if(0.0f >= clip._W)
             return; //behind the eye.
 
-        const glm::vec2 windowPoint { (glm::vec2(clip) / clip.w * 0.5f + 0.5f) * resolution };
-        windowMin = glm::min(windowMin, windowPoint);
-        windowMax = glm::max(windowMax, windowPoint);
+        const Vector2 windowPoint { (clip.GetXY() / clip._W * 0.5f + 0.5f) * resolution };
+        windowMin = Vector2::Minimum(windowMin, windowPoint);
+        windowMax = Vector2::Maximum(windowMax, windowPoint);
     }
 
     Window::addSelectionCandidate(*this, findScene(), windowMin, windowMax);
@@ -733,12 +722,12 @@ RetroFuturaGUI::PointerState RetroFuturaGUI::IWidget::readPointer() const
         pointer._HasPosition = nullptr != _parentWindow && _parentWindow->GetMousePosition(mouseX, mouseY);
 
         // PlatformBridge reports native, top-down window coordinates; the library's world space runs bottom-up
-        pointer._WindowPosition = glm::vec2(static_cast<f32>(mouseX), _projection.GetResolution().y - static_cast<f32>(mouseY));
+        pointer._WindowPosition = Vector2(static_cast<f32>(mouseX), _projection.GetResolution()._Y - static_cast<f32>(mouseY));
     }
 
     // The widget sees the point where the pointer meets its untilted layout. For an untilted widget in an orthographic view, it's the same point
     //While the keys or a controller are in the foreground the selection shows instead, and the pointer hovers nothing
-    const std::optional<glm::vec2> layoutPoint { toOwnLayoutPoint(pointer._WindowPosition) };
+    const std::optional<Vector2> layoutPoint { toOwnLayoutPoint(pointer._WindowPosition) };
     pointer._HasPosition = pointer._HasPosition && layoutPoint.has_value() && !Window::isPointerHidden();
     pointer._Position = layoutPoint.value_or(pointer._WindowPosition);
     pointer._LeftButtonPressed = PlatformBridge::Input::IsMouseButtonDown(PlatformBridge::MouseButton::Left);
@@ -755,11 +744,11 @@ void RetroFuturaGUI::IWidget::requestCursorIcon(const PlatformBridge::CursorIcon
     Window::RequestCursorIcon(_parentWindow, icon);
 }
 
-RetroFuturaGUI::PointerState RetroFuturaGUI::IWidget::readPointerThroughView(const glm::vec2& windowPoint, const IHierarchyNode* world) const
+RetroFuturaGUI::PointerState RetroFuturaGUI::IWidget::readPointerThroughView(const Vector2& windowPoint, const IHierarchyNode* world) const
 {
     PointerState pointer {};
     pointer._WindowPosition = windowPoint;
-    const std::optional<glm::vec2> layoutPoint { toOwnLayoutPoint(windowPoint) }; //through the projection the camera stands in for
+    const std::optional<Vector2> layoutPoint { toOwnLayoutPoint(windowPoint) }; //through the projection the camera stands in for
     pointer._HasPosition = layoutPoint.has_value() && !Window::isPointerHidden();
     pointer._Position = layoutPoint.value_or(windowPoint);
     pointer._LeftButtonPressed = PlatformBridge::Input::IsMouseButtonDown(PlatformBridge::MouseButton::Left);
@@ -925,7 +914,7 @@ void RetroFuturaGUI::IWidget::updateContextMenu()
     _contextMenu->Update();
 }
 
-void RetroFuturaGUI::IWidget::SetBorderGap(const glm::vec4& gap)
+void RetroFuturaGUI::IWidget::SetBorderGap(const Vector4& gap)
 {
     _ownBorderGap = gap;
     _borderGap = gap;
@@ -940,7 +929,7 @@ void RetroFuturaGUI::IWidget::ResetBorderGap()
     resolveBorderGap();
 }
 
-const glm::vec4& RetroFuturaGUI::IWidget::GetBorderGap() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::IWidget::GetBorderGap() const
 {
     return _borderGap;
 }
@@ -1121,7 +1110,7 @@ void RetroFuturaGUI::IWidget::updateBorderGap()
     if(!_isInsetMoving)
         return;
 
-    const glm::vec4 inset { _backgroundInset.Get() };
+    const Vector4 inset { _backgroundInset.Get() };
     _isInsetMoving = _backgroundInset.IsRunning();
     _gapBackground->setInset(inset);
 }
@@ -1132,7 +1121,7 @@ void RetroFuturaGUI::IWidget::setBackgroundInset(const bool animate)
         return;
 
     _gapBorderWidth = getGapBorderWidth();
-    const glm::vec4 target { _hasBorderGap ? glm::vec4(_gapBorderWidth) + _borderGap : glm::vec4(0.0f) }; //without a gap it spans the whole widget.
+    const Vector4 target { _hasBorderGap ? Vector4(_gapBorderWidth) + _borderGap : Vector4(0.0f) }; //without a gap it spans the whole widget.
     const Transition transition { Transitions::Resolve(_transitionSettings, TransitionProperty::BorderGap) };
 
     //Before the first frame, without a transition or inside an InstantScope it applies at once, as a plain setter would
@@ -1164,7 +1153,7 @@ void RetroFuturaGUI::IWidget::updateBorderInwardGlow()
     if(!_gapBorder)
         return;
 
-    _gapBorder->_hasBackgroundGap = _hasBorderGap && glm::any(glm::greaterThan(_borderGap, glm::vec4(0.0f)));
+    _gapBorder->_hasBackgroundGap = _hasBorderGap && !_borderGap.IsAtMost(Vector4(0.0f));
 }
 void RetroFuturaGUI::IWidget::followFlavors()
 {
@@ -1189,7 +1178,7 @@ void RetroFuturaGUI::IWidget::resolveFlavorSize()
     if(_isSizeSet)
         return;
 
-    const std::optional<glm::vec3> size { StylingManager::FindFirst<std::optional<glm::vec3>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<glm::vec3>& { return flavor.GetSize(); }) };
+    const std::optional<Vector3> size { StylingManager::FindFirst<std::optional<Vector3>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<Vector3>& { return flavor.GetSize(); }) };
 
     if(!size)
         return;
@@ -1204,12 +1193,12 @@ void RetroFuturaGUI::IWidget::resolveFlavorMotions()
 
 void RetroFuturaGUI::IWidget::resolveBorderGap()
 {
-    const std::optional<glm::vec4> gap { _ownBorderGap ? _ownBorderGap : StylingManager::FindFirst<std::optional<glm::vec4>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<glm::vec4>& { return flavor.GetBorderGap(); }) };
+    const std::optional<Vector4> gap { _ownBorderGap ? _ownBorderGap : StylingManager::FindFirst<std::optional<Vector4>>(_flavorHashes, [](const Flavor& flavor) -> const std::optional<Vector4>& { return flavor.GetBorderGap(); }) };
 
     if(gap.has_value() == _hasBorderGap && (!gap || *gap == _borderGap))
         return;
 
-    _borderGap = gap.value_or(glm::vec4(0.0f));
+    _borderGap = gap.value_or(Vector4(0.0f));
     _hasBorderGap = gap.has_value();
     setBackgroundInset(true);
     updateBorderInwardGlow();

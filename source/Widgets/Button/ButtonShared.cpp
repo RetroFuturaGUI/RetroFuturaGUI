@@ -35,8 +35,8 @@ void RetroFuturaGUI::Button::applySize(const Vector3& size)
     _background.SetSize(size.GetXY());
     _border.SetSize(size.GetXY());
 
-    _text.SetSize(glm::vec2(size._X, size._Y));
-    _text.SetPosition(_position + glm::vec3(0.0f, 0.0f, 0.02f));
+    _text.SetSize(size.GetXY());
+    _text.SetPosition(_position + Vector3(0.0f, 0.0f, 0.02f));
     placeIcon();
 }
 
@@ -45,9 +45,9 @@ void RetroFuturaGUI::Button::applyPosition(const Vector3& position)
     IWidget::applyPosition(position);
 
     _background.SetPosition(position);
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.01f));
-    _text.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.02f));
-    _icon.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.03f));
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, 0.01f));
+    _text.SetPosition(position + Vector3(0.0f, 0.0f, 0.02f));
+    _icon.SetPosition(position + Vector3(0.0f, 0.0f, 0.03f));
 }
 
 void RetroFuturaGUI::Button::SetIconPath(std::string_view iconPath)
@@ -87,11 +87,11 @@ void RetroFuturaGUI::Button::placeIcon()
     const f32
         aspectRatio { std::max(_icon.GetAspectRatio(), 0.001f) },
         side { std::min(_size._X, _size._Y) * _iconScale };
-    const glm::vec2 size { 1.0f <= aspectRatio ? glm::vec2(side, side / aspectRatio) : glm::vec2(side * aspectRatio, side) };
+    const Vector2 size { 1.0f <= aspectRatio ? Vector2(side, side / aspectRatio) : Vector2(side * aspectRatio, side) };
 
     _icon.SetSize(size);
-    _icon.SetPosition(_position + glm::vec3(0.0f, 0.0f, 0.03f));
-    _icon.Rasterize(glm::max(glm::i32vec2(glm::ceil(size * 2.0f)), glm::i32vec2(1))); //twice the size, so it stays sharp when the button tilts toward the eye.
+    _icon.SetPosition(_position + Vector3(0.0f, 0.0f, 0.03f));
+    _icon.Rasterize(IntVector2::Maximum(IntVector2((size * 2.0f).GetCeiling()), IntVector2(1))); //twice the size, so it stays sharp when the button tilts toward the eye.
 }
 
 f32 RetroFuturaGUI::Button::getShapeSkew() const
@@ -106,7 +106,7 @@ void RetroFuturaGUI::Button::interact()
     if(pointer._IsCaptured)
         return; //ScrollView above has taken the pointer
 
-    glm::vec2 mousePos { pointer._Position };
+    Vector2 mousePos { pointer._Position };
     bool 
         isMouseButtonPressed { pointer._LeftButtonPressed },
         isMouseInside { pointer._HasPosition && isPointInside(mousePos) };

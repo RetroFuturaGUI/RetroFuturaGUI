@@ -1,5 +1,6 @@
 #pragma once
 #include "SvgDrawing.hpp"
+#include "Matrix3.hpp"
 #include <array>
 #include <optional>
 #include <string>
@@ -54,16 +55,16 @@ namespace RetroFuturaGUI
         struct Paint
         {
             PaintType _Type { PaintType::None };
-            glm::vec4 _Color { 0.0f };
+            Vector4 _Color { 0.0f };
         };
 
         /// @brief The style properties an element hands down to its children, and the opacity of the groups around it
         struct Style
         {
             Paint
-                _Fill { ._Type = PaintType::Color, ._Color = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f) },
-                _Stroke { ._Type = PaintType::None, ._Color = glm::vec4(0.0f) };
-            glm::vec4 _Color { 0.0f, 0.0f, 0.0f, 1.0f }; //what currentColor stands for
+                _Fill { ._Type = PaintType::Color, ._Color = Vector4(0.0f, 0.0f, 0.0f, 1.0f) },
+                _Stroke { ._Type = PaintType::None, ._Color = Vector4(0.0f) };
+            Vector4 _Color { 0.0f, 0.0f, 0.0f, 1.0f }; //what currentColor stands for
             f32
                 _FillOpacity { 1.0f },
                 _StrokeOpacity { 1.0f },
@@ -84,7 +85,7 @@ namespace RetroFuturaGUI
         {
             const std::vector<XmlElement>& _Elements;
             SvgDrawing& _Drawing;
-            glm::vec2 _ViewBoxSize { 0.0f };
+            Vector2 _ViewBoxSize { 0.0f };
         };
 
     //XML
@@ -118,28 +119,28 @@ namespace RetroFuturaGUI
         static void readRoot(Reading& reading, const XmlElement& root);
 
         /// @brief Returns the root's view box as its left, top, width and height, or nothing when it has none or an empty one
-        static std::optional<glm::vec4> readViewBox(const XmlElement& root);
+        static std::optional<Vector4> readViewBox(const XmlElement& root);
 
         /// @brief Returns the matrix that places the view box in the drawing's size, as the root's preserveAspectRatio says
-        static glm::mat3 viewBoxTransform(const XmlElement& root, const glm::vec4& viewBox, const glm::vec2& size);
+        static Matrix3 viewBoxTransform(const XmlElement& root, const Vector4& viewBox, const Vector2& size);
 
         /// @brief Reads an element and, for a group, its children. The depth is bounded by readXml's MaximumDepth
-        static void readElement(Reading& reading, const uSize index, const glm::mat3& transform, const Style& parentStyle);
+        static void readElement(Reading& reading, const uSize index, const Matrix3& transform, const Style& parentStyle);
 
         /// @brief Reads every child of the element at index
-        static void readChildren(Reading& reading, const uSize index, const glm::mat3& transform, const Style& style);
+        static void readChildren(Reading& reading, const uSize index, const Matrix3& transform, const Style& style);
 
         /// @brief Returns the outlines of a basic shape or path, in its own coordinates. Empty for any other element
         static std::vector<SvgContour> readOutlines(Reading& reading, const XmlElement& element, std::string_view name);
 
         /// @brief Adds a shape to the drawing with its outlines transformed, unless it is hidden, has no outlines or paints nothing
-        static void addShape(Reading& reading, const XmlElement& element, std::vector<SvgContour> contours, const glm::mat3& transform, const Style& style);
+        static void addShape(Reading& reading, const XmlElement& element, std::vector<SvgContour> contours, const Matrix3& transform, const Style& style);
 
         /// @brief Returns the paint's color with the opacities multiplied in, or nothing for no paint
-        static std::optional<glm::vec4> resolvePaint(const Paint& paint, const Style& style, const f32 opacity);
+        static std::optional<Vector4> resolvePaint(const Paint& paint, const Style& style, const f32 opacity);
 
         /// @brief Returns the matrix of the element's transform attribute, or the identity when it has none or it can't be read
-        static glm::mat3 readTransform(Reading& reading, const XmlElement& element);
+        static Matrix3 readTransform(Reading& reading, const XmlElement& element);
 
         /// @brief Returns the length attribute in pixels, or the fallback when it is missing or can't be read
         static f32 readLength(const XmlElement& element, std::string_view name, const f32 reference, const f32 fallback);
@@ -164,38 +165,38 @@ namespace RetroFuturaGUI
 
         /// @brief Returns a CSS color as straight RGBA from 0 to 1: #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), rgba(), transparent or one
         ///        of the named colors
-        static std::optional<glm::vec4> parseColor(std::string_view text);
+        static std::optional<Vector4> parseColor(std::string_view text);
 
         /// @brief Returns an opacity from 0 to 1, from a number or a percentage
         static std::optional<f32> parseOpacity(std::string_view text);
 
     //Geometry
         /// @brief Returns a transform list's matrix: matrix, translate, scale, rotate, skewX and skewY, applied right to left
-        static std::optional<glm::mat3> parseTransform(std::string_view text);
+        static std::optional<Matrix3> parseTransform(std::string_view text);
 
         /// @brief Returns a path's outlines from its d attribute. A path that stops making sense is read up to there, with a warning
         static std::vector<SvgContour> parsePathData(Reading& reading, std::string_view data);
 
         /// @brief Appends an elliptical arc to the contour as up to four cubic curves, as the SVG specification's appendix converts it
-        static void appendArc(SvgContour& contour, const glm::vec2& from, glm::vec2 radii, const f32 degrees, const bool largeArc, const bool sweep, const glm::vec2& to);
+        static void appendArc(SvgContour& contour, const Vector2& from, Vector2 radii, const f32 degrees, const bool largeArc, const bool sweep, const Vector2& to);
 
-        static void appendLine(SvgContour& contour, const glm::vec2& end);
-        static void appendCubic(SvgContour& contour, const glm::vec2& control1, const glm::vec2& control2, const glm::vec2& end);
+        static void appendLine(SvgContour& contour, const Vector2& end);
+        static void appendCubic(SvgContour& contour, const Vector2& control1, const Vector2& control2, const Vector2& end);
 
         /// @brief Returns a rectangle's outline, its corners rounded by the radii
-        static SvgContour rectangleContour(const glm::vec2& position, const glm::vec2& size, const glm::vec2& radii);
+        static SvgContour rectangleContour(const Vector2& position, const Vector2& size, const Vector2& radii);
 
         /// @brief Returns an ellipse's outline as four cubic curves
-        static SvgContour ellipseContour(const glm::vec2& center, const glm::vec2& radii);
+        static SvgContour ellipseContour(const Vector2& center, const Vector2& radii);
 
         /// @brief Returns the outline through a points attribute's coordinate pairs
         static std::vector<SvgContour> pointsContours(std::string_view points, const bool closed);
 
         /// @brief Returns the point moved by the transform
-        static glm::vec2 transformPoint(const glm::mat3& transform, const glm::vec2& point);
+        static Vector2 transformPoint(const Matrix3& transform, const Vector2& point);
 
-        static glm::mat3 translation(const glm::vec2& offset);
-        static glm::mat3 scaling(const glm::vec2& factors);
+        static Matrix3 translation(const Vector2& offset);
+        static Matrix3 scaling(const Vector2& factors);
 
         /// @brief How far along its tangents a cubic curve's control points lie to follow a quarter of a circle, of the radius
         static constexpr f32 _arcControl { 0.5522847498f };

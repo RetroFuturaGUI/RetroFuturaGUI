@@ -7,7 +7,7 @@ void RetroFuturaGUI::FillStyle::uploadFill(Shader& shader, const u32 extraFeatur
 {
     shader.SetUniformInt("uDIP", _shaderFeatureDIP | extraFeatures);
     const f32 seconds { _stepClock.TakeSeconds() };
-    const std::span<const glm::vec4> colors { getDrawnColors() };
+    const std::span<const Vector4> colors { getDrawnColors() };
 
     if(_fillType == FillType::Solid)
     {
@@ -39,7 +39,7 @@ void RetroFuturaGUI::FillStyle::uploadFill(Shader& shader, const u32 extraFeatur
         //Its noise is measured in window pixels, so it needs the window's size
         GLint viewport[4] { 0, 0, 1, 1 };
         glGetIntegerv(GL_VIEWPORT, viewport);
-        shader.SetUniformVec2("uWindowSize", glm::vec2(static_cast<f32>(viewport[2]), static_cast<f32>(viewport[3])));
+        shader.SetUniformVec2("uWindowSize", Vector2(static_cast<f32>(viewport[2]), static_cast<f32>(viewport[3])));
         shader.SetUniformFloat("uGlassCellSize", _glassNoise._CellSize);
         shader.SetUniformFloat("uGlassDistortion", _glassNoise._Distortion);
         shader.SetUniformFloat("uGlassBackdropCellSize", _glassNoise._BackdropCellSize);
@@ -48,35 +48,35 @@ void RetroFuturaGUI::FillStyle::uploadFill(Shader& shader, const u32 extraFeatur
     }
 }
 
-void RetroFuturaGUI::FillStyle::uploadImage(Shader& shader, const glm::vec2& size) const
+void RetroFuturaGUI::FillStyle::uploadImage(Shader& shader, const Vector2& size) const
 {
     uploadBackgroundImage(shader, size);
     uploadMask(shader, size);
 }
 
-void RetroFuturaGUI::FillStyle::uploadBackgroundImage(Shader& shader, const glm::vec2& size) const
+void RetroFuturaGUI::FillStyle::uploadBackgroundImage(Shader& shader, const Vector2& size) const
 {
     if(0 == (_shaderFeatureDIP & ShaderFeatures::BackgroundImage))
         return;
 
     //The image is placed in UV space, so the pixel padding goes up as a fraction of each axis
-    glm::vec2 paddingUV { 0.0f };
+    Vector2 paddingUV { 0.0f };
 
-    if(0.0f < size.x && 0.0f < size.y)
-        paddingUV = glm::vec2(_backgroundImagePadding) / size;
+    if(0.0f < size._X && 0.0f < size._Y)
+        paddingUV = Vector2(_backgroundImagePadding) / size;
 
     //Unit 1, apart from the glass. Unit 0 is made active again for whatever binds a texture next
     shader.SetUniformInt("uBackgroundImage", 1);
     shader.SetUniformVec2("uImagePadding", paddingUV);
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, _backgroundImageTextureID);
-    shader.SetUniformVec2("uImageCoverage", getCoverage(_backgroundImageFit, size - 2.0f * glm::vec2(_backgroundImagePadding), _backgroundImageTextureID)); //fitted inside the padding
+    shader.SetUniformVec2("uImageCoverage", getCoverage(_backgroundImageFit, size - 2.0f * Vector2(_backgroundImagePadding), _backgroundImageTextureID)); //fitted inside the padding
     shader.SetUniformInt("uImageRepeat", ImageFit::Repeat == _backgroundImageFit ? 1 : 0);
     shader.SetUniformInt("uImagePremultiplied", _isBackgroundImagePremultiplied ? 1 : 0);
     glActiveTexture(GL_TEXTURE0);
 }
 
-void RetroFuturaGUI::FillStyle::uploadMask(Shader& shader, const glm::vec2& size) const
+void RetroFuturaGUI::FillStyle::uploadMask(Shader& shader, const Vector2& size) const
 {
     if(0 == (_shaderFeatureDIP & ShaderFeatures::Mask))
         return;
@@ -91,28 +91,28 @@ void RetroFuturaGUI::FillStyle::uploadMask(Shader& shader, const glm::vec2& size
     glActiveTexture(GL_TEXTURE0);
 }
 
-glm::vec2 RetroFuturaGUI::FillStyle::getCoverage(const ImageFit fit, const glm::vec2& size, const u32 texture)
+RetroFuturaGUI::Vector2 RetroFuturaGUI::FillStyle::getCoverage(const ImageFit fit, const Vector2& size, const u32 texture)
 {
     if(ImageFit::Stretch == fit)
-        return glm::vec2(1.0f);
+        return Vector2(1.0f);
 
-    const glm::ivec2 storedSize { TextureSizes::Get(texture) };
+    const IntVector2 storedSize { TextureSizes::Get(texture) };
     const GLint
-        width { storedSize.x },
-        height { storedSize.y };
+        width { storedSize._X },
+        height { storedSize._Y };
 
-    if(0 >= width || 0 >= height || 0.0f >= size.x || 0.0f >= size.y)
-        return glm::vec2(1.0f);
+    if(0 >= width || 0 >= height || 0.0f >= size._X || 0.0f >= size._Y)
+        return Vector2(1.0f);
 
-    const glm::vec2 textureSize { static_cast<f32>(width), static_cast<f32>(height) };
+    const Vector2 textureSize { static_cast<f32>(width), static_cast<f32>(height) };
 
     //One texture pixel to one screen pixel, so a tile keeps the texture's own size whatever the area's
     if(ImageFit::Repeat == fit)
         return textureSize / size;
 
     //Scaled by the same factor both ways. The larger one covers the area, the smaller one fits into it
-    const glm::vec2 factors { size / textureSize };
-    const f32 factor { ImageFit::Fill == fit ? std::max(factors.x, factors.y) : std::min(factors.x, factors.y) };
+    const Vector2 factors { size / textureSize };
+    const f32 factor { ImageFit::Fill == fit ? std::max(factors._X, factors._Y) : std::min(factors._X, factors._Y) };
     return textureSize * factor / size;
 }
 
@@ -168,52 +168,52 @@ RetroFuturaGUI::FillStyle::~FillStyle()
     glDeleteTextures(1, &_windowBehindTextureID); //0 is ignored
 }
 
-void RetroFuturaGUI::FillStyle::captureWindowBehind(const glm::mat4& placement)
+void RetroFuturaGUI::FillStyle::captureWindowBehind(const Matrix4& placement)
 {
     if(0 == (_shaderFeatureDIP & (ShaderFeatures::Pixelate | ShaderFeatures::Crt)))
         return;
 
     GLint viewport[4] { 0, 0, 1, 1 };
     glGetIntegerv(GL_VIEWPORT, viewport);
-    _windowBehindViewportSize = glm::vec2(static_cast<f32>(viewport[2]), static_cast<f32>(viewport[3]));
+    _windowBehindViewportSize = Vector2(static_cast<f32>(viewport[2]), static_cast<f32>(viewport[3]));
     _windowBehindPlacement = placement;
 
     //The quad's corners in the window. A corner behind the eye leaves the box unknown, so the whole window is copied
-    glm::vec2
+    Vector2
         lowest { std::numeric_limits<f32>::max() },
         highest { std::numeric_limits<f32>::lowest() };
     bool isBehindEye { false };
 
-    for(const glm::vec2 corner : { glm::vec2(-0.5f, -0.5f), glm::vec2(0.5f, -0.5f), glm::vec2(0.5f, 0.5f), glm::vec2(-0.5f, 0.5f) })
+    for(const Vector2 corner : { Vector2(-0.5f, -0.5f), Vector2(0.5f, -0.5f), Vector2(0.5f, 0.5f), Vector2(-0.5f, 0.5f) })
     {
-        const glm::vec4 clipPosition { placement * glm::vec4(corner, 0.0f, 1.0f) };
+        const Vector4 clipPosition { placement * Vector4(corner, 0.0f, 1.0f) };
 
-        if(0.0f >= clipPosition.w)
+        if(0.0f >= clipPosition._W)
         {
             isBehindEye = true;
             break;
         }
 
-        const glm::vec2 windowPosition { (glm::vec2(clipPosition) / clipPosition.w * 0.5f + 0.5f) * _windowBehindViewportSize };
-        lowest = glm::min(lowest, windowPosition);
-        highest = glm::max(highest, windowPosition);
+        const Vector2 windowPosition { (clipPosition.GetXY() / clipPosition._W * 0.5f + 0.5f) * _windowBehindViewportSize };
+        lowest = Vector2::Minimum(lowest, windowPosition);
+        highest = Vector2::Maximum(highest, windowPosition);
     }
 
     if(isBehindEye)
     {
-        lowest = glm::vec2(0.0f);
+        lowest = Vector2(0.0f);
         highest = _windowBehindViewportSize;
     }
 
     //A block and the displacement wider all round, so an edge block or a pulled channel finds what lies behind it
     const f32 margin { _pixelateBlockSize + std::abs(_crtEffect._ChannelDisplacement) + 1.0f };
-    const glm::ivec2
-        regionStart { glm::clamp(glm::ivec2(glm::floor(lowest - margin)), glm::ivec2(0), glm::ivec2(viewport[2], viewport[3])) },
-        regionEnd { glm::clamp(glm::ivec2(glm::ceil(highest + margin)), glm::ivec2(0), glm::ivec2(viewport[2], viewport[3])) },
+    const IntVector2
+        regionStart { IntVector2::Clamp(IntVector2((lowest - margin).GetFloor()), IntVector2(0), IntVector2(viewport[2], viewport[3])) },
+        regionEnd { IntVector2::Clamp(IntVector2((highest + margin).GetCeiling()), IntVector2(0), IntVector2(viewport[2], viewport[3])) },
         regionSize { regionEnd - regionStart };
-    _windowBehindRegion = glm::vec4(glm::vec2(regionStart), glm::vec2(regionSize));
+    _windowBehindRegion = Vector4(Vector2(regionStart), Vector2(regionSize));
 
-    if(0 >= regionSize.x || 0 >= regionSize.y)
+    if(0 >= regionSize._X || 0 >= regionSize._Y)
         return;
 
     //Unit 4, apart from the glyphs, the image, the glass and the mask
@@ -224,17 +224,17 @@ void RetroFuturaGUI::FillStyle::captureWindowBehind(const glm::mat4& placement)
 
     glBindTexture(GL_TEXTURE_2D, _windowBehindTextureID);
 
-    if(regionSize.x > _windowBehindTextureSize.x || regionSize.y > _windowBehindTextureSize.y)
+    if(regionSize._X > _windowBehindTextureSize._X || regionSize._Y > _windowBehindTextureSize._Y)
     {
-        _windowBehindTextureSize = glm::max(_windowBehindTextureSize, regionSize);
-        TextureSizes::Upload(GL_RGBA8, _windowBehindTextureSize.x, _windowBehindTextureSize.y, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+        _windowBehindTextureSize = IntVector2::Maximum(_windowBehindTextureSize, regionSize);
+        TextureSizes::Upload(GL_RGBA8, _windowBehindTextureSize._X, _windowBehindTextureSize._Y, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); //each block shows one pixel, unblended
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     }
 
-    glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, regionStart.x, regionStart.y, regionSize.x, regionSize.y);
+    glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, regionStart._X, regionStart._Y, regionSize._X, regionSize._Y);
     glActiveTexture(GL_TEXTURE0);
 }
 
@@ -245,7 +245,7 @@ void RetroFuturaGUI::FillStyle::uploadWindowBehind(Shader& shader) const
     glBindTexture(GL_TEXTURE_2D, _windowBehindTextureID);
     glActiveTexture(GL_TEXTURE0);
     shader.SetUniformVec4("uWindowBehindRegion", _windowBehindRegion);
-    shader.SetUniformVec2("uWindowBehindTextureSize", glm::vec2(_windowBehindTextureSize));
+    shader.SetUniformVec2("uWindowBehindTextureSize", Vector2(_windowBehindTextureSize));
     shader.SetUniformFloat("uPixelateBlockSize", _pixelateBlockSize);
     shader.SetUniformFloat("uCrtChannelDisplacement", _crtEffect._ChannelDisplacement);
     shader.SetUniformFloat("uCrtScanlineWidth", _crtEffect._ScanlineWidth);

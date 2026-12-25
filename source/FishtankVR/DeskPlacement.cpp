@@ -1,24 +1,25 @@
 #include "DeskPlacement.hpp"
+#include "Math.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <print>
 
-glm::vec2 RetroFuturaGUI::DeskPlacement::GetSize(const DeskLayout& desk, const Screen& screen, bool& isGuessed)
+RetroFuturaGUI::Vector2 RetroFuturaGUI::DeskPlacement::GetSize(const DeskLayout& desk, const Screen& screen, bool& isGuessed)
 {
     isGuessed = false;
-    const glm::ivec2 pixelSize { screen.GetRectangle()._Size };
+    const IntVector2 pixelSize { screen.GetRectangle()._Size };
 
-    if(const std::optional<glm::vec2> size { desk.FindSize(screen.GetName(), pixelSize) })
+    if(const std::optional<Vector2> size { desk.FindSize(screen.GetName(), pixelSize) })
         return *size;
 
-    const glm::vec2 reported { screen.GetPhysicalSize() };
+    const Vector2 reported { screen.GetPhysicalSize() };
 
-    if(0.0f < reported.x && 0.0f < reported.y)
+    if(0.0f < reported._X && 0.0f < reported._Y)
         return reported;
 
     isGuessed = true;
-    return glm::vec2(pixelSize) * (25.4f / (_guessedDotsPerInch * screen.GetScalingFactor()));
+    return Vector2(pixelSize) * (25.4f / (_guessedDotsPerInch * screen.GetScalingFactor()));
 }
 
 std::vector<RetroFuturaGUI::PlacedScreen> RetroFuturaGUI::DeskPlacement::Place(const DeskLayout& desk, const Screen& mainScreen)
@@ -36,11 +37,11 @@ RetroFuturaGUI::DeskLayout RetroFuturaGUI::DeskPlacement::Convert(const DeskLayo
     if(converted._SensorBarSide)
     {
         bool isGuessed { false };
-        const glm::vec2 mainSize { GetSize(converted, mainScreen, isGuessed) };
+        const Vector2 mainSize { GetSize(converted, mainScreen, isGuessed) };
         const f32 side { SensorBarSide::Top == *converted._SensorBarSide ? 1.0f : -1.0f };
 
         if(!converted._SensorBarPosition)
-            converted._SensorBarPosition = glm::vec3(0.0f, (0.5f * mainSize.y + _sensorBarGap) * side, 0.0f); //past the picture's edge, as older files had it
+            converted._SensorBarPosition = Vector3(0.0f, (0.5f * mainSize._Y + _sensorBarGap) * side, 0.0f); //past the picture's edge, as older files had it
 
         converted._SensorBarSide.reset();
     }
@@ -187,39 +188,39 @@ RetroFuturaGUI::DeskLayout RetroFuturaGUI::DeskPlacement::ArrangeAsTheSystem(con
     return PinScreens(arranged, mainScreen);
 }
 
-glm::vec3 RetroFuturaGUI::DeskPlacement::GetSensorBarCentre(const DeskLayout& desk, const PlacedScreen& mainScreen)
+RetroFuturaGUI::Vector3 RetroFuturaGUI::DeskPlacement::GetSensorBarCentre(const DeskLayout& desk, const PlacedScreen& mainScreen)
 {
     if(desk._SensorBarPosition)
         return *desk._SensorBarPosition;
 
     if(desk._SensorBarSide)
-        return glm::vec3(0.0f, (0.5f * mainScreen._Size.y + _sensorBarGap) * (SensorBarSide::Top == *desk._SensorBarSide ? 1.0f : -1.0f), 0.0f);
+        return Vector3(0.0f, (0.5f * mainScreen._Size._Y + _sensorBarGap) * (SensorBarSide::Top == *desk._SensorBarSide ? 1.0f : -1.0f), 0.0f);
 
-    const glm::vec3 boxBottom { mainScreen._LowerLeft + mainScreen._Right * (0.5f * mainScreen._Size.x) - mainScreen._Up * mainScreen._Frame.w };
-    return boxBottom - glm::vec3(0.0f, _sensorBarGap, 0.0f);
+    const Vector3 boxBottom { mainScreen._LowerLeft + mainScreen._Right * (0.5f * mainScreen._Size._X) - mainScreen._Up * mainScreen._Frame._W };
+    return boxBottom - Vector3(0.0f, _sensorBarGap, 0.0f);
 }
 
-glm::vec3 RetroFuturaGUI::DeskPlacement::TurnAroundUp(const glm::vec3& point, const f32 angle)
+RetroFuturaGUI::Vector3 RetroFuturaGUI::DeskPlacement::TurnAroundUp(const Vector3& point, const f32 angle)
 {
     const f32
         cosine { std::cos(angle) },
         sine { std::sin(angle) };
-    return glm::vec3(point.x * cosine + point.z * sine, point.y, point.z * cosine - point.x * sine);
+    return Vector3(point._X * cosine + point._Z * sine, point._Y, point._Z * cosine - point._X * sine);
 }
 
-glm::vec3 RetroFuturaGUI::DeskPlacement::TiltBack(const glm::vec3& point, const f32 angle)
+RetroFuturaGUI::Vector3 RetroFuturaGUI::DeskPlacement::TiltBack(const Vector3& point, const f32 angle)
 {
     const f32
         cosine { std::cos(angle) },
         sine { std::sin(angle) };
-    return glm::vec3(point.x, point.y * cosine + point.z * sine, point.z * cosine - point.y * sine);
+    return Vector3(point._X, point._Y * cosine + point._Z * sine, point._Z * cosine - point._Y * sine);
 }
 
 std::vector<RetroFuturaGUI::PlacedScreen> RetroFuturaGUI::DeskPlacement::placeOwnPlaces(const DeskLayout& desk, const Screen& mainScreen)
 {
     const DeskScreen* mainDesk { desk.FindScreen(mainScreen.GetName()) };
     PlacedScreen main { standUp(desk, mainScreen, 0.0f, mainDesk ? mainDesk->_Tilt : 0.0f) };
-    main._LowerLeft = -main._Right * (0.5f * main._Size.x) - main._Up * (0.5f * main._Size.y);
+    main._LowerLeft = -main._Right * (0.5f * main._Size._X) - main._Up * (0.5f * main._Size._Y);
     main._ShowsRoom = true;
     std::vector<PlacedScreen> placed { main };
 
@@ -244,12 +245,12 @@ std::vector<RetroFuturaGUI::PlacedScreen> RetroFuturaGUI::DeskPlacement::placeOw
 RetroFuturaGUI::PlacedScreen RetroFuturaGUI::DeskPlacement::standUp(const DeskLayout& desk, const Screen& screen, const f32 angle, const f32 tilt)
 {
     const f32
-        turn { glm::radians(angle) },
-        lean { glm::radians(tilt) };
-    return standUp(desk, screen, TurnAroundUp(glm::vec3(1.0f, 0.0f, 0.0f), turn), TurnAroundUp(TiltBack(glm::vec3(0.0f, 1.0f, 0.0f), lean), turn));
+        turn { Math::DegreesToRadians(angle) },
+        lean { Math::DegreesToRadians(tilt) };
+    return standUp(desk, screen, TurnAroundUp(Vector3(1.0f, 0.0f, 0.0f), turn), TurnAroundUp(TiltBack(Vector3(0.0f, 1.0f, 0.0f), lean), turn));
 }
 
-RetroFuturaGUI::PlacedScreen RetroFuturaGUI::DeskPlacement::standUp(const DeskLayout& desk, const Screen& screen, const glm::vec3& right, const glm::vec3& up)
+RetroFuturaGUI::PlacedScreen RetroFuturaGUI::DeskPlacement::standUp(const DeskLayout& desk, const Screen& screen, const Vector3& right, const Vector3& up)
 {
     const DeskScreen* named { desk.FindScreen(screen.GetName()) };
     const DeskScreen deskScreen { named ? *named : DeskScreen::Named(screen.GetName()) };
@@ -258,7 +259,7 @@ RetroFuturaGUI::PlacedScreen RetroFuturaGUI::DeskPlacement::standUp(const DeskLa
     return PlacedScreen
     {
         ._Name = screen.GetName(),
-        ._LowerLeft = glm::vec3(0.0f),
+        ._LowerLeft = Vector3(0.0f),
         ._Right = right,
         ._Up = up,
         ._Size = GetSize(desk, screen, isGuessed),
@@ -320,7 +321,7 @@ RetroFuturaGUI::PlacedScreen RetroFuturaGUI::DeskPlacement::placeBeside(const De
     const ScreenRectangle
         rectangle { screen.GetRectangle() },
         other { neighbourScreen.GetRectangle() };
-    const glm::ivec2
+    const IntVector2
         start { rectangle._Position },
         end { rectangle._Position + rectangle._Size },
         otherStart { other._Position },
@@ -329,62 +330,62 @@ RetroFuturaGUI::PlacedScreen RetroFuturaGUI::DeskPlacement::placeBeside(const De
     //Which side of the neighbour it lies on the desktop, whose y runs downward. Overlapping, by where its middle lies
     DeskSide side { DeskSide::Right };
 
-    if(start.x >= otherEnd.x)
+    if(start._X >= otherEnd._X)
         side = DeskSide::Right;
-    else if(end.x <= otherStart.x)
+    else if(end._X <= otherStart._X)
         side = DeskSide::Left;
-    else if(end.y <= otherStart.y)
+    else if(end._Y <= otherStart._Y)
         side = DeskSide::Above;
-    else if(start.y >= otherEnd.y)
+    else if(start._Y >= otherEnd._Y)
         side = DeskSide::Below;
     else
     {
-        const glm::vec2 apart { glm::vec2(start + end - otherStart - otherEnd) * 0.5f };
-        side = std::abs(apart.x) >= std::abs(apart.y) ? (0.0f < apart.x ? DeskSide::Right : DeskSide::Left) : (0.0f < apart.y ? DeskSide::Below : DeskSide::Above);
+        const Vector2 apart { Vector2(start + end - otherStart - otherEnd) * 0.5f };
+        side = std::abs(apart._X) >= std::abs(apart._Y) ? (0.0f < apart._X ? DeskSide::Right : DeskSide::Left) : (0.0f < apart._Y ? DeskSide::Below : DeskSide::Above);
     }
 
     PlacedScreen placed { standUp(desk, screen, neighbour._Right, neighbour._Up) };
-    const glm::vec2 mmPerPixel { neighbour._Size / glm::max(glm::vec2(other._Size), glm::vec2(1.0f)) };
-    const glm::vec4
+    const Vector2 mmPerPixel { neighbour._Size / Vector2::Maximum(Vector2(other._Size), Vector2(1.0f)) };
+    const Vector4
         &frame { placed._Frame },
         &neighbourFrame { neighbour._Frame };
     const f32
-        top { neighbour._Size.y - static_cast<f32>(start.y - otherStart.y) * mmPerPixel.y }, //its picture's top edge, lined up as on the desktop
-        left { static_cast<f32>(start.x - otherStart.x) * mmPerPixel.x };
-    glm::vec2 corner { 0.0f }; //its picture's lower-left corner, along the neighbour's picture from that one's
+        top { neighbour._Size._Y - static_cast<f32>(start._Y - otherStart._Y) * mmPerPixel._Y }, //its picture's top edge, lined up as on the desktop
+        left { static_cast<f32>(start._X - otherStart._X) * mmPerPixel._X };
+    Vector2 corner { 0.0f }; //its picture's lower-left corner, along the neighbour's picture from that one's
 
     switch(side)
     {
         case DeskSide::Right:
-            corner = glm::vec2(neighbour._Size.x + neighbourFrame.y + frame.x, top - placed._Size.y);
+            corner = Vector2(neighbour._Size._X + neighbourFrame._Y + frame._X, top - placed._Size._Y);
             break;
 
         case DeskSide::Left:
-            corner = glm::vec2(-(neighbourFrame.x + frame.y + placed._Size.x), top - placed._Size.y);
+            corner = Vector2(-(neighbourFrame._X + frame._Y + placed._Size._X), top - placed._Size._Y);
             break;
 
         case DeskSide::Above:
-            corner = glm::vec2(left, neighbour._Size.y + neighbourFrame.z + frame.w);
+            corner = Vector2(left, neighbour._Size._Y + neighbourFrame._Z + frame._W);
             break;
 
         case DeskSide::Below:
-            corner = glm::vec2(left, -(neighbourFrame.w + frame.z + placed._Size.y));
+            corner = Vector2(left, -(neighbourFrame._W + frame._Z + placed._Size._Y));
             break;
     }
 
-    placed._LowerLeft = neighbour._LowerLeft + neighbour._Right * corner.x + neighbour._Up * corner.y;
+    placed._LowerLeft = neighbour._LowerLeft + neighbour._Right * corner._X + neighbour._Up * corner._Y;
     return placed;
 }
 
 i32 RetroFuturaGUI::DeskPlacement::getDesktopGap(const ScreenRectangle& first, const ScreenRectangle& second)
 {
-    const glm::ivec2 apart { glm::max(glm::max(first._Position - (second._Position + second._Size), second._Position - (first._Position + first._Size)), glm::ivec2(0)) };
-    return apart.x + apart.y;
+    const IntVector2 apart { IntVector2::Maximum(IntVector2::Maximum(first._Position - (second._Position + second._Size), second._Position - (first._Position + first._Size)), IntVector2(0)) };
+    return apart._X + apart._Y;
 }
 
-glm::vec4 RetroFuturaGUI::DeskPlacement::turnFrame(const glm::vec4& frame, const ScreenOrientation rotation)
+RetroFuturaGUI::Vector4 RetroFuturaGUI::DeskPlacement::turnFrame(const Vector4& frame, const ScreenOrientation rotation)
 {
-    glm::vec4 standing { 0.0f };
+    Vector4 standing { 0.0f };
 
     for(i32 edge = 0; 4 > edge; ++edge)
         standing[edge] = frame[getLandscapeEdge(edge, rotation)];
@@ -420,16 +421,16 @@ RetroFuturaGUI::ScreenOrientation RetroFuturaGUI::DeskPlacement::getRotation(con
 void RetroFuturaGUI::DeskPlacement::takePose(const PlacedScreen& placed, DeskScreen& screen)
 {
     //The picture's right stays level as Angle and Tilt turn it. A roll can't be written, so it is dropped
-    if(0.001f < std::abs(placed._Right.y))
+    if(0.001f < std::abs(placed._Right._Y))
         std::println("WARNING::FISHTANKVR::SCREEN_ROLL_DROPPED::{}::its picture's bottom edge isn't level", placed._Name);
 
-    const f32 angle { std::atan2(-placed._Right.z, placed._Right.x) };
-    const glm::vec3 untwisted { TurnAroundUp(placed._Up, -angle) };
+    const f32 angle { std::atan2(-placed._Right._Z, placed._Right._X) };
+    const Vector3 untwisted { TurnAroundUp(placed._Up, -angle) };
 
     //Rounded to a thousandth of a degree and a hundredth of a mm, so the file reads 90 rather than 90.000002.
-    screen._Angle = std::round(glm::degrees(angle) * 1000.0f) / 1000.0f;
-    screen._Tilt = std::round(glm::degrees(std::atan2(-untwisted.z, untwisted.y)) * 1000.0f) / 1000.0f;
-    screen._Position = glm::round(placed.GetBoxMiddle() * 100.0f) / 100.0f;
+    screen._Angle = std::round(Math::RadiansToDegrees(angle) * 1000.0f) / 1000.0f;
+    screen._Tilt = std::round(Math::RadiansToDegrees(std::atan2(-untwisted._Z, untwisted._Y)) * 1000.0f) / 1000.0f;
+    screen._Position = (placed.GetBoxMiddle() * 100.0f).GetRounded() / 100.0f;
 }
 
 RetroFuturaGUI::DeskScreen& RetroFuturaGUI::DeskPlacement::findOrAddScreen(DeskLayout& desk, std::string_view name)
@@ -443,20 +444,20 @@ RetroFuturaGUI::DeskScreen& RetroFuturaGUI::DeskPlacement::findOrAddScreen(DeskL
     return desk._Screens.back();
 }
 
-RetroFuturaGUI::PlacedScreen RetroFuturaGUI::DeskPlacement::placeAgainst(const PlacedScreen& parent, const DeskAttachment& attachment, const glm::vec2& size)
+RetroFuturaGUI::PlacedScreen RetroFuturaGUI::DeskPlacement::placeAgainst(const PlacedScreen& parent, const DeskAttachment& attachment, const Vector2& size)
 {
     const f32
-        angle { glm::radians(attachment._Angle) },
+        angle { Math::DegreesToRadians(attachment._Angle) },
         shift { getShift(parent, attachment, size) };
-    const glm::vec3 facing { parent.GetFacing() };
+    const Vector3 facing { parent.GetFacing() };
     PlacedScreen placed
     {
         ._Name = {},
-        ._LowerLeft = glm::vec3(0.0f),
+        ._LowerLeft = Vector3(0.0f),
         ._Right = parent._Right,
         ._Up = parent._Up,
         ._Size = size,
-        ._Frame = glm::vec4(0.0f),
+        ._Frame = Vector4(0.0f),
         ._Depth = 0.0f,
         ._ShowsRoom = false
     };
@@ -467,8 +468,8 @@ RetroFuturaGUI::PlacedScreen RetroFuturaGUI::DeskPlacement::placeAgainst(const P
     {
         case DeskSide::Right:
         {
-            const glm::vec3 away { parent._Right * std::cos(angle) + facing * std::sin(angle) };
-            const glm::vec3 edge { parent._LowerLeft + parent._Right * (parent._Size.x + attachment._Gap) };
+            const Vector3 away { parent._Right * std::cos(angle) + facing * std::sin(angle) };
+            const Vector3 edge { parent._LowerLeft + parent._Right * (parent._Size._X + attachment._Gap) };
             placed._LowerLeft = edge + away * attachment._SideGap + parent._Up * shift;
             placed._Right = away;
             break;
@@ -476,18 +477,18 @@ RetroFuturaGUI::PlacedScreen RetroFuturaGUI::DeskPlacement::placeAgainst(const P
 
         case DeskSide::Left:
         {
-            const glm::vec3 away { -parent._Right * std::cos(angle) + facing * std::sin(angle) };
-            const glm::vec3 edge { parent._LowerLeft - parent._Right * attachment._Gap };
-            const glm::vec3 lowerRight { edge + away * attachment._SideGap + parent._Up * shift };
-            placed._LowerLeft = lowerRight + away * size.x;
+            const Vector3 away { -parent._Right * std::cos(angle) + facing * std::sin(angle) };
+            const Vector3 edge { parent._LowerLeft - parent._Right * attachment._Gap };
+            const Vector3 lowerRight { edge + away * attachment._SideGap + parent._Up * shift };
+            placed._LowerLeft = lowerRight + away * size._X;
             placed._Right = -away;
             break;
         }
 
         case DeskSide::Above:
         {
-            const glm::vec3 away { parent._Up * std::cos(angle) + facing * std::sin(angle) };
-            const glm::vec3 edge { parent._LowerLeft + parent._Up * (parent._Size.y + attachment._Gap) };
+            const Vector3 away { parent._Up * std::cos(angle) + facing * std::sin(angle) };
+            const Vector3 edge { parent._LowerLeft + parent._Up * (parent._Size._Y + attachment._Gap) };
             placed._LowerLeft = edge + away * attachment._SideGap + parent._Right * shift;
             placed._Up = away;
             break;
@@ -495,10 +496,10 @@ RetroFuturaGUI::PlacedScreen RetroFuturaGUI::DeskPlacement::placeAgainst(const P
 
         case DeskSide::Below:
         {
-            const glm::vec3 away { -parent._Up * std::cos(angle) + facing * std::sin(angle) };
-            const glm::vec3 edge { parent._LowerLeft - parent._Up * attachment._Gap };
-            const glm::vec3 upperLeft { edge + away * attachment._SideGap + parent._Right * shift };
-            placed._LowerLeft = upperLeft + away * size.y;
+            const Vector3 away { -parent._Up * std::cos(angle) + facing * std::sin(angle) };
+            const Vector3 edge { parent._LowerLeft - parent._Up * attachment._Gap };
+            const Vector3 upperLeft { edge + away * attachment._SideGap + parent._Right * shift };
+            placed._LowerLeft = upperLeft + away * size._Y;
             placed._Up = -away;
             break;
         }
@@ -507,10 +508,10 @@ RetroFuturaGUI::PlacedScreen RetroFuturaGUI::DeskPlacement::placeAgainst(const P
     return placed;
 }
 
-f32 RetroFuturaGUI::DeskPlacement::getShift(const PlacedScreen& parent, const DeskAttachment& attachment, const glm::vec2& size)
+f32 RetroFuturaGUI::DeskPlacement::getShift(const PlacedScreen& parent, const DeskAttachment& attachment, const Vector2& size)
 {
     const bool isBeside { DeskSide::Right == attachment._Side || DeskSide::Left == attachment._Side };
-    const f32 room { isBeside ? parent._Size.y - size.y : parent._Size.x - size.x }; //how much longer the parent's edge is
+    const f32 room { isBeside ? parent._Size._Y - size._Y : parent._Size._X - size._X }; //how much longer the parent's edge is
     DeskAlign align { attachment._Align };
 
     //An Align that names an edge the side doesn't have, such as Top above a screen centers it

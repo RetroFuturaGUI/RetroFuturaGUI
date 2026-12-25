@@ -13,7 +13,8 @@
 #include "MultilineTextBox.hpp"
 #include "SeparatorLine.hpp"
 #include "Signal.hpp"
-#include <glm/ext/vector_float3.hpp>
+#include "Vector3.hpp"
+#include "Vector2.hpp"
 #include <list>
 #include <memory>
 #if RETROFUTURAGUI_MEDIA
@@ -82,7 +83,7 @@ namespace RetroFuturaGUI
 
         struct ScrollViewCell
         {
-            glm::vec3
+            Vector3
                 _Position { 0.0f },
                 _Size { 0.0f };
             std::unique_ptr<IWidget> _Widget { nullptr };
@@ -266,13 +267,13 @@ namespace RetroFuturaGUI
         ScrollViewCell* findCell(std::string_view name);
         const ScrollViewCell* findCell(std::string_view name) const;
         void layoutCells();
-        glm::vec3 getSpanAlignmentFactors() const;
-        glm::vec3 contentToWindow(const glm::vec3& point) const;
-        glm::vec3 getInnerSize() const;
+        Vector3 getSpanAlignmentFactors() const;
+        Vector3 contentToWindow(const Vector3& point) const;
+        Vector3 getInnerSize() const;
         void applyColors(const ColorState state) override;
 
         /// @brief Moves the content by as much as the pointer moved since the last frame, on every enabled axis but Z.
-        void dragScroll(const glm::vec2& mousePosition);
+        void dragScroll(const Vector2& mousePosition);
 
         /// @brief Scrolls by the frame's wheel, and along Z by its pinch, while the mouse is inside, and takes the parts it scrolled
         ///        by. Called after the widgets inside interacted, so a nested ScrollView takes them first.
@@ -282,7 +283,7 @@ namespace RetroFuturaGUI
         void releasePress(const bool isMouseInside);
 
         /// @brief Scrolls to the given position, clamped to the content, and emits the signal of every axis that moved.
-        void applyScrollPosition(const glm::vec3& scrollPosition);
+        void applyScrollPosition(const Vector3& scrollPosition);
 
         bool isScrollEnabled(const ScrollEnable axis) const;
 
@@ -293,10 +294,10 @@ namespace RetroFuturaGUI
         ScrollEnable _enableMask { ScrollEnable::Y };
         ScrollAxis _alignmentDirection { ScrollAxis::Vertical };
         CellSpanAlignment _cellSpanAlignment {};
-        glm::vec3
+        Vector3
             _scrollPosition {},
             _contentExtent {};
-        glm::vec2
+        Vector2
             _previousMousePosition {},
             _pressPosition {};
         PressPhase _pressPhase { PressPhase::None };

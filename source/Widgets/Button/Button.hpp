@@ -71,7 +71,7 @@ namespace RetroFuturaGUI
         Background _background { &_projection };
         Border _border { &_projection };
         WidgetText _text { &_projection };
-        Icon _icon { nullptr, {}, SvgPathFill {}, IconColors { ._Enabled = { glm::vec4(1.0f) }, ._Disabled = {}, ._Clicked = {}, ._Hover = {}, ._Selected = {} } }; //the whole drawing, by the empty path name.
+        Icon _icon { nullptr, {}, SvgPathFill {}, IconColors { ._Enabled = { Vector4(1.0f) }, ._Disabled = {}, ._Clicked = {}, ._Hover = {}, ._Selected = {} } }; //the whole drawing, by the empty path name.
         f32 _iconScale { 0.5f };
     };
 }

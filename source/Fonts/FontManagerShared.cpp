@@ -820,8 +820,8 @@ void RetroFuturaGUI::FontManager::ShapeText(const FontInfo& font, const u32 size
                     ._GlyphIndex = 0,
                     ._CodePoint = text[character],
                     ._Cluster = static_cast<u32>(character),
-                    ._Advance = glm::vec2(0.0f),
-                    ._Offset = glm::vec2(0.0f),
+                    ._Advance = Vector2(0.0f),
+                    ._Offset = Vector2(0.0f),
                     ._IsShaped = false,
                     ._IsRightToLeft = isRightToLeft
                 });
@@ -843,8 +843,8 @@ void RetroFuturaGUI::FontManager::ShapeText(const FontInfo& font, const u32 size
                 ._GlyphIndex = glyph._GlyphIndex,
                 ._CodePoint = text[start + glyph._Cluster],
                 ._Cluster = static_cast<u32>(start + glyph._Cluster),
-                ._Advance = glm::vec2(glyph._AdvanceX, glyph._AdvanceY) * block->_Scale,
-                ._Offset = glm::vec2(glyph._OffsetX, glyph._OffsetY) * block->_Scale,
+                ._Advance = Vector2(glyph._AdvanceX, glyph._AdvanceY) * block->_Scale,
+                ._Offset = Vector2(glyph._OffsetX, glyph._OffsetY) * block->_Scale,
                 ._IsShaped = true,
                 ._IsRightToLeft = isRightToLeft
             });
@@ -1458,7 +1458,7 @@ void RetroFuturaGUI::FontManager::castShadow(const f32 blur, GlyphBitmap* bitmap
     bitmap->_BearingY += reach;
 }
 
-const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindPlacedGlyphInnerGlow(const PlacedGlyph& placed, const f32 width, const glm::vec2& offset)
+const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindPlacedGlyphInnerGlow(const PlacedGlyph& placed, const f32 width, const Vector2& offset)
 {
     if(!placed._Block)
         return nullptr;
@@ -1466,7 +1466,7 @@ const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindPlacedGlyphInnerGl
     GlyphBlock& block { *placed._Block };
 
     //At the source's own size, so the width and the offset are as asked once scaled to the font's size
-    const glm::ivec2 sourceOffset { glm::round(offset / block._Scale) };
+    const IntVector2 sourceOffset { (offset / block._Scale).GetRounded() };
     const u64 key { innerGlowGlyphKey(placed, width, sourceOffset) };
     const auto found { block._InnerGlowGlyphs.find(key) };
 
@@ -1495,19 +1495,19 @@ const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindPlacedGlyphInnerGl
     return &block._InnerGlowGlyphs.emplace(key, glyph).first->second;
 }
 
-u64 RetroFuturaGUI::FontManager::innerGlowGlyphKey(const PlacedGlyph& placed, const f32 width, const glm::ivec2& offset)
+u64 RetroFuturaGUI::FontManager::innerGlowGlyphKey(const PlacedGlyph& placed, const f32 width, const IntVector2& offset)
 {
     const u64
         isShaped { placed._IsShaped ? 1ull : 0ull },
         widthKey { static_cast<u64>(std::clamp(std::lround(width * 16.0f), 0l, 0x1FFFl)) },
-        offsetXKey { static_cast<u64>(std::clamp(offset.x, -255, 255) + 256) },
-        offsetYKey { static_cast<u64>(std::clamp(offset.y, -255, 255) + 256) },
+        offsetXKey { static_cast<u64>(std::clamp(offset._X, -255, 255) + 256) },
+        offsetYKey { static_cast<u64>(std::clamp(offset._Y, -255, 255) + 256) },
         glyphKey { placed._IsShaped ? placed._GlyphIndex : placed._CodePoint };
 
     return isShaped << 63 | widthKey << 50 | offsetXKey << 41 | offsetYKey << 32 | glyphKey;
 }
 
-void RetroFuturaGUI::FontManager::castInnerGlow(const f32 width, const glm::ivec2& offset, GlyphBitmap* bitmap)
+void RetroFuturaGUI::FontManager::castInnerGlow(const f32 width, const IntVector2& offset, GlyphBitmap* bitmap)
 {
     if(!bitmap)
         return;
@@ -1544,8 +1544,8 @@ void RetroFuturaGUI::FontManager::castInnerGlow(const f32 width, const glm::ivec
 
             //Rows run down, the offset up
             const i32
-                sourceX { x - offset.x + reach },
-                sourceY { y + offset.y + reach };
+                sourceX { x - offset._X + reach },
+                sourceY { y + offset._Y + reach };
             const bool isInside { 0 <= sourceX && grownWidth > sourceX && 0 <= sourceY && grownHeight > sourceY };
             const f32
                 inside { isInside ? blurred[static_cast<uSize>(sourceY) * grownWidth + sourceX] : 0.0f },

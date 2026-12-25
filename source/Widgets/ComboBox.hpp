@@ -95,7 +95,7 @@ namespace RetroFuturaGUI
         ColorState itemState(const uSize index) const;
 
         /// @brief Places a text in a box of the given width: the closed box's, or the open list's.
-        void placeItemText(Text& item, const glm::vec3& center, const f32 width) const;
+        void placeItemText(Text& item, const Vector3& center, const f32 width) const;
 
     //Elements
         std::list<std::unique_ptr<Text>> _itemTexts {};

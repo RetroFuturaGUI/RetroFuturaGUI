@@ -12,8 +12,8 @@ RetroFuturaGUI::DeskScreen RetroFuturaGUI::DeskScreen::Named(std::string_view na
     {
         ._Name = std::string(name),
         ._Position = std::nullopt,
-        ._Frame = glm::vec4(10.0f),
-        ._Resolution = glm::ivec2(0),
+        ._Frame = Vector4(10.0f),
+        ._Resolution = IntVector2(0),
         ._DiagonalSize = 0.0f,
         ._AspectRatio = 0.0f,
         ._Depth = 30.0f,
@@ -88,13 +88,13 @@ RetroFuturaGUI::DeskLayout RetroFuturaGUI::DeskLayout::Read(std::string_view tex
         else if("SensorBarWidth" == key)
             desk._SensorBarWidth = std::max(readNumber(value).value_or(desk._SensorBarWidth), 1.0f);
         else if("SensorBarPosition" == key)
-            desk._SensorBarPosition = readVector<3>(value);
+            desk._SensorBarPosition = readVector<Vector3>(value);
         else if("SensorBarAngle" == key)
             desk._SensorBarAngle = readNumber(value).value_or(0.0f);
         else if("SensorBarTilt" == key)
             desk._SensorBarTilt = readNumber(value).value_or(0.0f);
         else if("EyeOffset" == key)
-            desk._EyeOffset = readVector<3>(value).value_or(desk._EyeOffset);
+            desk._EyeOffset = readVector<Vector3>(value).value_or(desk._EyeOffset);
         else if("WiiRemote" == key)
             desk._WiiRemotePlayer = static_cast<u32>(std::clamp(readNumber(value).value_or(0.0f), 0.0f, static_cast<f32>(_wiiRemotePlayerCount)));
     }
@@ -155,7 +155,7 @@ std::string RetroFuturaGUI::DeskLayout::Write(std::string_view text, const DeskL
         written += std::format("SensorBarWidth={}\n", desk._SensorBarWidth);
 
     if(desk._SensorBarPosition)
-        written += std::format("SensorBarPosition={}\n", writeVector<3>(*desk._SensorBarPosition));
+        written += std::format("SensorBarPosition={}\n", writeVector<Vector3>(*desk._SensorBarPosition));
 
     if(0.0f != desk._SensorBarAngle)
         written += std::format("SensorBarAngle={}\n", desk._SensorBarAngle);
@@ -164,7 +164,7 @@ std::string RetroFuturaGUI::DeskLayout::Write(std::string_view text, const DeskL
         written += std::format("SensorBarTilt={}\n", desk._SensorBarTilt);
 
     if(defaults._EyeOffset != desk._EyeOffset)
-        written += std::format("EyeOffset={}\n", writeVector<3>(desk._EyeOffset));
+        written += std::format("EyeOffset={}\n", writeVector<Vector3>(desk._EyeOffset));
 
     if(0 != desk._WiiRemotePlayer)
         written += std::format("WiiRemote={}\n", desk._WiiRemotePlayer);
@@ -175,7 +175,7 @@ std::string RetroFuturaGUI::DeskLayout::Write(std::string_view text, const DeskL
     return written;
 }
 
-std::optional<glm::vec2> RetroFuturaGUI::DeskLayout::FindSize(std::string_view name, const glm::ivec2& pixelSize) const
+std::optional<RetroFuturaGUI::Vector2> RetroFuturaGUI::DeskLayout::FindSize(std::string_view name, const IntVector2& pixelSize) const
 {
     const DeskScreen* screen { FindScreen(name) };
 
@@ -183,8 +183,8 @@ std::optional<glm::vec2> RetroFuturaGUI::DeskLayout::FindSize(std::string_view n
         return std::nullopt;
 
     const f32
-        longerPixels { static_cast<f32>(std::max(pixelSize.x, pixelSize.y)) },
-        shorterPixels { static_cast<f32>(std::max(std::min(pixelSize.x, pixelSize.y), 1)) };
+        longerPixels { static_cast<f32>(std::max(pixelSize._X, pixelSize._Y)) },
+        shorterPixels { static_cast<f32>(std::max(std::min(pixelSize._X, pixelSize._Y), 1)) };
 
     //The longer side's share of the diagonal, whichever way the monitor stands.
     f32 aspectRatio { 0.0f < screen->_AspectRatio ? screen->_AspectRatio : longerPixels / shorterPixels };
@@ -193,7 +193,7 @@ std::optional<glm::vec2> RetroFuturaGUI::DeskLayout::FindSize(std::string_view n
         longerMm { screen->_DiagonalSize * 25.4f * aspectRatio / std::sqrt(1.0f + aspectRatio * aspectRatio) },
         shorterMm { longerMm / aspectRatio };
 
-    return pixelSize.x >= pixelSize.y ? glm::vec2(longerMm, shorterMm) : glm::vec2(shorterMm, longerMm);
+    return pixelSize._X >= pixelSize._Y ? Vector2(longerMm, shorterMm) : Vector2(shorterMm, longerMm);
 }
 
 const RetroFuturaGUI::DeskScreen* RetroFuturaGUI::DeskLayout::FindScreen(std::string_view name) const
@@ -211,9 +211,9 @@ void RetroFuturaGUI::DeskLayout::readScreenLine(DeskScreen& screen, std::string_
     else if("ShowsRoom" == key)
         screen._ShowsRoom = "1" == value || "True" == value;
     else if("Position" == key)
-        screen._Position = readVector<3>(value);
+        screen._Position = readVector<Vector3>(value);
     else if("Frame" == key)
-        screen._Frame = glm::max(readVector<4>(value).value_or(screen._Frame), glm::vec4(0.0f));
+        screen._Frame = Vector4::Maximum(readVector<Vector4>(value).value_or(screen._Frame), Vector4(0.0f));
     else if("Depth" == key)
         screen._Depth = std::max(readNumber(value).value_or(screen._Depth), 0.0f);
     else if("Angle" == key)
@@ -225,7 +225,7 @@ void RetroFuturaGUI::DeskLayout::readScreenLine(DeskScreen& screen, std::string_
     else if("Orientation" == key)
         screen._Orientation = readOrientation(value);
     else if("Resolution" == key)
-        screen._Resolution = glm::ivec2(readVector<2>(value).value_or(glm::vec2(0.0f)));
+        screen._Resolution = IntVector2(readVector<Vector2>(value).value_or(Vector2(0.0f)));
     else if("AttachedTo" == key)
         attachmentOf(screen)._AttachedTo = value;
     else if("Offset" == key)
@@ -284,8 +284,8 @@ std::string RetroFuturaGUI::DeskLayout::writeScreen(const DeskScreen& screen)
     if(screen._ShowsRoom)
         written += "ShowsRoom=1\n";
 
-    if(glm::ivec2(0) != screen._Resolution)
-        written += std::format("Resolution={},{}\n", screen._Resolution.x, screen._Resolution.y);
+    if(IntVector2(0) != screen._Resolution)
+        written += std::format("Resolution={},{}\n", screen._Resolution._X, screen._Resolution._Y);
 
     if(screen._Orientation)
         written += std::format("Orientation={}\n", getOrientationName(*screen._Orientation));
@@ -300,13 +300,13 @@ std::string RetroFuturaGUI::DeskLayout::writeScreen(const DeskScreen& screen)
         written += std::format("AspectRatio={}\n", screen._AspectRatio);
 
     if(defaults._Frame != screen._Frame)
-        written += std::format("Frame={}\n", writeVector<4>(screen._Frame));
+        written += std::format("Frame={}\n", writeVector<Vector4>(screen._Frame));
 
     if(defaults._Depth != screen._Depth)
         written += std::format("Depth={}\n", screen._Depth);
 
     if(screen._Position)
-        written += std::format("Position={}\n", writeVector<3>(*screen._Position));
+        written += std::format("Position={}\n", writeVector<Vector3>(*screen._Position));
 
     //An older file's screen that couldn't be given a place of its own yet keeps its old keys, Angle in their sense
     if(screen._Attachment)
@@ -376,12 +376,13 @@ std::string_view RetroFuturaGUI::DeskLayout::getOrientationName(const ScreenOrie
     return "Landscape";
 }
 
-template<i32 Count>
-std::optional<glm::vec<Count, f32>> RetroFuturaGUI::DeskLayout::readVector(std::string_view value)
+template<typename VectorType>
+std::optional<VectorType> RetroFuturaGUI::DeskLayout::readVector(std::string_view value)
 {
-    glm::vec<Count, f32> vector { 0.0f };
+    constexpr uSize axisCount { std::extent_v<decltype(VectorType::_Data)> };
+    VectorType vector {};
 
-    for(i32 axis = 0; Count > axis; ++axis)
+    for(uSize axis = 0; axisCount > axis; ++axis)
     {
         const uSize comma { value.find(',') };
         const std::optional<f32> number { readNumber(value.substr(0, comma)) };
@@ -392,20 +393,21 @@ std::optional<glm::vec<Count, f32>> RetroFuturaGUI::DeskLayout::readVector(std::
         vector[axis] = *number;
 
         if(std::string_view::npos == comma)
-            return Count - 1 == axis ? std::optional<glm::vec<Count, f32>>(vector) : std::nullopt;
+            return axisCount - 1 == axis ? std::optional<VectorType>(vector) : std::nullopt;
 
         value.remove_prefix(comma + 1);
     }
 
-    return std::nullopt; //more than Count numbers
+    return std::nullopt; //more numbers than axes
 }
 
-template<i32 Count>
-std::string RetroFuturaGUI::DeskLayout::writeVector(const glm::vec<Count, f32>& vector)
+template<typename VectorType>
+std::string RetroFuturaGUI::DeskLayout::writeVector(const VectorType& vector)
 {
+    constexpr uSize axisCount { std::extent_v<decltype(VectorType::_Data)> };
     std::string written { std::format("{}", vector[0]) };
 
-    for(i32 axis = 1; Count > axis; ++axis)
+    for(uSize axis = 1; axisCount > axis; ++axis)
         written += std::format(",{}", vector[axis]);
 
     return written;

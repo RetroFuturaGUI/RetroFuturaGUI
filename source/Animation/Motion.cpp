@@ -1,5 +1,5 @@
 #include "Motion.hpp"
-#include <glm/gtc/quaternion.hpp>
+#include "Math.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -85,9 +85,9 @@ bool RetroFuturaGUI::Motions::Has(const MotionKind kind) const
     return std::ranges::any_of(_entries, [kind](const Entry& entry) { return kind == entry._Motion._Kind; });
 }
 
-glm::vec3 RetroFuturaGUI::Motions::Apply(const MotionKind kind, const glm::vec3& base, const bool isMoveAnOffset) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::Motions::Apply(const MotionKind kind, const Vector3& base, const bool isMoveAnOffset) const
 {
-    glm::vec3 shown { base };
+    Vector3 shown { base };
     const f32 seconds { getSeconds() };
 
     for(const Entry& entry : _entries)
@@ -100,7 +100,7 @@ glm::vec3 RetroFuturaGUI::Motions::Apply(const MotionKind kind, const glm::vec3&
         if(!value)
             continue;
 
-        const glm::length_t axis { static_cast<glm::length_t>(entry._Motion._Axis) };
+        const uSize axis { static_cast<uSize>(entry._Motion._Axis) };
 
         if(MotionKind::Scale == kind)
             shown[axis] = base[axis] * *value;
@@ -113,9 +113,9 @@ glm::vec3 RetroFuturaGUI::Motions::Apply(const MotionKind kind, const glm::vec3&
     return shown;
 }
 
-glm::vec3 RetroFuturaGUI::Motions::ApplyRotation(const glm::vec3& baseDegrees) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::Motions::ApplyRotation(const Vector3& baseDegrees) const
 {
-    glm::quat rotation { glm::radians(baseDegrees) };
+    Matrix4 rotation { Matrix4::Rotation(baseDegrees) };
     const f32 seconds { getSeconds() };
     bool isTurned { false };
 
@@ -129,16 +129,16 @@ glm::vec3 RetroFuturaGUI::Motions::ApplyRotation(const glm::vec3& baseDegrees) c
         if(!degrees)
             continue;
 
-        glm::vec3 axis { 0.0f };
-        axis[static_cast<glm::length_t>(entry._Motion._Axis)] = 1.0f;
-        rotation = rotation * glm::angleAxis(glm::radians(*degrees), axis); //on the right, so around the axis as turned so far.
+        Vector3 turn { 0.0f };
+        turn[static_cast<uSize>(entry._Motion._Axis)] = *degrees;
+        rotation = rotation * Matrix4::Rotation(turn); //on the right, so around the axis as turned so far.
         isTurned = true;
     }
 
     if(!isTurned)
-        return baseDegrees; //as given, rather than back from the quaternion.
+        return baseDegrees; //as given, rather than back from the matrix.
 
-    return glm::degrees(glm::eulerAngles(rotation));
+    return rotation.GetRotation();
 }
 
 void RetroFuturaGUI::Motions::add(const Entry& entry)
@@ -253,5 +253,5 @@ f32 RetroFuturaGUI::Motions::getValue(const MotionRun& run, const f32 seconds)
     const f32 runIndex { std::floor(runs) };
     const f32 progress { Transitions::Ease(runs - runIndex, run._Easing) };
     const bool isGoingBack { run._Alternate && 1.0f == std::fmod(runIndex, 2.0f) };
-    return isGoingBack ? glm::mix(run._To, run._From, progress) : glm::mix(run._From, run._To, progress);
+    return isGoingBack ? std::lerp(run._To, run._From, progress) : std::lerp(run._From, run._To, progress);
 }

@@ -24,7 +24,7 @@ RetroFuturaGUI::ScrollView::ScrollView(std::string_view name, Projection* projec
 
 void RetroFuturaGUI::ScrollView::Draw()
 {
-    const glm::vec3 viewSize { getInnerSize() };
+    const Vector3 viewSize { getInnerSize() };
     const auto draw = [this](ScrollViewCell& cell)
     {
         if(cell._PendingRemoval)
@@ -40,7 +40,7 @@ void RetroFuturaGUI::ScrollView::Draw()
     };
 
     {
-        const Shader::ClipScope clip { glm::vec4(_position._X - viewSize.x * 0.5f, _position._Y - viewSize.y * 0.5f, viewSize.x, viewSize.y), _position._Z, _projection }; //content scrolled past the border is cut away.
+        const Shader::ClipScope clip { Vector4(_position._X - viewSize._X * 0.5f, _position._Y - viewSize._Y * 0.5f, viewSize._X, viewSize._Y), _position._Z, _projection }; //content scrolled past the border is cut away.
 
         // A stack along Z draws from the back, so a cell's see-through edges blend over the cells behind it
         if(ScrollAxis::Z == _alignmentDirection)
@@ -91,7 +91,7 @@ bool RetroFuturaGUI::ScrollView::isCellInDepth(const ScrollViewCell& cell) const
     // Scrolled past the view's front, a cell would come toward the viewer. Beyond its back it lies outside the view
     const f32
         depth { cell._Widget->GetPosition()._Z },
-        halfDepth { getInnerSize().z * 0.5f };
+        halfDepth { getInnerSize()._Z * 0.5f };
     return _position._Z - halfDepth <= depth && _position._Z + halfDepth >= depth;
 }
 
@@ -119,7 +119,7 @@ void RetroFuturaGUI::ScrollView::findPointerCell()
         if(!isCellInDepth(cell))
             continue;
 
-        const std::optional<glm::vec2> cellPoint { cell._Widget->toOwnLayoutPoint(pointer._WindowPosition) };
+        const std::optional<Vector2> cellPoint { cell._Widget->toOwnLayoutPoint(pointer._WindowPosition) };
 
         if(!cellPoint || !cell._Widget->isPointInside(*cellPoint))
             continue;
@@ -196,47 +196,47 @@ void RetroFuturaGUI::ScrollView::scrollByWheel()
         return;
 
     const u32 linesPerNotch { PlatformBridge::Input::GetWheelScrollLines() };
-    const glm::vec3 innerSize { getInnerSize() };
+    const Vector3 innerSize { getInnerSize() };
     //0 lines means a page per notch: as far as the view shows
-    const glm::vec2 notchDistance { 0 == linesPerNotch ? glm::vec2(innerSize) : glm::vec2(static_cast<f32>(linesPerNotch) * _wheelScrollStep) };
-    glm::vec3 scrollPosition { _scrollPosition };
+    const Vector2 notchDistance { 0 == linesPerNotch ? innerSize.GetXY() : Vector2(static_cast<f32>(linesPerNotch) * _wheelScrollStep) };
+    Vector3 scrollPosition { _scrollPosition };
     WheelParts takenParts { WheelParts::None };
 
-    if(0.0f != pointer._Wheel.x && canScrollAlong(ScrollEnable::X))
+    if(0.0f != pointer._Wheel._X && canScrollAlong(ScrollEnable::X))
     {
-        scrollPosition.x += pointer._Wheel.x * notchDistance.x;
+        scrollPosition._X += pointer._Wheel._X * notchDistance._X;
         takenParts = takenParts | WheelParts::Horizontal;
     }
 
-    if(0.0f != pointer._Wheel.y && canScrollAlong(ScrollEnable::Y))
+    if(0.0f != pointer._Wheel._Y && canScrollAlong(ScrollEnable::Y))
     {
-        scrollPosition.y -= pointer._Wheel.y * notchDistance.y; //away from the user scrolls up, toward the start of the content
+        scrollPosition._Y -= pointer._Wheel._Y * notchDistance._Y; //away from the user scrolls up, toward the start of the content
         takenParts = takenParts | WheelParts::Vertical;
     }
-    else if(0.0f != pointer._Wheel.y && !isScrollEnabled(ScrollEnable::Y) && canScrollAlong(ScrollEnable::Z))
+    else if(0.0f != pointer._Wheel._Y && !isScrollEnabled(ScrollEnable::Y) && canScrollAlong(ScrollEnable::Z))
     {
         // A view that scrolls only in depth takes the plain wheel for it
-        const f32 depthNotch { 0 == linesPerNotch ? innerSize.z : static_cast<f32>(linesPerNotch) * _wheelScrollStep };
-        scrollPosition.z += pointer._Wheel.y * depthNotch;
+        const f32 depthNotch { 0 == linesPerNotch ? innerSize._Z : static_cast<f32>(linesPerNotch) * _wheelScrollStep };
+        scrollPosition._Z += pointer._Wheel._Y * depthNotch;
         takenParts = takenParts | WheelParts::Vertical;
     }
 
     //A finger dragging on a touch screen: the content follows it, as when it's dragged with a held press (dragScroll)
-    if(0.0f != pointer._Drag.x && canScrollAlong(ScrollEnable::X))
+    if(0.0f != pointer._Drag._X && canScrollAlong(ScrollEnable::X))
     {
-        scrollPosition.x -= pointer._Drag.x;
+        scrollPosition._X -= pointer._Drag._X;
         takenParts = takenParts | WheelParts::Horizontal;
     }
 
-    if(0.0f != pointer._Drag.y && canScrollAlong(ScrollEnable::Y))
+    if(0.0f != pointer._Drag._Y && canScrollAlong(ScrollEnable::Y))
     {
-        scrollPosition.y += pointer._Drag.y; //window y counts upward
+        scrollPosition._Y += pointer._Drag._Y; //window y counts upward
         takenParts = takenParts | WheelParts::Vertical;
     }
 
     if(1.0f != pointer._PinchScale && canScrollAlong(ScrollEnable::Z))
     {
-        scrollPosition.z += std::log2(pointer._PinchScale) * innerSize.z; //spreading the fingers to twice the distance goes one view deeper
+        scrollPosition._Z += std::log2(pointer._PinchScale) * innerSize._Z; //spreading the fingers to twice the distance goes one view deeper
         takenParts = takenParts | WheelParts::Pinch;
     }
 
@@ -267,8 +267,8 @@ void RetroFuturaGUI::ScrollView::adoptWidget(std::unique_ptr<IWidget> widget)
     if(!widget)
         return;
 
-    const glm::vec3 size { widget->GetSize() };
-    _items.push_back(ScrollViewCell { ._Position = glm::vec3(0.0f), ._Size = size, ._Widget = std::move(widget), ._PendingRemoval = false });
+    const Vector3 size { widget->GetSize() };
+    _items.push_back(ScrollViewCell { ._Position = Vector3(0.0f), ._Size = size, ._Widget = std::move(widget), ._PendingRemoval = false });
     layoutCells();
 }
 
@@ -304,8 +304,8 @@ void RetroFuturaGUI::ScrollView::applySize(const Vector3& size)
 void RetroFuturaGUI::ScrollView::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
-    _background.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.01f));
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.02f));
+    _background.SetPosition(position + Vector3(0.0f, 0.0f, 0.01f));
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, 0.02f));
     layoutCells();
 }
 
@@ -324,26 +324,26 @@ f32 RetroFuturaGUI::ScrollView::GetScrollPosition(const ScrollAxis axis) const
     switch(axis)
     {
         case ScrollAxis::Y:
-            return _scrollPosition.y;
+            return _scrollPosition._Y;
         case ScrollAxis::Z:
-            return _scrollPosition.z;
+            return _scrollPosition._Z;
         default:
-            return _scrollPosition.x;
+            return _scrollPosition._X;
     }
 }
 
 f32 RetroFuturaGUI::ScrollView::GetMaxScrollPosition(const ScrollAxis axis) const
 {
-    // ScrollAxis counts X, Y, Z from 0, which is how glm indexes a vector's components
-    const glm::vec3 overflow { _contentExtent - getInnerSize() };
-    return std::max(0.0f, overflow[static_cast<glm::length_t>(axis)]);
+    // ScrollAxis counts X, Y, Z from 0, as a vector's axes are numbered
+    const Vector3 overflow { _contentExtent - getInnerSize() };
+    return std::max(0.0f, overflow[static_cast<uSize>(axis)]);
 }
 
 void RetroFuturaGUI::ScrollView::SetScrollPosition(const ScrollAxis axis, const f32 scrollPosition)
 {
-    // ScrollAxis counts X, Y, Z from 0, which is how glm indexes a vector's components.
-    glm::vec3 newScrollPosition { _scrollPosition };
-    newScrollPosition[static_cast<glm::length_t>(axis)] = scrollPosition;
+    // ScrollAxis counts X, Y, Z from 0, as a vector's axes are numbered.
+    Vector3 newScrollPosition { _scrollPosition };
+    newScrollPosition[static_cast<uSize>(axis)] = scrollPosition;
     applyScrollPosition(newScrollPosition);
 }
 
@@ -410,13 +410,13 @@ void RetroFuturaGUI::ScrollView::updatePress(const PointerState& pointer, const 
         case PressPhase::Deciding:
         {
             // Only movement decides, never time: a press held still for a while can still turn into a scroll
-            const glm::vec2 travel { pointer._Position - _pressPosition };
+            const Vector2 travel { pointer._Position - _pressPosition };
 
             // The threshold is checked before the release, so a quick flick that ends within one frame still counts as a move.
-            if(pointer._HasPosition && _dragThreshold < glm::length(travel))
+            if(pointer._HasPosition && _dragThreshold < travel.GetLength())
             {
                 // The axis the pointer mostly moved along decides
-                const ScrollEnable movedAxis { std::abs(travel.y) < std::abs(travel.x) ? ScrollEnable::X : ScrollEnable::Y };
+                const ScrollEnable movedAxis { std::abs(travel._Y) < std::abs(travel._X) ? ScrollEnable::X : ScrollEnable::Y };
 
                 if(canScrollAlong(movedAxis))
                 {
@@ -462,8 +462,8 @@ void RetroFuturaGUI::ScrollView::updatePress(const PointerState& pointer, const 
 void RetroFuturaGUI::ScrollView::FilterPointer(PointerState& pointer, const IHierarchyNode* reader) const
 {
     // Content cut away past the border takes no pointer either
-    const std::optional<glm::vec2> viewPoint { toOwnLayoutPoint(pointer._WindowPosition) };
-    const bool isInView { viewPoint.has_value() && isPointInsideRect(*viewPoint, getInnerSize(), _position, glm::vec3(0.0f)) };
+    const std::optional<Vector2> viewPoint { toOwnLayoutPoint(pointer._WindowPosition) };
+    const bool isInView { viewPoint.has_value() && isPointInsideRect(*viewPoint, getInnerSize(), _position, Vector3(0.0f)) };
 
     if(!isInView && !IDropDown::IsOpenListAt(_parentWindow, pointer._WindowPosition))
         pointer._HasPosition = false;
@@ -508,35 +508,35 @@ bool RetroFuturaGUI::ScrollView::canScrollAlong(const ScrollEnable axis) const
     if(!isScrollEnabled(axis))
         return false;
 
-    const glm::vec3 overflow { _contentExtent - getInnerSize() };
+    const Vector3 overflow { _contentExtent - getInnerSize() };
 
     switch(axis)
     {
         case ScrollEnable::X:
-            return 0.0f < overflow.x;
+            return 0.0f < overflow._X;
         case ScrollEnable::Y:
-            return 0.0f < overflow.y;
+            return 0.0f < overflow._Y;
         case ScrollEnable::Z:
-            return 0.0f < overflow.z;
+            return 0.0f < overflow._Z;
         default:
             return false;
     }
 }
 
-void RetroFuturaGUI::ScrollView::dragScroll(const glm::vec2& mousePosition)
+void RetroFuturaGUI::ScrollView::dragScroll(const Vector2& mousePosition)
 {
-    const glm::vec2 mouseDelta { mousePosition - _previousMousePosition };
+    const Vector2 mouseDelta { mousePosition - _previousMousePosition };
     _previousMousePosition = mousePosition;
 
     // The content sticks to the pointer, so dragging pulls it along. The scroll position counts how far the view has moved
     // right and down into the content, so dragging right or down lowers it.
-    glm::vec3 scrollPosition { _scrollPosition };
+    Vector3 scrollPosition { _scrollPosition };
 
     if(isScrollEnabled(ScrollEnable::X))
-        scrollPosition.x -= mouseDelta.x; //dragging right gives a positive delta
+        scrollPosition._X -= mouseDelta._X; //dragging right gives a positive delta
 
     if(isScrollEnabled(ScrollEnable::Y))
-        scrollPosition.y += mouseDelta.y; //window y counts upward, so dragging down gives a negative delta
+        scrollPosition._Y += mouseDelta._Y; //window y counts upward, so dragging down gives a negative delta
 
     applyScrollPosition(scrollPosition);
 }
@@ -548,28 +548,28 @@ void RetroFuturaGUI::ScrollView::releasePress(const bool isMouseInside)
     setColors(isMouseInside ? ColorState::Hover : ColorState::Enabled);
 }
 
-void RetroFuturaGUI::ScrollView::applyScrollPosition(const glm::vec3& scrollPosition)
+void RetroFuturaGUI::ScrollView::applyScrollPosition(const Vector3& scrollPosition)
 {
-    const glm::vec3 previousScrollPosition { _scrollPosition };
+    const Vector3 previousScrollPosition { _scrollPosition };
     _scrollPosition = scrollPosition;
 
     // Clamps the scroll position to the content and moves every widget to where it now shows.
     layoutCells();
 
     // Only an axis that actually moved emits, so dragging against the end of the content stays silent.
-    if(previousScrollPosition.x != _scrollPosition.x)
+    if(previousScrollPosition._X != _scrollPosition._X)
     {
         _onXScrolledAsync.EmitAsync();
         _onXScrolled.Emit();
     }
 
-    if(previousScrollPosition.y != _scrollPosition.y)
+    if(previousScrollPosition._Y != _scrollPosition._Y)
     {
         _onYScrolledAsync.EmitAsync();
         _onYScrolled.Emit();
     }
 
-    if(previousScrollPosition.z != _scrollPosition.z)
+    if(previousScrollPosition._Z != _scrollPosition._Z)
     {
         _onZScrolledAsync.EmitAsync();
         _onZScrolled.Emit();
@@ -630,12 +630,12 @@ void RetroFuturaGUI::ScrollView::bringChildIntoView(const IWidget& child)
     if(_items.end() == cell)
         return;
 
-    const glm::vec3 viewSize { getInnerSize() };
-    glm::vec3 scrollPosition { _scrollPosition };
+    const Vector3 viewSize { getInnerSize() };
+    Vector3 scrollPosition { _scrollPosition };
 
-    for(glm::length_t axis = 0; 3 > axis; ++axis)
+    for(uSize axis = 0; 3 > axis; ++axis)
     {
-        if(!canScrollAlong(static_cast<ScrollEnable>(1u << axis))) //the bits run X, Y, Z, as glm indexes a vector's components
+        if(!canScrollAlong(static_cast<ScrollEnable>(1u << axis))) //the bits run X, Y, Z, as a vector's axes are numbered
             continue;
 
         const f32
@@ -679,13 +679,12 @@ bool RetroFuturaGUI::ScrollView::IsBorderEnabled() const
 void RetroFuturaGUI::ScrollView::layoutCells()
 {
     const Transitions::InstantScope instant { true }; //a container lays its widgets out at once, whatever transitions they have
-    // glm indexes its components with length_t, so the stacking axis is kept in that type.
-    const glm::length_t stackAxis { static_cast<glm::length_t>(_alignmentDirection) };
-    const glm::vec3 viewSize { getInnerSize() };
+    const uSize stackAxis { static_cast<uSize>(_alignmentDirection) };
+    const Vector3 viewSize { getInnerSize() };
 
     // First pass, measuring: the cells add up along the stacking axis. Across it, every cell spans the view,
     // or the widest widget when that is wider, so each widget can be aligned within the same span.
-    glm::vec3 contentExtent { viewSize };
+    Vector3 contentExtent { viewSize };
     contentExtent[stackAxis] = 0.0f;
     uSize cellCount { 0 };
 
@@ -699,7 +698,7 @@ void RetroFuturaGUI::ScrollView::layoutCells()
 
         cell._Size = cell._Widget->GetSize();
 
-        for(glm::length_t axis = 0; 3 > axis; ++axis)
+        for(uSize axis = 0; 3 > axis; ++axis)
         {
             if(axis == stackAxis)
                 contentExtent[axis] += cell._Size[axis];
@@ -716,10 +715,10 @@ void RetroFuturaGUI::ScrollView::layoutCells()
     _contentExtent = contentExtent;
 
     // Content that shrank, after a removal or a resize, can leave the view scrolled past its end, so the scroll position is pulled back within reach.
-    _scrollPosition = glm::clamp(_scrollPosition, glm::vec3(0.0f), (glm::max)(contentExtent - viewSize, glm::vec3(0.0f)));
+    _scrollPosition = Vector3::Clamp(_scrollPosition, Vector3(0.0f), Vector3::Maximum(contentExtent - viewSize, Vector3(0.0f)));
 
     // Second pass, placing: each widget follows the previous one along the stacking axis, and sits in its span by the cell span alignment across it.
-    const glm::vec3 alignment { getSpanAlignmentFactors() };
+    const Vector3 alignment { getSpanAlignmentFactors() };
     f32 offset { 0.0f };
 
     for(ScrollViewCell& cell : _items)
@@ -738,39 +737,39 @@ void RetroFuturaGUI::ScrollView::layoutCells()
     }
 }
 
-glm::vec3 RetroFuturaGUI::ScrollView::getInnerSize() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::ScrollView::getInnerSize() const
 {
     if(!_showBorder)
         return _size;
 
     // The border is drawn inside the widget's rectangle, so the cells scroll through what is left inside it
     const f32 inset { 2.0f * _border.GetWidth() };
-    return glm::vec3(std::max(_size._X - inset, 0.0f), std::max(_size._Y - inset, 0.0f), _size._Z);
+    return Vector3(std::max(_size._X - inset, 0.0f), std::max(_size._Y - inset, 0.0f), _size._Z);
 }
 
-glm::vec3 RetroFuturaGUI::ScrollView::contentToWindow(const glm::vec3& point) const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::ScrollView::contentToWindow(const Vector3& point) const
 {
     // Content starts at the view's top-left front corner and runs rightward, downward and away from the
     //  camera. Scrolling moves it the opposite way, which brings what lies further along into view
-    const glm::vec3 viewSize { getInnerSize() };
-    const glm::vec3 scrolledPoint { point - _scrollPosition };
+    const Vector3 viewSize { getInnerSize() };
+    const Vector3 scrolledPoint { point - _scrollPosition };
 
-    return glm::vec3(_position._X - viewSize.x * 0.5f + scrolledPoint.x,
-                     _position._Y + viewSize.y * 0.5f - scrolledPoint.y,
-                     _position._Z + viewSize.z * 0.5f - scrolledPoint.z);
+    return Vector3(_position._X - viewSize._X * 0.5f + scrolledPoint._X,
+                     _position._Y + viewSize._Y * 0.5f - scrolledPoint._Y,
+                     _position._Z + viewSize._Z * 0.5f - scrolledPoint._Z);
 }
 
-glm::vec3 RetroFuturaGUI::ScrollView::getSpanAlignmentFactors() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::ScrollView::getSpanAlignmentFactors() const
 {
-    glm::vec3 factors { 0.5f };
+    Vector3 factors { 0.5f };
 
     switch(_cellSpanAlignment._Horizontal)
     {
         case HorizontalSpanAlignment::Left:
-            factors.x = 0.0f;
+            factors._X = 0.0f;
         break;
         case HorizontalSpanAlignment::Right:
-            factors.x = 1.0f;
+            factors._X = 1.0f;
         break;
         default:
         break;
@@ -779,10 +778,10 @@ glm::vec3 RetroFuturaGUI::ScrollView::getSpanAlignmentFactors() const
     switch(_cellSpanAlignment._Vertical)
     {
         case VerticalSpanAlignment::Top:
-            factors.y = 0.0f;
+            factors._Y = 0.0f;
         break;
         case VerticalSpanAlignment::Bottom:
-            factors.y = 1.0f;
+            factors._Y = 1.0f;
         break;
         default:
         break;
@@ -791,10 +790,10 @@ glm::vec3 RetroFuturaGUI::ScrollView::getSpanAlignmentFactors() const
     switch(_cellSpanAlignment._Applicatal)
     {
         case ApplicatalSpanAlignment::Front:
-            factors.z = 0.0f;
+            factors._Z = 0.0f;
         break;
         case ApplicatalSpanAlignment::Back:
-            factors.z = 1.0f;
+            factors._Z = 1.0f;
         break;
         default:
         break;

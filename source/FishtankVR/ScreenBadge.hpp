@@ -1,7 +1,7 @@
 #pragma once
 #include "IncludeHelper.hpp"
 #include "ScreenManager.hpp"
-#include <glm/glm.hpp>
+#include "IntVector2.hpp"
 #include <memory>
 #include <string_view>
 
@@ -30,7 +30,7 @@ namespace RetroFuturaGUI
         /// @brief Makes the window's scene. The number above the screen's name. With the window's context current
         void buildScene(const uSize number, std::string_view name);
 
-        static constexpr glm::ivec2 _size { 320, 200 }; //pixels
+        static constexpr IntVector2 _size { 320, 200 }; //pixels
         static constexpr i32 _edgeDistance { 48 }; //pixels from the screen's left and bottom edges
 
         Window* _host { nullptr };

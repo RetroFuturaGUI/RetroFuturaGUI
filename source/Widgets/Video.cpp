@@ -116,7 +116,7 @@ void RetroFuturaGUI::Video::fitGeometryToTexture()
     }
 
     const f32 width { std::min(_size._X, _size._Y * _textureAspectRatio) };
-    _plane->SetSize(glm::vec2(width, width / _textureAspectRatio));
+    _plane->SetSize(Vector2(width, width / _textureAspectRatio));
 }
 
 void RetroFuturaGUI::Video::Play()

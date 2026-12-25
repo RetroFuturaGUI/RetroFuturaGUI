@@ -114,8 +114,8 @@ f32 RetroFuturaGUI::IRectangle::GetLowestAlpha() const
 
     f32 lowest { 1.0f };
 
-    for(const glm::vec4& color : _colors)
-        lowest = (std::min)(lowest, color.a);
+    for(const Vector4& color : _colors)
+        lowest = (std::min)(lowest, color._A);
 
     return (std::max)(0.0f, lowest);
 }
@@ -165,7 +165,7 @@ bool RetroFuturaGUI::IRectangle::isRounded(const Vector4& radii)
     return 0.0f < radii._X || 0.0f < radii._Y || 0.0f < radii._Z || 0.0f < radii._W;
 }
 
-void RetroFuturaGUI::IRectangle::SetEdgeCutouts(std::span<const glm::vec4> packedGaps, const f32 depth)
+void RetroFuturaGUI::IRectangle::SetEdgeCutouts(std::span<const Vector4> packedGaps, const f32 depth)
 {
     _edgeCutouts.assign(packedGaps.begin(), packedGaps.begin() + static_cast<std::ptrdiff_t>(std::min(packedGaps.size(), _maxEdgeCutoutCount)));
     _edgeCutoutDepth = std::max(depth, 0.0f);

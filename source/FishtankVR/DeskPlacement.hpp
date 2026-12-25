@@ -2,7 +2,9 @@
 #include "IncludeHelper.hpp"
 #include "DeskLayout.hpp"
 #include "ScreenManager.hpp"
-#include <glm/glm.hpp>
+#include "Vector4.hpp"
+#include "Vector3.hpp"
+#include "Vector2.hpp"
 #include <string>
 #include <vector>
 
@@ -13,34 +15,34 @@ namespace RetroFuturaGUI
     struct PlacedScreen
     {
         std::string _Name {};
-        glm::vec3
-            _LowerLeft { 0.0f }, //of the picture.
+        Vector3
+            _LowerLeft { 0.0f }, //of the picture
             _Right { 1.0f, 0.0f, 0.0f }, //along its width
             _Up { 0.0f, 1.0f, 0.0f }; //along its height
-        glm::vec2 _Size { 0.0f }; //mm across and down the picture
-        glm::vec4 _Frame { 0.0f }; //in mm (left, right, top, bottom)
+        Vector2 _Size { 0.0f }; //mm across and down the picture
+        Vector4 _Frame { 0.0f }; //in mm (left, right, top, bottom)
         f32 _Depth { 0.0f }; //Monitor thiccness in mm
         bool _ShowsRoom { false };
 
-        glm::vec3 GetLowerRight() const { return _LowerLeft + _Right * _Size.x; }
-        glm::vec3 GetUpperLeft() const { return _LowerLeft + _Up * _Size.y; }
+        Vector3 GetLowerRight() const { return _LowerLeft + _Right * _Size._X; }
+        Vector3 GetUpperLeft() const { return _LowerLeft + _Up * _Size._Y; }
 
         /// @brief The way it faces, toward the viewer.
-        glm::vec3 GetFacing() const { return glm::normalize(glm::cross(_Right, _Up)); }
+        Vector3 GetFacing() const { return _Right.CrossProduct(_Up).GetNormalized(); }
 
         /// @brief The box's size in mm (across, down and deep)
-        glm::vec3 GetBoxSize() const { return glm::vec3(_Size.x + _Frame.x + _Frame.y, _Size.y + _Frame.z + _Frame.w, _Depth); }
+        Vector3 GetBoxSize() const { return Vector3(_Size._X + _Frame._X + _Frame._Y, _Size._Y + _Frame._Z + _Frame._W, _Depth); }
 
         /// @brief The middle of the box, which lies behind the picture's middle by half its depth, and off it where opposite frames differ
-        glm::vec3 GetBoxMiddle() const { return _LowerLeft + getPictureToBoxMiddle(); }
+        Vector3 GetBoxMiddle() const { return _LowerLeft + getPictureToBoxMiddle(); }
 
         /// @brief Moves the box, and the picture with it, so its middle lies there.
-        void MoveBoxMiddleTo(const glm::vec3& middle) { _LowerLeft = middle - getPictureToBoxMiddle(); }
+        void MoveBoxMiddleTo(const Vector3& middle) { _LowerLeft = middle - getPictureToBoxMiddle(); }
 
     private:
-        glm::vec3 getPictureToBoxMiddle() const
+        Vector3 getPictureToBoxMiddle() const
         {
-            return _Right * (0.5f * (_Size.x + _Frame.y - _Frame.x)) + _Up * (0.5f * (_Size.y + _Frame.z - _Frame.w)) - GetFacing() * (0.5f * _Depth);
+            return _Right * (0.5f * (_Size._X + _Frame._Y - _Frame._X)) + _Up * (0.5f * (_Size._Y + _Frame._Z - _Frame._W)) - GetFacing() * (0.5f * _Depth);
         }
     };
 
@@ -53,7 +55,7 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the screen's picture size in mm, across and down: the user's, else the monitor's own report, else guessed
         ///        at 96 dpi by its scaling, which isGuessed tells
-        static glm::vec2 GetSize(const DeskLayout& desk, const Screen& screen, bool& isGuessed);
+        static Vector2 GetSize(const DeskLayout& desk, const Screen& screen, bool& isGuessed);
 
         /// @brief Places every connected screen, the main one first. A screen the desk gives no place of its own stands as the
         ///        system's display layout puts it. beside its neighbour on the desktop, fronts flush and boxes touching
@@ -75,13 +77,13 @@ namespace RetroFuturaGUI
 
         /// @brief Returns where the sensor bar's centre lies in desk space. Where the desk puts it, else 15 mm below the middle
         ///        of the main screen's box
-        static glm::vec3 GetSensorBarCentre(const DeskLayout& desk, const PlacedScreen& mainScreen);
+        static Vector3 GetSensorBarCentre(const DeskLayout& desk, const PlacedScreen& mainScreen);
 
         /// @brief Turns a point around the vertical through the origin, the angle in radians turning the front (+z) toward the right (+x)
-        static glm::vec3 TurnAroundUp(const glm::vec3& point, const f32 angle);
+        static Vector3 TurnAroundUp(const Vector3& point, const f32 angle);
 
         /// @brief Turns a point around the x axis, the angle in radians leaning the top (+y) back and turning the front (+z) up
-        static glm::vec3 TiltBack(const glm::vec3& point, const f32 angle);
+        static Vector3 TiltBack(const Vector3& point, const f32 angle);
 
     private:
         /// @brief Places the main screen, its picture centered on the origin and tilted, and every connected screen the desk gives Position, by it
@@ -92,7 +94,7 @@ namespace RetroFuturaGUI
         static PlacedScreen standUp(const DeskLayout& desk, const Screen& screen, const f32 angle, const f32 tilt);
 
         /// @brief Returns the screen's box, picture and frame sized, along the given axes, its picture's lower-left corner still at the origin
-        static PlacedScreen standUp(const DeskLayout& desk, const Screen& screen, const glm::vec3& right, const glm::vec3& up);
+        static PlacedScreen standUp(const DeskLayout& desk, const Screen& screen, const Vector3& right, const Vector3& up);
 
         /// @brief Places each connected screen not placed yet beside its nearest placed neighbour on the desktop, the nearest first
         static void placeAsTheSystem(const DeskLayout& desk, std::vector<PlacedScreen>& placed);
@@ -105,7 +107,7 @@ namespace RetroFuturaGUI
         static i32 getDesktopGap(const ScreenRectangle& first, const ScreenRectangle& second);
 
         /// @brief Returns the frame as the box stands, from the frame as it stands in Landscape
-        static glm::vec4 turnFrame(const glm::vec4& frame, const ScreenOrientation rotation);
+        static Vector4 turnFrame(const Vector4& frame, const ScreenOrientation rotation);
 
         /// @brief Returns which edge of the frame as it stands in Landscape (left, right, top, bottom: 0 to 3) stands where the
         ///        given edge does after the rotation
@@ -121,10 +123,10 @@ namespace RetroFuturaGUI
         static DeskScreen& findOrAddScreen(DeskLayout& desk, std::string_view name);
 
         /// @brief Stands an older file's screen against its parent, turned around their shared edge
-        static PlacedScreen placeAgainst(const PlacedScreen& parent, const DeskAttachment& attachment, const glm::vec2& size);
+        static PlacedScreen placeAgainst(const PlacedScreen& parent, const DeskAttachment& attachment, const Vector2& size);
 
         /// @brief How far an older file's screen is moved along the shared edge from where the parent starts, by its Align and Offset
-        static f32 getShift(const PlacedScreen& parent, const DeskAttachment& attachment, const glm::vec2& size);
+        static f32 getShift(const PlacedScreen& parent, const DeskAttachment& attachment, const Vector2& size);
 
         static constexpr f32
             _guessedDotsPerInch { 96.0f }, //of a screen without a size, at a scaling factor of 1

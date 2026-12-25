@@ -153,13 +153,13 @@ namespace RetroFuturaGUI
 
         /// @brief Where the given place of the ring is with the ring turned by the given places, from the Carousel's center in
         ///        window pixels, and how far toward the front it is (-1 at the back ... 1 at the front)
-        std::pair<glm::vec3, f32> getRingOffset(const uSize index, const f32 turn) const;
+        std::pair<Vector3, f32> getRingOffset(const uSize index, const f32 turn) const;
 
         /// @brief The rotation, in degrees, that turns a widget at the given position toward the eye, with its own on top
-        glm::vec3 getFacingRotation(const glm::vec3& position, const glm::vec3& ownRotation) const;
+        Vector3 getFacingRotation(const Vector3& position, const Vector3& ownRotation) const;
 
         /// @brief How far the given point is from the eye, larger further back
-        f32 getEyeDistance(const glm::vec3& position) const;
+        f32 getEyeDistance(const Vector3& position) const;
 
         /// @brief Turns the ring so the widget the given number of places on comes to the front
         void turnBy(const i32 places, const bool emitSignal);

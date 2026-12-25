@@ -118,7 +118,7 @@ std::optional<RetroFuturaGUI::DecodedImage> RetroFuturaGUI::Texture::decodeRaste
     if(!decoded)
         return std::nullopt;
 
-    DecodedImage image { ._Pixels = std::vector<u8>(decoded, decoded + static_cast<uSize>(width) * static_cast<uSize>(height) * 4), ._Resolution = glm::i32vec2(width, height), ._SourceResolution = glm::i32vec2(width, height), ._IsFlipped = false };
+    DecodedImage image { ._Pixels = std::vector<u8>(decoded, decoded + static_cast<uSize>(width) * static_cast<uSize>(height) * 4), ._Resolution = IntVector2(width, height), ._SourceResolution = IntVector2(width, height), ._IsFlipped = false };
     stbi_image_free(decoded);
     ShrinkToFit(image, maxSide);
 
@@ -171,7 +171,7 @@ std::optional<RetroFuturaGUI::DecodedImage> RetroFuturaGUI::Texture::decodeSvg(s
     const uSize
         sourceStride { static_cast<uSize>(bitmap.stride()) },
         rowBytes { static_cast<uSize>(width) * 4 };
-    DecodedImage image { ._Pixels = std::vector<u8>(rowBytes * height), ._Resolution = glm::i32vec2(static_cast<i32>(width), static_cast<i32>(height)), ._SourceResolution = glm::i32vec2(static_cast<i32>(std::lround(documentWidth)), static_cast<i32>(std::lround(documentHeight))), ._IsFlipped = false };
+    DecodedImage image { ._Pixels = std::vector<u8>(rowBytes * height), ._Resolution = IntVector2(static_cast<i32>(width), static_cast<i32>(height)), ._SourceResolution = IntVector2(static_cast<i32>(std::lround(documentWidth)), static_cast<i32>(std::lround(documentHeight))), ._IsFlipped = false };
 
     //lunasvg writes premultiplied BGRA; the texture wants straight RGBA
     for(u32 row = 0; row < height; ++row)
@@ -230,8 +230,8 @@ bool RetroFuturaGUI::Texture::looksLikeSvg(std::span<const u8> bytes)
 void RetroFuturaGUI::Texture::ShrinkToFit(DecodedImage& image, const i32 maxSide)
 {
     const i32
-        width { image._Resolution.x },
-        height { image._Resolution.y },
+        width { image._Resolution._X },
+        height { image._Resolution._Y },
         longest { std::max(width, height) };
 
     if(0 >= maxSide || longest <= maxSide)
@@ -286,7 +286,7 @@ void RetroFuturaGUI::Texture::ShrinkToFit(DecodedImage& image, const i32 maxSide
     }
 
     image._Pixels = std::move(pixels);
-    image._Resolution = glm::i32vec2(targetWidth, targetHeight);
+    image._Resolution = IntVector2(targetWidth, targetHeight);
 }
 
 bool RetroFuturaGUI::Texture::isDecodableSize(const i64 width, const i64 height)
@@ -296,9 +296,9 @@ bool RetroFuturaGUI::Texture::isDecodableSize(const i64 width, const i64 height)
 
 void RetroFuturaGUI::Texture::flipRows(DecodedImage& image)
 {
-    const uSize rowBytes { static_cast<uSize>(image._Resolution.x) * 4 };
+    const uSize rowBytes { static_cast<uSize>(image._Resolution._X) * 4 };
 
-    for(i32 top = 0, bottom = image._Resolution.y - 1; top < bottom; ++top, --bottom)
+    for(i32 top = 0, bottom = image._Resolution._Y - 1; top < bottom; ++top, --bottom)
         std::swap_ranges(image._Pixels.begin() + static_cast<std::ptrdiff_t>(top * rowBytes), image._Pixels.begin() + static_cast<std::ptrdiff_t>((top + 1) * rowBytes), image._Pixels.begin() + static_cast<std::ptrdiff_t>(bottom * rowBytes));
 
     image._IsFlipped = !image._IsFlipped;
@@ -307,7 +307,7 @@ void RetroFuturaGUI::Texture::flipRows(DecodedImage& image)
 void RetroFuturaGUI::Texture::takeImage(DecodedImage&& image)
 {
     _resolution = image._Resolution;
-    _aspectRatio = 0 < _resolution.y ? static_cast<f32>(_resolution.x) / static_cast<f32>(_resolution.y) : 0.0f;
+    _aspectRatio = 0 < _resolution._Y ? static_cast<f32>(_resolution._X) / static_cast<f32>(_resolution._Y) : 0.0f;
     _colorChannelCount = 4;
     _texture = std::move(image._Pixels);
 }
@@ -333,7 +333,7 @@ void RetroFuturaGUI::Texture::uploadToGPU()
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    TextureSizes::Upload(GL_RGBA, _resolution.x, _resolution.y, GL_RGBA, GL_UNSIGNED_BYTE, _texture.data());
+    TextureSizes::Upload(GL_RGBA, _resolution._X, _resolution._Y, GL_RGBA, GL_UNSIGNED_BYTE, _texture.data());
     glGenerateMipmap(GL_TEXTURE_2D);
 
     // The GPU now owns the pixel data; drop the CPU-side copy instead of holding both forever

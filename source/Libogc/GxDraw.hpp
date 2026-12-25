@@ -41,7 +41,7 @@ namespace RetroFuturaGUI
         struct Fill
         {
             FillType _Type { FillType::Solid };
-            std::span<const glm::vec4> _Colors {};
+            std::span<const Vector4> _Colors {};
             f32
                 _Offset { 0.0f },
                 _Degree { 0.0f };
@@ -66,7 +66,7 @@ namespace RetroFuturaGUI
         ///        as GX cuts along whole rows and columns only
         /// @param planes Four per rectangle, each through the eye and an edge, in order around it. None: the whole screen
         /// @param projection The projection whose eye the planes run through
-        static void SetClip(std::span<const glm::vec4> planes, const glm::mat4& projection);
+        static void SetClip(std::span<const Vector4> planes, const Matrix4& projection);
 
         /// @brief Sets the whole screen's depth back to the farthest and leaves the colors
         static void ClearDepth();
@@ -176,7 +176,7 @@ namespace RetroFuturaGUI
         /// @brief Sets the blending and depth every draw here shares
         static void setBlending();
         static u8 toByte(const f32 value);
-        static GXColor toGxColor(const glm::vec4& color);
+        static GXColor toGxColor(const Vector4& color);
         static bool isSameColor(const GXColor& left, const GXColor& right);
 
         /// @brief Sets the color and the blending for what is drawn next

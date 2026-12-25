@@ -17,36 +17,36 @@ const RetroFuturaGUI::Border& RetroFuturaGUI::ColorPickerIndicator::GetBorder() 
     return _border;
 }
 
-void RetroFuturaGUI::ColorPickerIndicator::SetColor(const glm::vec4& color)
+void RetroFuturaGUI::ColorPickerIndicator::SetColor(const Vector4& color)
 {
-    _dotColors[0] = glm::vec4(glm::vec3(color), 1.0f);
+    _dotColors[0] = Vector4(color.GetXYZ(), 1.0f);
 }
 
-glm::vec4 RetroFuturaGUI::ColorPickerIndicator::GetColor() const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::ColorPickerIndicator::GetColor() const
 {
     return _dotColors[0];
 }
 
 void RetroFuturaGUI::ColorPickerIndicator::SetDiameter(const f32 diameter)
 {
-    _dot.SetSize(glm::vec2(diameter));
-    _dot.SetCornerRadii(glm::vec4(0.5f * diameter));
-    _border.SetSize(glm::vec2(diameter));
-    _border.SetBuiltInCornerRadii(StyleKey {}, glm::vec4(0.5f * diameter));
+    _dot.SetSize(Vector2(diameter));
+    _dot.SetCornerRadii(Vector4(0.5f * diameter));
+    _border.SetSize(Vector2(diameter));
+    _border.SetBuiltInCornerRadii(StyleKey {}, Vector4(0.5f * diameter));
 }
 
-void RetroFuturaGUI::ColorPickerIndicator::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::ColorPickerIndicator::SetPosition(const Vector3& position)
 {
     _dot.SetPosition(position);
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.01f));
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, 0.01f));
 }
 
-glm::vec2 RetroFuturaGUI::ColorPickerIndicator::GetSize() const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::ColorPickerIndicator::GetSize() const
 {
     return _dot.GetSize();
 }
 
-glm::vec3 RetroFuturaGUI::ColorPickerIndicator::GetPosition() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::ColorPickerIndicator::GetPosition() const
 {
     return _dot.GetPosition();
 }

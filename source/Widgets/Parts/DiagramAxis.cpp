@@ -1,15 +1,16 @@
 #include "DiagramAxis.hpp"
 #include <array>
 #include <format>
+#include <algorithm>
 
 RetroFuturaGUI::DiagramAxis::DiagramAxis(Projection* projection)
     : _title(projection), _rangeNumbers(projection), _rangeLines(projection), _axisLine(projection)
 {
     _title.SetAlignment(TextAlignment::Center);
     _rangeNumbers.SetAlignment(TextAlignment::Center);
-    _rangeNumbers.SetBuiltInColors(StyleKey {}, std::array { glm::vec4(0.75f, 0.75f, 0.75f, 1.0f) }, ColorState::Enabled);
-    _rangeLines.SetBuiltInColors(StyleKey {}, std::array { glm::vec4(1.0f, 1.0f, 1.0f, 0.15f) }, ColorState::Enabled);
-    _axisLine.SetBuiltInColors(StyleKey {}, std::array { glm::vec4(0.6f, 0.6f, 0.6f, 1.0f) }, ColorState::Enabled);
+    _rangeNumbers.SetBuiltInColors(StyleKey {}, std::array { Vector4(0.75f, 0.75f, 0.75f, 1.0f) }, ColorState::Enabled);
+    _rangeLines.SetBuiltInColors(StyleKey {}, std::array { Vector4(1.0f, 1.0f, 1.0f, 0.15f) }, ColorState::Enabled);
+    _axisLine.SetBuiltInColors(StyleKey {}, std::array { Vector4(0.6f, 0.6f, 0.6f, 1.0f) }, ColorState::Enabled);
 }
 
 void RetroFuturaGUI::DiagramAxis::Show(const bool show)
@@ -74,7 +75,7 @@ bool RetroFuturaGUI::DiagramAxis::AreRangeLinesShown() const
 
 void RetroFuturaGUI::DiagramAxis::SetRangeLineWidth(const f32 width)
 {
-    _rangeLineWidth = glm::max(width, 0.0f);
+    _rangeLineWidth = std::max(width, 0.0f);
 }
 
 f32 RetroFuturaGUI::DiagramAxis::GetRangeLineWidth() const
@@ -84,7 +85,7 @@ f32 RetroFuturaGUI::DiagramAxis::GetRangeLineWidth() const
 
 void RetroFuturaGUI::DiagramAxis::SetAxisLineWidth(const f32 width)
 {
-    _axisLineWidth = glm::max(width, 0.0f);
+    _axisLineWidth = std::max(width, 0.0f);
 }
 
 f32 RetroFuturaGUI::DiagramAxis::GetAxisLineWidth() const

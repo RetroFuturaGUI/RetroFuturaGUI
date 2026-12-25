@@ -17,7 +17,7 @@ namespace RetroFuturaGUI
 {
     struct LasagnaCell
     {
-        glm::vec3
+        Vector3
             _PositionPixels { 0.0f },
             _PositionNormalized { 0.0f },
             _SizePixels { 0.0f },
@@ -205,7 +205,7 @@ namespace RetroFuturaGUI
         static constexpr f32 _minimumLayerDepth { 1.0f }; //a widget sits in the middle of its layer and stacks its parts up to 0.5 px in front (a text box's caret)
         AxisDefinition _axisDefinition {};
         std::unique_ptr<Frame> _debugBorder { nullptr };
-        std::vector<glm::vec4> _debugBorderColor { glm::vec4(1.0f) };
+        std::vector<Vector4> _debugBorderColor { Vector4(1.0f) };
         bool _drawDebugLines { false };
         std::vector<std::unique_ptr<IWidget>> _removedWidgets {}; //destroyed at the start of the next Interact
 
@@ -223,7 +223,7 @@ namespace RetroFuturaGUI
         void placeWidget(std::unique_ptr<IWidget> widget, const CellPlacement& placement);
 
         /// @brief Returns the Lasagna's top-left corner in world space. Cell offsets count from there, so every placement measures from here rather than from the window.
-        glm::vec3 getTopLeftCorner() const;
+        Vector3 getTopLeftCorner() const;
 
         /// @brief Makes empty cells for the axis definition's tracks, sized to the Lasagna.
         void buildCells();

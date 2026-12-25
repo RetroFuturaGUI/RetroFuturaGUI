@@ -1,12 +1,13 @@
 #include "SvgTexture.hpp"
 #include "TextureSizes.hpp"
 #include "ShaderManager.hpp"
+#include "Math.hpp"
 #include <cstring>
 #include <print>
 #include <utility>
 
 RetroFuturaGUI::SvgTexture::SvgTexture(std::string_view source, std::string_view name, const bool flipVertically, Projection* projection,
-                                        glm::i32vec2 initialResolution)
+                                        IntVector2 initialResolution)
     : _verticallyFlipped(flipVertically), _path(name), _projection(projection)
 {
     loadDocument(source);
@@ -16,9 +17,9 @@ RetroFuturaGUI::SvgTexture::SvgTexture(std::string_view source, std::string_view
 
     discoverNamedPaths();
 
-    const glm::i32vec2 targetResolution = (0 < initialResolution.x && 0 < initialResolution.y)
+    const IntVector2 targetResolution = (0 < initialResolution._X && 0 < initialResolution._Y)
         ? initialResolution
-        : glm::i32vec2(_documentIntrinsicSize);
+        : IntVector2(_documentIntrinsicSize);
 
     rasterizeBaseLayer(targetResolution);
 
@@ -190,38 +191,34 @@ void RetroFuturaGUI::SvgTexture::drawMaskedLayer(PathLayer& layer, const f32 sec
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
 }
 
-void RetroFuturaGUI::SvgTexture::SetSize(const glm::vec2& size)
+void RetroFuturaGUI::SvgTexture::SetSize(const Vector2& size)
 {
     if(size == _size)
         return;
 
     _size = size;
-    _scalingMatrix = glm::scale(glm::mat4(1.0f), glm::vec3(size, 1.0f));
+    _scalingMatrix = Matrix4::Scaling(Vector3(size, 1.0f));
 }
 
-void RetroFuturaGUI::SvgTexture::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::SvgTexture::SetPosition(const Vector3& position)
 {
     if(position == _position)
         return;
 
     _position = position;
-    _translationMatrix = glm::translate(glm::mat4(1.0f), position);
+    _translationMatrix = Matrix4::Translation(position);
 }
 
-void RetroFuturaGUI::SvgTexture::SetRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::SvgTexture::SetRotation(const Vector3& rotation)
 {
     if(rotation == _rotation)
         return;
 
     _rotation = rotation;
-    glm::vec3 radians = glm::radians(rotation);
-    _rotationMatrix =
-        glm::rotate(glm::mat4(1.0f), radians.z, glm::vec3(0.0f, 0.0f, 1.0f)) *
-        glm::rotate(glm::mat4(1.0f), radians.y, glm::vec3(0.0f, 1.0f, 0.0f)) *
-        glm::rotate(glm::mat4(1.0f), radians.x, glm::vec3(1.0f, 0.0f, 0.0f));
+    _rotationMatrix = Matrix4::Rotation(rotation);
 }
 
-void RetroFuturaGUI::SvgTexture::Rasterize(glm::i32vec2 targetResolution)
+void RetroFuturaGUI::SvgTexture::Rasterize(IntVector2 targetResolution)
 {
     if (!_document)
         return;
@@ -274,7 +271,7 @@ void RetroFuturaGUI::SvgTexture::ClearPathFill(std::string_view name)
     rasterizeBaseLayer(_resolution);
 }
 
-glm::i32vec2 RetroFuturaGUI::SvgTexture::GetResolution() const
+RetroFuturaGUI::IntVector2 RetroFuturaGUI::SvgTexture::GetResolution() const
 {
     return _resolution;
 }
@@ -325,7 +322,7 @@ void RetroFuturaGUI::SvgTexture::discoverNamedPaths()
 
         lunasvg::Box bounds = element.getGlobalBoundingBox();
         _layers.push_back(PathLayer { ._Name = id, ._Element = element });
-        _pathInfoCache.push_back(SvgPathInfo { ._Name = id, ._Bounds = glm::vec4(bounds.x, bounds.y, bounds.w, bounds.h) });
+        _pathInfoCache.push_back(SvgPathInfo { ._Name = id, ._Bounds = Vector4(bounds.x, bounds.y, bounds.w, bounds.h) });
     }
 
     //The whole drawing as one more layer under the empty name, so an icon is colored whole whatever its shapes are, or named.
@@ -333,19 +330,19 @@ void RetroFuturaGUI::SvgTexture::discoverNamedPaths()
     _layers.push_back(PathLayer { ._Name = {}, ._Element = _document->documentElement() });
 }
 
-lunasvg::Matrix RetroFuturaGUI::SvgTexture::computeScaleMatrix(glm::i32vec2 targetResolution) const
+lunasvg::Matrix RetroFuturaGUI::SvgTexture::computeScaleMatrix(IntVector2 targetResolution) const
 {
     return lunasvg::Matrix::scaled(
-        static_cast<f32>(targetResolution.x) / _documentIntrinsicSize.x,
-        static_cast<f32>(targetResolution.y) / _documentIntrinsicSize.y);
+        static_cast<f32>(targetResolution._X) / _documentIntrinsicSize._X,
+        static_cast<f32>(targetResolution._Y) / _documentIntrinsicSize._Y);
 }
 
-void RetroFuturaGUI::SvgTexture::rasterizeBaseLayer(glm::i32vec2 targetResolution)
+void RetroFuturaGUI::SvgTexture::rasterizeBaseLayer(IntVector2 targetResolution)
 {
-    if (!_document || 0 >= targetResolution.x || 0 >= targetResolution.y)
+    if (!_document || 0 >= targetResolution._X || 0 >= targetResolution._Y)
         return;
 
-    lunasvg::Bitmap bitmap(targetResolution.x, targetResolution.y);
+    lunasvg::Bitmap bitmap(targetResolution._X, targetResolution._Y);
     if (bitmap.isNull())
     {
         std::println("Error rasterizing SVG base layer: {}", _path);
@@ -372,27 +369,27 @@ void RetroFuturaGUI::SvgTexture::rasterizeBaseLayer(glm::i32vec2 targetResolutio
 
     bitmap.convertToRGBA();
 
-    const uSize rowBytes = static_cast<uSize>(targetResolution.x) * 4;
+    const uSize rowBytes = static_cast<uSize>(targetResolution._X) * 4;
     const uSize srcStride = static_cast<uSize>(bitmap.stride());
-    std::vector<u8> pixelData(rowBytes * static_cast<uSize>(targetResolution.y));
+    std::vector<u8> pixelData(rowBytes * static_cast<uSize>(targetResolution._Y));
 
-    for (i32 row = 0; row < targetResolution.y; ++row)
+    for (i32 row = 0; row < targetResolution._Y; ++row)
     {
         const u8* srcRow = bitmap.data() + static_cast<uSize>(row) * srcStride;
         u8* dstRow = pixelData.data() +
-            static_cast<uSize>(_verticallyFlipped ? (targetResolution.y - 1 - row) : row) * rowBytes;
+            static_cast<uSize>(_verticallyFlipped ? (targetResolution._Y - 1 - row) : row) * rowBytes;
         std::memcpy(dstRow, srcRow, rowBytes);
     }
 
     uploadBaseLayer(pixelData, targetResolution);
 }
 
-void RetroFuturaGUI::SvgTexture::materializeMask(PathLayer& layer, glm::i32vec2 targetResolution)
+void RetroFuturaGUI::SvgTexture::materializeMask(PathLayer& layer, IntVector2 targetResolution)
 {
-    if (!_document || 0 >= targetResolution.x || 0 >= targetResolution.y)
+    if (!_document || 0 >= targetResolution._X || 0 >= targetResolution._Y)
         return;
 
-    lunasvg::Bitmap bitmap(targetResolution.x, targetResolution.y);
+    lunasvg::Bitmap bitmap(targetResolution._X, targetResolution._Y);
     if (bitmap.isNull())
         return;
 
@@ -429,23 +426,23 @@ void RetroFuturaGUI::SvgTexture::materializeMask(PathLayer& layer, glm::i32vec2 
         element.setAttribute("display", originalDisplay.empty() ? "inline" : originalDisplay);
 
     const uSize srcStride = static_cast<uSize>(bitmap.stride());
-    const uSize width = static_cast<uSize>(targetResolution.x);
-    std::vector<u8> alphaOnly(width * static_cast<uSize>(targetResolution.y));
+    const uSize width = static_cast<uSize>(targetResolution._X);
+    std::vector<u8> alphaOnly(width * static_cast<uSize>(targetResolution._Y));
 
-    for (i32 row = 0; row < targetResolution.y; ++row)
+    for (i32 row = 0; row < targetResolution._Y; ++row)
     {
         const u8* srcRow = bitmap.data() + static_cast<uSize>(row) * srcStride;
         u8* dstRow = alphaOnly.data() +
-            static_cast<uSize>(_verticallyFlipped ? (targetResolution.y - 1 - row) : row) * width;
+            static_cast<uSize>(_verticallyFlipped ? (targetResolution._Y - 1 - row) : row) * width;
 
-        for (i32 col = 0; col < targetResolution.x; ++col)
+        for (i32 col = 0; col < targetResolution._X; ++col)
             dstRow[col] = srcRow[col * 4 + 3];
     }
 
     uploadMask(layer, alphaOnly, targetResolution);
 }
 
-void RetroFuturaGUI::SvgTexture::uploadBaseLayer(const std::vector<u8>& rgba, glm::i32vec2 resolution)
+void RetroFuturaGUI::SvgTexture::uploadBaseLayer(const std::vector<u8>& rgba, IntVector2 resolution)
 {
     if (0 == _baseLayerTextureId)
         glGenTextures(1, &_baseLayerTextureId);
@@ -455,14 +452,14 @@ void RetroFuturaGUI::SvgTexture::uploadBaseLayer(const std::vector<u8>& rgba, gl
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    TextureSizes::Upload(GL_RGBA, resolution.x, resolution.y, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+    TextureSizes::Upload(GL_RGBA, resolution._X, resolution._Y, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
     glGenerateMipmap(GL_TEXTURE_2D);
 
     _resolution = resolution;
-    _aspectRatio = static_cast<f32>(resolution.x) / static_cast<f32>(resolution.y);
+    _aspectRatio = static_cast<f32>(resolution._X) / static_cast<f32>(resolution._Y);
 }
 
-void RetroFuturaGUI::SvgTexture::uploadMask(PathLayer& layer, const std::vector<u8>& alphaOnly, glm::i32vec2 resolution)
+void RetroFuturaGUI::SvgTexture::uploadMask(PathLayer& layer, const std::vector<u8>& alphaOnly, IntVector2 resolution)
 {
     if (0 == layer._MaskTextureId)
         glGenTextures(1, &layer._MaskTextureId);
@@ -476,7 +473,7 @@ void RetroFuturaGUI::SvgTexture::uploadMask(PathLayer& layer, const std::vector<
     // R8 rows of arbitrary width aren't 4-byte aligned; every other texture upload in this
     // codebase is RGBA, so the default alignment must be restored afterward.
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    TextureSizes::Upload(GL_R8, resolution.x, resolution.y, GL_RED, GL_UNSIGNED_BYTE, alphaOnly.data());
+    TextureSizes::Upload(GL_R8, resolution._X, resolution._Y, GL_RED, GL_UNSIGNED_BYTE, alphaOnly.data());
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 }
 

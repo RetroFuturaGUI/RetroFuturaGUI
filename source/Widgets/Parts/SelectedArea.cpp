@@ -5,22 +5,22 @@ RetroFuturaGUI::SelectedArea::SelectedArea(Projection* projection)
     : _plane(projection)
 {
     _plane.SetFillType(FillType::Solid);
-    _colors.SetBuiltIn(std::array { glm::vec4(0.24f, 0.47f, 0.85f, 0.4f) }, ColorState::Enabled);
+    _colors.SetBuiltIn(std::array { Vector4(0.24f, 0.47f, 0.85f, 0.4f) }, ColorState::Enabled);
     applyStyle();
 }
 
-void RetroFuturaGUI::SelectedArea::SetColors(std::span<const glm::vec4> colors)
+void RetroFuturaGUI::SelectedArea::SetColors(std::span<const Vector4> colors)
 {
     _colors.SetOwn(colors, ColorState::Enabled);
     applyStyle();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::SelectedArea::GetColors() const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::SelectedArea::GetColors() const
 {
     return _colors.GetOwn(ColorState::Enabled);
 }
 
-void RetroFuturaGUI::SelectedArea::SetBuiltInColors(const StyleKey&, std::span<const glm::vec4> colors)
+void RetroFuturaGUI::SelectedArea::SetBuiltInColors(const StyleKey&, std::span<const Vector4> colors)
 {
     _colors.SetBuiltIn(colors, ColorState::Enabled);
     applyStyle();
@@ -81,15 +81,15 @@ f32 RetroFuturaGUI::SelectedArea::GetGradientRotationSpeed() const
     return _gradientRotationSpeedLayer.GetShownOr(ShaderLayers::DefaultGradientRotationSpeed);
 }
 
-void RetroFuturaGUI::SelectedArea::SetCornerRadii(const glm::vec4& radii)
+void RetroFuturaGUI::SelectedArea::SetCornerRadii(const Vector4& radii)
 {
     _cornerRadiiLayer.Set(radii);
     applyStyle();
 }
 
-glm::vec4 RetroFuturaGUI::SelectedArea::GetCornerRadii() const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::SelectedArea::GetCornerRadii() const
 {
-    return _cornerRadiiLayer.GetShownOr(glm::vec4(0.0f));
+    return _cornerRadiiLayer.GetShownOr(Vector4(0.0f));
 }
 
 void RetroFuturaGUI::SelectedArea::Draw(std::span<const LineArea> areas)
@@ -107,12 +107,12 @@ void RetroFuturaGUI::SelectedArea::Draw(std::span<const LineArea> areas)
         _plane.SetGradientOffset(gradientOffset);
         _plane.SetGradientDegree(gradientDegree);
         _plane.SetSize(area._Size);
-        _plane.SetPosition(glm::vec3(area._Center, z));
+        _plane.SetPosition(Vector3(area._Center, z));
         _plane.Draw();
     }
 }
 
-void RetroFuturaGUI::SelectedArea::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::SelectedArea::SetPosition(const Vector3& position)
 {
     _plane.SetPosition(position);
 }
@@ -178,6 +178,6 @@ void RetroFuturaGUI::SelectedArea::applyStyle()
     if(const f32* value { _gradientRotationSpeedLayer.Resolve(flavors, isStyled(), part, 1.2f, [](const FlavorPart& style) -> const std::optional<f32>& { return style.GetGradientRotationSpeed(); }) })
         _plane.SetGradientRotationSpeed(*value);
 
-    if(const glm::vec4* radii { _cornerRadiiLayer.Resolve(flavors, isStyled(), part, glm::vec4(0.0f), [](const FlavorPart& style) -> const std::optional<glm::vec4>& { return style.GetCornerRadii(); }) })
+    if(const Vector4* radii { _cornerRadiiLayer.Resolve(flavors, isStyled(), part, Vector4(0.0f), [](const FlavorPart& style) -> const std::optional<Vector4>& { return style.GetCornerRadii(); }) })
         _plane.SetCornerRadii(*radii);
 }

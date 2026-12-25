@@ -1,5 +1,6 @@
 #include "Knob.hpp"
 #include "Window.hpp"
+#include "Math.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -9,7 +10,7 @@ RetroFuturaGUI::Knob::Knob(std::string_view name, Projection* projection, IWidge
     _widgetTypeID = WidgetTypeID::Knob;
     _isSelectableFlag = true;
     _indicator.SetType(IndicatorType::Circle);
-    _indicator.SetSize(glm::vec2(18.0f, 18.0f), ElementSizing::Percent);
+    _indicator.SetSize(Vector2(18.0f, 18.0f), ElementSizing::Percent);
 }
 
 void RetroFuturaGUI::Knob::Draw()
@@ -39,20 +40,20 @@ void RetroFuturaGUI::Knob::alignElementsToTrack()
 {
     //Round, as big as the smaller side, whatever the orientation turned the track to
     const f32 diameter { getDiameter() };
-    const glm::vec4 radii { glm::vec4(diameter * 0.5f) };
-    _background.SetSize(glm::vec3(diameter, diameter, _size._Z));
-    _border.SetSize(glm::vec3(diameter, diameter, _size._Z));
+    const Vector4 radii { Vector4(diameter * 0.5f) };
+    _background.SetSize(Vector2(diameter));
+    _border.SetSize(Vector2(diameter));
     _background.SetCornerRadii(radii);
     _border.SetCornerRadii(radii);
 
     //The indicator rides inside the border and the inner padding, a little off them
-    const glm::vec2 indicatorSize { _indicator.GetDrawnSize() };
+    const Vector2 indicatorSize { _indicator.GetDrawnSize() };
     const f32
         inside { std::max(diameter - 2.0f * (_border.GetWidth() + _innerPadding), 0.0f) },
-        radius { std::max(0.5f * (inside - std::max(indicatorSize.x, indicatorSize.y)) * 0.85f, 0.0f) },
-        radians { glm::radians(GetAngle()) };
-    const glm::vec3 position { _position + glm::vec3(radius * std::sin(radians), radius * std::cos(radians), 0.02f) };
-    _indicator.Place(position, glm::vec3(0.0f, 0.0f, -GetAngle())); //clockwise, so a Stroke points outward
+        radius { std::max(0.5f * (inside - std::max(indicatorSize._X, indicatorSize._Y)) * 0.85f, 0.0f) },
+        radians { Math::DegreesToRadians(GetAngle()) };
+    const Vector3 position { _position + Vector3(radius * std::sin(radians), radius * std::cos(radians), 0.02f) };
+    _indicator.Place(position, Vector3(0.0f, 0.0f, -GetAngle())); //clockwise, so a Stroke points outward
 }
 
 void RetroFuturaGUI::Knob::applyColors(const ColorState state)
@@ -152,17 +153,17 @@ bool RetroFuturaGUI::Knob::takeSelectionDirection(const SelectionDirection direc
     return true;
 }
 
-bool RetroFuturaGUI::Knob::turnToward(const glm::vec2& point)
+bool RetroFuturaGUI::Knob::turnToward(const Vector2& point)
 {
-    const glm::vec2 offset { point - _position.GetXY() };
+    const Vector2 offset { point - _position.GetXY() };
     const f32 diameter { getDiameter() };
 
-    if(_deadZone * diameter * 0.5f > glm::length(offset))
+    if(_deadZone * diameter * 0.5f > offset.GetLength())
         return false;
 
     //Clockwise from the top, so the middle of the sweep is straight up
     const f32
-        angle { glm::degrees(std::atan2(offset.x, offset.y)) },
+        angle { Math::RadiansToDegrees(std::atan2(offset._X, offset._Y)) },
         current { getTrackFraction() };
     f32 trackFraction { angle / _sweep + 0.5f };
 
@@ -181,11 +182,11 @@ void RetroFuturaGUI::Knob::turnByWheel(const PointerState& pointer)
     if(!_isEnabledFlag)
         return;
 
-    if(0.0f == pointer._Wheel.y)
+    if(0.0f == pointer._Wheel._Y)
         return;
 
     //A touchpad scrolls in parts of a notch, which add up to whole steps
-    _wheelRest += pointer._Wheel.y;
+    _wheelRest += pointer._Wheel._Y;
     Window::TakeWheel(_parentWindow, WheelParts::Vertical);
 
     while(1.0f <= std::abs(_wheelRest))
@@ -201,7 +202,7 @@ f32 RetroFuturaGUI::Knob::getDiameter() const
     return std::min(_size._X, _size._Y);
 }
 
-bool RetroFuturaGUI::Knob::isPointOnDisc(const glm::vec2& point) const
+bool RetroFuturaGUI::Knob::isPointOnDisc(const Vector2& point) const
 {
     return getDiameter() * 0.5f >= (point - _position.GetXY()).GetLength();
 }

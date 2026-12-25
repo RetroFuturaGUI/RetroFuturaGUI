@@ -52,10 +52,10 @@ namespace RetroFuturaGUI
         std::string_view GetLabel(const uSize index) const;
 
         /// @brief Sets the color of the line drawn for set lineIndex, and of its label. It may be set before the set is bound.
-        void SetLineColor(const uSize lineIndex, const glm::vec4 color);
+        void SetLineColor(const uSize lineIndex, const Vector4 color);
 
         /// @brief Returns the color of the line drawn for set lineIndex, transparent for a line that doesn't exist yet
-        glm::vec4 GetLineColor(const uSize lineIndex) const;
+        Vector4 GetLineColor(const uSize lineIndex) const;
 
         /// @brief Sets the width of every line, in pixels. The line under the cursor is drawn _hoverThicknessIncrease wider.
         void SetLineThickness(const f32 thickness);
@@ -157,10 +157,10 @@ namespace RetroFuturaGUI
         void alignElementsToTrack() override;
 
         /// @brief Half the widest line on every side, so no line reaches past the axes or the border
-        glm::vec2 getPlotInset() const override;
+        Vector2 getPlotInset() const override;
 
         /// @brief A point of a line, from -0.5 to 0.5 across the data area, in the plot's frame
-        glm::vec2 toPlotPoint(const glm::vec2& point) const;
+        Vector2 toPlotPoint(const Vector2& point) const;
 
         /// @brief Draws a marker on every line's data points, the hovered line's last and larger, as its line
         void drawPointMarkers();
@@ -198,34 +198,35 @@ namespace RetroFuturaGUI
 
         /// @brief Whether point, in window pixels, lies on what the graph mask draws of the line: the line or its markers,
         ///        growth pixels wider than set
-        bool isPointOnGraph(const glm::vec2& point, const uSize lineIndex, const f32 growth) const;
+        bool isPointOnGraph(const Vector2& point, const uSize lineIndex, const f32 growth) const;
 
         /// @brief Whether point, in window pixels, lies on the line drawn thickness wide - within half of that of its center.
-        bool isPointOnLine(const glm::vec2& point, const uSize lineIndex, const f32 thickness) const;
+        bool isPointOnLine(const Vector2& point, const uSize lineIndex, const f32 thickness) const;
 
         /// @brief Whether point, in window pixels, lies within one of the line's markers, growth pixels larger than set
-        bool isPointOnMarker(const glm::vec2& point, const uSize lineIndex, const f32 growth) const;
+        bool isPointOnMarker(const Vector2& point, const uSize lineIndex, const f32 growth) const;
 
         /// @brief Finds the line under point, in window pixels - the topmost, as later lines are drawn over earlier ones.
         /// @return false when there is none, in which case lineIndex is left as it was.
-        bool findHoveredLine(const glm::vec2& point, uSize& lineIndex) const;
+        bool findHoveredLine(const Vector2& point, uSize& lineIndex) const;
 
         /// @brief The index of the line's data point nearest point, in window pixels: the nearest by x, in the line's own spacing
-        uSize nearestPointIndex(const glm::vec2& point, const uSize lineIndex) const;
+        uSize nearestPointIndex(const Vector2& point, const uSize lineIndex) const;
 
         void drawLineLabels();
         void drawLineLabel(const uSize lineIndex, const Background& track);
 
         /// @brief Draws the pointer on the hovered line's data point nearest the cursor, and the text next to it.
         void drawHoverPointer();
-        void drawHoverMarker(const glm::vec2& pointerPosition, const Background& track);
-        void drawHoverText(const glm::vec2& pointerPosition, const Background& track);
+        
+        void drawHoverMarker(const Vector2& pointerPosition, const Background& track);
+        void drawHoverText(const Vector2& pointerPosition, const Background& track);
 
         /// @brief "Label: value", or whichever of the two is shown.
         std::string composeHoverText() const;
         std::string getLineLabelText(const uSize lineIndex) const;
         /// @brief The line's color, as a span of one for a text: the Polyline's own, so it outlives the text drawing with it.
-        std::span<const glm::vec4> getLineColors(const uSize lineIndex) const;
+        std::span<const Vector4> getLineColors(const uSize lineIndex) const;
 
         /// @brief Gives text the label font and lays its content out again in it. Nothing until SetLabelFontFamily.
         void applyLabelFont(Text* text) const;
@@ -234,14 +235,14 @@ namespace RetroFuturaGUI
         static void fitClipBox(Text& text);
 
         /// @brief Window pixels into the track's own frame, in pixels: its position and screen-plane rotation undone, as isPointInsideRect does.
-        static glm::vec2 toTrackSpace(const glm::vec2& point, const Background& track);
+        static Vector2 toTrackSpace(const Vector2& point, const Background& track);
 
         /// @brief A point in the track's frame back into the world, zOffset above the track.
-        static glm::vec3 toWorldSpace(const glm::vec2& trackPoint, const Background& track, const f32 zOffset);
+        static Vector3 toWorldSpace(const Vector2& trackPoint, const Background& track, const f32 zOffset);
 
         /// @brief How far an upright box of the given half size reaches along the track's own axes. The labels and the hover
         ///        text stay upright however the track turns, so on a vertical one their width runs across it
-        static glm::vec2 getUprightExtents(const glm::vec2& halfSize, const Background& track);
+        static Vector2 getUprightExtents(const Vector2& halfSize, const Background& track);
 
         static constexpr const f32
             _hoverThicknessIncrease = 2.0f,
@@ -257,7 +258,7 @@ namespace RetroFuturaGUI
         bool _isGlowLineColorEnabled { true };
         std::vector<std::string> _labels {};
         std::vector<std::unique_ptr<Polyline>> _lines {};
-        std::vector<std::vector<glm::vec2>> _points {};
+        std::vector<std::vector<Vector2>> _points {};
         PointMarker _pointMarker { &_projection };
         uSize
             _hoveredLineIndex { 0 },

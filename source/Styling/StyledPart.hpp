@@ -50,23 +50,23 @@ namespace RetroFuturaGUI
     {
     public:
         /// @brief Sets the part's own colors for a state. None leave the state to the flavors and the built-in colors
-        void SetOwn(std::span<const glm::vec4> colors, const ColorState state);
+        void SetOwn(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the part's own colors for a state, empty when unset
-        const std::vector<glm::vec4>& GetOwn(const ColorState state) const;
+        const std::vector<Vector4>& GetOwn(const ColorState state) const;
 
         /// @brief Sets the built-in colors for a state. The part's own look, which everything else overrides
-        void SetBuiltIn(std::span<const glm::vec4> colors, const ColorState state);
+        void SetBuiltIn(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the colors shown in a state
         /// @param isStyled Whether the part takes its widget's flavors at all
-        const std::vector<glm::vec4>& GetShown(const ColorState state, std::span<const u32> flavors, const bool isStyled, const StylePart part) const;
+        const std::vector<Vector4>& GetShown(const ColorState state, std::span<const u32> flavors, const bool isStyled, const StylePart part) const;
 
         /// @brief Returns the colors a state has through the layers, nullptr when none of them sets it (no Enabled fallback)
-        const std::vector<glm::vec4>* Find(const ColorState state, std::span<const u32> flavors, const bool isStyled, const StylePart part) const;
+        const std::vector<Vector4>* Find(const ColorState state, std::span<const u32> flavors, const bool isStyled, const StylePart part) const;
 
     private:
-        std::array<std::vector<glm::vec4>, ColorStateCount>
+        std::array<std::vector<Vector4>, ColorStateCount>
             _own {}, //per ColorState, in its order
             _builtIn {};
     };

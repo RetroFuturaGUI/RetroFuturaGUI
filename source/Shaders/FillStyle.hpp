@@ -58,7 +58,7 @@ namespace RetroFuturaGUI
         ~FillStyle();
 
         /// @brief Sets the colors of the fill
-        void SetColors(std::span<const glm::vec4> colors);
+        void SetColors(std::span<const Vector4> colors);
 
         /// @brief Sets the fill type (solid, linear, radial or conic shift)
         void SetFillType(const FillType fillType);
@@ -111,7 +111,7 @@ namespace RetroFuturaGUI
         /// @brief Copies the part of the window the quad covers, a block and the CRT displacement wider all round, for the pixelation to show. Called
         ///        right before the draw, so the copy holds everything drawn behind until then. Does nothing while it is off
         /// @param placement The quad's placement into clip space: projection, frame, position, rotation and scaling
-        void captureWindowBehind(const glm::mat4& placement);
+        void captureWindowBehind(const Matrix4& placement);
 
         /// @brief Sets an image of its own, laid over what is drawn as SetBackgroundImageFit says and inset by
         ///        SetBackgroundImagePadding. It sits behind the fill, whose alpha decides how much of it shows: a fill alpha of 0
@@ -152,10 +152,10 @@ namespace RetroFuturaGUI
         void SetRasterPattern(const RasterPattern rasterPattern);
 
         /// @brief Sets the primary raster color. The dot color for Dotted, one of the two square colors for Checkered, every other stripe for Striped, and the lines across the RasterDegree direction for Grid. Alpha blends over whatever the shader has already drawn
-        void SetPrimaryRasterColor(const glm::vec4& color);
+        void SetPrimaryRasterColor(const Vector4& color);
 
         /// @brief Sets the secondary raster color. The other square color for Checkered, every other stripe for Striped, and the lines along the RasterDegree direction for Grid. Alpha blends over whatever the shader has already drawn
-        void SetSecondaryRasterColor(const glm::vec4& color);
+        void SetSecondaryRasterColor(const Vector4& color);
 
         /// @brief Sets the gap, in pixels, between the widest raster elements: each element sits centered in a grid cell as large as
         ///        the largest width plus this gap, so 0 lets the widest elements touch while narrower ones keep more room. The
@@ -185,23 +185,23 @@ namespace RetroFuturaGUI
         void advanceGradient(const f32 seconds);
 
         /// @brief Returns the colors to draw now: the colors given, or on the way to them while a transition runs.
-        std::span<const glm::vec4> getShownColors();
+        std::span<const Vector4> getShownColors();
 
         /// @brief Returns the colors uploadFill draws. The shown ones, which an effect may change on their way, as a glow's
         ///        flash does with their alpha.
-        virtual std::span<const glm::vec4> getDrawnColors();
+        virtual std::span<const Vector4> getDrawnColors();
 
         /// @brief Uploads the background image when it is on, on unit 1, and the mask when it is on, on unit 3. size is what
         ///        they are laid over, in pixels, which the padding and the fit are measured against.
-        void uploadImage(Shader& shader, const glm::vec2& size) const;
+        void uploadImage(Shader& shader, const Vector2& size) const;
 
         /// @brief How much of an area of the given size a texture spans per axis when laid over it with the fit: 1 when
         ///        stretched, more along the axis it overhangs when filling, less along the axis it leaves free when fitting.
         ///        Reads the size of the texture bound to GL_TEXTURE_2D.
-        static glm::vec2 getCoverage(const ImageFit fit, const glm::vec2& size, const u32 texture);
+        static Vector2 getCoverage(const ImageFit fit, const Vector2& size, const u32 texture);
 
     //Fill
-        std::span<const glm::vec4> _colors; //this considers the color source may change many during runtime
+        std::span<const Vector4> _colors; //this considers the color source may change many during runtime
         FillType _fillType { FillType::Solid };
         uSize _colorCount { 0 };
         f32
@@ -229,7 +229,7 @@ namespace RetroFuturaGUI
         RasterPattern _rasterPattern { RasterPattern::Dotted };
         std::span<f32> _primaryRasterWidthTransfer;
         uSize _primaryRasterWidthTransferCount { 0 };
-        glm::vec4
+        Vector4
             _primaryRasterColor { 1.0f },
             _secondaryRasterColor { 1.0f };
         f32
@@ -245,15 +245,15 @@ namespace RetroFuturaGUI
         f32 _pixelateBlockSize { 0.0f };
         CrtEffect _crtEffect {};
         u32 _windowBehindTextureID { 0 };
-        glm::ivec2 _windowBehindTextureSize { 0 }; //grown when a larger copy is needed, never shrunk
-        glm::vec4 _windowBehindRegion { 0.0f }; //where the copy came from in the window: x, y, width, height
-        glm::vec2 _windowBehindViewportSize { 1.0f };
-        glm::mat4 _windowBehindPlacement { 1.0f };
+        IntVector2 _windowBehindTextureSize { 0 }; //grown when a larger copy is needed, never shrunk
+        Vector4 _windowBehindRegion { 0.0f }; //where the copy came from in the window: x, y, width, height
+        Vector2 _windowBehindViewportSize { 1.0f };
+        Matrix4 _windowBehindPlacement {};
 
         StepClock _stepClock {}; //the time between draws, which the gradient and the raster move on by.
 
         const TransitionSettings* _transitionSettings { nullptr };
-        std::vector<glm::vec4>
+        std::vector<Vector4>
             _targetColors {},
             _fromColors {},
             _shownColors {},
@@ -266,12 +266,12 @@ namespace RetroFuturaGUI
 
     private:
         /// @brief Takes the colors given as the new target: at once, or from the colors shown now over the transition.
-        void startColorTransition(std::span<const glm::vec4> target, const std::chrono::steady_clock::time_point now);
+        void startColorTransition(std::span<const Vector4> target, const std::chrono::steady_clock::time_point now);
 
         /// @param seconds The time since the last draw, which the pattern moves on by.
         void uploadRaster(Shader& shader, const f32 seconds);
-        void uploadBackgroundImage(Shader& shader, const glm::vec2& size) const;
-        void uploadMask(Shader& shader, const glm::vec2& size) const;
+        void uploadBackgroundImage(Shader& shader, const Vector2& size) const;
+        void uploadMask(Shader& shader, const Vector2& size) const;
         void uploadDotUniforms(Shader& shader) const;
         void uploadSecondaryRasterColor(Shader& shader) const;
         void uploadWindowBehind(Shader& shader) const;

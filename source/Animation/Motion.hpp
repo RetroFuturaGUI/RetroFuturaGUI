@@ -42,12 +42,12 @@ namespace RetroFuturaGUI
     };
 
     /// @brief Keeps a widget on another of its Environment, turned like it: IWidget::Follow({ ._Widget = "HoverModel",
-    ///        ._Offset = glm::vec3(0.0f, 0.0f, 0.01f) }). The offset is in the followed widget's own frame, in the Environment's
+    ///        ._Offset = Vector3(0.0f, 0.0f, 0.01f) }). The offset is in the followed widget's own frame, in the Environment's
     ///        units. An empty name follows nothing
     RFG_EXPORT struct WidgetFollow
     {
         std::string _Widget {};
-        glm::vec3 _Offset { 0.0f };
+        Vector3 _Offset { 0.0f };
     };
 
     /// @brief What a widget looks at
@@ -127,12 +127,12 @@ namespace RetroFuturaGUI
 
         /// @brief The base with the running motions of the kind applied to it now: their axes set to their value (a Scale's
         ///        times the base, a Move's added to it when isMoveAnOffset), the other axes kept. Not for rotations
-        glm::vec3 Apply(const MotionKind kind, const glm::vec3& base, const bool isMoveAnOffset) const;
+        Vector3 Apply(const MotionKind kind, const Vector3& base, const bool isMoveAnOffset) const;
 
         /// @brief The base rotation in degrees with the running rotations turned on top of it, in their order (the widget's own
         ///        first, then its flavors'), each around the widget's own axis as the ones before it left it. A RotateX after a
         ///        RotateY tilts around the turned X axis
-        glm::vec3 ApplyRotation(const glm::vec3& baseDegrees) const;
+        Vector3 ApplyRotation(const Vector3& baseDegrees) const;
 
     private:
         struct Entry

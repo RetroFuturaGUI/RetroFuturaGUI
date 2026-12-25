@@ -6,32 +6,32 @@ RetroFuturaGUI::ITableWidget::ITableWidget(Table* parentTable, Projection* proje
 
 }
 
-void RetroFuturaGUI::ITableWidget::SetSize(const glm::vec3& size)
+void RetroFuturaGUI::ITableWidget::SetSize(const Vector3& size)
 {
     _size = size;
 }
 
-void RetroFuturaGUI::ITableWidget::SetPosition(const glm::vec3& position)
+void RetroFuturaGUI::ITableWidget::SetPosition(const Vector3& position)
 {
     _position = position;
 }
 
-void RetroFuturaGUI::ITableWidget::SetRotation(const glm::vec3& rotation)
+void RetroFuturaGUI::ITableWidget::SetRotation(const Vector3& rotation)
 {
     _rotation = rotation;
 }
 
-glm::vec3 RetroFuturaGUI::ITableWidget::GetSize() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::ITableWidget::GetSize() const
 {
     return _size;
 }
 
-glm::vec3 RetroFuturaGUI::ITableWidget::GetPosition() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::ITableWidget::GetPosition() const
 {
     return _position;
 }
 
-glm::vec3 RetroFuturaGUI::ITableWidget::GetRotation() const
+RetroFuturaGUI::Vector3 RetroFuturaGUI::ITableWidget::GetRotation() const
 {
     return _rotation;
 }

@@ -27,8 +27,8 @@ RetroFuturaGUI::ITextBox::ITextBox(std::string_view name, Projection* projection
 {
     _lines = lines;
     _isSelectableFlag = true;
-    _placeholder.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Enabled);
-    _border.SetBuiltInColors(styleKey(), std::array { glm::vec4(1.0f, 0.35f, 0.35f, 1.0f) }, ColorState::Invalid); //a text that doesn't read as its value's type.
+    _placeholder.SetBuiltInColors(styleKey(), std::array { Vector4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Enabled);
+    _border.SetBuiltInColors(styleKey(), std::array { Vector4(1.0f, 0.35f, 0.35f, 1.0f) }, ColorState::Invalid); //a text that doesn't read as its value's type.
     _text.SetTransitionSettings(&_transitionSettings);
     _placeholder.SetTransitionSettings(&_transitionSettings);
     _editor.SetTransitionSettings(&_transitionSettings);
@@ -75,8 +75,8 @@ void RetroFuturaGUI::ITextBox::applySize(const Vector3& size)
 
     _background.SetSize(size.GetXY());
     _border.SetSize(size.GetXY());
-    _text.SetSize(glm::vec2(size._X, size._Y));
-    _placeholder.SetSize(glm::vec2(size._X, size._Y));
+    _text.SetSize(size.GetXY());
+    _placeholder.SetSize(size.GetXY());
     _editor.FollowText(); //the area they are clipped to changed
 }
 
@@ -85,18 +85,18 @@ void RetroFuturaGUI::ITextBox::applyPosition(const Vector3& position)
     IWidget::applyPosition(position);
 
     _background.SetPosition(position);
-    _editor.GetSelectedArea().SetPosition(position + glm::vec3(0.0f, 0.0f, 0.1f));
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.2f));
-    _text.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.3f));
-    _placeholder.SetPosition(position + glm::vec3(0.0f, 0.0f, 0.3f));
-    _editor.GetCaret().SetPosition(position + glm::vec3(0.0f, 0.0f, 0.5f));
+    _editor.GetSelectedArea().SetPosition(position + Vector3(0.0f, 0.0f, 0.1f));
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, 0.2f));
+    _text.SetPosition(position + Vector3(0.0f, 0.0f, 0.3f));
+    _placeholder.SetPosition(position + Vector3(0.0f, 0.0f, 0.3f));
+    _editor.GetCaret().SetPosition(position + Vector3(0.0f, 0.0f, 0.5f));
     _editor.FollowText(); //after the text, which they are laid out on
 }
 
 void RetroFuturaGUI::ITextBox::interact()
 {
     const PointerState pointer { readPointer() };
-    glm::vec2 mousePos { pointer._Position };
+    Vector2 mousePos { pointer._Position };
     bool
         isMouseTextBoxPressed { pointer._LeftButtonPressed },
         isMouseInside { pointer._HasPosition && isPointInside(mousePos) };
@@ -181,7 +181,7 @@ void RetroFuturaGUI::ITextBox::interact()
         _onClick.Emit();
         setColors(ColorState::Clicked);
         _editor.BeginEditing();
-        _editor.StartMarking(_text.GetElement().GetBoundaryAtPosition(glm::vec2(_editor.ClampToTextBounds(mousePos.x), mousePos.y)));
+        _editor.StartMarking(_text.GetElement().GetBoundaryAtPosition(Vector2(_editor.ClampToTextBounds(mousePos._X), mousePos._Y)));
     }
     else if(selectionPress._IsStart) //confirm. Starts the edit with the caret after the text, or ends it, as a controller has no Enter
     {
@@ -264,37 +264,37 @@ void RetroFuturaGUI::ITextBox::scrollText(const PointerState& pointer, const boo
 
     if(0.0f < maxLineScroll)
     {
-        if(0.0f != pointer._Wheel.y) //away from the user scrolls back toward the first line, in rows and columns alike
+        if(0.0f != pointer._Wheel._Y) //away from the user scrolls back toward the first line, in rows and columns alike
         {
-            lineScroll -= pointer._Wheel.y * notchDistance;
+            lineScroll -= pointer._Wheel._Y * notchDistance;
             takenParts = takenParts | WheelParts::Vertical;
         }
 
         //A finger dragging on a touch screen: The lines follow it. Columns follow it sideways, the later ones coming in from
         //the left when they lie to the left
-        if(isHorizontal && 0.0f != pointer._Drag.y)
+        if(isHorizontal && 0.0f != pointer._Drag._Y)
         {
-            lineScroll += pointer._Drag.y; //y runs up, so dragging up shows the lines further down
+            lineScroll += pointer._Drag._Y; //y runs up, so dragging up shows the lines further down
             takenParts = takenParts | WheelParts::Vertical;
         }
-        else if(!isHorizontal && 0.0f != pointer._Drag.x)
+        else if(!isHorizontal && 0.0f != pointer._Drag._X)
         {
-            lineScroll += TextFlow::VerticalRightToLeft == text.GetTextFlow() ? pointer._Drag.x : -pointer._Drag.x;
+            lineScroll += TextFlow::VerticalRightToLeft == text.GetTextFlow() ? pointer._Drag._X : -pointer._Drag._X;
             takenParts = takenParts | WheelParts::Horizontal;
         }
     }
 
     if(0.0f < maxAlongScroll)
     {
-        if(0.0f != pointer._Wheel.x)
+        if(0.0f != pointer._Wheel._X)
         {
-            alongScroll += pointer._Wheel.x * notchDistance;
+            alongScroll += pointer._Wheel._X * notchDistance;
             takenParts = takenParts | WheelParts::Horizontal;
         }
 
-        if(0.0f != pointer._Drag.x)
+        if(0.0f != pointer._Drag._X)
         {
-            alongScroll -= pointer._Drag.x;
+            alongScroll -= pointer._Drag._X;
             takenParts = takenParts | WheelParts::Horizontal;
         }
     }

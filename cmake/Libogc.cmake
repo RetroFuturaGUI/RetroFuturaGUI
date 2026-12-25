@@ -19,6 +19,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix2Libogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix3Libogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4Libogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4Shared.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/Projection.cpp"
 
@@ -106,28 +107,28 @@ target_compile_definitions("RetroFuturaGUI" PUBLIC
     RETROFUTURAGUI_ROYALTY_FREE_CODECS_ONLY=1
 )
 
-# glm and stb are headers only, so the console takes them from this computer's vcpkg. Copied into a folder of their own:
+# stb is one header, so the console takes it from this computer's vcpkg. Copied into a folder of its own:
 # vcpkg's holds the headers of this computer's libraries too, which would hide the console's
 set(RetroFuturaGuiHeaderLibraries "${CMAKE_CURRENT_BINARY_DIR}/HeaderLibraries")
 
-if(NOT EXISTS "${RetroFuturaGuiHeaderLibraries}/glm/glm.hpp" OR NOT EXISTS "${RetroFuturaGuiHeaderLibraries}/stb_image.h")
+if(NOT EXISTS "${RetroFuturaGuiHeaderLibraries}/stb_image.h")
     if(NOT DEFINED ENV{VCPKG_ROOT})
-        message(FATAL_ERROR "The GameCube build takes glm's and stb's headers from this computer's vcpkg, but VCPKG_ROOT isn't set")
+        message(FATAL_ERROR "The GameCube build takes stb's header from this computer's vcpkg, but VCPKG_ROOT isn't set")
     endif()
 
     file(TO_CMAKE_PATH "$ENV{VCPKG_ROOT}" RetroFuturaGuiVcpkgRoot)
     file(GLOB RetroFuturaGuiVcpkgHeaders "${RetroFuturaGuiVcpkgRoot}/installed/*/include")
 
     foreach(headers IN LISTS RetroFuturaGuiVcpkgHeaders)
-        if(EXISTS "${headers}/glm/glm.hpp" AND EXISTS "${headers}/stb_image.h")
-            file(COPY "${headers}/glm" "${headers}/stb_image.h" DESTINATION "${RetroFuturaGuiHeaderLibraries}")
-            message(STATUS "glm and stb copied from: ${headers}")
+        if(EXISTS "${headers}/stb_image.h")
+            file(COPY "${headers}/stb_image.h" DESTINATION "${RetroFuturaGuiHeaderLibraries}")
+            message(STATUS "stb copied from: ${headers}")
             break()
         endif()
     endforeach()
 
-    if(NOT EXISTS "${RetroFuturaGuiHeaderLibraries}/glm/glm.hpp")
-        message(FATAL_ERROR "glm or stb isn't installed in ${RetroFuturaGuiVcpkgRoot}. Install both for this computer: vcpkg install glm stb")
+    if(NOT EXISTS "${RetroFuturaGuiHeaderLibraries}/stb_image.h")
+        message(FATAL_ERROR "stb isn't installed in ${RetroFuturaGuiVcpkgRoot}. Install it for this computer: vcpkg install stb")
     endif()
 endif()
 

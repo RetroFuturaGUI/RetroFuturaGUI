@@ -81,7 +81,7 @@ namespace RetroFuturaGUI
             _isDismissed { false },
             _hasOwnFont { false };
         std::chrono::steady_clock::time_point _hoverStart {};
-        glm::vec2 _pointerPosition { 0.0f }; //in the host window
+        Vector2 _pointerPosition { 0.0f }; //in the host window
         f32 _depth { 0.0f }; //the widget's, or the window's front when it is seen through a view
         TransitionValue<f32> _opacity {};
         u32 _appliedDefaultFontVersion { 0 };

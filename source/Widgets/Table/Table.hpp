@@ -164,7 +164,7 @@ namespace RetroFuturaGUI
         struct TableCell
         {
             std::unique_ptr<ITableWidget> _TableWidget {};
-            glm::vec3
+            Vector3
                 _PositionPixels { 0.0f },
                 _PositionNormalized { 0.0f },
                 _SizePixels { 0.0f },
@@ -222,10 +222,10 @@ namespace RetroFuturaGUI
         }
 
         /// @brief Sets the TableWidget contents in color.
-        void SetTableWidget(const glm::vec4 color, const TrackIndex& index, const bool emitSignal);
+        void SetTableWidget(const Vector4 color, const TrackIndex& index, const bool emitSignal);
 
         /// @brief Returns the color of a color cell, transparent for a cell holding something else
-        glm::vec4 GetColor(const TrackIndex& index) const;
+        Vector4 GetColor(const TrackIndex& index) const;
 
         /// @brief Makes the cell an image cell showing the texture, fitted inside it; nullptr shows nothing. The table doesn't
         ///        own the texture, which has to outlive the cell's value: set another before destroying it.
@@ -284,13 +284,13 @@ namespace RetroFuturaGUI
         f32 GetMinimumTrackSize() const;
 
         /// @brief Scrolls the content, in pixels from its top-left, clamped to the scrollable extent.
-        void SetScrollPosition(const glm::vec2& scrollPosition);
+        void SetScrollPosition(const Vector2& scrollPosition);
 
         void SetHorizontalScrollPosition(const f32 scrollPosition);
 
         void SetVerticalScrollPosition(const f32 scrollPosition);
 
-        glm::vec2 GetScrollPosition() const;
+        Vector2 GetScrollPosition() const;
 
         f32 GetHorizontalScrollPosition() const;
 
@@ -323,10 +323,10 @@ namespace RetroFuturaGUI
         bool GetValue(const TrackIndex& index) const;
 
         /// @brief Returns the total size of all tracks laid end to end, which may exceed the table's own size.
-        glm::vec2 GetContentExtent() const;
+        Vector2 GetContentExtent() const;
 
         /// @brief Returns how far the content can scroll on each track before its far edge meets the viewport's; zero when it fits.
-        glm::vec2 GetMaxScroll() const;
+        Vector2 GetMaxScroll() const;
 
         /// @brief Returns the text content, in UTF-8.
         const std::string& GetText(const TrackIndex& index) const;
@@ -388,7 +388,7 @@ namespace RetroFuturaGUI
         bool IsTrackReadOnly(const uSize trackIndex) const;
 
         /// @brief Sets the caret's size, in pixels. Width is fixed at 2 pixels
-        void SetCaretSize(const glm::vec2& size);
+        void SetCaretSize(const Vector2& size);
 
         /// @brief Returns the cell currently being edited, or false when no cell has focus.
         bool GetEditedCell(uSize& outRow, uSize& outColumn) const;
@@ -515,12 +515,12 @@ namespace RetroFuturaGUI
 
         /// @brief Connects a slot to the drag of the selected rows: a press on a selected row, or on any row in Single selection,
         ///        that moves past the drag threshold. The slot gets the phase and the pointer in window coordinates.
-        void Connect_OnSelectionDrag(const typename Signal<SelectionDragPhase, glm::vec2>::Slot& slot, const bool async);
+        void Connect_OnSelectionDrag(const typename Signal<SelectionDragPhase, Vector2>::Slot& slot, const bool async);
 
-        void Disconnect_OnSelectionDrag(const typename Signal<SelectionDragPhase, glm::vec2>::Slot& slot);
+        void Disconnect_OnSelectionDrag(const typename Signal<SelectionDragPhase, Vector2>::Slot& slot);
 
         /// @brief Finds the row, or the column in Column orientation, under a window space point among those in view.
-        bool GetRowAt(const glm::vec2& point, uSize& outRow) const;
+        bool GetRowAt(const Vector2& point, uSize& outRow) const;
 
     //Keyboard
         /// @brief Makes the arrow keys, Home, End, PageUp and PageDown move the selection, and Ctrl+A select every row, as a
@@ -609,7 +609,7 @@ namespace RetroFuturaGUI
     private:
         struct MouseState
         {
-            glm::vec2 _Position { 0.0f };
+            Vector2 _Position { 0.0f };
             bool
                 _HasPosition { false },
                 _IsInside { false },
@@ -623,7 +623,7 @@ namespace RetroFuturaGUI
         {
             std::string _Text {};                      //TableText, in UTF-8
             std::unique_ptr<TextTypes> _ValueStore {}; //a TableText set from a number or edited: what GetValue<T> reads
-            glm::vec4 _Color { 0.0f };          //TableColor
+            Vector4 _Color { 0.0f };          //TableColor
             const ITexture* _Texture { nullptr }; //non-ownned TableImage
             ITableWidget::TableWidgetTypeID _Type { ITableWidget::TableWidgetTypeID::None };
             bool
@@ -654,7 +654,7 @@ namespace RetroFuturaGUI
         BodyCell* cellOfType(const TrackIndex& index, const ITableWidget::TableWidgetTypeID type);
 
         /// @brief The cell's rect in window space.
-        void cellRect(const uSize row, const uSize column, glm::vec3& outPosition, glm::vec3& outSize) const;
+        void cellRect(const uSize row, const uSize column, Vector3& outPosition, Vector3& outSize) const;
 
         /// @brief Returns the TableText drawing a text cell, taking one from the pool when the cell has none yet.
         TableText* bindText(const uSize row, const uSize column);
@@ -720,7 +720,7 @@ namespace RetroFuturaGUI
         bool isEditCell(const uSize row, const uSize column) const;
 
         /// @brief Finds the visible cell of the given kind under a world-space point.
-        bool findCellAt(const glm::vec2& point, const ITableWidget::TableWidgetTypeID typeID, uSize& outRow, uSize& outColumn) const;
+        bool findCellAt(const Vector2& point, const ITableWidget::TableWidgetTypeID typeID, uSize& outRow, uSize& outColumn) const;
 
         /// @brief Finds the selectable track under the pointer, which draws in the Hover colors, or in the Clicked ones while pressed
         void followHoveredTrack(const MouseState& mouse);
@@ -734,7 +734,7 @@ namespace RetroFuturaGUI
         void drawHeaderOuterBorder(const std::vector<TableCell>& cells, const uSize cellCount, const bool isHorizontal);
 
         /// @brief Returns whether a window space point lies on the box of a checkbox cell, which can be smaller than the cell.
-        bool isPointOnCheckBox(const glm::vec2& point, const uSize row, const uSize column);
+        bool isPointOnCheckBox(const Vector2& point, const uSize row, const uSize column);
 
         /// @brief Resolves which color state a checkbox cell draws in, from the hover/press state interact() recorded.
         ColorState checkBoxColorState(const uSize row, const uSize column) const;
@@ -743,20 +743,20 @@ namespace RetroFuturaGUI
         void ensureHeaderWidget(TableCell& cell);
 
         /// @brief Returns the top-left world corner of the content viewport, i.e. the table's corner pushed in by any header bands.
-        glm::vec2 getContentTopLeft() const;
+        Vector2 getContentTopLeft() const;
 
         /// @brief Returns the space each header band takes out of the table: x for the row header's width, y for the column header's height.
-        glm::vec2 getHeaderExtents() const;
+        Vector2 getHeaderExtents() const;
 
         /// @brief Draws a text cell through its pooled TableText, in the row's text colors
         void drawTextCell(const uSize row, const uSize column, const TrackStyle& track, const ColorState state);
 
         /// @brief Draws a checkbox cell through the shared checkbox, fitted to the cell.
-        void drawCheckBoxCell(const BodyCell& cell, const uSize row, const uSize column, const glm::vec3& position, const glm::vec3& size, const TrackStyle& track, const ColorState trackState);
+        void drawCheckBoxCell(const BodyCell& cell, const uSize row, const uSize column, const Vector3& position, const Vector3& size, const TrackStyle& track, const ColorState trackState);
 
         /// @brief Draws a color cell through the shared color swatch.
-        void drawColorCell(const BodyCell& cell, const glm::vec3& position, const glm::vec3& size);
-        void drawImageCell(const BodyCell& cell, const glm::vec3& position, const glm::vec3& size);
+        void drawColorCell(const BodyCell& cell, const Vector3& position, const Vector3& size);
+        void drawImageCell(const BodyCell& cell, const Vector3& position, const Vector3& size);
 
         /// @brief Draws one header band's cells, with the band's own backgrounds and borders.
         void drawHeaderBand(std::vector<TableCell>& cells, const uSize first, const uSize end);
@@ -800,10 +800,10 @@ namespace RetroFuturaGUI
 
         /// @brief Selects from a press on the given row, by the held Alt and Shift, and fires a double-click on a second press there.
         /// @param armsGesture Whether the press may become a band or a drag; not in an edited cell, where a drag marks text.
-        void beginRowPress(const uSize row, const glm::vec2& point, const bool armsGesture);
+        void beginRowPress(const uSize row, const Vector2& point, const bool armsGesture);
 
         /// @brief A press on the content where no row is: drops the selection unless Alt is held, and arms a band.
-        void beginEmptyPress(const glm::vec2& point);
+        void beginEmptyPress(const Vector2& point);
 
         /// @brief Follows a press while it is held: past the drag threshold it becomes a band or a drag, and the release ends it.
         void followPress(const MouseState& mouse);
@@ -815,11 +815,11 @@ namespace RetroFuturaGUI
         void cancelPress();
 
         /// @brief Selects the band's rows, added to the selection from before the press while Alt was held.
-        void selectBandRows(const glm::vec2& point);
+        void selectBandRows(const Vector2& point);
 
         /// @brief Scrolls while a band or a drag reaches past the rows, faster the farther the pointer is.
         /// @return Whether it scrolled; OnScrolled fired then.
-        bool scrollTowardPointer(const glm::vec2& point);
+        bool scrollTowardPointer(const Vector2& point);
         void drawSelectionBand();
 
         /// @brief Moves the selection by the keys, while the table has the keyboard and no cell is edited.
@@ -860,25 +860,25 @@ namespace RetroFuturaGUI
 
         /// @brief Finds the line after a track in a header under a window space point, among the tracks in view: a column's in
         ///        the column header, a row's in the row header, where they may be resized
-        bool findResizeLineAt(const glm::vec2& point, bool& outIsColumn, uSize& outTrack) const;
+        bool findResizeLineAt(const Vector2& point, bool& outIsColumn, uSize& outTrack) const;
 
         /// @brief Ends a resize, telling the slots when the track's size changed.
         void endTrackResize();
 
         /// @brief Finds the column header under a window space point, among the columns in view.
-        bool findHorizontalHeaderAt(const glm::vec2& point, uSize& outColumn) const;
+        bool findHorizontalHeaderAt(const Vector2& point, uSize& outColumn) const;
 
         /// @brief Returns whether a window space point lies in the content viewport, the table without its headers.
-        bool isPointInContent(const glm::vec2& point) const;
+        bool isPointInContent(const Vector2& point) const;
 
         /// @brief Turns a window space point into content space: from the content's top-left, with the scroll, y running down.
-        glm::vec2 toContentPoint(const glm::vec2& point) const;
+        Vector2 toContentPoint(const Vector2& point) const;
 
         /// @brief The start offsets of the selectable tracks, rows or columns in Column orientation, followed by the content's end.
         const std::vector<f32>& getSelectableTrackOffsets() const;
 
         /// @brief The offset of a point along the selectable tracks in content space.
-        f32 selectableAxisOf(const glm::vec2& contentPoint) const;
+        f32 selectableAxisOf(const Vector2& contentPoint) const;
 
         static bool isAltHeld();
         static bool isShiftHeld();
@@ -937,19 +937,19 @@ namespace RetroFuturaGUI
             _highlightedCellBorder { nullptr },
             _innerBorder { nullptr };
         CellCheckBox _cellCheckBox { &_projection }; //drawn by _sharedCheckBox in every checkbox cell
-        std::vector<glm::vec4> _imagePlaneColors { glm::vec4(0.0f) }; //transparent, so the plane draws just its image; the plane only keeps a view of it
+        std::vector<Vector4> _imagePlaneColors { Vector4(0.0f) }; //transparent, so the plane draws just its image; the plane only keeps a view of it
         std::vector<ITableWidget::TableWidgetTypeID> _rowWidgetTypes {};
 
     //Geommetry
-        glm::vec3 _innerSize { 0.0f }; // the content viewport: the table's size minus whatever the enabled header bands take out of it
+        Vector3 _innerSize { 0.0f }; // the content viewport: the table's size minus whatever the enabled header bands take out of it
         std::vector<f32>
             _resolvedRowSizes {},
             _resolvedColumnSizes {},
             _rowOffsets {}, //where each row starts in content space, followed by where the last one ends
             _columnOffsets {}; //the same for the columns
-        glm::vec2 _contentExtent { 0.0f };
-        glm::vec2 _scrollPosition { 0.0f, 0.0f };
-        glm::vec3 _checkBoxSize { _innerSize };
+        Vector2 _contentExtent { 0.0f };
+        Vector2 _scrollPosition { 0.0f, 0.0f };
+        Vector3 _checkBoxSize { _innerSize };
 
     // Design
         std::vector<TrackStyle> _trackStyles { TrackStyle {} }; //never empty
@@ -1050,7 +1050,7 @@ namespace RetroFuturaGUI
 
     // Press gestures
         PressGesture _pressGesture { PressGesture::None };
-        glm::vec2
+        Vector2
             _pressPoint { 0.0f }, // window space
             _pressContentPoint { 0.0f }, // content space
             _lastDragPoint { 0.0f };
@@ -1069,7 +1069,7 @@ namespace RetroFuturaGUI
         Box _selectionBand { &_projection };
         std::chrono::steady_clock::time_point _lastAutoScrollTime {};
         f32 _wheelScrollStep { 20.0f }; //pixels per line of the wheel
-        Signal<SelectionDragPhase, glm::vec2>
+        Signal<SelectionDragPhase, Vector2>
             _onSelectionDrag,
             _onSelectionDragAsync;
         static constexpr f32

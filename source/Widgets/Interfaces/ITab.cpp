@@ -26,10 +26,10 @@ RetroFuturaGUI::ITab::ITab(std::string_view name, Projection* projection, IHiera
     useSubPartFlavors(_scrollButton.GetIcon(), StylePart::ScrollButtonIcon);
 
     _border.SetBuiltInWidth(styleKey(), 0.0f); //no frame until one is asked for, since a Frame starts with a 5 px border
-    _background.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.055f, 0.055f, 0.075f, 1.0f) }, ColorState::Enabled);
-    _background.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.055f, 0.055f, 0.075f, 1.0f) }, ColorState::Disabled);
-    _closeButton.GetBackground().SetBuiltInCornerRadii(styleKey(), glm::vec4(_closeButtonSize * 0.25f));
-    _scrollButton.GetBackground().SetBuiltInCornerRadii(styleKey(), glm::vec4(_closeButtonSize * 0.25f));
+    _background.SetBuiltInColors(styleKey(), std::array { Vector4(0.055f, 0.055f, 0.075f, 1.0f) }, ColorState::Enabled);
+    _background.SetBuiltInColors(styleKey(), std::array { Vector4(0.055f, 0.055f, 0.075f, 1.0f) }, ColorState::Disabled);
+    _closeButton.GetBackground().SetBuiltInCornerRadii(styleKey(), Vector4(_closeButtonSize * 0.25f));
+    _scrollButton.GetBackground().SetBuiltInCornerRadii(styleKey(), Vector4(_closeButtonSize * 0.25f));
     setFieldStyleDefaults();
 }
 
@@ -37,7 +37,7 @@ void RetroFuturaGUI::ITab::applyPosition(const Vector3& position)
 {
     IWidget::applyPosition(position);
     _background.SetPosition(position);
-    _border.SetPosition(position + glm::vec3(0.0f, 0.0f, _zStep * 8.0f)); //over the fields
+    _border.SetPosition(position + Vector3(0.0f, 0.0f, _zStep * 8.0f)); //over the fields
     contentAreaChanged();
 }
 
@@ -119,7 +119,7 @@ f32 RetroFuturaGUI::ITab::GetTitleFontSize(const FontSizeUnit sizeUnit) const
     return FontManager::FromPixels(_titleFontSize, sizeUnit);
 }
 
-void RetroFuturaGUI::ITab::SetTitleColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::ITab::SetTitleColors(std::span<const Vector4> colors, const ColorState state)
 {
     if(ColorState::Selected == state || ColorState::Invalid == state)
         return; //the selected field's title shows the same colors as the others, and a field is never invalid
@@ -127,7 +127,7 @@ void RetroFuturaGUI::ITab::SetTitleColors(std::span<const glm::vec4> colors, con
     colorOf(_titleColors, state).assign(colors.begin(), colors.end());
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::ITab::GetTitleColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::ITab::GetTitleColors(const ColorState state) const
 {
     return colorFor(_titleColors, state, false);
 }
@@ -148,10 +148,10 @@ void RetroFuturaGUI::ITab::SetCloseButtonSize(const f32 size)
 
     //Rasterized at twice the size the cross draws at, so it stays smooth when it is scaled down
     const i32 resolution { std::max(static_cast<i32>(std::lround(_closeButtonSize * _closeIconScale * 2.0f)), 8) };
-    _closeButton.GetIcon().Rasterize(glm::i32vec2(resolution));
-    _closeButton.GetBackground().SetBuiltInCornerRadii(styleKey(), glm::vec4(_closeButtonSize * 0.25f));
-    _scrollButton.GetIcon().Rasterize(glm::i32vec2(resolution)); //the arrows are as large as the close buttons.
-    _scrollButton.GetBackground().SetBuiltInCornerRadii(styleKey(), glm::vec4(_closeButtonSize * 0.25f));
+    _closeButton.GetIcon().Rasterize(IntVector2(resolution));
+    _closeButton.GetBackground().SetBuiltInCornerRadii(styleKey(), Vector4(_closeButtonSize * 0.25f));
+    _scrollButton.GetIcon().Rasterize(IntVector2(resolution)); //the arrows are as large as the close buttons.
+    _scrollButton.GetBackground().SetBuiltInCornerRadii(styleKey(), Vector4(_closeButtonSize * 0.25f));
 }
 
 f32 RetroFuturaGUI::ITab::GetCloseButtonSize() const
@@ -189,13 +189,13 @@ const RetroFuturaGUI::Box& RetroFuturaGUI::ITab::GetFieldStyle() const
     return _fieldStyle;
 }
 
-void RetroFuturaGUI::ITab::SetContentCornerRadii(const glm::vec4& radii)
+void RetroFuturaGUI::ITab::SetContentCornerRadii(const Vector4& radii)
 {
     _contentCornerRadii = radii;
     contentCornerRadiiChanged();
 }
 
-const glm::vec4& RetroFuturaGUI::ITab::GetContentCornerRadii() const
+const RetroFuturaGUI::Vector4& RetroFuturaGUI::ITab::GetContentCornerRadii() const
 {
     return _contentCornerRadii;
 }
@@ -225,7 +225,7 @@ bool RetroFuturaGUI::ITab::showsCloseButtons() const
     return true;
 }
 
-bool RetroFuturaGUI::ITab::dragsOutOfStrip([[maybe_unused]] const uSize index, [[maybe_unused]] const glm::vec2& point)
+bool RetroFuturaGUI::ITab::dragsOutOfStrip([[maybe_unused]] const uSize index, [[maybe_unused]] const Vector2& point)
 {
     return false;
 }
@@ -367,7 +367,7 @@ bool RetroFuturaGUI::ITab::takeSelectionDirection(const SelectionDirection direc
     return false;
 }
 
-glm::vec4 RetroFuturaGUI::ITab::getSelectionArea() const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::ITab::getSelectionArea() const
 {
     return getStripRect();
 }
@@ -410,7 +410,7 @@ void RetroFuturaGUI::ITab::followPointer()
         return; //a ScrollView above has taken the pointer, or a popup lies over the window
     }
 
-    const glm::vec2 point { pointer._Position };
+    const Vector2 point { pointer._Position };
     _hoveredField = fieldAt(point);
     _hoveredCloseButton = showsCloseButtons() && _kNoField != _hoveredField && contains(closeButtonRect(fieldRect(_hoveredField)), point) ? _hoveredField : _kNoField;
     _hoveredScrollButton = ScrollSide::None;
@@ -470,7 +470,7 @@ void RetroFuturaGUI::ITab::followPointer()
     dragField(point);
 }
 
-void RetroFuturaGUI::ITab::pressField(const uSize index, const glm::vec2& point)
+void RetroFuturaGUI::ITab::pressField(const uSize index, const Vector2& point)
 {
     if(index >= _fields.size())
         return;
@@ -480,18 +480,18 @@ void RetroFuturaGUI::ITab::pressField(const uSize index, const glm::vec2& point)
     if(!item)
         return;
 
-    const glm::vec4 field { slotRect(getFieldSlot(index)) };
+    const Vector4 field { slotRect(getFieldSlot(index)) };
     _pressedItem = item;
     _pressPoint = point;
-    _grabOffset = glm::vec2(point.x - field.x, field.y + field.w - point.y); //from the top-left corner, y running downward
-    _dragLeft = field.x;
+    _grabOffset = Vector2(point._X - field._X, field._Y + field._W - point._Y); //from the top-left corner, y running downward
+    _dragLeft = field._X;
     _sidewaysTravel = 0.0f;
     _isDraggingField = false;
     _dragScrollClock = StepClock {};
     selectField(index, true);
 }
 
-void RetroFuturaGUI::ITab::dragField(const glm::vec2& point)
+void RetroFuturaGUI::ITab::dragField(const Vector2& point)
 {
     if(!_pressedItem)
         return;
@@ -505,12 +505,12 @@ void RetroFuturaGUI::ITab::dragField(const glm::vec2& point)
         return;
     }
 
-    const glm::vec2 travel { point - _pressPoint };
-    _sidewaysTravel = std::max(_sidewaysTravel, std::abs(travel.x));
+    const Vector2 travel { point - _pressPoint };
+    _sidewaysTravel = std::max(_sidewaysTravel, std::abs(travel._X));
 
     if(!_isDraggingField)
     {
-        if(_dragThreshold >= glm::length(travel))
+        if(_dragThreshold >= travel.GetLength())
             return;
 
         _isDraggingField = true;
@@ -520,20 +520,20 @@ void RetroFuturaGUI::ITab::dragField(const glm::vec2& point)
         return;
 
     //Held past an end of the field area, it scrolls the strip along.
-    const glm::vec4 area { getFieldArea() };
+    const Vector4 area { getFieldArea() };
     const f32 seconds { _dragScrollClock.TakeSeconds() };
 
-    if(point.x < area.x)
+    if(point._X < area._X)
         scrollStrip(-_dragScrollSpeed * seconds);
-    else if(point.x > area.x + area.z)
+    else if(point._X > area._X + area._Z)
         scrollStrip(_dragScrollSpeed * seconds);
 
     //The field follows the cursor along the strip and takes the slot its middle is nearest to
-    const glm::vec4
+    const Vector4
         first { slotRect(0) },
         last { slotRect(_fields.size() - 1) };
-    _dragLeft = std::clamp(point.x - _grabOffset.x, first.x, std::max(first.x, last.x));
-    const uSize slot { slotAt(_dragLeft + first.z * 0.5f) };
+    _dragLeft = std::clamp(point._X - _grabOffset._X, first._X, std::max(first._X, last._X));
+    const uSize slot { slotAt(_dragLeft + first._Z * 0.5f) };
 
     if(slot == index)
         return;
@@ -547,7 +547,7 @@ void RetroFuturaGUI::ITab::dragField(const glm::vec2& point)
     fieldsReordered();
 }
 
-uSize RetroFuturaGUI::ITab::fieldAt(const glm::vec2& point) const
+uSize RetroFuturaGUI::ITab::fieldAt(const Vector2& point) const
 {
     if(!contains(getFieldArea(), point))
         return _kNoField;
@@ -560,7 +560,7 @@ uSize RetroFuturaGUI::ITab::fieldAt(const glm::vec2& point) const
 
     for(uSize index = 0; index < _fields.size(); ++index)
     {
-        const glm::vec4 field { fieldRect(index) };
+        const Vector4 field { fieldRect(index) };
 
         if(!isInFieldArea(field))
             continue;
@@ -586,21 +586,21 @@ RetroFuturaGUI::ColorState RetroFuturaGUI::ITab::fieldState(const uSize index) c
     return ColorState::Enabled;
 }
 
-glm::vec4 RetroFuturaGUI::ITab::getStripRect() const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::ITab::getStripRect() const
 {
     const f32
         height { std::min(std::max(_stripHeight, 0.0f), std::max(_size._Y, 0.0f)) },
         left { _position._X - _size._X * 0.5f },
         top { _position._Y + _size._Y * 0.5f };
 
-    return glm::vec4(left, top - height, _size._X, height);
+    return Vector4(left, top - height, _size._X, height);
 }
 
-glm::vec4 RetroFuturaGUI::ITab::getContentRect() const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::ITab::getContentRect() const
 {
-    const glm::vec4 strip { getStripRect() };
+    const Vector4 strip { getStripRect() };
     const f32 bottom { _position._Y - _size._Y * 0.5f };
-    return glm::vec4(strip.x, bottom, strip.z, std::max(strip.y - bottom, 0.0f));
+    return Vector4(strip._X, bottom, strip._Z, std::max(strip._Y - bottom, 0.0f));
 }
 
 f32 RetroFuturaGUI::ITab::getFieldWidth() const
@@ -610,47 +610,47 @@ f32 RetroFuturaGUI::ITab::getFieldWidth() const
     if(0 == count)
         return _maximumFieldWidth;
 
-    const f32 available { getStripRect().z - _fieldSpacing * static_cast<f32>(count + 1) };
+    const f32 available { getStripRect()._Z - _fieldSpacing * static_cast<f32>(count + 1) };
     return std::clamp(available / static_cast<f32>(count), _minimumFieldWidth, _maximumFieldWidth);
 }
 
-glm::vec4 RetroFuturaGUI::ITab::slotRect(const uSize slot) const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::ITab::slotRect(const uSize slot) const
 {
-    const glm::vec4 area { getFieldArea() };
+    const Vector4 area { getFieldArea() };
     const f32 width { getFieldWidth() };
 
     //The fields stand on the strip's bottom edge, where the content begins, with the spacing above them, and scrolled left
     //by the strip's scroll while they don't fit.
-    return glm::vec4(area.x - _stripScroll + _fieldSpacing + static_cast<f32>(slot) * (width + _fieldSpacing), area.y, width, std::max(area.w - _fieldSpacing, 0.0f));
+    return Vector4(area._X - _stripScroll + _fieldSpacing + static_cast<f32>(slot) * (width + _fieldSpacing), area._Y, width, std::max(area._W - _fieldSpacing, 0.0f));
 }
 
-glm::vec4 RetroFuturaGUI::ITab::fieldRect(const uSize index) const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::ITab::fieldRect(const uSize index) const
 {
-    glm::vec4 field { slotRect(getFieldSlot(index)) };
+    Vector4 field { slotRect(getFieldSlot(index)) };
 
     if(index >= _fields.size())
         return field;
 
-    const glm::vec2 shown { _fields[index]._HasShown ? _fields[index]._Shown.Get() : getFieldTarget(index) };
-    field.x = shown.x;
-    field.z = shown.y;
+    const Vector2 shown { _fields[index]._HasShown ? _fields[index]._Shown.Get() : getFieldTarget(index) };
+    field._X = shown._X;
+    field._Z = shown._Y;
     return field;
 }
 
-glm::vec2 RetroFuturaGUI::ITab::getFieldTarget(const uSize index) const
+RetroFuturaGUI::Vector2 RetroFuturaGUI::ITab::getFieldTarget(const uSize index) const
 {
-    const glm::vec4 slot { slotRect(getFieldSlot(index)) };
+    const Vector4 slot { slotRect(getFieldSlot(index)) };
 
     if(!_isDraggingField)
-        return glm::vec2(slot.x, slot.z);
+        return Vector2(slot._X, slot._Z);
 
     if(index >= _fields.size())
-        return glm::vec2(slot.x, slot.z);
+        return Vector2(slot._X, slot._Z);
 
     if(_pressedItem != _fields[index]._Item)
-        return glm::vec2(slot.x, slot.z);
+        return Vector2(slot._X, slot._Z);
 
-    return glm::vec2(_dragLeft, slot.z);
+    return Vector2(_dragLeft, slot._Z);
 }
 
 void RetroFuturaGUI::ITab::syncFieldRects()
@@ -661,7 +661,7 @@ void RetroFuturaGUI::ITab::syncFieldRects()
     for(uSize index = 0; index < _fields.size(); ++index)
     {
         Field& field { _fields[index] };
-        const glm::vec2 target { getFieldTarget(index) };
+        const Vector2 target { getFieldTarget(index) };
         const bool isDragged { _isDraggingField && _pressedItem == field._Item };
 
         if(!field._HasShown || isDragged)
@@ -683,7 +683,7 @@ uSize RetroFuturaGUI::ITab::slotAt(const f32 x) const
     if(_fields.empty())
         return 0;
 
-    const glm::vec4 first { slotRect(0) };
+    const Vector4 first { slotRect(0) };
     const f32
         width { getFieldWidth() },
         step { width + _fieldSpacing };
@@ -691,36 +691,36 @@ uSize RetroFuturaGUI::ITab::slotAt(const f32 x) const
     if(0.0f >= step)
         return 0;
 
-    const f32 slot { std::round((x - first.x - width * 0.5f) / step) };
+    const f32 slot { std::round((x - first._X - width * 0.5f) / step) };
     return static_cast<uSize>(std::clamp(slot, 0.0f, static_cast<f32>(_fields.size() - 1)));
 }
 
-bool RetroFuturaGUI::ITab::isInFieldArea(const glm::vec4& field) const
+bool RetroFuturaGUI::ITab::isInFieldArea(const Vector4& field) const
 {
-    const glm::vec4 area { getFieldArea() };
-    return field.x + field.z > area.x + 0.5f && field.x < area.x + area.z - 0.5f; //half a pixel for rounding.
+    const Vector4 area { getFieldArea() };
+    return field._X + field._Z > area._X + 0.5f && field._X < area._X + area._Z - 0.5f; //half a pixel for rounding.
 }
 
-glm::vec4 RetroFuturaGUI::ITab::getFieldArea() const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::ITab::getFieldArea() const
 {
-    const glm::vec4 strip { getStripRect() };
+    const Vector4 strip { getStripRect() };
 
     if(!isOverflowing())
         return strip;
 
     //Between the arrows, a spacing from each.
-    const glm::vec4
+    const Vector4
         left { scrollButtonRect(false) },
         right { scrollButtonRect(true) };
-    const f32 areaLeft { left.x + left.z };
-    return glm::vec4(areaLeft, strip.y, std::max(right.x - areaLeft, 0.0f), strip.w);
+    const f32 areaLeft { left._X + left._Z };
+    return Vector4(areaLeft, strip._Y, std::max(right._X - areaLeft, 0.0f), strip._W);
 }
 
 bool RetroFuturaGUI::ITab::isOverflowing() const
 {
     const uSize count { getSlotCount() };
     const f32 fieldsWidth { _fieldSpacing + static_cast<f32>(count) * (getFieldWidth() + _fieldSpacing) };
-    return fieldsWidth > getStripRect().z + 0.5f; //half a pixel for rounding.
+    return fieldsWidth > getStripRect()._Z + 0.5f; //half a pixel for rounding.
 }
 
 f32 RetroFuturaGUI::ITab::getMaxStripScroll() const
@@ -729,7 +729,7 @@ f32 RetroFuturaGUI::ITab::getMaxStripScroll() const
         return 0.0f;
 
     const f32 fieldsWidth { _fieldSpacing + static_cast<f32>(getSlotCount()) * (getFieldWidth() + _fieldSpacing) };
-    return std::max(fieldsWidth - getFieldArea().z, 0.0f);
+    return std::max(fieldsWidth - getFieldArea()._Z, 0.0f);
 }
 
 void RetroFuturaGUI::ITab::scrollStrip(const f32 distance)
@@ -744,7 +744,7 @@ void RetroFuturaGUI::ITab::scrollSlotIntoView(const uSize slot)
 
     //Measured along the fields from their start, as the scroll is
     const f32
-        visibleWidth { getFieldArea().z },
+        visibleWidth { getFieldArea()._Z },
         width { getFieldWidth() },
         left { static_cast<f32>(slot) * (width + _fieldSpacing) },
         right { left + width + 2.0f * _fieldSpacing };
@@ -757,18 +757,18 @@ void RetroFuturaGUI::ITab::scrollSlotIntoView(const uSize slot)
     scrollStrip(0.0f); //kept within its range
 }
 
-glm::vec4 RetroFuturaGUI::ITab::scrollButtonRect(const bool isRight) const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::ITab::scrollButtonRect(const bool isRight) const
 {
-    const glm::vec4 strip { getStripRect() };
+    const Vector4 strip { getStripRect() };
     const f32
-        fieldHeight { std::max(strip.w - _fieldSpacing, 0.0f) },
+        fieldHeight { std::max(strip._W - _fieldSpacing, 0.0f) },
         size { std::min(_closeButtonSize, fieldHeight) },
-        bottom { strip.y + (fieldHeight - size) * 0.5f }; //centered on the fields, which stand on the strip's bottom edge
+        bottom { strip._Y + (fieldHeight - size) * 0.5f }; //centered on the fields, which stand on the strip's bottom edge
 
     if(isRight)
-        return glm::vec4(strip.x + strip.z - _fieldSpacing - size, bottom, size, size);
+        return Vector4(strip._X + strip._Z - _fieldSpacing - size, bottom, size, size);
 
-    return glm::vec4(strip.x + _fieldSpacing, bottom, size, size);
+    return Vector4(strip._X + _fieldSpacing, bottom, size, size);
 }
 
 bool RetroFuturaGUI::ITab::hasHiddenFields(const bool isRight) const
@@ -789,41 +789,41 @@ void RetroFuturaGUI::ITab::scrollByWheel(const PointerState& pointer)
 
     //Toward the user or to the right shows the fields further on, a field per notch. A finger dragging the strip to the left
     //on a touch screen does too, as far as it moved
-    const f32 notches { pointer._Wheel.x - pointer._Wheel.y };
+    const f32 notches { pointer._Wheel._X - pointer._Wheel._Y };
 
-    if(0.0f == notches && 0.0f == pointer._Drag.x)
+    if(0.0f == notches && 0.0f == pointer._Drag._X)
         return;
 
-    scrollStrip(notches * (getFieldWidth() + _fieldSpacing) - pointer._Drag.x);
+    scrollStrip(notches * (getFieldWidth() + _fieldSpacing) - pointer._Drag._X);
     WheelParts takenParts { WheelParts::None };
 
-    if(0.0f != pointer._Wheel.x || 0.0f != pointer._Drag.x)
+    if(0.0f != pointer._Wheel._X || 0.0f != pointer._Drag._X)
         takenParts = takenParts | WheelParts::Horizontal;
 
-    if(0.0f != pointer._Wheel.y)
+    if(0.0f != pointer._Wheel._Y)
         takenParts = takenParts | WheelParts::Vertical;
 
     Window::TakeWheel(_parentWindow, takenParts); //so nothing around the strip scrolls too
 }
 
-glm::vec4 RetroFuturaGUI::ITab::closeButtonRect(const glm::vec4& field) const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::ITab::closeButtonRect(const Vector4& field) const
 {
     const f32
-        size { std::min(_closeButtonSize, field.w) },
-        margin { (field.w - size) * 0.5f }; //as far from the field's right edge as from its top and bottom
+        size { std::min(_closeButtonSize, field._W) },
+        margin { (field._W - size) * 0.5f }; //as far from the field's right edge as from its top and bottom
 
-    return glm::vec4(field.x + field.z - margin - size, field.y + margin, size, size);
+    return Vector4(field._X + field._Z - margin - size, field._Y + margin, size, size);
 }
 
-glm::vec4 RetroFuturaGUI::ITab::titleRect(const glm::vec4& field) const
+RetroFuturaGUI::Vector4 RetroFuturaGUI::ITab::titleRect(const Vector4& field) const
 {
-    const f32 left { field.x + _titlePadding };
+    const f32 left { field._X + _titlePadding };
 
     if(!showsCloseButtons())
-        return glm::vec4(left, field.y, std::max(field.x + field.z - _titlePadding - left, 0.0f), field.w); //as far from the right edge as from the left
+        return Vector4(left, field._Y, std::max(field._X + field._Z - _titlePadding - left, 0.0f), field._W); //as far from the right edge as from the left
 
-    const glm::vec4 closeButton { closeButtonRect(field) };
-    return glm::vec4(left, field.y, std::max(closeButton.x - _fieldSpacing - left, 0.0f), field.w);
+    const Vector4 closeButton { closeButtonRect(field) };
+    return Vector4(left, field._Y, std::max(closeButton._X - _fieldSpacing - left, 0.0f), field._W);
 }
 
 void RetroFuturaGUI::ITab::drawFields()
@@ -868,9 +868,9 @@ void RetroFuturaGUI::ITab::drawScrollButtons(const f32 z)
 
 void RetroFuturaGUI::ITab::drawScrollButton(const bool isRight, const f32 z)
 {
-    const glm::vec4 button { scrollButtonRect(isRight) };
+    const Vector4 button { scrollButtonRect(isRight) };
 
-    if(0.0f >= button.z)
+    if(0.0f >= button._Z)
         return;
 
     const ScrollSide side { isRight ? ScrollSide::Right : ScrollSide::Left };
@@ -882,13 +882,13 @@ void RetroFuturaGUI::ITab::drawScrollButton(const bool isRight, const f32 z)
     if(side == _pressedScrollButton)
         state = ColorState::Clicked;
 
-    const glm::vec3 center { button.x + button.z * 0.5f, button.y + button.w * 0.5f, z };
+    const Vector3 center { button._X + button._Z * 0.5f, button._Y + button._W * 0.5f, z };
     Background& background { _scrollButton.GetBackground() };
 
     if(isVisible(background.GetShownColors(state)))
     {
         background.SetColorState(state);
-        background.SetSize(glm::vec2(button.z, button.w));
+        background.SetSize(button.GetZW());
         background.SetPosition(center);
         background.Draw();
     }
@@ -896,9 +896,9 @@ void RetroFuturaGUI::ITab::drawScrollButton(const bool isRight, const f32 z)
     //The arrow points left; the right one is turned around.
     Icon& icon { _scrollButton.GetIcon() };
     icon.SetColorState(state);
-    icon.SetSize(glm::vec2(button.z * _closeIconScale));
-    icon.SetRotation(glm::vec3(0.0f, 0.0f, isRight ? 180.0f : 0.0f));
-    icon.SetPosition(center + glm::vec3(0.0f, 0.0f, _zStep));
+    icon.SetSize(Vector2(button._Z * _closeIconScale));
+    icon.SetRotation(Vector3(0.0f, 0.0f, isRight ? 180.0f : 0.0f));
+    icon.SetPosition(center + Vector3(0.0f, 0.0f, _zStep));
     icon.Draw();
 }
 
@@ -912,7 +912,7 @@ void RetroFuturaGUI::ITab::drawField(const uSize index, const f32 z)
     if(!field._Item)
         return;
 
-    const glm::vec4 rect { fieldRect(index) };
+    const Vector4 rect { fieldRect(index) };
 
     if(!isInFieldArea(rect))
         return;
@@ -936,10 +936,10 @@ void RetroFuturaGUI::ITab::drawField(const uSize index, const f32 z)
     drawCloseButton(rect, z + _zStep, closeState);
 }
 
-void RetroFuturaGUI::ITab::drawFieldShape(const glm::vec4& rect, const f32 z, Box& style, const ColorState state)
+void RetroFuturaGUI::ITab::drawFieldShape(const Vector4& rect, const f32 z, Box& style, const ColorState state)
 {
-    const glm::vec3 center { rect.x + rect.z * 0.5f, rect.y + rect.w * 0.5f, z };
-    const glm::vec2 size { rect.z, rect.w };
+    const Vector3 center { rect._X + rect._Z * 0.5f, rect._Y + rect._W * 0.5f, z };
+    const Vector2 size { rect._Z, rect._W };
     Background& background { style.GetBackground() };
     Border& border { style.GetBorder() };
 
@@ -956,48 +956,48 @@ void RetroFuturaGUI::ITab::drawFieldShape(const glm::vec4& rect, const f32 z, Bo
 
     border.SetColorState(state);
     border.SetSize(size);
-    border.SetPosition(center + glm::vec3(0.0f, 0.0f, _zStep * 0.5f));
+    border.SetPosition(center + Vector3(0.0f, 0.0f, _zStep * 0.5f));
     border.Draw();
 }
 
-void RetroFuturaGUI::ITab::drawCloseButton(const glm::vec4& field, const f32 z, const ColorState state)
+void RetroFuturaGUI::ITab::drawCloseButton(const Vector4& field, const f32 z, const ColorState state)
 {
-    const glm::vec4 button { closeButtonRect(field) };
+    const Vector4 button { closeButtonRect(field) };
 
-    if(0.0f >= button.z)
+    if(0.0f >= button._Z)
         return;
 
-    const glm::vec3 center { button.x + button.z * 0.5f, button.y + button.w * 0.5f, z };
+    const Vector3 center { button._X + button._Z * 0.5f, button._Y + button._W * 0.5f, z };
     Background& background { _closeButton.GetBackground() };
 
     if(isVisible(background.GetShownColors(state)))
     {
         background.SetColorState(state);
-        background.SetSize(glm::vec2(button.z, button.w));
+        background.SetSize(button.GetZW());
         background.SetPosition(center);
         background.Draw();
     }
 
     Icon& icon { _closeButton.GetIcon() };
     icon.SetColorState(state); //a state without colors shows the Enabled ones
-    icon.SetSize(glm::vec2(button.z * _closeIconScale)); //the cross keeps clear of the button's edges
-    icon.SetPosition(center + glm::vec3(0.0f, 0.0f, _zStep));
+    icon.SetSize(Vector2(button._Z * _closeIconScale)); //the cross keeps clear of the button's edges
+    icon.SetPosition(center + Vector3(0.0f, 0.0f, _zStep));
     icon.Draw();
 }
 
-void RetroFuturaGUI::ITab::drawTitle(Text* title, const glm::vec4& field, const f32 z, const std::vector<glm::vec4>& colors)
+void RetroFuturaGUI::ITab::drawTitle(Text* title, const Vector4& field, const f32 z, const std::vector<Vector4>& colors)
 {
     if(!title)
         return;
 
-    const glm::vec4 area { titleRect(field) };
+    const Vector4 area { titleRect(field) };
 
-    if(0.0f >= area.z)
+    if(0.0f >= area._Z)
         return;
 
     //The text is clipped to the area, so a long title ends at the close button
-    title->SetParentSize(glm::vec2(area.z, area.w));
-    title->SetPosition(glm::vec3(area.x + area.z * 0.5f, area.y + area.w * 0.5f, z));
+    title->SetParentSize(area.GetZW());
+    title->SetPosition(Vector3(area._X + area._Z * 0.5f, area._Y + area._W * 0.5f, z));
     title->SetColors(colors);
     title->Draw();
 }
@@ -1026,7 +1026,7 @@ RetroFuturaGUI::ColorState RetroFuturaGUI::ITab::fieldStyleState(const ColorStat
     return selected ? ColorState::Selected : state;
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::ITab::colorFor(const FieldColors& colors, const ColorState state, const bool selected)
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::ITab::colorFor(const FieldColors& colors, const ColorState state, const bool selected)
 {
     if(ColorState::Disabled == state)
         return colors._Disabled;
@@ -1045,7 +1045,7 @@ const std::vector<glm::vec4>& RetroFuturaGUI::ITab::colorFor(const FieldColors& 
     }
 }
 
-std::vector<glm::vec4>& RetroFuturaGUI::ITab::colorOf(FieldColors& colors, const ColorState state)
+std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::ITab::colorOf(FieldColors& colors, const ColorState state)
 {
     switch(state)
     {
@@ -1060,14 +1060,14 @@ std::vector<glm::vec4>& RetroFuturaGUI::ITab::colorOf(FieldColors& colors, const
     }
 }
 
-bool RetroFuturaGUI::ITab::isVisible(std::span<const glm::vec4> colors)
+bool RetroFuturaGUI::ITab::isVisible(std::span<const Vector4> colors)
 {
-    return std::any_of(colors.begin(), colors.end(), [](const glm::vec4& color) { return 0.0f < color.a; });
+    return std::any_of(colors.begin(), colors.end(), [](const Vector4& color) { return 0.0f < color._A; });
 }
 
-bool RetroFuturaGUI::ITab::contains(const glm::vec4& rect, const glm::vec2& point)
+bool RetroFuturaGUI::ITab::contains(const Vector4& rect, const Vector2& point)
 {
-    return point.x >= rect.x && point.x <= rect.x + rect.z && point.y >= rect.y && point.y <= rect.y + rect.w;
+    return point._X >= rect._X && point._X <= rect._X + rect._Z && point._Y >= rect._Y && point._Y <= rect._Y + rect._W;
 }
 
 std::string RetroFuturaGUI::ITab::getImagePath(std::string_view fileName)
@@ -1085,19 +1085,19 @@ std::string RetroFuturaGUI::ITab::getImagePath(std::string_view fileName)
 void RetroFuturaGUI::ITab::setFieldStyleDefaults()
 {
     Background& background { _fieldStyle.GetBackground() };
-    background.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.0f) }, ColorState::Enabled);
-    background.SetBuiltInColors(styleKey(), std::array { glm::vec4(1.0f, 1.0f, 1.0f, 0.06f) }, ColorState::Hover);
-    background.SetBuiltInColors(styleKey(), std::array { glm::vec4(1.0f, 1.0f, 1.0f, 0.1f) }, ColorState::Clicked);
-    background.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.0f) }, ColorState::Disabled);
-    background.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.086f, 0.086f, 0.1137f, 1.0f) }, ColorState::Selected); //a window's default background, so the selected field joins its content.
-    background.SetBuiltInCornerRadii(styleKey(), glm::vec4(8.0f, 8.0f, 0.0f, 0.0f));
+    background.SetBuiltInColors(styleKey(), std::array { Vector4(0.0f) }, ColorState::Enabled);
+    background.SetBuiltInColors(styleKey(), std::array { Vector4(1.0f, 1.0f, 1.0f, 0.06f) }, ColorState::Hover);
+    background.SetBuiltInColors(styleKey(), std::array { Vector4(1.0f, 1.0f, 1.0f, 0.1f) }, ColorState::Clicked);
+    background.SetBuiltInColors(styleKey(), std::array { Vector4(0.0f) }, ColorState::Disabled);
+    background.SetBuiltInColors(styleKey(), std::array { Vector4(0.086f, 0.086f, 0.1137f, 1.0f) }, ColorState::Selected); //a window's default background, so the selected field joins its content.
+    background.SetBuiltInCornerRadii(styleKey(), Vector4(8.0f, 8.0f, 0.0f, 0.0f));
 
     Border& border { _fieldStyle.GetBorder() };
-    border.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.35f, 0.35f, 0.45f, 1.0f) }, ColorState::Enabled);
-    border.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.45f, 0.45f, 0.55f, 1.0f) }, ColorState::Hover);
-    border.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.5f, 0.5f, 0.6f, 1.0f) }, ColorState::Clicked);
-    border.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.25f, 0.25f, 0.3f, 1.0f) }, ColorState::Disabled);
-    border.SetBuiltInColors(styleKey(), std::array { glm::vec4(0.35f, 0.35f, 0.45f, 1.0f) }, ColorState::Selected);
-    border.SetBuiltInCornerRadii(styleKey(), glm::vec4(8.0f, 8.0f, 0.0f, 0.0f));
+    border.SetBuiltInColors(styleKey(), std::array { Vector4(0.35f, 0.35f, 0.45f, 1.0f) }, ColorState::Enabled);
+    border.SetBuiltInColors(styleKey(), std::array { Vector4(0.45f, 0.45f, 0.55f, 1.0f) }, ColorState::Hover);
+    border.SetBuiltInColors(styleKey(), std::array { Vector4(0.5f, 0.5f, 0.6f, 1.0f) }, ColorState::Clicked);
+    border.SetBuiltInColors(styleKey(), std::array { Vector4(0.25f, 0.25f, 0.3f, 1.0f) }, ColorState::Disabled);
+    border.SetBuiltInColors(styleKey(), std::array { Vector4(0.35f, 0.35f, 0.45f, 1.0f) }, ColorState::Selected);
+    border.SetBuiltInCornerRadii(styleKey(), Vector4(8.0f, 8.0f, 0.0f, 0.0f));
     border.SetBuiltInWidth(styleKey(), 0.0f); //no border until one is asked for.
 }

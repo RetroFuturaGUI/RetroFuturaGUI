@@ -30,7 +30,7 @@ namespace RetroFuturaGUI
     private:
         Glow* _glow { nullptr };
         GlowEdge _edge { GlowEdge::Outer };
-        glm::vec2 _shapeSize { 0.0f };
+        Vector2 _shapeSize { 0.0f };
         f32
             _width { 0.0f },
             _ringWidth { 0.0f },

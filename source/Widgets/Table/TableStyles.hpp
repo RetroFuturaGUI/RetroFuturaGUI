@@ -90,42 +90,42 @@ namespace RetroFuturaGUI
     {
     public:
         /// @brief Sets the cells' background colors: one for a solid fill, the stops for a gradient. None leave them to the flavors
-        void SetBackgroundColors(std::span<const glm::vec4> colors);
+        void SetBackgroundColors(std::span<const Vector4> colors);
 
         /// @brief Returns the cells' background colors set here, empty when unset
-        const std::vector<glm::vec4>& GetBackgroundColors() const;
+        const std::vector<Vector4>& GetBackgroundColors() const;
 
         /// @brief Sets the colors of the border around each cell
-        void SetInnerBorderColors(std::span<const glm::vec4> colors);
+        void SetInnerBorderColors(std::span<const Vector4> colors);
 
         /// @brief Returns the colors of the border around each cell set here, empty when unset
-        const std::vector<glm::vec4>& GetInnerBorderColors() const;
+        const std::vector<Vector4>& GetInnerBorderColors() const;
 
         /// @brief Sets the text colors
-        void SetTextColors(std::span<const glm::vec4> colors);
+        void SetTextColors(std::span<const Vector4> colors);
 
         /// @brief Returns the text colors set here, empty when unset
-        const std::vector<glm::vec4>& GetTextColors() const;
+        const std::vector<Vector4>& GetTextColors() const;
 
         /// @brief Sets the icon colors. The checkmark of the track's checkbox cells
-        void SetIconColors(std::span<const glm::vec4> colors);
+        void SetIconColors(std::span<const Vector4> colors);
 
         /// @brief Returns the icon colors set here, empty when unset
-        const std::vector<glm::vec4>& GetIconColors() const;
+        const std::vector<Vector4>& GetIconColors() const;
 
     //Called by the Table
         /// @brief The colors shown: set here, else the flavors' for this variant, else the built-in ones
-        const std::vector<glm::vec4>& ShownBackgroundColors() const;
-        const std::vector<glm::vec4>& ShownInnerBorderColors() const;
-        const std::vector<glm::vec4>& ShownTextColors() const;
-        const std::vector<glm::vec4>& ShownIconColors() const;
+        const std::vector<Vector4>& ShownBackgroundColors() const;
+        const std::vector<Vector4>& ShownInnerBorderColors() const;
+        const std::vector<Vector4>& ShownTextColors() const;
+        const std::vector<Vector4>& ShownIconColors() const;
 
     //Called by the owner of the table, which alone holds a StyleKey
         /// @brief Sets the built-in background colors. The look everything else overrides
-        void SetBuiltInBackgroundColors(const StyleKey& key, std::span<const glm::vec4> colors);
+        void SetBuiltInBackgroundColors(const StyleKey& key, std::span<const Vector4> colors);
 
         /// @brief Sets the built-in colors of the border around each cell
-        void SetBuiltInInnerBorderColors(const StyleKey& key, std::span<const glm::vec4> colors);
+        void SetBuiltInInnerBorderColors(const StyleKey& key, std::span<const Vector4> colors);
 
     private:
         friend class Table; //hands it its flavors and its variant
@@ -134,17 +134,17 @@ namespace RetroFuturaGUI
         void setStyleSource(const std::vector<u32>* flavors, const uSize index);
 
         /// @brief One element's shown colors: own, else the first flavor's for the variant, else built-in.
-        const std::vector<glm::vec4>& shown(const std::vector<glm::vec4>& own, const std::vector<glm::vec4>& builtIn, const std::vector<glm::vec4>& (FlavorTrackStyle::*get)() const) const;
+        const std::vector<Vector4>& shown(const std::vector<Vector4>& own, const std::vector<Vector4>& builtIn, const std::vector<Vector4>& (FlavorTrackStyle::*get)() const) const;
 
-        std::vector<glm::vec4>
+        std::vector<Vector4>
             _background {}, //set here.
             _innerBorder {},
             _text {},
             _icon {},
             _builtInBackground { ResourceManager::_Eigengrau },
-            _builtInInnerBorder { glm::vec4(0.4f, 0.4f, 0.4f, 1.0f) },
-            _builtInText { glm::vec4(1.0f) },
-            _builtInIcon { glm::vec4(1.0f) };
+            _builtInInnerBorder { Vector4(0.4f, 0.4f, 0.4f, 1.0f) },
+            _builtInText { Vector4(1.0f) },
+            _builtInIcon { Vector4(1.0f) };
         const std::vector<u32>* _flavors { nullptr }; //the table's flavors, kept by the table
         uSize _index { 0 }; //which variant it is
     };
@@ -178,34 +178,34 @@ namespace RetroFuturaGUI
         f32 GetTextPadding() const;
 
         /// @brief Sets the cells' background colors for the given state. Enabled is each track's own, so it is ignored here
-        void SetBackgroundColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetBackgroundColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the cells' background colors set here for the given state, empty when unset
-        const std::vector<glm::vec4>& GetBackgroundColors(const ColorState state) const;
+        const std::vector<Vector4>& GetBackgroundColors(const ColorState state) const;
 
         /// @brief Sets the colors of the border around each cell for the given state. Enabled is ignored
-        void SetInnerBorderColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetInnerBorderColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the colors of the border around each cell set here for the given state, empty when unset
-        const std::vector<glm::vec4>& GetInnerBorderColors(const ColorState state) const;
+        const std::vector<Vector4>& GetInnerBorderColors(const ColorState state) const;
 
         /// @brief Sets the text colors for the given state. Enabled is ignored
-        void SetTextColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetTextColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the text colors set here for the given state, empty when unset
-        const std::vector<glm::vec4>& GetTextColors(const ColorState state) const;
+        const std::vector<Vector4>& GetTextColors(const ColorState state) const;
 
         /// @brief Sets the icon colors (the checkbox cells' checkmark) for the given state
-        void SetIconColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetIconColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the icon colors set here for the given state, empty when unset
-        const std::vector<glm::vec4>& GetIconColors(const ColorState state) const;
+        const std::vector<Vector4>& GetIconColors(const ColorState state) const;
 
         /// @brief Sets the background colors of the track a drag would drop on, see Table::SetDropTargetRow
-        void SetDropTargetColors(std::span<const glm::vec4> colors);
+        void SetDropTargetColors(std::span<const Vector4> colors);
 
         /// @brief Returns the background colors of the drop target track set here, empty when unset
-        const std::vector<glm::vec4>& GetDropTargetColors() const;
+        const std::vector<Vector4>& GetDropTargetColors() const;
 
         /// @brief Sets the width of the border around each cell
         void SetInnerBorderWidth(const f32 width);
@@ -215,19 +215,19 @@ namespace RetroFuturaGUI
 
     //Called by the Table
         /// @brief The background colors a cell of the track shows in the state. The shared ones, or the track's own
-        const std::vector<glm::vec4>& ShownBackgroundColors(const TrackStyle& track, const ColorState state) const;
+        const std::vector<Vector4>& ShownBackgroundColors(const TrackStyle& track, const ColorState state) const;
 
         /// @brief The inner border colors a cell of the track shows in the state. The shared ones, or the track's own
-        const std::vector<glm::vec4>& ShownInnerBorderColors(const TrackStyle& track, const ColorState state) const;
+        const std::vector<Vector4>& ShownInnerBorderColors(const TrackStyle& track, const ColorState state) const;
 
         /// @brief The text colors a cell of the track shows in the state. The shared ones, or the track's own
-        const std::vector<glm::vec4>& ShownTextColors(const TrackStyle& track, const ColorState state) const;
+        const std::vector<Vector4>& ShownTextColors(const TrackStyle& track, const ColorState state) const;
 
         /// @brief The icon colors (the checkmark) a cell of the track shows in the state. The shared ones, or the track's own
-        const std::vector<glm::vec4>& ShownIconColors(const TrackStyle& track, const ColorState state) const;
+        const std::vector<Vector4>& ShownIconColors(const TrackStyle& track, const ColorState state) const;
 
         /// @brief The background colors of the drop target track
-        const std::vector<glm::vec4>& ShownDropTargetColors() const;
+        const std::vector<Vector4>& ShownDropTargetColors() const;
 
         /// @brief The font, alignment and padding, for the texts the Table builds.
         const TableTextSettings& GetTextSettings() const;
@@ -251,7 +251,7 @@ namespace RetroFuturaGUI
         void notifyTextChange();
 
         /// @brief One element's colors in the state: the shared ones through the layers, or the track's own for Enabled or a state without any
-        const std::vector<glm::vec4>& shown(const LayeredColors& colors, const StylePart part, const std::vector<glm::vec4>& own, const ColorState state) const;
+        const std::vector<Vector4>& shown(const LayeredColors& colors, const StylePart part, const std::vector<Vector4>& own, const ColorState state) const;
 
         LayeredColors
             _background {}, //Enabled is each track's own, so only the shared states are kept
@@ -260,8 +260,8 @@ namespace RetroFuturaGUI
             _icon {},
             _dropTarget {}; //its Enabled colors
             //Caret and graph colors per state aren't needed for now; kept here in case they turn out useful later
-            //_caret { ._Disabled = { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ._Hover = {}, ._Clicked = {}, ._Selected = {} },
-            //_graph { ._Disabled = { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ._Hover = {}, ._Clicked = {}, ._Selected = {} };
+            //_caret { ._Disabled = { Vector4(0.5f, 0.5f, 0.5f, 1.0f) }, ._Hover = {}, ._Clicked = {}, ._Selected = {} },
+            //_graph { ._Disabled = { Vector4(0.5f, 0.5f, 0.5f, 1.0f) }, ._Hover = {}, ._Clicked = {}, ._Selected = {} };
         std::optional<f32> _innerBorderWidth {}; //set here
         f32 _builtInInnerBorderWidth { 1.0f };
         TableTextLayers _textSettings;
@@ -295,28 +295,28 @@ namespace RetroFuturaGUI
         f32 GetTextPadding() const;
 
         /// @brief Sets the header cells' background colors for Enabled or Disabled. Any other state sets the Enabled ones
-        void SetBackgroundColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetBackgroundColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the header cells' background colors set here for Enabled or Disabled, empty when unset
-        const std::vector<glm::vec4>& GetBackgroundColors(const ColorState state) const;
+        const std::vector<Vector4>& GetBackgroundColors(const ColorState state) const;
 
         /// @brief Sets the colors of the border around each header cell for Enabled or Disabled
-        void SetInnerBorderColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetInnerBorderColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the colors of the border around each header cell set here for Enabled or Disabled, empty when unset
-        const std::vector<glm::vec4>& GetInnerBorderColors(const ColorState state) const;
+        const std::vector<Vector4>& GetInnerBorderColors(const ColorState state) const;
 
         /// @brief Sets the colors of the border around the header band for Enabled or Disabled
-        void SetOuterBorderColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetOuterBorderColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the colors of the border around the header band set here for Enabled or Disabled, empty when unset
-        const std::vector<glm::vec4>& GetOuterBorderColors(const ColorState state) const;
+        const std::vector<Vector4>& GetOuterBorderColors(const ColorState state) const;
 
         /// @brief Sets the header text colors for Enabled or Disabled. A header can't be selected
-        void SetTextColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetTextColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the header text colors set here for Enabled or Disabled, empty when unset
-        const std::vector<glm::vec4>& GetTextColors(const ColorState state) const;
+        const std::vector<Vector4>& GetTextColors(const ColorState state) const;
 
         /// @brief Sets the width of the border around each header cell
         void SetInnerBorderWidth(const f32 width);
@@ -332,20 +332,20 @@ namespace RetroFuturaGUI
 
     //Called by the Table
         /// @brief The colors shown for Enabled or Disabled (any other state shows Enabled): set here, else the flavors', else built-in
-        const std::vector<glm::vec4>& ShownBackgroundColors(const ColorState state) const;
-        const std::vector<glm::vec4>& ShownInnerBorderColors(const ColorState state) const;
-        const std::vector<glm::vec4>& ShownOuterBorderColors(const ColorState state) const;
-        const std::vector<glm::vec4>& ShownTextColors(const ColorState state) const;
+        const std::vector<Vector4>& ShownBackgroundColors(const ColorState state) const;
+        const std::vector<Vector4>& ShownInnerBorderColors(const ColorState state) const;
+        const std::vector<Vector4>& ShownOuterBorderColors(const ColorState state) const;
+        const std::vector<Vector4>& ShownTextColors(const ColorState state) const;
 
         /// @brief The font, alignment and padding, for the texts the Table builds.
         const TableTextSettings& GetTextSettings() const;
 
     //Called by the owner of the table, which alone holds a StyleKey
         /// @brief Sets the built-in header background colors for Enabled or Disabled: the look everything else overrides
-        void SetBuiltInBackgroundColors(const StyleKey& key, std::span<const glm::vec4> colors, const ColorState state);
+        void SetBuiltInBackgroundColors(const StyleKey& key, std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Sets the built-in colors of the border around the header band for Enabled or Disabled
-        void SetBuiltInOuterBorderColors(const StyleKey& key, std::span<const glm::vec4> colors, const ColorState state);
+        void SetBuiltInOuterBorderColors(const StyleKey& key, std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Set the texts' built-in font, alignment and padding, which their own settings and the flavors override
         void SetBuiltInFontFamily(const StyleKey& key, std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight);
@@ -417,7 +417,7 @@ namespace RetroFuturaGUI
         void SetColorState(const ColorState state);
 
         /// @brief Colors the checkmark for the cell drawn next: its track's icon colors in the track's state
-        void SetCheckmarkColors(std::span<const glm::vec4> colors);
+        void SetCheckmarkColors(std::span<const Vector4> colors);
 
     private:
         Background _background;

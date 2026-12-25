@@ -92,7 +92,7 @@ namespace RetroFuturaGUI
         void drawMeshes();
 
         /// @brief Draws the glow's band at the glow's width shown now
-        void drawGlow(const glm::mat4& position, const glm::mat4& scaling);
+        void drawGlow(const Matrix4& position, const Matrix4& scaling);
 
         /// @brief Sets or, with nothing, clears the fill of the meshes the path name stands for, built or not
         void setMeshFill(std::string_view name, const std::optional<SvgPathFill>& fill);
@@ -106,7 +106,7 @@ namespace RetroFuturaGUI
 
         static constexpr i32 _maxRasterSide { 8192 }; //pixels per side, so a huge widget doesn't ask for a huge picture.
         static constexpr f32 _meshRebuildFactor { 2.0f };
-        glm::vec2 _quadSize { 1.0f };
+        Vector2 _quadSize { 1.0f };
         f32 _drawingAspectRatio { 0.0f };
         ImageFit _imageFit { ImageFit::Fit };
         SvgDrawMode _drawMode { SvgDrawMode::Raster };

@@ -1,7 +1,10 @@
 #pragma once
 #include "IncludeHelper.hpp"
 #include "ScreenManager.hpp"
-#include <glm/glm.hpp>
+#include "IntVector2.hpp"
+#include "Vector4.hpp"
+#include "Vector3.hpp"
+#include "Vector2.hpp"
 #include <optional>
 #include <string>
 #include <string_view>
@@ -63,9 +66,9 @@ namespace RetroFuturaGUI
     struct DeskScreen
     {
         std::string _Name {}; //the system's name for it, such as \\.\DISPLAY1
-        std::optional<glm::vec3> _Position {}; //mm from the middle of the main screen's picture to the middle of its box. Nothing: where the system's display layout puts it
-        glm::vec4 _Frame { 10.0f }; //mm of housing past the picture: left, right, top, bottom, as the box stands in Landscape
-        glm::ivec2 _Resolution { 0 }; //pixels across and down when it was set up. 0 while unknown
+        std::optional<Vector3> _Position {}; //mm from the middle of the main screen's picture to the middle of its box. Nothing: where the system's display layout puts it
+        Vector4 _Frame { 10.0f }; //mm of housing past the picture: left, right, top, bottom, as the box stands in Landscape
+        IntVector2 _Resolution { 0 }; //pixels across and down when it was set up. 0 while unknown
         f32
             _DiagonalSize { 0.0f }, //inches of the picture. 0 while it isn't set
             _AspectRatio { 0.0f }, //width over height of the picture. 0 takes the monitor's resolution
@@ -94,8 +97,8 @@ namespace RetroFuturaGUI
             _SensorBarWidth { 200.0f }, //mm between the centres of the bar's two LED groups
             _SensorBarAngle { 0.0f }, //degrees the bar's front is turned to the right, as toward a screen on the right. 0 faces out of the main screen
             _SensorBarTilt { 0.0f }; //degrees the bar's front is turned up, toward a face above it
-        std::optional<glm::vec3> _SensorBarPosition {}; //mm in desk space to the bar's centre. Nothing: below the middle of the main screen's box
-        glm::vec3 _EyeOffset { 0.0f, -70.0f, 40.0f }; //mm from the Wii Remote's camera to the point between the eyes: x right, y up, z away from the screen
+        std::optional<Vector3> _SensorBarPosition {}; //mm in desk space to the bar's centre. Nothing: below the middle of the main screen's box
+        Vector3 _EyeOffset { 0.0f, -70.0f, 40.0f }; //mm from the Wii Remote's camera to the point between the eyes: x right, y up, z away from the screen
         u32 _WiiRemotePlayer { 0 }; //the player number the Wii Remote that tracks the head shows on its LEDs. 0: the first one connected
         std::vector<DeskScreen> _Screens {};
 
@@ -108,7 +111,7 @@ namespace RetroFuturaGUI
 
         /// @brief Returns the screen's picture size in mm, across and down as it is turned now, from the size the user set for
         ///        it. Nothing while none is set
-        std::optional<glm::vec2> FindSize(std::string_view name, const glm::ivec2& pixelSize) const;
+        std::optional<Vector2> FindSize(std::string_view name, const IntVector2& pixelSize) const;
 
         /// @brief Returns how the user set up the screen, or nullptr when the file doesn't name it
         const DeskScreen* FindScreen(std::string_view name) const;
@@ -129,13 +132,13 @@ namespace RetroFuturaGUI
         /// @brief Returns the name an orientation is written as
         static std::string_view getOrientationName(const ScreenOrientation orientation);
 
-        /// @brief Returns a vector written as numbers between commas. Nothing when it isn't Count numbers
-        template<i32 Count>
-        static std::optional<glm::vec<Count, f32>> readVector(std::string_view value);
+        /// @brief Returns a Vector2, Vector3 or Vector4 written as numbers between commas. Nothing when it isn't one number per axis
+        template<typename VectorType>
+        static std::optional<VectorType> readVector(std::string_view value);
 
         /// @brief Returns a vector as numbers between commas.
-        template<i32 Count>
-        static std::string writeVector(const glm::vec<Count, f32>& vector);
+        template<typename VectorType>
+        static std::string writeVector(const VectorType& vector);
 
         /// @brief Returns a number. Nothing when it isn't one
         static std::optional<f32> readNumber(std::string_view value);

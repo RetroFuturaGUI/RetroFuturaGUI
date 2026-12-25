@@ -24,13 +24,13 @@ void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4&
 
     _drawnColors.clear();
 
-    for(const glm::vec4& color : fill._Colors)
+    for(const Vector4& color : fill._Colors)
         _drawnColors.push_back(toGxColor(color));
 
     //A gradient between equal colors is drawn as one color, which shares its mesh with every size
     const bool isOneColor { FillType::Solid == fill._Type || std::ranges::all_of(_drawnColors, [](const GXColor& color) { return isSameColor(color, _drawnColors.front()); }) };
     GXColor color { _drawnColors.front() };
-    color.a = toByte(isOneColor ? fill._Colors.front().a * opacity : opacity);
+    color.a = toByte(isOneColor ? fill._Colors.front()._A * opacity : opacity);
 
     if(0 == color.a)
         return;
@@ -212,11 +212,11 @@ void RetroFuturaGUI::GxDraw::SetViewport(const u32 width, const u32 height)
     applyScissor(_clip);
 }
 
-void RetroFuturaGUI::GxDraw::SetClip(std::span<const glm::vec4> planes, const glm::mat4& projection)
+void RetroFuturaGUI::GxDraw::SetClip(std::span<const Vector4> planes, const Matrix4& projection)
 {
-    const glm::vec2 screenSize { static_cast<f32>(_screen._Width), static_cast<f32>(_screen._Height) };
-    const glm::mat4 toScreen { glm::transpose(glm::inverse(projection)) }; //takes planes where the projection takes points.
-    glm::vec2
+    const Vector2 screenSize { static_cast<f32>(_screen._Width), static_cast<f32>(_screen._Height) };
+    const Matrix4 toScreen { projection.GetInverse().GetTransposed() }; //takes planes where the projection takes points
+    Vector2
         low { 0.0f },
         high { screenSize };
     _isAllCut = true; //until every rectangle turns out to show something
@@ -224,52 +224,55 @@ void RetroFuturaGUI::GxDraw::SetClip(std::span<const glm::vec4> planes, const gl
     for(; _planesPerBox <= planes.size(); planes = planes.subspan(_planesPerBox))
     {
         //A plane through the eye is a line on the screen
-        std::array<glm::vec3, _planesPerBox> lines {};
+        std::array<Vector3, _planesPerBox> lines {};
 
         for(uSize edge { 0 }; edge < _planesPerBox; ++edge)
         {
-            if(glm::vec3(0.0f) == glm::vec3(planes[edge]))
+            const Vector4 plane { planes[edge] };
+
+            if(Vector3() == Vector3(plane._X, plane._Y, plane._Z))
                 return; //seen edge-on, so it shows nothing
 
-            const glm::vec4 placed { toScreen * planes[edge] };
-            lines[edge] = glm::normalize(glm::vec3(placed.x, placed.y, placed.w));
+            const Vector4 placed { toScreen * plane };
+            lines[edge] = Vector3(placed._X, placed._Y, placed._W).GetNormalized();
         }
 
         //Neighboring lines cross at the rectangle's corners
-        glm::vec2
+        Vector2
             boxLow { std::numeric_limits<f32>::max() },
             boxHigh { std::numeric_limits<f32>::lowest() };
 
         for(uSize edge { 0 }; edge < _planesPerBox; ++edge)
         {
-            const glm::vec3 crossing { glm::cross(lines[edge], lines[(edge + 1) % _planesPerBox]) };
+            const Vector3 crossing { lines[edge].CrossProduct(lines[(edge + 1) % _planesPerBox]) };
 
-            if(1e-6f > std::abs(crossing.z))
-                return; //all in one line, so it's seen edge-on too.
+            if(1e-6f > std::abs(crossing._Z))
+                return; //all in one line, so it's seen edge-on too
 
-            const glm::vec2 corner { (glm::vec2(crossing) / crossing.z * 0.5f + 0.5f) * screenSize };
-            boxLow = glm::min(boxLow, corner);
-            boxHigh = glm::max(boxHigh, corner);
+            const Vector2 corner { (crossing.GetXY() / crossing._Z * 0.5f + Vector2(0.5f)) * screenSize };
+            boxLow = Vector2::Minimum(boxLow, corner);
+            boxHigh = Vector2::Maximum(boxHigh, corner);
         }
 
-        low = glm::max(low, boxLow);
-        high = glm::min(high, boxHigh);
+        low = Vector2::Maximum(low, boxLow);
+        high = Vector2::Minimum(high, boxHigh);
     }
 
     //To whole pixels as in snapToPixels, so what is cut ends where a border drawn there does
-    low = glm::ceil(low - 0.5f - _clipTolerance);
-    high = glm::ceil(high - 0.5f - _clipTolerance);
+    const auto toPixel = [](const f32 edge) { return std::ceil(edge - 0.5f - _clipTolerance); };
+    low = Vector2(toPixel(low._X), toPixel(low._Y));
+    high = Vector2(toPixel(high._X), toPixel(high._Y));
 
-    if(high.x <= low.x || high.y <= low.y)
+    if(high._X <= low._X || high._Y <= low._Y)
         return;
 
     _isAllCut = false;
     _clip = ScreenArea
     {
-        ._Left = static_cast<u32>(low.x),
-        ._Top = static_cast<u32>(screenSize.y - high.y), //GX counts its rows downward.
-        ._Width = static_cast<u32>(high.x - low.x),
-        ._Height = static_cast<u32>(high.y - low.y)
+        ._Left = static_cast<u32>(low._X),
+        ._Top = static_cast<u32>(screenSize._Y - high._Y), //GX counts its rows downward
+        ._Width = static_cast<u32>(high._X - low._X),
+        ._Height = static_cast<u32>(high._Y - low._Y)
     };
     applyScissor(_clip);
 }
@@ -639,9 +642,9 @@ bool RetroFuturaGUI::GxDraw::isSameColor(const GXColor& left, const GXColor& rig
     return left.r == right.r && left.g == right.g && left.b == right.b && left.a == right.a;
 }
 
-GXColor RetroFuturaGUI::GxDraw::toGxColor(const glm::vec4& color)
+GXColor RetroFuturaGUI::GxDraw::toGxColor(const Vector4& color)
 {
-    return GXColor { .r = toByte(color.r), .g = toByte(color.g), .b = toByte(color.b), .a = toByte(color.a) };
+    return GXColor { .r = toByte(color._R), .g = toByte(color._G), .b = toByte(color._B), .a = toByte(color._A) };
 }
 
 RetroFuturaGUI::GxDraw::Texture* RetroFuturaGUI::GxDraw::findTexture(const u32 texture)

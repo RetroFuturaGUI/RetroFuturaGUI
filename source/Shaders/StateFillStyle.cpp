@@ -1,22 +1,22 @@
 #include "StateFillStyle.hpp"
+#include "Math.hpp"
 #include <algorithm>
 #include <cmath>
 #include <utility>
-#include <glm/trigonometric.hpp>
 
-RetroFuturaGUI::StateFillStyle::StateFillStyle(const glm::vec4& enabledColor)
+RetroFuturaGUI::StateFillStyle::StateFillStyle(const Vector4& enabledColor)
 {
     _builtInColors[static_cast<uSize>(ColorState::Enabled)] = { enabledColor };
     applyColors();
 }
 
-void RetroFuturaGUI::StateFillStyle::SetColors(std::span<const glm::vec4> colors, const ColorState state)
+void RetroFuturaGUI::StateFillStyle::SetColors(std::span<const Vector4> colors, const ColorState state)
 {
     _ownColors[static_cast<uSize>(state)].assign(colors.begin(), colors.end());
     applyColors();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::StateFillStyle::GetColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::StateFillStyle::GetColors(const ColorState state) const
 {
     return _ownColors[static_cast<uSize>(state)];
 }
@@ -124,10 +124,10 @@ void RetroFuturaGUI::StateFillStyle::setEffectValue(TransitionValue<f32>& value,
     value.Set(target, Transitions::Resolve(*_transitionSettings, TransitionProperty::Effects));
 }
 
-glm::vec2 RetroFuturaGUI::StateFillStyle::getOffset(const f32 degree, const f32 distance)
+RetroFuturaGUI::Vector2 RetroFuturaGUI::StateFillStyle::getOffset(const f32 degree, const f32 distance)
 {
-    const f32 radians { glm::radians(degree) };
-    return glm::vec2(std::cos(radians), std::sin(radians)) * distance;
+    const f32 radians { Math::DegreesToRadians(degree) };
+    return Vector2(std::cos(radians), std::sin(radians)) * distance;
 }
 
 void RetroFuturaGUI::StateFillStyle::resolveNumber(LayeredSetting<f32>& layer, TransitionValue<f32>& value, const f32 builtIn, const std::optional<f32>& (FlavorEffect::*get)() const, const bool isNonNegative)
@@ -155,24 +155,24 @@ void RetroFuturaGUI::StateFillStyle::restyle()
     resolveNumbers();
 }
 
-const std::vector<glm::vec4>& RetroFuturaGUI::StateFillStyle::GetShownColors(const ColorState state) const
+const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::StateFillStyle::GetShownColors(const ColorState state) const
 {
-    const std::vector<glm::vec4>& own { _ownColors[static_cast<uSize>(state)] };
+    const std::vector<Vector4>& own { _ownColors[static_cast<uSize>(state)] };
 
     if(!own.empty())
         return own;
 
     //An effect without flavors (a sub-part's) goes from its own colors straight to its default.
-    const std::vector<glm::vec4>* styled { _flavors ? StylingManager::FindFirst<const std::vector<glm::vec4>*>(getFlavors(), _stylePart, [this, state](const FlavorPart& part) -> const std::vector<glm::vec4>*
+    const std::vector<Vector4>* styled { _flavors ? StylingManager::FindFirst<const std::vector<Vector4>*>(getFlavors(), _stylePart, [this, state](const FlavorPart& part) -> const std::vector<Vector4>*
     {
-        const std::vector<glm::vec4>& colors { pickFlavor(part).GetColors(state) };
+        const std::vector<Vector4>& colors { pickFlavor(part).GetColors(state) };
         return colors.empty() ? nullptr : &colors;
     }) : nullptr };
 
     if(styled)
         return *styled;
 
-    const std::vector<glm::vec4>& builtIn { _builtInColors[static_cast<uSize>(state)] };
+    const std::vector<Vector4>& builtIn { _builtInColors[static_cast<uSize>(state)] };
 
     if(!builtIn.empty() || ColorState::Enabled == state)
         return builtIn;

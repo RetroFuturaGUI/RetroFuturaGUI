@@ -4,7 +4,9 @@
 #include "IRectangle.hpp"
 #include "StylingManager.hpp"
 #include "ShaderLayers.hpp"
-#include <glm/ext/vector_float4.hpp>
+#include "Vector4.hpp"
+#include "Vector3.hpp"
+#include "Vector2.hpp"
 #include <array>
 #include <functional>
 #include <optional>
@@ -23,30 +25,30 @@ namespace RetroFuturaGUI
         virtual ~IWidgetDecoration() = default;
 
         virtual void Draw() = 0;
-        virtual void SetSize(const glm::vec2& size) = 0;
-        virtual void SetPosition(const glm::vec3& position) = 0;
-        virtual void SetRotation(const glm::vec3& rotation) = 0;
-        virtual glm::vec2 GetSize() const = 0;
-        virtual glm::vec3 GetPosition() const = 0;
-        virtual glm::vec3 GetRotation() const = 0;
+        virtual void SetSize(const Vector2& size) = 0;
+        virtual void SetPosition(const Vector3& position) = 0;
+        virtual void SetRotation(const Vector3& rotation) = 0;
+        virtual Vector2 GetSize() const = 0;
+        virtual Vector3 GetPosition() const = 0;
+        virtual Vector3 GetRotation() const = 0;
 
         /// @brief Sets the colors for the given color state, which win over every flavor. No colors leave the state to
         ///        the widget's flavors, .default and the built-in look
-        void SetColors(std::span<const glm::vec4> colors, const ColorState state);
+        void SetColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the colors shown in the state: the part's own, else its flavors', .default's or the built-in ones.
         ///        A state none of them sets shows the Enabled colors
-        const std::vector<glm::vec4>& GetShownColors(const ColorState state) const;
+        const std::vector<Vector4>& GetShownColors(const ColorState state) const;
 
         /// @brief Shows the colors of the given state
         /// @bechaml internal
         void SetColorState(const ColorState state);
 
         /// @brief Returns the corner radii shown: the part's own, else its flavors', .default's or the built-in ones
-        glm::vec4 GetCornerRadii() const;
+        Vector4 GetCornerRadii() const;
 
         /// @brief Sets the corner radii, clockwise from the top left, which win over every flavor
-        void SetCornerRadii(const glm::vec4& radii);
+        void SetCornerRadii(const Vector4& radii);
 
         /// @brief Sets which corners are cut off straight instead of rounded: SetCutCorners(CutCorners::TopLeft | CutCorners::BottomRight).
         ///        A cut corner is cut by its corner radius along each edge; the others stay rounded, or square with a radius of 0
@@ -68,10 +70,10 @@ namespace RetroFuturaGUI
 
     //Called by the widget that owns the part, which alone holds a StyleKey
         /// @brief Sets the built-in colors for a state: the widget type's own look, which everything else overrides
-        void SetBuiltInColors(const StyleKey& key, std::span<const glm::vec4> colors, const ColorState state);
+        void SetBuiltInColors(const StyleKey& key, std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Sets the built-in corner radii
-        void SetBuiltInCornerRadii(const StyleKey& key, const glm::vec4& radii);
+        void SetBuiltInCornerRadii(const StyleKey& key, const Vector4& radii);
 
     protected:
         virtual void setColors() = 0;
@@ -98,7 +100,7 @@ namespace RetroFuturaGUI
         virtual bool resetPartSetting(const StyleSetting setting);
 
         /// @brief Returns the colors set on the part itself for the state, empty when unset
-        const std::vector<glm::vec4>& getOwnColors(const ColorState state) const;
+        const std::vector<Vector4>& getOwnColors(const ColorState state) const;
 
         /// @brief Takes every value again when the flavors changed since it last did. Called first in Draw
         void followStyles();
@@ -116,23 +118,23 @@ namespace RetroFuturaGUI
 
         Projection* _projection { nullptr };
         std::function<void()> _onCornerRadiiChange {};
-        std::array<std::vector<glm::vec4>, ColorStateCount>
+        std::array<std::vector<Vector4>, ColorStateCount>
             _ownColors {}, //per ColorState, in its order.
             _builtInColors
             {
-                std::vector<glm::vec4> { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, //Enabled
-                std::vector<glm::vec4> { glm::vec4(0.25f, 0.25f, 0.25f, 1.0f) }, //Disabled
-                std::vector<glm::vec4> { glm::vec4(0.6f, 0.6f, 0.6f, 1.0f) }, //Clicked
-                std::vector<glm::vec4> { glm::vec4(0.55f, 0.55f, 0.55f, 1.0f) }, //Hover
-                std::vector<glm::vec4> {}, //Selected
-                std::vector<glm::vec4> {} //Invalid
+                std::vector<Vector4> { Vector4(0.5f, 0.5f, 0.5f, 1.0f) }, //Enabled
+                std::vector<Vector4> { Vector4(0.25f, 0.25f, 0.25f, 1.0f) }, //Disabled
+                std::vector<Vector4> { Vector4(0.6f, 0.6f, 0.6f, 1.0f) }, //Clicked
+                std::vector<Vector4> { Vector4(0.55f, 0.55f, 0.55f, 1.0f) }, //Hover
+                std::vector<Vector4> {}, //Selected
+                std::vector<Vector4> {} //Invalid
             };
-        std::optional<glm::vec4> _ownCornerRadii {};
+        std::optional<Vector4> _ownCornerRadii {};
         std::optional<CutCorners> _ownCutCorners {};
         std::optional<f32> _ownSkew {};
         std::array<std::optional<f32>, ColorStateCount> _ownRasterAnimationSpeeds {}; //per ColorState, in its order.
         bool _isStateRasterAnimationSpeedShown { false }; //whether the element moves its raster at a state's speed now
-        glm::vec4
+        Vector4
             _builtInCornerRadii { 0.0f },
             _cornerRadii { 0.0f }; //shown.
         CutCorners _cutCorners { CutCorners::None }; //shown.
@@ -147,7 +149,7 @@ namespace RetroFuturaGUI
 
         /// @brief The radii handed to the element. The shown ones, or the ones its window draws in their place (a docked window
         ///        squares its corners)
-        glm::vec4 getDrawnCornerRadii() const;
+        Vector4 getDrawnCornerRadii() const;
 
     private:
         friend class IWidget; //makes it one of its styled parts
@@ -161,15 +163,15 @@ namespace RetroFuturaGUI
         void setInvalid(const bool isInvalid);
 
         /// @brief The colors a state has through the layers, nullptr when none of them sets it (no Enabled fallback)
-        const std::vector<glm::vec4>* findColors(const ColorState state) const;
+        const std::vector<Vector4>* findColors(const ColorState state) const;
 
         /// @brief Takes the corner radii and cut corners through their layers; hands them on and tells the owner if they changed
         void resolveCornerShape();
 
         /// @brief Draws the corners with these radii in place of the shown ones, nothing to draw the shown ones again. Called by a
         ///        window, whose asked-for radii stay what the layers show
-        void setDrawnCornerRadii(const std::optional<glm::vec4>& radii);
+        void setDrawnCornerRadii(const std::optional<Vector4>& radii);
 
-        std::optional<glm::vec4> _drawnCornerRadii {};
+        std::optional<Vector4> _drawnCornerRadii {};
     };
 }

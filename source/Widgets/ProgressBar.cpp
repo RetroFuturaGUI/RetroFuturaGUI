@@ -26,9 +26,9 @@ void RetroFuturaGUI::ProgressBar::applyColors(const ColorState state)
     _border.SetColorState(state);
 }
 
-bool RetroFuturaGUI::ProgressBar::isInsideGraph(const glm::vec2& mousePos)
+bool RetroFuturaGUI::ProgressBar::isInsideGraph(const Vector2& mousePos)
 {
-    return isPointInsideRect(mousePos, glm::vec3(_graph.GetSize(), 0.0f), _graph.GetPosition(), _graph.GetRotation());
+    return isPointInsideRect(mousePos, Vector3(_graph.GetSize(), 0.0f), _graph.GetPosition(), _graph.GetRotation());
 }
 
 void RetroFuturaGUI::ProgressBar::interact()
@@ -38,10 +38,10 @@ void RetroFuturaGUI::ProgressBar::interact()
     if(pointer._IsCaptured)
         return; //ScrollView above has taken the pointer
 
-    glm::vec2 mousePos { pointer._Position };
+    Vector2 mousePos { pointer._Position };
     bool
         isMouseButtonPressed { pointer._LeftButtonPressed },
-        isMouseInside { pointer._HasPosition && isPointInsideRect(mousePos, _size, _position, glm::vec3(0.0f)) },
+        isMouseInside { pointer._HasPosition && isPointInsideRect(mousePos, _size, _position, Vector3(0.0f)) },
         isMouseInsideGraph { isInsideGraph(mousePos) };
 
     //Followed before the pointer is checked, so a press carried in from elsewhere is no click here!

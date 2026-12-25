@@ -64,10 +64,10 @@ namespace RetroFuturaGUI
         static i32 PollEvent();
 
         /// @brief Sets the rotation, in degrees around x, y and z, of the widget with the given ID.
-        static void SetRotation(const char* id, const glm::vec3& rotation);
+        static void SetRotation(const char* id, const Vector3& rotation);
 
         /// @brief Sets the position of the widget with the given ID: its center in its window's pixels, and its depth
-        static void SetPosition(const char* id, const glm::vec3& position);
+        static void SetPosition(const char* id, const Vector3& position);
 
         /// @brief Sets the size of the widget with the given ID, keeping its depth
         static void SetSize(const char* id, const f32 width, const f32 height);
@@ -76,7 +76,7 @@ namespace RetroFuturaGUI
         static void SetEnabled(const char* id, const bool enable, const bool emitSignal);
 
         /// @brief Sets the background colors of the widget with the given ID, for the given color state.
-        static void SetBackgroundColors(const char* id, std::span<const glm::vec4> colors, const ColorState colorState);
+        static void SetBackgroundColors(const char* id, std::span<const Vector4> colors, const ColorState colorState);
 
         /// @brief Sets how the widget's background spreads its colors: one color (Solid) or a gradient across them
         static void SetBackgroundFillType(const char* id, const FillType fillType);
@@ -97,7 +97,7 @@ namespace RetroFuturaGUI
         static void SetWindowBackgroundImageTextureID(const char* id, const u32 textureID);
 
         /// @brief Sets the border colors of the widget with the given ID, for the given color state.
-        static void SetBorderColors(const char* id, std::span<const glm::vec4> colors, const ColorState colorState);
+        static void SetBorderColors(const char* id, std::span<const Vector4> colors, const ColorState colorState);
 
         /// @brief Sets how the widget's border spreads its colors: one color (Solid) or a gradient across them
         static void SetBorderFillType(const char* id, const FillType fillType);
@@ -118,7 +118,7 @@ namespace RetroFuturaGUI
         static void SetWindowBorderImageTextureID(const char* id, const u32 textureID);
 
         /// @brief Sets the text colors of the widget with the given ID, for the given color state.
-        static void SetTextColors(const char* id, std::span<const glm::vec4> colors, const ColorState colorState);
+        static void SetTextColors(const char* id, std::span<const Vector4> colors, const ColorState colorState);
 
         /// @brief Sets how the widget's main text spreads its colors: one color (Solid) or a gradient across them
         static void SetTextFillType(const char* id, const FillType fillType);

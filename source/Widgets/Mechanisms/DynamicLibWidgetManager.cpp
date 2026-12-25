@@ -200,7 +200,7 @@ i32 RetroFuturaGUI::DynamicLibWidgetManager::PollEvent()
     return eventNumber;
 }
 
-void RetroFuturaGUI::DynamicLibWidgetManager::SetRotation(const char *id, const glm::vec3& rotation)
+void RetroFuturaGUI::DynamicLibWidgetManager::SetRotation(const char *id, const Vector3& rotation)
 {
     IWidget* widget { findWidget(id) };
 
@@ -210,7 +210,7 @@ void RetroFuturaGUI::DynamicLibWidgetManager::SetRotation(const char *id, const 
     widget->SetRotation(rotation);
 }
 
-void RetroFuturaGUI::DynamicLibWidgetManager::SetPosition(const char *id, const glm::vec3& position)
+void RetroFuturaGUI::DynamicLibWidgetManager::SetPosition(const char *id, const Vector3& position)
 {
     IWidget* widget { findWidget(id) };
 
@@ -227,7 +227,7 @@ void RetroFuturaGUI::DynamicLibWidgetManager::SetSize(const char *id, const f32 
     if(!widget)
         return;
 
-    widget->SetSize(glm::vec3(width, height, widget->GetSize()._Z));
+    widget->SetSize(Vector3(width, height, widget->GetSize()._Z));
 }
 
 void RetroFuturaGUI::DynamicLibWidgetManager::SetEnabled(const char* id, const bool enable, const bool emitSignal)
@@ -240,7 +240,7 @@ void RetroFuturaGUI::DynamicLibWidgetManager::SetEnabled(const char* id, const b
     widget->SetEnabled(enable, emitSignal);
 }
 
-void RetroFuturaGUI::DynamicLibWidgetManager::SetBackgroundColors(const char* id, std::span<const glm::vec4> colors, const ColorState colorState)
+void RetroFuturaGUI::DynamicLibWidgetManager::SetBackgroundColors(const char* id, std::span<const Vector4> colors, const ColorState colorState)
 {
     Background* background { findBackground(id) };
 
@@ -310,7 +310,7 @@ void RetroFuturaGUI::DynamicLibWidgetManager::SetWindowBackgroundImageTextureID(
     background->SetWindowImageTextureID(textureID);
 }
 
-void RetroFuturaGUI::DynamicLibWidgetManager::SetBorderColors(const char* id, std::span<const glm::vec4> colors, const ColorState colorState)
+void RetroFuturaGUI::DynamicLibWidgetManager::SetBorderColors(const char* id, std::span<const Vector4> colors, const ColorState colorState)
 {
     Border* border { findBorder(id) };
 
@@ -380,7 +380,7 @@ void RetroFuturaGUI::DynamicLibWidgetManager::SetWindowBorderImageTextureID(cons
     border->SetWindowImageTextureID(textureID);
 }
 
-void RetroFuturaGUI::DynamicLibWidgetManager::SetTextColors(const char *id, std::span<const glm::vec4> colors, const ColorState colorState)
+void RetroFuturaGUI::DynamicLibWidgetManager::SetTextColors(const char *id, std::span<const Vector4> colors, const ColorState colorState)
 {
     WidgetText* text { findText(id) };
 

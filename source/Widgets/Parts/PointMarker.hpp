@@ -58,37 +58,37 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the size of the box a marker fills, in pixels. 10 by 10 by default. The marker on the hovered line's
         ///        points grows with the line
-        void SetSize(const glm::vec2& size) override;
+        void SetSize(const Vector2& size) override;
 
         /// @brief Places the marker. The LineDiagram places it on every data point
         /// @bechaml internal
-        void SetPosition(const glm::vec3& position) override;
+        void SetPosition(const Vector3& position) override;
 
         /// @brief Turns the marker. The LineDiagram turns it with its track
         /// @bechaml internal
-        void SetRotation(const glm::vec3& rotation) override;
+        void SetRotation(const Vector3& rotation) override;
 
         /// @brief Returns the size of the box a marker fills, in pixels
-        glm::vec2 GetSize() const override;
+        Vector2 GetSize() const override;
 
         /// @brief Returns where the marker was placed last
-        glm::vec3 GetPosition() const override;
+        Vector3 GetPosition() const override;
 
         /// @brief Returns how the marker was turned last
-        glm::vec3 GetRotation() const override;
+        Vector3 GetRotation() const override;
 
     private:
         friend class LineDiagram; //draws one marker per data point, in its line's color
         friend class Line3dGraph; //as LineDiagram, upright on the screen
 
         /// @brief Draws one marker at position, turned by degrees, in its line's colors or its own, growth pixels larger
-        void drawAt(const glm::vec3& position, const f32 degrees, std::span<const glm::vec4> lineColors, const f32 growth);
+        void drawAt(const Vector3& position, const f32 degrees, std::span<const Vector4> lineColors, const f32 growth);
 
         /// @brief Draws the shape, size large, in the colors the plane holds
-        void drawShape(const glm::vec3& position, const f32 degrees, const glm::vec2& size);
+        void drawShape(const Vector3& position, const f32 degrees, const Vector2& size);
 
         /// @brief Draws a triangle filling a box of size, its tip turned degrees from pointing up
-        void drawTriangle(const glm::vec2& size, const f32 degrees);
+        void drawTriangle(const Vector2& size, const f32 degrees);
 
         /// @brief Nothing to hand on: the colors go to the plane as each marker draws, its line's or the marker's own
         void setColors() override;
@@ -99,8 +99,8 @@ namespace RetroFuturaGUI
         void setShader() override;
 
         std::unique_ptr<Plane> _plane { nullptr };
-        glm::vec2 _size { 10.0f };
-        glm::vec3
+        Vector2 _size { 10.0f };
+        Vector3
             _position { 0.0f },
             _rotation { 0.0f };
         f32 _strokeWidth { 2.0f };

@@ -12,7 +12,7 @@ void RetroFuturaGUI::ShapeCut::Draw()
     if(0 == _shapeCount)
         return;
 
-    std::array<glm::vec4, _maxShapeCount>
+    std::array<Vector4, _maxShapeCount>
         boxes {},
         cornerRadii {};
     i32 cutCorners { 0 }; //four bits per shape

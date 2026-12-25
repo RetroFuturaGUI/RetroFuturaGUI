@@ -31,16 +31,15 @@ namespace RetroFuturaGUI
     class ItemTextStyle final : public IStyledPart
     {
     public:
-        /// @param onLayoutChange called with what shows whenever the font, alignment or padding shown changed, so the widget lays
-        ///        its texts out again.
+        /// @param onLayoutChange called with what shows whenever the font, alignment or padding shown changed, so the widget lays its texts out again
         explicit ItemTextStyle(std::function<void(const ItemTextLayout&)> onLayoutChange = {});
 
         /// @brief Sets the colors for the given state, over every flavor: one for a solid fill, the stops for a gradient. None leave
-        ///        the state to the widget's flavors and the built-in colors; a state none of them sets shows the Enabled colors
-        void SetColors(std::span<const glm::vec4> colors, const ColorState state);
+        ///        the state to the widget's flavors and the built-in colors. A state none of them sets shows the Enabled colors
+        void SetColors(std::span<const Vector4> colors, const ColorState state);
 
         /// @brief Returns the colors set on the item texts themselves for the given state, empty when unset
-        const std::vector<glm::vec4>& GetColors(const ColorState state) const;
+        const std::vector<Vector4>& GetColors(const ColorState state) const;
 
         /// @brief Sets the item texts' font over every flavor: family, size, slant and weight
         void SetFontFamily(std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight);
@@ -56,7 +55,7 @@ namespace RetroFuturaGUI
 
     //Called by the owning widget
         /// @brief The colors an item shows in the given state: the own ones, else the flavors', else the built-in ones
-        const std::vector<glm::vec4>& GetShownColors(const ColorState state) const;
+        const std::vector<Vector4>& GetShownColors(const ColorState state) const;
 
         /// @brief Set the built-in font, alignment and padding, which the item texts' own settings and the flavors override
         void SetBuiltInFontFamily(const StyleKey& key, std::string_view fontFamily, const f32 fontSize, const FontSizeUnit sizeUnit, const PlatformBridge::Fonts::Slant slant, const PlatformBridge::Fonts::Weight fontWeight);

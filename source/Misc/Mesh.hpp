@@ -1,7 +1,6 @@
 #pragma once
 #include <vector>
 #include <string>
-#include <glm/glm.hpp>
 #include "config.hpp"
 #include "ITexture.hpp"
 #include "ContextObjects.hpp"
@@ -10,6 +9,8 @@
 #include "Transition.hpp"
 #include "Vector2.hpp"
 #include "Vector3.hpp"
+#include "Matrix4.hpp"
+#include "Vector4.hpp"
 #include <memory>
 #include <optional>
 #include <span>
@@ -40,7 +41,7 @@ namespace RetroFuturaGUI
     struct MeshPaint
     {
         bool _UsesTexture { true }; //its diffuse texture, or its material's color where it has none
-        std::optional<glm::vec4> _Color {}; //a color instead, or tinting the texture while _UsesTexture holds
+        std::optional<Vector4> _Color {}; //a color instead, or tinting the texture while _UsesTexture holds
     };
 
     /// @brief How a Mesh's vertices are laid out, which decides how it is drawn
@@ -58,12 +59,12 @@ namespace RetroFuturaGUI
         /// @param hasSplitPolygons Whether Assimp split the file's polygons into triangles that follow each other and start at
         ///        the same corner, so a wireframe leaves the edges between them out
         /// @param color What the mesh is painted in when it has no texture
-        Mesh(std::string_view name, std::string_view objectName, std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<MeshTexture> textures, const bool hasSplitPolygons, const glm::vec4& color);
+        Mesh(std::string_view name, std::string_view objectName, std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<MeshTexture> textures, const bool hasSplitPolygons, const Vector4& color);
 
         /// @brief Constructs the Mesh of one fill or stroke of an SVG drawing, uploading it to the GPU. Like an SvgTexture's
         ///        quad it spans 1 by 1, the drawing's size filling it, and it is painted in the color the SVG gives until a
         ///        fill is set
-        Mesh(SvgMeshData data, const glm::vec2& drawingSize);
+        Mesh(SvgMeshData data, const Vector2& drawingSize);
         Mesh(const Mesh&) = delete;
         Mesh& operator=(const Mesh&) = delete;
         Mesh(Mesh&& other) noexcept;
@@ -72,18 +73,18 @@ namespace RetroFuturaGUI
 
         /// @brief Draws the mesh using the given projection, translation, rotation and scaling matrices. An SVG's meshes lie
         ///        in one plane, so whoever draws them turns the depth test off around them, as SvgTexture does for its layers
-        void Draw(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
+        void Draw(const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling);
 
         /// @brief Draws a model's mesh as Draw does, its surface painted as paint says.
-        void Draw(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling, const MeshPaint& paint);
+        void Draw(const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling, const MeshPaint& paint);
 
         /// @brief Draws an SVG mesh with the shader given, which the caller has in use with its fill uploaded, such as an
         ///        SvgImage's glow. Placed as Draw places it
-        void DrawWith(Shader& shader, const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
+        void DrawWith(Shader& shader, const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling);
 
         /// @brief Draws the lines along the polygons of a model's mesh with the shader given, which the caller has in use with
         ///        its fill uploaded. Placed as Draw places it
-        void DrawWireframeWith(Shader& shader, const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
+        void DrawWireframeWith(Shader& shader, const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling);
 
         /// @brief Returns the name: an SVG path's id, with _stroke appended for its stroke, or the one the model file gives
         const std::string& GetName() const;
@@ -95,8 +96,8 @@ namespace RetroFuturaGUI
         MeshVertexLayout GetVertexLayout() const;
 
         /// @brief Return the corners of the box around a model's mesh, in the model file's units; 0 for an SVG's mesh
-        const glm::vec3& GetBoundsMin() const;
-        const glm::vec3& GetBoundsMax() const;
+        const Vector3& GetBoundsMin() const;
+        const Vector3& GetBoundsMax() const;
 
         /// @brief Paints an SVG mesh with the fill instead of the color its SVG gives. A fill without colors hides the mesh,
         ///        as it hides the path of an SvgTexture. A model's mesh keeps its textures: its meshes are shared by every
@@ -121,9 +122,9 @@ namespace RetroFuturaGUI
         ///        next, or the edge's own start where the edge is the polygon's
         uSize findCornerBeyond(std::span<const u32> indices, const uSize triangle, const uSize corner) const;
 
-        void drawModel(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling, const MeshPaint& paint);
+        void drawModel(const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling, const MeshPaint& paint);
 
-        void drawSvg(const glm::mat4& projection, const glm::mat4& position, const glm::mat4& rotation, const glm::mat4& scaling);
+        void drawSvg(const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling);
 
         std::string
             _name {},
@@ -139,11 +140,11 @@ namespace RetroFuturaGUI
         uSize _indexCount { 0 };
         bool _hasSplitPolygons { false };
         std::vector<MeshTexture> _textures;
-        glm::vec2 _drawingSize { 1.0f }; //an SVG mesh's drawing, in the pixels its vertices are given in
-        glm::vec3
+        Vector2 _drawingSize { 1.0f }; //an SVG mesh's drawing, in the pixels its vertices are given in
+        Vector3
             _boundsMin { 0.0f },
             _boundsMax { 0.0f };
-        glm::vec4 _color { 0.0f }; //as an SVG mesh's SVG paints it, or a model's material where it has no texture.
+        Vector4 _color { 0.0f }; //as an SVG mesh's SVG paints it, or a model's material where it has no texture
         std::optional<SvgPathFill> _fill {};
         StepClock _stepClock {}; //the time between draws, which a gradient fill moves on by
     };

@@ -35,7 +35,7 @@ RetroFuturaGUI::ValueForm::ValueForm(Window* window, const uSize number, std::st
         return;
 
     //Wrapped at the width the margins leave. Its lines, padded, make its row.
-    styleLabel(*descriptionLabel, "", glm::vec3(_width - 2.0f * _margin, _emptyDescription, 0.01f), font);
+    styleLabel(*descriptionLabel, "", Vector3(_width - 2.0f * _margin, _emptyDescription, 0.01f), font);
     descriptionLabel->GetText().EnableWordWrap(true);
     descriptionLabel->GetText().GetElement().SetAnchor(TextAnchor::Top);
     descriptionLabel->GetText().SetString(description, false);
@@ -90,7 +90,7 @@ RetroFuturaGUI::ValueForm::ValueForm(Window* window, const uSize number, std::st
     for(const f32 rowHeight : rowHeights)
         rowShares.push_back(rowHeight / height);
 
-    const glm::vec2 windowSize { _width, height };
+    const Vector2 windowSize { _width, height };
     const AxisDefinition axis { ._RowDefinition = rowShares, ._ColumnDefinition = columns, ._LayerDefinition = { 1.0f } };
 
     //Still hidden. The stack centers it at this size once it is pushed
@@ -127,7 +127,7 @@ RetroFuturaGUI::ValueForm::ValueForm(Window* window, const uSize number, std::st
     }
 }
 
-void RetroFuturaGUI::ValueForm::attachRow(Lasagna& lasagna, const uSize lasagnaRow, const ValueRowKind kind, std::string_view label, const AxisDefinition& axis, const glm::vec2& windowSize)
+void RetroFuturaGUI::ValueForm::attachRow(Lasagna& lasagna, const uSize lasagnaRow, const ValueRowKind kind, std::string_view label, const AxisDefinition& axis, const Vector2& windowSize)
 {
     const uSize row { _rows.size() };
     _rows.push_back(Row { ._Kind = kind, ._TextBox = nullptr, ._CheckBox = nullptr, ._ColorPicker = nullptr, ._Slider = nullptr, ._Brightness = nullptr, ._Alpha = nullptr, ._Preview = nullptr, ._RangeLabel = nullptr, ._ComboBox = nullptr, ._SpaceAbove = 0.0f, ._SpaceBelow = 0.0f, ._IsInvalid = false });
@@ -156,13 +156,13 @@ void RetroFuturaGUI::ValueForm::attachRow(Lasagna& lasagna, const uSize lasagnaR
         {
             //A square at the start of the field, not centered across it
             const ViewCell checkCell { ._Row = lasagnaRow, ._Column = _labelColumnCount, ._ColumnSpan = 1, ._SizingMode = SizingMode::FIXED, ._Layer = 0 };
-            const glm::vec3 checkSize { cellSize(axis, windowSize, checkCell) };
+            const Vector3 checkSize { cellSize(axis, windowSize, checkCell) };
             _rows[row]._CheckBox = _host->Attach<CheckBox>(std::format("Field{}", row), lasagna, checkCell);
 
             if(!_rows[row]._CheckBox)
                 return;
 
-            styleCheckBox(*_rows[row]._CheckBox, std::min(checkSize.x, checkSize.y));
+            styleCheckBox(*_rows[row]._CheckBox, std::min(checkSize._X, checkSize._Y));
         } break;
         case ValueRowKind::Range:
         {
@@ -175,19 +175,19 @@ void RetroFuturaGUI::ValueForm::attachRow(Lasagna& lasagna, const uSize lasagnaR
             if(!_rows[row]._Slider || !_rows[row]._RangeLabel)
                 return;
 
-            const glm::vec3 sliderSize { cellSize(axis, windowSize, sliderCell) };
+            const Vector3 sliderSize { cellSize(axis, windowSize, sliderCell) };
             styleSlider(*_rows[row]._Slider);
-            _rows[row]._Slider->SetSize(glm::vec3(sliderSize.x, std::min(sliderSize.y, 20.0f), 0.01f)); //a thin track, centered in the row
+            _rows[row]._Slider->SetSize(Vector3(sliderSize._X, std::min(sliderSize._Y, 20.0f), 0.01f)); //a thin track, centered in the row
             styleLabel(*_rows[row]._RangeLabel, "", cellSize(axis, windowSize, numberCell), font);
         } break;
         case ValueRowKind::Choice:
         {
             //The room for its list on either side, the bar left out. FitChoiceList picks the side once the items are known
             for(uSize track = 1; track < lasagnaRow; ++track)
-                _rows[row]._SpaceAbove += axis._RowDefinition[track] * windowSize.y;
+                _rows[row]._SpaceAbove += axis._RowDefinition[track] * windowSize._Y;
 
             for(uSize track = lasagnaRow + 1; track < axis._RowDefinition.size(); ++track)
-                _rows[row]._SpaceBelow += axis._RowDefinition[track] * windowSize.y;
+                _rows[row]._SpaceBelow += axis._RowDefinition[track] * windowSize._Y;
 
             _rows[row]._SpaceAbove += _margin;
             _rows[row]._SpaceBelow += _margin;
@@ -215,27 +215,27 @@ void RetroFuturaGUI::ValueForm::attachRow(Lasagna& lasagna, const uSize lasagnaR
             if(!colorRow._ColorPicker || !colorRow._Brightness || !colorRow._Alpha || !colorRow._Preview)
                 return;
 
-            const glm::vec3
+            const Vector3
                 pickerSize { cellSize(axis, windowSize, pickerCell) },
                 brightnessSize { cellSize(axis, windowSize, brightnessCell) },
                 previewSize { cellSize(axis, windowSize, previewCell) };
-            const f32 pickerSide { std::min(pickerSize.x, pickerSize.y) };
-            colorRow._ColorPicker->SetSize(glm::vec3(pickerSide, pickerSide, 0.01f));
-            colorRow._ColorPicker->GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Enabled);
+            const f32 pickerSide { std::min(pickerSize._X, pickerSize._Y) };
+            colorRow._ColorPicker->SetSize(Vector3(pickerSide, pickerSide, 0.01f));
+            colorRow._ColorPicker->GetBorder().SetBuiltInColors(styleKey(), std::array { Vector4(0.5f, 0.5f, 0.5f, 1.0f) }, ColorState::Enabled);
             colorRow._ColorPicker->EnableAlpha(true, false);
 
             for(Slider* slider : { colorRow._Brightness, colorRow._Alpha })
             {
                 styleSlider(*slider);
                 slider->SetOrientation(IRangedValue::Orientation::Vertical);
-                slider->SetSize(glm::vec3(std::min(brightnessSize.x, 20.0f), pickerSide, 0.01f));
+                slider->SetSize(Vector3(std::min(brightnessSize._X, 20.0f), pickerSide, 0.01f));
                 slider->SetMinValue<f32>(0.0f);
                 slider->SetMaxValue<f32>(1.0f);
                 slider->SetValue<f32>(1.0f, false);
                 slider->Connect_OnValueChanged([this, row]() { followColor(row); }, false);
             }
 
-            colorRow._Preview->SetSize(glm::vec3(previewSize.x, std::min(previewSize.y, 80.0f), 0.01f));
+            colorRow._Preview->SetSize(Vector3(previewSize._X, std::min(previewSize._Y, 80.0f), 0.01f));
             colorRow._Preview->EnableDualPreview(true);
             colorRow._Preview->SetDualPreviewAlignment(ColorPreview::DualPreviewAlignment::Vertical);
             colorRow._ColorPicker->Connect_OnColorChanged([this, row]()
@@ -290,7 +290,7 @@ void RetroFuturaGUI::ValueForm::followColor(const uSize row)
     colorRow._Preview->SetPreviewColor(colorRow._ColorPicker->GetColorRGBAF());
 }
 
-void RetroFuturaGUI::ValueForm::SetColor(const uSize row, const glm::vec4& color)
+void RetroFuturaGUI::ValueForm::SetColor(const uSize row, const Vector4& color)
 {
     if(_rows.size() <= row)
         return;
@@ -419,17 +419,17 @@ void RetroFuturaGUI::ValueForm::styleSlider(Slider& slider)
     //The track stays dark under the mouse; the indicator lightens while hovered and more while dragged.
     for(const ColorState state : { ColorState::Enabled, ColorState::Hover, ColorState::Clicked })
     {
-        slider.GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.12f, 0.12f, 0.15f, 1.0f) }, state);
-        slider.GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.35f, 0.35f, 0.45f, 1.0f) }, state);
+        slider.GetBackground().SetBuiltInColors(styleKey(), std::array { Vector4(0.12f, 0.12f, 0.15f, 1.0f) }, state);
+        slider.GetBorder().SetBuiltInColors(styleKey(), std::array { Vector4(0.35f, 0.35f, 0.45f, 1.0f) }, state);
     }
 
     slider.GetBorder().SetBuiltInWidth(styleKey(), 1.0f);
-    slider.GetIndicator().GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.45f, 0.45f, 0.6f, 1.0f) }, ColorState::Enabled);
-    slider.GetIndicator().GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.55f, 0.55f, 0.72f, 1.0f) }, ColorState::Hover);
-    slider.GetIndicator().GetBackground().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.65f, 0.65f, 0.85f, 1.0f) }, ColorState::Clicked);
+    slider.GetIndicator().GetBackground().SetBuiltInColors(styleKey(), std::array { Vector4(0.45f, 0.45f, 0.6f, 1.0f) }, ColorState::Enabled);
+    slider.GetIndicator().GetBackground().SetBuiltInColors(styleKey(), std::array { Vector4(0.55f, 0.55f, 0.72f, 1.0f) }, ColorState::Hover);
+    slider.GetIndicator().GetBackground().SetBuiltInColors(styleKey(), std::array { Vector4(0.65f, 0.65f, 0.85f, 1.0f) }, ColorState::Clicked);
 
     for(const ColorState state : { ColorState::Enabled, ColorState::Hover, ColorState::Clicked })
-        slider.GetIndicator().GetBorder().SetBuiltInColors(styleKey(), std::array { glm::vec4(0.6f, 0.6f, 0.8f, 1.0f) }, state);
+        slider.GetIndicator().GetBorder().SetBuiltInColors(styleKey(), std::array { Vector4(0.6f, 0.6f, 0.8f, 1.0f) }, state);
 }
 
 void RetroFuturaGUI::ValueForm::LayoutToDescription()
@@ -466,7 +466,7 @@ void RetroFuturaGUI::ValueForm::LayoutToDescription()
     const AxisDefinition axis { ._RowDefinition = rowShares, ._ColumnDefinition = std::vector<f32>(_columnCount, 1.0f / static_cast<f32>(_columnCount)), ._LayerDefinition = { 1.0f } };
     _window->SetWindowSize(static_cast<i32>(_width), static_cast<i32>(height));
     _lasagna->SetAxisDefinition(axis);
-    _description->SetSize(cellSize(axis, glm::vec2(_width, height), _descriptionCell));
+    _description->SetSize(cellSize(axis, Vector2(_width, height), _descriptionCell));
 }
 
 f32 RetroFuturaGUI::ValueForm::measureDescription() const

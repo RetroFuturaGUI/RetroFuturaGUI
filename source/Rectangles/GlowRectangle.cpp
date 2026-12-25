@@ -17,7 +17,7 @@ void RetroFuturaGUI::GlowRectangle::SetCaster(const ShadowCaster& caster, const 
     _shapeSize = caster._Size;
     _ringWidth = caster._RingWidth;
     _casterOpacity = caster._Opacity;
-    SetSize(GlowEdge::Outer == edge ? _shapeSize + glm::vec2(_width * 2.0f + 2.0f) : _shapeSize);
+    SetSize(GlowEdge::Outer == edge ? _shapeSize + Vector2(_width * 2.0f + 2.0f) : _shapeSize);
     SetPosition(caster._Position);
     SetCornerRadii(caster._CornerRadii);
     SetCutCorners(caster._CutCorners);
