@@ -60,7 +60,8 @@ namespace RetroFuturaGUI
         static void DrawGlyphs(const Matrix4& projection, const Matrix4& placement, const Vector4& color, const u32 texture, std::span<const GlyphVertex> vertices);
 
         /// @brief Has GX draw into the whole picture, with a layout pixel's middle where GX looks at a pixel
-        static void SetViewport(const u32 width, const u32 height);
+        /// @param layoutWidth How wide the layout is. Wider than the picture for a widescreen television, which stretches it
+        static void SetViewport(const u32 width, const u32 height, const u32 layoutWidth);
 
         /// @brief Cuts everything drawn from now on to rectangles on the screen. A tilted one cuts at the upright box around it,
         ///        as GX cuts along whole rows and columns only
@@ -87,6 +88,7 @@ namespace RetroFuturaGUI
         {
             GXTexObj _Object {};
             AlignedMemory _Texels { nullptr }; //in GX's blocks of 8 by 4 pixels
+            bool _IsSmoothed { false };
             u32
                 _Width { 0 },
                 _Height { 0 },
@@ -137,6 +139,7 @@ namespace RetroFuturaGUI
         static inline ScreenArea
             _screen {},
             _clip {};
+        static inline f32 _pixelsPerLayoutPixel { 1.0f }; //across. Below 1 on a widescreen television, whose picture is squeezed
         static inline bool _isAllCut { false }; //GX takes no empty rectangle, so the draws themselves stop
 
         /// @brief Has GX draw only inside an area
@@ -148,6 +151,9 @@ namespace RetroFuturaGUI
 
         /// @brief Returns how much the depth of a tilted rectangle changes from one pixel to the next, 0 when it lies flat
         static f32 getDepthPerPixel(const Matrix4& projection, const Matrix4& placement, const Vector2& size);
+
+        /// @brief Smooths a page while the picture is squeezed, as whole columns of its glyphs would be missing otherwise
+        static void setFilter(Texture& texture);
 
         /// @brief Loads both matrices
         static void place(const Matrix4& projection, const Matrix4& placement);

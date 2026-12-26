@@ -6,6 +6,7 @@
 #include "GxDraw.hpp"
 #include "Input.hpp"
 #include "Monitors.hpp"
+#include "TelevisionOutput.hpp"
 #include <array>
 #include <cstring>
 #include <gccore.h>
@@ -48,6 +49,49 @@ namespace
         GX_DrawDone();
     }
 
+    /// @brief Has GX copy its picture out the way the video mode shows it
+    void setPictureCopy()
+    {
+        GX_SetDispCopySrc(0, 0, videoMode->fbWidth, videoMode->efbHeight);
+        GX_SetDispCopyDst(videoMode->fbWidth, videoMode->xfbHeight);
+        GX_SetDispCopyYScale(GX_GetYScaleFactor(videoMode->efbHeight, videoMode->xfbHeight));
+        GX_SetCopyFilter(videoMode->aa, videoMode->sample_pattern, GX_TRUE, videoMode->vfilter);
+        GX_SetFieldMode(videoMode->field_rendering, videoMode->viHeight == 2 * videoMode->xfbHeight ? GX_ENABLE : GX_DISABLE);
+    }
+
+    /// @brief Makes both pictures black. Used in place of VIDEO_SetBlack(true), which stops the picture for good in progressive scan at 50 Hz: the blanking it asks for there (1218 half lines) doesn't fit the console's register (1023)
+    void blackenPictures()
+    {
+        for(void* picture : pictures)
+            VIDEO_ClearFrameBuffer(videoMode, picture, COLOR_BLACK);
+    }
+
+    /// @brief Sends the television the video mode, with both pictures black at first
+    void showVideoMode()
+    {
+        blackenPictures();
+        VIDEO_Configure(videoMode);
+        VIDEO_SetNextFramebuffer(pictures[0]);
+        VIDEO_SetBlack(false);
+        VIDEO_Flush();
+        VIDEO_WaitVSync();
+        nextPicture = 1; //the television shows the other one
+    }
+
+    /// @brief Changes to another video mode between two frames
+    void switchVideoMode(GXRModeObj* mode)
+    {
+        if(!mode)
+            return;
+
+        blackenPictures(); //nothing of the change itself shows
+        VIDEO_WaitVSync();
+
+        videoMode = mode;
+        showVideoMode();
+        setPictureCopy();
+    }
+
     /// @brief Starts GX with the video mode's sizes, filters and a black, farthest clear
     bool startGx()
     {
@@ -59,12 +103,8 @@ namespace
         std::memset(commandBuffer, 0, commandBufferSize);
         GX_Init(commandBuffer, commandBufferSize);
         GX_SetCopyClear(GXColor { .r = 0, .g = 0, .b = 0, .a = 255 }, GX_MAX_Z24);
-        RetroFuturaGUI::GxDraw::SetViewport(videoMode->fbWidth, videoMode->efbHeight);
-        GX_SetDispCopySrc(0, 0, videoMode->fbWidth, videoMode->efbHeight);
-        GX_SetDispCopyDst(videoMode->fbWidth, videoMode->xfbHeight);
-        GX_SetDispCopyYScale(GX_GetYScaleFactor(videoMode->efbHeight, videoMode->xfbHeight));
-        GX_SetCopyFilter(videoMode->aa, videoMode->sample_pattern, GX_TRUE, videoMode->vfilter);
-        GX_SetFieldMode(videoMode->field_rendering, videoMode->viHeight == 2 * videoMode->xfbHeight ? GX_ENABLE : GX_DISABLE);
+        RetroFuturaGUI::GxDraw::SetViewport(videoMode->fbWidth, videoMode->efbHeight, videoMode->fbWidth);
+        setPictureCopy();
         GX_SetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
         GX_SetDispCopyGamma(GX_GM_1_0);
         return true;
@@ -91,27 +131,22 @@ bool RetroFuturaGUI::Surface::InitPlatform()
     EmbeddedFiles::Mount();
 
     VIDEO_Init();
-    videoMode = VIDEO_GetPreferredMode(nullptr);
+    videoMode = TelevisionOutput::start();
 
     if(!videoMode)
         return false;
 
     for(void*& picture : pictures)
     {
-        void* cached { SYS_AllocateFramebuffer(videoMode) };
+        void* cached { SYS_AllocateFramebuffer(TelevisionOutput::getLargestMode()) }; //room for every mode it can be switched to
 
         if(!cached)
             return false;
 
         picture = MEM_K0_TO_K1(cached); //past the processor's cache, as the television reads it
-        VIDEO_ClearFrameBuffer(videoMode, picture, COLOR_BLACK);
     }
 
-    VIDEO_Configure(videoMode);
-    VIDEO_SetNextFramebuffer(pictures[0]);
-    VIDEO_SetBlack(false);
-    VIDEO_Flush();
-    VIDEO_WaitVSync();
+    showVideoMode();
 
     if(!startGx())
     {
@@ -120,10 +155,9 @@ bool RetroFuturaGUI::Surface::InitPlatform()
     }
 
     //The first copy clears GX's picture, whose content is random until then
-    nextPicture = 1;
     copyPicture();
 
-    PlatformBridge::Monitors::SetScreen(videoMode->fbWidth, videoMode->efbHeight, contentScale);
+    PlatformBridge::Monitors::SetScreen(TelevisionOutput::getLayoutWidth(videoMode->fbWidth), videoMode->efbHeight, contentScale);
     return true;
 }
 
@@ -133,8 +167,7 @@ void RetroFuturaGUI::Surface::TerminatePlatform()
         return;
 
     GX_DrawDone();
-    VIDEO_SetBlack(true);
-    VIDEO_Flush();
+    blackenPictures();
     VIDEO_WaitVSync();
 }
 
@@ -228,6 +261,14 @@ void RetroFuturaGUI::Surface::EndFrame()
     VIDEO_Flush();
     VIDEO_WaitVSync(); //the television has switched to it after this, so the other one is free
     nextPicture = (nextPicture + 1) % pictures.size();
+
+    //What the setters asked for during the frame. The windows take a new width as the next one starts
+    const i32 previousWidth { TelevisionOutput::getLayoutWidth(videoMode->fbWidth) };
+    switchVideoMode(TelevisionOutput::takeChange());
+    const i32 width { TelevisionOutput::getLayoutWidth(videoMode->fbWidth) };
+
+    if(previousWidth != width)
+        PlatformBridge::Monitors::SetScreen(width, videoMode->efbHeight, contentScale);
 }
 
 bool RetroFuturaGUI::Surface::FillsScreen() const
@@ -274,7 +315,11 @@ void RetroFuturaGUI::Surface::SetPosition(const i32, const i32)
 
 void RetroFuturaGUI::Surface::GetSize(i32& width, i32& height) const
 {
-    GetFramebufferSize(width, height); //a pixel of the layout is one of GX's
+    if(!videoMode)
+        return;
+
+    width = TelevisionOutput::getLayoutWidth(videoMode->fbWidth); //wider than GX's picture for a widescreen television
+    height = videoMode->efbHeight;
 }
 
 void RetroFuturaGUI::Surface::GetFramebufferSize(i32& width, i32& height) const

@@ -67,6 +67,8 @@ list(APPEND RetroFuturaGuiSources
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/ScreenManager.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/SurfaceLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/TelevisionOutputLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/TelevisionOutputShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowInput.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowLayout.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowLibogc.cpp"

@@ -26,9 +26,12 @@ void RetroFuturaGUI::Window::applyViewport()
 
     i32
         framebufferWidth { _width },
-        framebufferHeight { _height };
+        framebufferHeight { _height },
+        layoutWidth { _width },
+        layoutHeight { _height };
     _window->GetFramebufferSize(framebufferWidth, framebufferHeight);
-    GxDraw::SetViewport(static_cast<u32>(framebufferWidth), static_cast<u32>(framebufferHeight));
+    _window->GetSize(layoutWidth, layoutHeight);
+    GxDraw::SetViewport(static_cast<u32>(framebufferWidth), static_cast<u32>(framebufferHeight), static_cast<u32>(layoutWidth));
 }
 
 void RetroFuturaGUI::Window::drawGapGlow()

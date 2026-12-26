@@ -154,6 +154,7 @@ void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4
 
     place(projection, placement);
 
+    setFilter(*page);
     useTexture(page->_Object);
     GX_SetNumTexGens(1);
     GX_SetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
@@ -203,8 +204,9 @@ void RetroFuturaGUI::GxDraw::markChanged(Texture& texture)
     DCFlushRange(texture._Texels.get(), _blockSize);
 }
 
-void RetroFuturaGUI::GxDraw::SetViewport(const u32 width, const u32 height)
+void RetroFuturaGUI::GxDraw::SetViewport(const u32 width, const u32 height, const u32 layoutWidth)
 {
+    _pixelsPerLayoutPixel = 0 == layoutWidth ? 1.0f : static_cast<f32>(width) / static_cast<f32>(layoutWidth);
     GX_SetViewport(_pixelMiddleShift, _pixelMiddleShift, static_cast<f32>(width), static_cast<f32>(height), 0.0f, 1.0f);
     _screen = ScreenArea { ._Left = 0, ._Top = 0, ._Width = width, ._Height = height };
     _clip = _screen;
@@ -334,9 +336,9 @@ u32 RetroFuturaGUI::GxDraw::CreateCoverageTexture(const u32 width, const u32 hei
     texture._Width = width;
     texture._Height = height;
 
-    const u8 filter { static_cast<u8>(isSmoothed ? GX_LINEAR : GX_NEAR) };
+    texture._IsSmoothed = isSmoothed;
     GX_InitTexObj(&texture._Object, texture._Texels.get(), static_cast<u16>(width), static_cast<u16>(height), GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
-    GX_InitTexObjFilterMode(&texture._Object, filter, filter);
+    setFilter(texture);
 
     _textures.push_back(std::move(texture));
     _areTexturesChanged = true;
@@ -400,7 +402,7 @@ RetroFuturaGUI::Vector2 RetroFuturaGUI::GxDraw::snapToPixels(const Matrix4& plac
         scale { matrix[0][0], matrix[1][1] },
         offset { matrix[0][3], matrix[1][3] },
         placed { position * scale + offset };
-    return (Vector2(std::ceil(placed._X - 0.5f), std::ceil(placed._Y - 0.5f)) - offset) / scale;
+    return (Vector2(std::ceil(placed._X * _pixelsPerLayoutPixel - 0.5f) / _pixelsPerLayoutPixel, std::ceil(placed._Y - 0.5f)) - offset) / scale;
 }
 
 bool RetroFuturaGUI::GxDraw::isWhole(const f32 value)
@@ -508,6 +510,12 @@ void RetroFuturaGUI::GxDraw::writeRamp(ColorRamp& ramp)
 
     DCFlushRange(texels, _rampSize);
     _areTexturesChanged = true;
+}
+
+void RetroFuturaGUI::GxDraw::setFilter(Texture& texture)
+{
+    const u8 filter { static_cast<u8>(texture._IsSmoothed || 1.0f != _pixelsPerLayoutPixel ? GX_LINEAR : GX_NEAR) };
+    GX_InitTexObjFilterMode(&texture._Object, filter, filter);
 }
 
 void RetroFuturaGUI::GxDraw::useTexture(GXTexObj& texture)

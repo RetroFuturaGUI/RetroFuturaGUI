@@ -344,6 +344,8 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/PlaneOpenGL.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FillStyleOpenGL.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/ShaderOpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/TelevisionOutputOpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/TelevisionOutputShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowOpenGL.cpp"
 )
 
