@@ -16,7 +16,9 @@ enum
     cacheLine = 32, //also what a disc read's address and length are multiples of
     textSectionCount = 7,
     sectionCount = 18, //the text sections, then 11 data sections
-    discHeaderOffset = 0x420
+    discHeaderOffset = 0x420,
+    discInfoOffset = 0x440, //what a disc says about the app, such as its region
+    discInfoSize = 0x2000
 };
 
 static const uint32_t memoryEnd = 0x81800000;
@@ -74,7 +76,8 @@ __attribute__((aligned(cacheLine))) static struct ProgramHeader programHeader;
 //What was asked for so far
 static int
     isDiscHeaderRead,
-    isProgramHeaderRead;
+    isProgramHeaderRead,
+    isDiscInfoRead;
 static uint32_t
     nextSection,
     fileTableAddress; //0 until it's read
@@ -82,6 +85,11 @@ static uint32_t
 static uint32_t roundUp(uint32_t size)
 {
     return (size + cacheLine - 1) & ~(uint32_t)(cacheLine - 1);
+}
+
+static uint32_t getDiscInfoAddress(void)
+{
+    return (0 != fileTableAddress ? fileTableAddress : memoryEnd) - discInfoSize;
 }
 
 //The disc drive writes past the processor's cache. Emptying it first keeps old contents from covering what was read
@@ -104,6 +112,7 @@ static void init(Report report)
 {
     isDiscHeaderRead = 0;
     isProgramHeaderRead = 0;
+    isDiscInfoRead = 0;
     nextSection = 0;
     fileTableAddress = 0;
 
@@ -111,6 +120,23 @@ static void init(Report report)
         return;
 
     report("RetroFuturaGUI apploader\n");
+}
+
+//Says where in memory the disc's parts are. The console looks at them before it calls getProgramStart
+static void writeAddresses(void)
+{
+    //Where programs look for the end of free memory (libogc too)
+    *(volatile uint32_t*)0x80000034 = getDiscInfoAddress();
+
+    //The console compares the disc's region with its own through this, and refuses the disc without it
+    *(volatile uint32_t*)0x800000F4 = getDiscInfoAddress();
+
+    if(0 == fileTableAddress)
+        return;
+
+    //The file table and its largest size
+    *(volatile uint32_t*)0x80000038 = fileTableAddress;
+    *(volatile uint32_t*)0x8000003C = memoryEnd - fileTableAddress;
 }
 
 //Names the next read. 0 when there's none left
@@ -149,25 +175,25 @@ static int nextRead(void** address, uint32_t* length, uint32_t* discOffset)
 
     if(0 == fileTableAddress && 0 != discHeader.fileTableSize)
     {
-        //At the end of memory, where the program's own memory then stops
+        //At the end of memory
         const uint32_t size = discHeader.fileTableSize > discHeader.fileTableMaximumSize ? discHeader.fileTableSize : discHeader.fileTableMaximumSize;
         fileTableAddress = memoryEnd - roundUp(size);
         return request(fileTableAddress, discHeader.fileTableSize, discHeader.fileTableOffset, address, length, discOffset);
     }
 
+    if(!isDiscInfoRead)
+    {
+        //Right below the file table, where the program's own memory then stops
+        isDiscInfoRead = 1;
+        return request(getDiscInfoAddress(), discInfoSize, discInfoOffset, address, length, discOffset);
+    }
+
+    writeAddresses();
     return 0;
 }
 
 static void* getProgramStart(void)
 {
-    //Where programs look for the end of free memory (libogc too), the file table and its largest size
-    if(0 != fileTableAddress)
-    {
-        *(volatile uint32_t*)0x80000034 = fileTableAddress;
-        *(volatile uint32_t*)0x80000038 = fileTableAddress;
-        *(volatile uint32_t*)0x8000003C = memoryEnd - fileTableAddress;
-    }
-
     //The instruction cache may still hold what was at the program's place before
     for(uint32_t section = 0; textSectionCount > section; ++section)
     {
