@@ -178,7 +178,7 @@ void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4
     //The depth alone needs no more than where the glyphs are
     constexpr Vector4 white { 1.0f };
     GxLayers layers { area._Size };
-    layers.AddPage(texture);
+    layers.AddPage(texture, area._AreGlyphsMoved || !isShownUnscaled(projection, placement));
     layers.AddFill(isDepthPass ? GxFill { ._Colors = { &white, 1 } } : fill, GX_TG_TEX2, area._HasMaskPlaces ? GX_TG_TEX1 : GX_TG_POS);
     layers.AddCoverage(255 != opacity);
 
@@ -467,6 +467,27 @@ bool RetroFuturaGUI::GxDraw::isPixelAligned(const Matrix4& projection, const Mat
         isAffine { 1e-6f > std::abs(matrix[3][0]) + std::abs(matrix[3][1]) + std::abs(matrix[3][2]) },
         isFlattened { 0.0f == matrix[0][0] || 0.0f == matrix[1][1] };
     return isUnturned && isOrthographic && isAffine && !isFlattened;
+}
+
+bool RetroFuturaGUI::GxDraw::isShownUnscaled(const Matrix4& projection, const Matrix4& placement)
+{
+    const f32
+        (*matrix)[4] { placement.GetMtx() },
+        (*lens)[4] { projection.GetMtx() };
+
+    if(1e-5f < std::max({ std::abs(matrix[1][0]), std::abs(matrix[0][1]), std::abs(matrix[2][0]), std::abs(matrix[2][1]) }))
+        return false;
+
+    //What a perspective divides by where it's placed. Always 1 without one
+    const f32 distance { lens[3][2] * matrix[2][3] + lens[3][3] };
+
+    if(0.0f >= distance)
+        return false;
+
+    const f32
+        shownWidth { matrix[0][0] * lens[0][0] / distance * static_cast<f32>(_screen._Width) / _pixelsPerLayoutPixel * 0.5f },
+        shownHeight { matrix[1][1] * lens[1][1] / distance * static_cast<f32>(_screen._Height) * 0.5f };
+    return 1e-2f > std::max(std::abs(shownWidth - 1.0f), std::abs(shownHeight - 1.0f)); //layers lie a hair behind each other
 }
 
 RetroFuturaGUI::Vector2 RetroFuturaGUI::GxDraw::snapToPixels(const Matrix4& placement, const Vector2& position)

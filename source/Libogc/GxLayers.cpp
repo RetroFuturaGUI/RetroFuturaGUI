@@ -9,10 +9,10 @@ RetroFuturaGUI::GxLayers::GxLayers(const Vector2& size)
 {
 }
 
-void RetroFuturaGUI::GxLayers::AddPage(const u32 texture)
+void RetroFuturaGUI::GxLayers::AddPage(const u32 texture, const bool isSmoothed)
 {
     _pagePlace = addPlace(Place { ._Source = GX_TG_TEX0, ._Matrix = GX_IDENTITY });
-    _pageMap = addMap(Map { ._Texture = texture });
+    _pageMap = addMap(Map { ._Texture = texture, ._IsSmoothed = isSmoothed });
 }
 
 void RetroFuturaGUI::GxLayers::AddFill(const GxFill& fill, const u32 gradientSource, const u32 maskSource)
@@ -65,7 +65,7 @@ bool RetroFuturaGUI::GxLayers::Apply() const
     {
         const Map& map { _usage._Maps[index] };
 
-        if(!(map._Colors ? GxTextures::UseRamp(*map._Colors, static_cast<u8>(index)) : GxTextures::Use(map._Texture, static_cast<u8>(index), map._IsRepeated)))
+        if(!(map._Colors ? GxTextures::UseRamp(*map._Colors, static_cast<u8>(index)) : GxTextures::Use(map._Texture, static_cast<u8>(index), map._IsRepeated, map._IsSmoothed)))
             return false;
     }
 

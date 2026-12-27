@@ -27,7 +27,8 @@ namespace RetroFuturaGUI
         explicit GxLayers(const Vector2& size);
 
         /// @brief Adds the glyphs' page, which the vertices give a place on in their first texture place
-        void AddPage(const u32 texture);
+        /// @param isSmoothed Whether its pixels don't fall on the screen's, as hard ones would leave jagged edges then
+        void AddPage(const u32 texture, const bool isSmoothed);
 
         /// @brief Adds the colors and what lies under and over them
         /// @param gradientSource Where the vertices hold their place along a radial or conic gradient, such as GX_TG_TEX0
@@ -83,7 +84,9 @@ namespace RetroFuturaGUI
         struct Map
         {
             u32 _Texture { 0 };
-            bool _IsRepeated { false };
+            bool
+                _IsRepeated { false },
+                _IsSmoothed { false };
             const std::vector<GXColor>* _Colors { nullptr };
         };
 

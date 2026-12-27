@@ -34,7 +34,9 @@ namespace RetroFuturaGUI
             Vector2
                 _Size { 1.0f },
                 _Middle { 0.0f };
-            bool _HasMaskPlaces { false }; //a mask for each line, by _MaskPosition around the middle
+            bool
+                _HasMaskPlaces { false }, //a mask for each line, by _MaskPosition around the middle
+                _AreGlyphsMoved { false }; //turned, scaled or moved each on its own, off the screen's pixels
         };
 
         /// @brief A text's layers lie closer than the depth tells apart, so they draw without writing it and it follows alone
@@ -122,6 +124,9 @@ namespace RetroFuturaGUI
 
         /// @brief Whether a rectangle lies flat and unturned, where a layout pixel is a screen pixel. As in Quad.vs
         static bool isPixelAligned(const Matrix4& projection, const Matrix4& placement);
+
+        /// @brief Whether something faces the screen and is shown at its own size through a perspective too
+        static bool isShownUnscaled(const Matrix4& projection, const Matrix4& placement);
 
         /// @brief Moves a place to the nearest whole pixels. Only for a pixel-aligned placement
         static Vector2 snapToPixels(const Matrix4& placement, const Vector2& position);

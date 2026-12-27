@@ -62,8 +62,9 @@ namespace RetroFuturaGUI
         static bool IsRepeatable(const u32 texture);
 
         /// @brief Has GX read a texture from one of its 8 maps
+        /// @param isSmoothed Smooths a page that otherwise shows hard pixels. Pictures and tiles keep what they were created with
         /// @return false when there is no such texture
-        static bool Use(const u32 texture, const u8 map, const bool isRepeated);
+        static bool Use(const u32 texture, const u8 map, const bool isRepeated, const bool isSmoothed);
 
         /// @brief Has GX read colors in a row from a map, evenly spread and the last one running back into the first
         /// @return false when there is no memory left
@@ -133,7 +134,7 @@ namespace RetroFuturaGUI
 
         /// @brief The texture with the number, or nullptr
         static Texture* find(const u32 texture);
-        static void setPageFilter(Texture& texture);
+        static void setPageFilter(Texture& texture, const bool isSmoothed);
         static void load(GXTexObj& texture, const u8 map);
 
         /// @brief Has Dolphin notice new pixels. The console itself doesn't need it

@@ -253,7 +253,7 @@ bool RetroFuturaGUI::GxTextures::IsRepeatable(const u32 texture)
     return std::has_single_bit(target->_Width) && std::has_single_bit(target->_Height);
 }
 
-bool RetroFuturaGUI::GxTextures::Use(const u32 texture, const u8 map, const bool isRepeated)
+bool RetroFuturaGUI::GxTextures::Use(const u32 texture, const u8 map, const bool isRepeated, const bool isSmoothed)
 {
     Texture* target { find(texture) };
 
@@ -261,7 +261,7 @@ bool RetroFuturaGUI::GxTextures::Use(const u32 texture, const u8 map, const bool
         return false;
 
     if(target->_IsPage)
-        setPageFilter(*target);
+        setPageFilter(*target, isSmoothed);
     else
     {
         const u8 wrap { static_cast<u8>(isRepeated ? GX_REPEAT : GX_CLAMP) };
@@ -374,9 +374,9 @@ RetroFuturaGUI::GxTextures::Texture* RetroFuturaGUI::GxTextures::find(const u32 
     return &_textures[texture - 1];
 }
 
-void RetroFuturaGUI::GxTextures::setPageFilter(Texture& texture)
+void RetroFuturaGUI::GxTextures::setPageFilter(Texture& texture, const bool isSmoothed)
 {
-    const u8 filter { static_cast<u8>(texture._IsSmoothed || _isPictureSqueezed ? GX_LINEAR : GX_NEAR) };
+    const u8 filter { static_cast<u8>(texture._IsSmoothed || _isPictureSqueezed || isSmoothed ? GX_LINEAR : GX_NEAR) };
     GX_InitTexObjFilterMode(&texture._Object, filter, filter);
 }
 

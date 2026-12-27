@@ -150,7 +150,8 @@ void RetroFuturaGUI::Text::drawPages(const GxFill& fill, const GlyphMesh& mesh, 
     {
         ._Size = getFillSize(),
         ._Middle = Vector2(_textSpan._X * 0.5f, (isVertical ? 0.0f : _ascender) - _textSpan._Y * 0.5f),
-        ._HasMaskPlaces = 0 != fill._Mask._Texture && MaskSpan::EachLine == _maskSpan
+        ._HasMaskPlaces = 0 != fill._Mask._Texture && MaskSpan::EachLine == _maskSpan,
+        ._AreGlyphsMoved = isJittered
     };
     const f32 lineExtent { std::max(isVertical ? _lineHeight : _ascender + _descender, 1.0f) };
 
