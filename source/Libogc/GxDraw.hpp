@@ -2,6 +2,7 @@
    sets all it needs itself
 */
 #pragma once
+#include "GxFade.hpp"
 #include "GxFill.hpp"
 #include "IncludeHelper.hpp"
 #include "IRectangle.hpp"
@@ -53,10 +54,11 @@ namespace RetroFuturaGUI
             Vector4 _CornerRadii { 0.0f };
             CutCorners _CutCorners { CutCorners::None };
             f32 _BorderWidth { 0.0f }; //0: filled
+            GxFade _Fade {}; //draws its shadow or glow in place of the shape itself
         };
 
     //Drawing
-        /// @brief Draws a rectangle's background or border. The opacity of the OpacityScopes around it is applied here
+        /// @brief Draws a rectangle's background or border or a shadow or glow of it. The opacity of the OpacityScopes around it is applied here
         /// @param projection The projection's matrix, as OpenGL takes it
         /// @param placement From the rectangle's own space, in pixels around its middle, into the projection's
         static void DrawShape(const Matrix4& projection, const Matrix4& placement, const Vector2& size, const Outline& outline, const GxFill& fill);

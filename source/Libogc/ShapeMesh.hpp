@@ -2,10 +2,13 @@
 
    Every vertex is stored relative to one corner and names that corner's matrix. The corners keep their radii at any size,
    and the triangles between them stretch, so rectangles of different sizes share a mesh. Only fills running around the
-   middle in several colors need one per size
+   middle in several colors need one per size.
+
+   A shadow or a glow is a mesh too: rings along the edge, each as see-through as Shadow.fs says for its distance
 */
 #pragma once
 #include "AlignedMemory.hpp"
+#include "GxFade.hpp"
 #include "IncludeHelper.hpp"
 #include "IRectangle.hpp"
 #include "Math.hpp"
@@ -37,7 +40,10 @@ namespace RetroFuturaGUI
             bool
                 _IsCrisp { false }, //its edges run along whole pixels, so they need no fade
                 _IsLayered { false }; //drawn with GxLayers, which place every texture from the corners
-            Vector2 _Size { 0.0f }; //only for Radial and Conic
+            Vector2
+                _Size { 0.0f }, //only for Radial and Conic
+                _FadeReach { 0.0f }; //only for a fade. How far from its corner it matters. At most to the middle of the shape
+            GxFade _Fade {};
 
             bool operator==(const Shape&) const = default;
         };
@@ -48,7 +54,7 @@ namespace RetroFuturaGUI
             _MatrixStep { 3 }; //GX counts its matrices in rows
 
         /// @brief Returns the mesh for a shape, made now if there is none yet
-        /// @param size The rectangle's size, which limits its radii and border width
+        /// @param size The rectangle's size, which limits its radii and border width. A fade's margin included, in the radii too
         /// @return nullptr when there is no memory left
         static const ShapeMesh* Find(Shape shape, const Vector2& size);
 
@@ -58,6 +64,16 @@ namespace RetroFuturaGUI
         /// @brief Frees the meshes unused for a while. GX must have finished drawing, since it reads them itself
         static void EndFrame();
 
+        /// @brief Rounds a fade's numbers, so one that moves needs fewer meshes on its way
+        static GxFade RoundFade(GxFade fade);
+
+        /// @brief How far a fade reaches out of the shape on every side
+        static f32 GetFadeMargin(const GxFade& fade);
+
+        /// @brief Grows the shape's corners with its margin, so they still run around the same middles
+        /// @param size The rectangle's size without the margin
+        static void GrowCorners(Shape& shape, const Vector2& size, const f32 margin);
+
         /// @brief Returns a corner's place from the middle: top left, top right, bottom right, bottom left
         static Vector2 GetCornerPosition(const u32 corner, const Vector2& size);
 
@@ -66,6 +82,7 @@ namespace RetroFuturaGUI
         {
             u32 _Corner { 0 };
             Vector2 _Offset {}; //from the corner
+            f32 _Alpha { 1.0f };
         };
 
         /// @brief The outline moved inward by _Inset. The triangles lie between two of these
@@ -87,6 +104,31 @@ namespace RetroFuturaGUI
         static std::vector<Ring> makeRings(const Shape& shape);
 
         static void addCorner(const Shape& shape, const u32 corner, Ring& ring);
+
+        /// @brief The rings of a shadow or a glow, from the inside out
+        static std::vector<Ring> makeFadeRings(const Shape& shape);
+
+        /// @brief The depths under the shape's edge that need a ring, as the fade bends or ends there
+        static std::vector<f32> getFadeDepths(const Shape& shape);
+
+        /// @brief How much a fade covers this deep under the shape's edge, below 0 outside of it. Shadow.fs' formulas
+        static f32 getFadeCoverage(const GxFade& fade, const f32 depth);
+
+        /// @brief The same for an inner glow whose edges are moved
+        /// @param position From the shape's corner toward its middle
+        static f32 getMovedCoverage(const Shape& shape, const u32 corner, const f32 depth, const Vector2& position);
+
+        /// @brief The distance to the edge of a rectangle with this corner rounded or cut, below 0 inside of it
+        static f32 getCornerDistance(const Vector2& fromMiddle, const Vector2& halfSize, const f32 radius, const bool isCut);
+
+        /// @brief How much of a pixel lies inside an edge this far away, below 0 when its middle does
+        static f32 getEdgeCoverage(const f32 distance);
+        static f32 smoothStep(const f32 from, const f32 to, const f32 value);
+
+        /// @brief How deep the innermost ring of a fade can lie
+        static f32 getDeepest(const Shape& shape);
+        static bool isFilled(const Shape& shape);
+        static bool isCutCorner(const CutCorners cutCorners, const u32 corner);
 
         /// @brief How many straight pieces a corner takes to stay within _maxError of its circle
         static u32 countSegments(const f32 radius, const bool isCut);
@@ -113,8 +155,15 @@ namespace RetroFuturaGUI
             _cutInsetPerWidth { 0.58578644f }, //2 - sqrt(2), as CUT_INSET_PER_WIDTH in RoundedCorners.glsl
             _halfFade { 0.5f }, //an edge fades over one pixel
             _middleDistance { 1e-3f },
-            _radiusSteps { 16.0f }; //radii are rounded to 1/16 pixel
-        static constexpr u32 _keptFrameCount { 60 };
+            _radiusSteps { 16.0f }, //radii are rounded to 1/16 pixel
+            _fadeSteps { 4.0f }, //a fade's width and offset to 1/4 pixel
+            _opacitySteps { 8.0f },
+            _pixelsPerFadePiece { 2.0f };
+        static constexpr u32
+            _keptFrameCount { 60 },
+            _maxFadePieceCount { 8 }, //straight pieces that follow the curve closely enough
+            _maxMovedPieceCount { 12 },
+            _edgePieceCount { 4 }; //beside a corner where a moved inner glow changes along the edge
 
         Shape _shape {};
         AlignedMemory _displayList { nullptr };

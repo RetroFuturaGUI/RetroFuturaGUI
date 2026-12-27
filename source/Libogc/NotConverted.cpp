@@ -5,14 +5,11 @@
 #include "ContextMenu.hpp"
 #include "ContextObjects.hpp"
 #include "EnvironmentView.hpp"
-#include "GlowRectangle.hpp"
 #include "IDropDown.hpp"
-#include "InnerGlowRectangle.hpp"
 #include "IPopup.hpp"
 #include "Mesh.hpp"
 #include "ResourceManager.hpp"
 #include "ShaderManager.hpp"
-#include "ShadowRectangle.hpp"
 #include "ShapeCut.hpp"
 #include "SvgTexture.hpp"
 #include "TextEditor.hpp"
@@ -22,18 +19,6 @@
 #include <cmath>
 
 //Rectangles
-RetroFuturaGUI::GlowRectangle::GlowRectangle(Projection* projection, Glow* glow) : IRectangle(projection), _glow(glow) {}
-void RetroFuturaGUI::GlowRectangle::Draw() {}
-void RetroFuturaGUI::GlowRectangle::SetCaster(const ShadowCaster&, const GlowEdge) {}
-
-RetroFuturaGUI::InnerGlowRectangle::InnerGlowRectangle(Projection* projection, InnerGlow* innerGlow) : IRectangle(projection), _innerGlow(innerGlow) {}
-void RetroFuturaGUI::InnerGlowRectangle::Draw() {}
-void RetroFuturaGUI::InnerGlowRectangle::SetCaster(const ShadowCaster&) {}
-
-RetroFuturaGUI::ShadowRectangle::ShadowRectangle(Projection* projection, DropShadow* shadow) : IRectangle(projection), _shadow(shadow) {}
-void RetroFuturaGUI::ShadowRectangle::Draw() {}
-void RetroFuturaGUI::ShadowRectangle::SetCaster(const ShadowCaster&) {}
-
 RetroFuturaGUI::ShapeCut::ShapeCut(Projection* projection) : IRectangle(projection) {}
 void RetroFuturaGUI::ShapeCut::Draw() {}
 void RetroFuturaGUI::ShapeCut::SetShapes(std::span<const CutShape>) {}

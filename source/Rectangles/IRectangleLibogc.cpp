@@ -3,20 +3,17 @@
 #include "Math.hpp"
 #include <cmath>
 
-void RetroFuturaGUI::IRectangle::drawShape(const f32 borderWidth, const GxFog& fog)
+void RetroFuturaGUI::IRectangle::drawShape(const Vector2& size, const f32 borderWidth, const GxFade& fade, const GxFill& fill)
 {
     updateShownCornerRadii();
-    GxFill fill { makeFill(_scale) };
-    fill._Fog = fog;
-
     Matrix4 skew {};
-    skew.GetMtx()[0][1] = std::tan(Math::DegreesToRadians(_skew)); //x moves by the height, as in Quad.vs
+    skew.GetMtx()[0][1] = std::tan(Math::DegreesToRadians(_skew)); //x moves by the height as in Quad.vs
     GxDraw::DrawShape
     (
         _projection.GetProjectionMatrix(),
         Matrix4(Shader::GetDrawFrame()) * _translationMatrix * _rotationMatrix * skew,
-        _scale,
-        GxDraw::Outline { ._CornerRadii = _shownCornerRadii, ._CutCorners = _cutCorners, ._BorderWidth = borderWidth },
+        size,
+        GxDraw::Outline { ._CornerRadii = _shownCornerRadii, ._CutCorners = _cutCorners, ._BorderWidth = borderWidth, ._Fade = fade },
         fill
     );
 }

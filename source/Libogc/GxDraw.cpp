@@ -31,7 +31,10 @@ void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4&
     const bool isOneColor { FillType::Solid == fill._Type || std::ranges::all_of(_drawnColors, [](const GXColor& color) { return GxTextures::IsSameColor(color, _drawnColors.front()); }) };
     GXColor color { _drawnColors.front() };
     color.a = toByte(isOneColor ? fill._Colors.front()._A * opacity : opacity);
-    const bool hasLayers { fill.HasLayers() };
+    const GxFade fade { ShapeMesh::RoundFade(outline._Fade) };
+    const bool
+        isFade { GxFade::Kind::None != fade._Kind },
+        hasLayers { !isFade && fill.HasLayers() }; //a shadow has nothing but its colors
 
     if(0 == color.a && !hasLayers)
         return; //an image shows under a see-through fill
@@ -39,6 +42,7 @@ void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4&
     //Edges along the pixels land on whole ones, so they stay sharp
     std::array<Vector2, ShapeMesh::_CornerCount> corners {};
     const bool isAligned { isPixelAligned(projection, placement) };
+    const f32 margin { ShapeMesh::GetFadeMargin(fade) };
 
     for(u32 corner { 0 }; corner < ShapeMesh::_CornerCount; ++corner)
     {
@@ -46,6 +50,8 @@ void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4&
 
         if(isAligned)
             corners[corner] = snapToPixels(placement, corners[corner]);
+
+        corners[corner] += ShapeMesh::GetCornerPosition(corner, Vector2(margin * 2.0f));
     }
 
     const Vector2
@@ -55,11 +61,14 @@ void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4&
     if(0.0f >= shownSize._X || 0.0f >= shownSize._Y)
         return;
 
-    ShapeMesh::Shape shape { ._CornerRadii = outline._CornerRadii, ._CutCorners = outline._CutCorners, ._BorderWidth = outline._BorderWidth };
+    ShapeMesh::Shape shape { ._CornerRadii = outline._CornerRadii, ._CutCorners = outline._CutCorners, ._BorderWidth = outline._BorderWidth, ._Fade = fade };
     const f32 (*matrix)[4] { placement.GetMtx() };
-    shape._IsCrisp = isAligned && Vector4(0.0f) == outline._CornerRadii && isWhole(outline._BorderWidth * matrix[0][0]) && isWhole(outline._BorderWidth * matrix[1][1]);
+    shape._IsCrisp = !isFade && isAligned && Vector4(0.0f) == outline._CornerRadii && isWhole(outline._BorderWidth * matrix[0][0]) && isWhole(outline._BorderWidth * matrix[1][1]);
 
     shape._IsLayered = hasLayers;
+
+    if(isFade)
+        ShapeMesh::GrowCorners(shape, shownSize - Vector2(margin * 2.0f), margin);
 
     if(!isOneColor)
         shape._Kind = FillType::RadialShift == fill._Type ? ShapeMesh::Kind::Radial : FillType::ConicShift == fill._Type ? ShapeMesh::Kind::Conic : ShapeMesh::Kind::Flat;
@@ -70,8 +79,8 @@ void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4&
         return;
 
     //A border lies in its background's plane but has other triangles, whose depth is rounded differently once tilted. Pulled
-    //toward the eye by a pixel's depth, it stays in front
-    const f32 pull { 0.0f < outline._BorderWidth && !isAligned ? getDepthPerPixel(projection, placement, size) : 0.0f };
+    //toward the eye by a pixel's depth, it stays in front. So does a glow over its shape
+    const f32 pull { (isFade || 0.0f < outline._BorderWidth) && !isAligned ? getDepthPerPixel(projection, placement, size) : 0.0f };
 
     //One matrix per corner and one for the middle
     Mtx modelView {};
@@ -91,6 +100,9 @@ void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4&
 
     setBlending();
     GX_SetNumChans(1);
+
+    if(isFade)
+        GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE); //nothing it lies under or over may lose to it
 
     //Pixels outside the shape leave the depth alone too
     GX_SetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);

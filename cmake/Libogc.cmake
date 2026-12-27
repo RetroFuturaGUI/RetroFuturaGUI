@@ -27,10 +27,16 @@ list(APPEND RetroFuturaGuiSources
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameLibogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameShared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/GlowRectangleLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/GlowRectangleShared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/InnerGlowRectangleLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/InnerGlowRectangleShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/IRectangleLibogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/IRectangleShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/PlaneLibogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/PlaneShared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ShadowRectangleLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ShadowRectangleShared.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Scenes/Scene.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Scenes/SceneLoader.cpp"

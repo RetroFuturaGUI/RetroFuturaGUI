@@ -46,6 +46,7 @@ namespace RetroFuturaGUI
     };
 
 #if defined(RFG_RENDERER_LIBOGC)
+    struct GxFade;
     struct GxFill;
     struct GxFog;
 #endif

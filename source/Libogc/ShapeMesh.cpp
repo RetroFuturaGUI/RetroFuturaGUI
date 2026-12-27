@@ -1,6 +1,7 @@
 #include "ShapeMesh.hpp"
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <gccore.h>
 #include <malloc.h>
 #include <numbers>
@@ -67,9 +68,10 @@ RetroFuturaGUI::ShapeMesh::ShapeMesh(const Shape& shape)
 RetroFuturaGUI::ShapeMesh::Shape RetroFuturaGUI::ShapeMesh::simplify(Shape shape, const Vector2& size)
 {
     const f32 halfSide { std::min(size._X, size._Y) * 0.5f };
+    const bool isFade { GxFade::Kind::None != shape._Fade._Kind };
 
     //Too thin for a fade on both sides
-    if(halfSide < _halfFade)
+    if(!isFade && halfSide < _halfFade)
         shape._IsCrisp = true;
 
     //A border reaching the middle fills the shape
@@ -89,11 +91,27 @@ RetroFuturaGUI::ShapeMesh::Shape RetroFuturaGUI::ShapeMesh::simplify(Shape shape
 
     shape._CutCorners = static_cast<CutCorners>(cutCorners);
     shape._Size = Kind::Flat == shape._Kind ? Vector2(0.0f) : size;
+
+    if(!isFade)
+        return shape;
+
+    //Up to here its corners change nothing else, so bigger shapes share the mesh
+    const GxFade& fade { shape._Fade };
+    const Vector4& radii { shape._CornerRadii };
+    const f32 needed { std::max({ radii._X, radii._Y, radii._Z, radii._W }) + fade._Width + fade._RingWidth + std::max(std::abs(fade._Offset._X), std::abs(fade._Offset._Y)) + 1.0f };
+    shape._FadeReach = Vector2::Minimum(size * 0.5f - Vector2(GetFadeMargin(fade)), Vector2(needed));
+
+    if(Vector2(0.0f) == fade._Offset)
+        shape._FadeReach = Vector2(std::min(shape._FadeReach._X, shape._FadeReach._Y));
+
     return shape;
 }
 
 std::vector<RetroFuturaGUI::ShapeMesh::Ring> RetroFuturaGUI::ShapeMesh::makeRings(const Shape& shape)
 {
+    if(GxFade::Kind::None != shape._Fade._Kind)
+        return makeFadeRings(shape);
+
     const f32 width { shape._BorderWidth };
     std::vector<Ring> rings {};
 
@@ -129,10 +147,223 @@ std::vector<RetroFuturaGUI::ShapeMesh::Ring> RetroFuturaGUI::ShapeMesh::makeRing
     return rings;
 }
 
+RetroFuturaGUI::GxFade RetroFuturaGUI::ShapeMesh::RoundFade(GxFade fade)
+{
+    const auto toStep = [](const f32 value, const f32 stepCount) { return std::round(value * stepCount) / stepCount; };
+    fade._Width = std::max(toStep(fade._Width, _fadeSteps), GxFade::Kind::Shadow == fade._Kind ? 1.0f : 1.0f / _fadeSteps); //a hard shadow still fades over a pixel
+    fade._RingWidth = toStep(fade._RingWidth, _radiusSteps);
+    fade._CasterOpacity = toStep(fade._CasterOpacity, _opacitySteps);
+    fade._Offset = Vector2(toStep(fade._Offset._X, _fadeSteps), toStep(fade._Offset._Y, _fadeSteps));
+    return fade;
+}
+
+f32 RetroFuturaGUI::ShapeMesh::GetFadeMargin(const GxFade& fade)
+{
+    switch(fade._Kind)
+    {
+        case GxFade::Kind::Shadow: return fade._Width * 0.5f + 1.0f;
+        case GxFade::Kind::Glow: return fade._Width + 1.0f;
+        default: return 0.0f;
+    }
+}
+
+void RetroFuturaGUI::ShapeMesh::GrowCorners(Shape& shape, const Vector2& size, const f32 margin)
+{
+    const f32 halfSide { std::min(size._X, size._Y) * 0.5f };
+    u32 cutCorners { static_cast<u32>(shape._CutCorners) };
+
+    for(u32 corner { 0 }; corner < _CornerCount; ++corner)
+    {
+        f32& radius { shape._CornerRadii[corner] };
+
+        if(0.0f >= radius)
+            cutCorners &= ~(1u << corner); //a square corner, whose shadow is round further out
+
+        radius = std::clamp(radius, 0.0f, halfSide) + margin * (0 != (cutCorners & 1u << corner) ? _cutInsetPerWidth : 1.0f);
+    }
+
+    shape._CutCorners = static_cast<CutCorners>(cutCorners);
+}
+
+std::vector<RetroFuturaGUI::ShapeMesh::Ring> RetroFuturaGUI::ShapeMesh::makeFadeRings(const Shape& shape)
+{
+    std::vector<Ring> rings {};
+
+    for(const f32 depth : getFadeDepths(shape))
+        rings.push_back(Ring { ._Inset = GetFadeMargin(shape._Fade) + depth, ._Alpha = getFadeCoverage(shape._Fade, depth) });
+
+    for(Ring& ring : rings)
+        for(u32 corner { 0 }; corner < _CornerCount; ++corner)
+            addCorner(shape, corner, ring);
+
+    return rings;
+}
+
+std::vector<f32> RetroFuturaGUI::ShapeMesh::getFadeDepths(const Shape& shape)
+{
+    const GxFade& fade { shape._Fade };
+    const f32
+        width { fade._Width },
+        ringWidth { fade._RingWidth };
+    std::vector<f32> depths {};
+    const auto addDepths = [&depths](const f32 from, const f32 to, const u32 pieceCount)
+    {
+        for(u32 piece { 0 }; piece <= pieceCount; ++piece)
+            depths.push_back(std::lerp(from, to, static_cast<f32>(piece) / static_cast<f32>(pieceCount)));
+    };
+    const auto countPieces = [](const f32 length, const f32 pieceLength, const u32 maxCount) { return std::clamp(static_cast<u32>(std::ceil(length / pieceLength)), 2u, maxCount); };
+    const u32 pieceCount { countPieces(width, _pixelsPerFadePiece, _maxFadePieceCount) };
+
+    switch(fade._Kind)
+    {
+        case GxFade::Kind::Shadow:
+            addDepths(width * -0.5f, width * 0.5f, pieceCount);
+
+            if(0.0f < ringWidth)
+                addDepths(ringWidth - width * 0.5f, ringWidth + width * 0.5f, pieceCount);
+        break;
+        case GxFade::Kind::Glow:
+            addDepths(-_halfFade, _halfFade, 4); //under the shape's own edge
+            addDepths(-width, 0.0f, pieceCount);
+        break;
+        case GxFade::Kind::InwardGlow:
+            addDepths(ringWidth - _halfFade, ringWidth + _halfFade, 4);
+            addDepths(ringWidth, ringWidth + width, pieceCount);
+        break;
+        default:
+        {
+            const f32
+                farthest { std::max(std::abs(fade._Offset._X), std::abs(fade._Offset._Y)) },
+                end { 0.0f < ringWidth ? std::max(ringWidth - _halfFade, _halfFade) : _halfFade + width + farthest };
+            addDepths(-_halfFade, _halfFade, 1);
+
+            if(0.0f < ringWidth)
+                addDepths(end, ringWidth + _halfFade, 1);
+
+            if(0.0f < farthest)
+            {
+                //Its edges run across the rings, so these have to be close to each other
+                addDepths(_halfFade, end, countPieces(end, width * 0.25f, _maxMovedPieceCount));
+                break;
+            }
+
+            addDepths(0.0f, width, pieceCount);
+
+            if(0.0f < ringWidth)
+                addDepths(ringWidth - width, ringWidth, pieceCount);
+
+            std::erase_if(depths, [&](const f32 depth) { return -_halfFade > depth || (0.0f < ringWidth && ringWidth + _halfFade < depth); });
+        }
+    }
+
+    const f32 deepest { getDeepest(shape) };
+
+    for(f32& depth : depths)
+        depth = std::min(depth, deepest);
+
+    std::ranges::sort(depths, std::greater {});
+    depths.erase(std::ranges::unique(depths, [](const f32 left, const f32 right) { return 1e-2f > std::abs(left - right); }).begin(), depths.end());
+
+    if(1 == depths.size())
+        depths.push_back(depths.front()); //the triangles lie between two
+
+    return depths;
+}
+
+f32 RetroFuturaGUI::ShapeMesh::getFadeCoverage(const GxFade& fade, const f32 depth)
+{
+    const auto getShadow = [&fade](const f32 distance) { return 1.0f - smoothStep(fade._Width * -0.5f, fade._Width * 0.5f, distance); };
+    const auto getGlow = [&fade](const f32 distance)
+    {
+        //A glow under an opaque shape's edge is whole up to where the shape covers the pixel
+        const f32
+            covered { std::min(getEdgeCoverage(distance), 0.999f) },
+            uncovered { -_halfFade > distance + 1e-3f ? 0.0f : (1.0f - covered) / (1.0f - covered * fade._CasterOpacity) };
+        return uncovered * (1.0f - smoothStep(0.0f, fade._Width, std::max(distance, 0.0f)));
+    };
+
+    switch(fade._Kind)
+    {
+        case GxFade::Kind::Shadow: return getShadow(-depth) - (0.0f < fade._RingWidth ? getShadow(fade._RingWidth - depth) : 0.0f);
+        case GxFade::Kind::Glow: return getGlow(-depth);
+        case GxFade::Kind::InwardGlow: return getGlow(depth - fade._RingWidth);
+        default:
+        {
+            const f32
+                inside { getEdgeCoverage(-depth) * (0.0f < fade._RingWidth ? 1.0f - getEdgeCoverage(fade._RingWidth - depth) : 1.0f) },
+                fromEdge { 0.0f < fade._RingWidth ? std::min(depth, fade._RingWidth - depth) : depth };
+            return inside * (1.0f - smoothStep(0.0f, fade._Width, fromEdge));
+        }
+    }
+}
+
+f32 RetroFuturaGUI::ShapeMesh::getMovedCoverage(const Shape& shape, const u32 corner, const f32 depth, const Vector2& position)
+{
+    const GxFade& fade { shape._Fade };
+    const bool isCut { isCutCorner(shape._CutCorners, corner) };
+    const Vector2 fromMiddle { position - fade._Offset * GetCornerPosition(corner, Vector2(-2.0f)) - shape._FadeReach };
+    const f32 radius { shape._CornerRadii[corner] };
+    f32
+        inside { getEdgeCoverage(-depth) },
+        fromEdge { -getCornerDistance(fromMiddle, shape._FadeReach, radius, isCut) };
+
+    if(0.0f < fade._RingWidth)
+    {
+        inside *= 1.0f - getEdgeCoverage(fade._RingWidth - depth);
+        const f32 innerRadius { std::max(radius - fade._RingWidth * (isCut ? _cutInsetPerWidth : 1.0f), 0.0f) };
+        fromEdge = std::min(fromEdge, getCornerDistance(fromMiddle, shape._FadeReach - Vector2(fade._RingWidth), innerRadius, isCut));
+    }
+
+    return inside * (1.0f - smoothStep(0.0f, fade._Width, fromEdge));
+}
+
+f32 RetroFuturaGUI::ShapeMesh::getCornerDistance(const Vector2& fromMiddle, const Vector2& halfSize, const f32 radius, const bool isCut)
+{
+    //roundedRectSDF and cutRectSDF in RoundedCorners.glsl
+    const f32 rounding { isCut ? 0.0f : radius };
+    const Vector2 beyond { Vector2(std::abs(fromMiddle._X), std::abs(fromMiddle._Y)) - halfSize + Vector2(rounding) };
+    const f32 distance { Vector2::Maximum(beyond, Vector2(0.0f)).GetLength() + std::min(std::max(beyond._X, beyond._Y), 0.0f) - rounding };
+
+    if(!isCut)
+        return distance;
+
+    return std::max(distance, (beyond._X + beyond._Y + radius) * std::numbers::sqrt2_v<f32> * 0.5f);
+}
+
+f32 RetroFuturaGUI::ShapeMesh::getEdgeCoverage(const f32 distance)
+{
+    return std::clamp(_halfFade - distance, 0.0f, 1.0f);
+}
+
+f32 RetroFuturaGUI::ShapeMesh::smoothStep(const f32 from, const f32 to, const f32 value)
+{
+    const f32 way { std::clamp((value - from) / (to - from), 0.0f, 1.0f) };
+    return way * way * (3.0f - 2.0f * way);
+}
+
+f32 RetroFuturaGUI::ShapeMesh::getDeepest(const Shape& shape)
+{
+    return std::min(shape._FadeReach._X, shape._FadeReach._Y);
+}
+
+bool RetroFuturaGUI::ShapeMesh::isFilled(const Shape& shape)
+{
+    if(GxFade::Kind::None == shape._Fade._Kind)
+        return 0.0f == shape._BorderWidth;
+
+    return GxFade::Kind::Shadow == shape._Fade._Kind && 0.0f == shape._Fade._RingWidth;
+}
+
+bool RetroFuturaGUI::ShapeMesh::isCutCorner(const CutCorners cutCorners, const u32 corner)
+{
+    return 0 != (static_cast<u32>(cutCorners) & 1u << corner);
+}
+
 void RetroFuturaGUI::ShapeMesh::addCorner(const Shape& shape, const u32 corner, Ring& ring)
 {
     const bool
-        isCut { 0 != (static_cast<u32>(shape._CutCorners) & 1u << corner) },
+        isCut { isCutCorner(shape._CutCorners, corner) },
+        isMoved { Vector2(0.0f) != shape._Fade._Offset },
         startsAtSide { 0 == corner % 2 }; //clockwise, the top left and bottom right corners start at their left or right edge
     const f32
         radius { shape._CornerRadii[corner] },
@@ -140,12 +371,35 @@ void RetroFuturaGUI::ShapeMesh::addCorner(const Shape& shape, const u32 corner, 
         middle { ring._Inset + shownRadius }; //how far the circle's middle lies from both edges
     const Vector2 inward { GetCornerPosition(corner, Vector2(-2.0f)) };
     const u32 segmentCount { countSegments(radius, isCut) };
+    const auto addPoint = [&](const Vector2& position)
+    {
+        const f32 alpha { isMoved ? getMovedCoverage(shape, corner, ring._Inset - GetFadeMargin(shape._Fade), position) : ring._Alpha };
+        ring._Points.push_back(Point { ._Corner = corner, ._Offset = position * inward, ._Alpha = alpha });
+    };
+
+    //Along one of the corner's edges, from the corner or toward it
+    const auto addEdge = [&](const bool isSide, const bool isTowardCorner)
+    {
+        if(!isMoved)
+            return;
+
+        const f32 end { std::max(isSide ? shape._FadeReach._Y : shape._FadeReach._X, middle) };
+
+        for(u32 piece { 1 }; piece <= _edgePieceCount; ++piece)
+        {
+            const f32 along { std::lerp(middle, end, static_cast<f32>(isTowardCorner ? _edgePieceCount + 1 - piece : piece) / static_cast<f32>(_edgePieceCount)) };
+            addPoint(isSide ? Vector2(ring._Inset, along) : Vector2(along, ring._Inset));
+        }
+    };
+    addEdge(startsAtSide, true);
 
     for(u32 segment { 0 }; segment <= segmentCount; ++segment)
     {
         const f32 angle { 0 == segmentCount ? 0.0f : static_cast<f32>(startsAtSide ? segment : segmentCount - segment) / static_cast<f32>(segmentCount) * std::numbers::pi_v<f32> * 0.5f };
-        ring._Points.push_back(Point { ._Corner = corner, ._Offset = Vector2(middle - shownRadius * std::cos(angle), middle - shownRadius * std::sin(angle)) * inward });
+        addPoint(Vector2(middle - shownRadius * std::cos(angle), middle - shownRadius * std::sin(angle)));
     }
+
+    addEdge(!startsAtSide, false);
 }
 
 u32 RetroFuturaGUI::ShapeMesh::countSegments(const f32 radius, const bool isCut)
@@ -199,9 +453,11 @@ void RetroFuturaGUI::ShapeMesh::splitEdges(std::vector<Ring>& rings, const Vecto
 
             for(uSize ring { 0 }; ring < rings.size(); ++ring)
             {
-                const Point& start { rings[ring]._Points[index] };
-                const Vector2 position { Vector2::Interpolate(getPosition(start, size), getPosition(rings[ring]._Points[next], size), way) };
-                splitPoints[ring].push_back(Point { ._Corner = start._Corner, ._Offset = position - GetCornerPosition(start._Corner, size) });
+                const Point
+                    & start { rings[ring]._Points[index] },
+                    & end { rings[ring]._Points[next] };
+                const Vector2 position { Vector2::Interpolate(getPosition(start, size), getPosition(end, size), way) };
+                splitPoints[ring].push_back(Point { ._Corner = start._Corner, ._Offset = position - GetCornerPosition(start._Corner, size), ._Alpha = std::lerp(start._Alpha, end._Alpha, way) });
             }
         }
     }
@@ -255,7 +511,7 @@ void RetroFuturaGUI::ShapeMesh::record(const std::vector<Ring>& rings)
 
     const bool
         isFlat { Kind::Flat == _shape._Kind },
-        isFilled { 0.0f == _shape._BorderWidth };
+        isFilled { ShapeMesh::isFilled(_shape) };
     const uSize
         pointCount { rings.front()._Points.size() },
         fanCount { !isFilled ? 0 : isFlat ? pointCount : pointCount + 2 }, //around the first point, or around the middle
@@ -333,7 +589,7 @@ void RetroFuturaGUI::ShapeMesh::writeVertex(const Ring& ring, const uSize index)
         GX_MatrixIndex1x8(GX_TEXMTX0 + matrixOffset);
 
     GX_Position2f32(point._Offset._X, point._Offset._Y);
-    GX_Color4u8(255, 255, 255, static_cast<u8>(std::lround(ring._Alpha * 255.0f)));
+    GX_Color4u8(255, 255, 255, static_cast<u8>(std::lround(std::clamp(point._Alpha, 0.0f, 1.0f) * 255.0f)));
 
     if(Kind::Flat != _shape._Kind)
         GX_TexCoord2f32(ring._GradientPlaces[index]._X, ring._GradientPlaces[index]._Y);
