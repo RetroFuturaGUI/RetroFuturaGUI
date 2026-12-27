@@ -28,6 +28,10 @@ namespace RetroFuturaGUI
             _Resolution { 0 },
             _SourceResolution { 0 }; //the image's own size, before it was scaled to fit; an SVG's is its document's
         bool _IsFlipped { false }; //the bottom row comes first, the way OpenGL samples a texture
+
+#if defined(RFG_RENDERER_LIBOGC)
+        std::span<const u8> _Converted {}; //the file of a picture Roux converted for GX built into the program. _Pixels stays empty then
+#endif
     };
 
     /// @brief A texture loaded once from an image file and uploaded to the GPU: every format stb_image reads (PNG, JPG, BMP,
@@ -84,6 +88,11 @@ namespace RetroFuturaGUI
         void takeImage(DecodedImage&& image);
         void uploadToGPU();
 
+#if defined(RFG_RENDERER_LIBOGC)
+        /// @brief The picture built into the program under the path, when Roux converted it for GX. Shown from where it lies
+        static std::optional<DecodedImage> findConverted(const std::filesystem::path& path);
+#endif
+
         static std::optional<DecodedImage> decodeRaster(std::span<const u8> bytes, const bool flipVertically, const i32 maxSide);
         static std::optional<DecodedImage> decodeSvg(std::span<const u8> bytes, const bool flipVertically, const i32 maxSide);
 
@@ -105,6 +114,11 @@ namespace RetroFuturaGUI
         ImageFormat _format { ImageFormat::Unknown };
         i32 _colorChannelCount { 0 };
         std::vector<u8> _texture {};
+
+#if defined(RFG_RENDERER_LIBOGC)
+        std::span<const u8> _converted {}; //as DecodedImage's
+#endif
+
         std::string
             _path {},
             _type {};

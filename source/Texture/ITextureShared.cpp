@@ -15,7 +15,7 @@ RetroFuturaGUI::ITexture& RetroFuturaGUI::ITexture::operator=(ITexture&& other) 
     if(this == &other)
         return *this;
 
-    glDeleteTextures(1, &_id);
+    deleteTexture();
 
     _id = other._id;
     _resolution = other._resolution;
@@ -29,13 +29,7 @@ RetroFuturaGUI::ITexture& RetroFuturaGUI::ITexture::operator=(ITexture&& other) 
 
 RetroFuturaGUI::ITexture::~ITexture()
 {
-    glDeleteTextures(1, &_id);
-}
-
-void RetroFuturaGUI::ITexture::Bind(const u32 unit) const
-{
-    glActiveTexture(GL_TEXTURE0 + unit);
-    glBindTexture(GL_TEXTURE_2D, _id);
+    deleteTexture();
 }
 
 RetroFuturaGUI::IntVector2 RetroFuturaGUI::ITexture::GetResolution() const

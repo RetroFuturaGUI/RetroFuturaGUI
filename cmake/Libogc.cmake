@@ -20,8 +20,10 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix3Libogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4Libogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4Shared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/ResourceManagerShared.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/Projection.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/TextureSizesLibogc.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameLibogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameShared.cpp"
@@ -38,6 +40,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FillStyleShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/Flash.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FogStyle.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/FogStyleLibogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/Glow.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/InnerGlow.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Shaders/ShaderLibogc.cpp"
@@ -48,11 +51,16 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Styling/StyledPart.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Styling/StylingManager.cpp"
 
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/ITextureLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/ITextureShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/StbImage.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/TextureLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/TextureShared.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Button/ButtonShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/Lasagna.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/ScrollView.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Image.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/IClickable.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/IHierarchyNode.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/IWidget.cpp"
@@ -78,6 +86,8 @@ list(APPEND RetroFuturaGuiSources
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/EmbeddedFiles.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/GxDraw.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/GxLayers.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/GxTextures.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/NotConverted.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/ShapeMesh.cpp"
 )

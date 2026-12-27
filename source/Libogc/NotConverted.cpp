@@ -1,5 +1,5 @@
 /* What the GameCube's classes reach of the ones that don't draw with GX yet. Each does nothing here, or answers as if there
-   were none of it. No popups, tabs, docked windows, tooltips, images or models. A class that gets its own Libogc.cpp file
+   were none of it. No popups, tabs, docked windows, tooltips, SVGs or models. A class that gets its own Libogc.cpp file
    leaves this one
 */
 #include "ContextMenu.hpp"
@@ -16,7 +16,6 @@
 #include "ShapeCut.hpp"
 #include "SvgTexture.hpp"
 #include "TextEditor.hpp"
-#include "Texture.hpp"
 #include "Tooltip.hpp"
 #include "Window.hpp"
 #include "WindowTab.hpp"
@@ -46,10 +45,7 @@ void RetroFuturaGUI::ContextObject::ForgetContext(Surface*) {}
 RetroFuturaGUI::Shader::~Shader() {}
 void RetroFuturaGUI::ShaderManager::Init() {}
 
-//Images, SVGs and models
-RetroFuturaGUI::ITexture::~ITexture() {}
-u32 RetroFuturaGUI::ITexture::GetID() const { return _id; }
-std::optional<RetroFuturaGUI::DecodedImage> RetroFuturaGUI::Texture::DecodeFile(const std::filesystem::path&, const bool, const i32) { return std::nullopt; }
+//SVGs (which the console goes without to save its processor the work) and models
 RetroFuturaGUI::Mesh::~Mesh() {}
 
 RetroFuturaGUI::SvgTexture::~SvgTexture() {}
@@ -61,13 +57,7 @@ void RetroFuturaGUI::SvgTexture::SetPathFill(std::string_view, const SvgPathFill
 void RetroFuturaGUI::SvgTexture::Rasterize(IntVector2) {}
 f32 RetroFuturaGUI::SvgTexture::GetAspectRatio() const { return 0.0f; }
 
-RetroFuturaGUI::Texture* RetroFuturaGUI::ResourceManager::GetTexture(std::string_view) { return nullptr; }
 std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::CreateSvgTexture(std::string_view, Projection*, const IntVector2) { return nullptr; }
-void RetroFuturaGUI::ResourceManager::Free(std::string_view) {}
-void RetroFuturaGUI::ResourceManager::Release() {}
-uSize RetroFuturaGUI::ResourceManager::hashPath(std::string_view path) { return std::hash<std::string_view> {}(path); }
-void RetroFuturaGUI::ResourceManager::adoptTexture(std::string_view, DecodedImage&&) {}
-void RetroFuturaGUI::ResourceManager::adoptSvgSource(std::string_view, std::string&&) {}
 RetroFuturaGUI::ResourceManager::LoadedModel* RetroFuturaGUI::ResourceManager::adoptModel(std::string_view, PreparedModel&&) { return nullptr; }
 std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::ResourceManager::prepareModel(std::string_view, const bool) { return std::nullopt; }
 

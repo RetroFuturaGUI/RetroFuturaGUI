@@ -483,6 +483,42 @@ namespace RetroFuturaGUI
         /// @brief Draws an effect's glyphs, crossfading from the glyphs at its old values while the change runs
         static void drawFading(Shader& shader, GlyphMesh* mesh, EffectFade* fade, const f32 progress);
 
+#if defined(RFG_RENDERER_LIBOGC)
+        /// @brief How a glyph's cluster lies in a jitter's pose: moved, scaled and turned around its middle
+        struct JitterPose
+        {
+            Vector2
+                _Offset { 0.0f },
+                _Scale { 1.0f };
+            f32 _Angle { 0.0f };
+        };
+
+        /// @brief Draws a layer's glyphs with its fill, cut at the parent's edges
+        /// @param writesDepth Has a text without other layers write its depth at once
+        void drawMesh(const GxFill& fill, const GlyphMesh& mesh, const Matrix4& translation, const bool writesDepth) const;
+
+        /// @brief Writes the depth alone, where a mesh's glyphs are
+        void drawMeshDepth(const GlyphMesh& mesh, const Matrix4& translation) const;
+
+        /// @brief Hands a mesh's glyphs to GX page by page
+        void drawPages(const GxFill& fill, const GlyphMesh& mesh, const Matrix4& translation, const u32 pass) const;
+
+        /// @brief drawFading for GX
+        void drawFading(const GxFill& fill, const GlyphMesh& mesh, EffectFade* fade, const f32 progress, const Matrix4& translation) const;
+
+        /// @brief The size a text's fill runs over, at least a pixel each way
+        Vector2 getFillSize() const;
+
+        /// @brief Whether anything but the glyphs is drawn
+        bool hasEffects() const;
+
+        /// @brief GlyphJitter.glsl in C++: the pose a cluster shows now on its way from one to the next
+        JitterPose getJitterPose(const u32 cluster) const;
+        JitterPose getJitterPose(const u32 cluster, const u32 number, const GlyphJitter& jitter) const;
+        static u32 hashJitter(u32 value);
+        static f32 getJitterRandom(const u32 key, const u32 channel);
+#endif
+
         /// @brief Whether the shadow, glow or inner glow was shown, blurred, widened or moved since their glyphs were laid out
         bool areEffectMeshesStale() const;
 

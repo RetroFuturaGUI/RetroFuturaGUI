@@ -41,6 +41,16 @@ void RetroFuturaGUI::EmbeddedFiles::Mount()
     setDefaultDevice(device);
 }
 
+std::span<const u8> RetroFuturaGUI::EmbeddedFiles::GetBytes(std::string_view name)
+{
+    const EmbeddedFile* file { find(name) };
+
+    if(!file)
+        return {};
+
+    return { file->_Start, file->_End };
+}
+
 std::vector<RetroFuturaGUI::EmbeddedFile>& RetroFuturaGUI::EmbeddedFiles::getFiles()
 {
     static std::vector<EmbeddedFile> files {};

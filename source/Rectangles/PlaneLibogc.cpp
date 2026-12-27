@@ -1,6 +1,7 @@
 #include "Plane.hpp"
+#include "GxFill.hpp"
 
-//Its shape and fill so far. Gaps, glass, rasters, fog, images and masks are yet to come
+//Its shape, its fill and what lies under and over it. Gaps, glass, pixelation and the triangle are yet to come
 void RetroFuturaGUI::Plane::Draw()
 {
     if(_colors.empty())
@@ -9,5 +10,5 @@ void RetroFuturaGUI::Plane::Draw()
     if(_shaderFeatureDIP & ShaderFeatures::Triangle)
         return; //yet to come
 
-    drawShape(0.0f);
+    drawShape(0.0f, makeFog());
 }

@@ -1,8 +1,8 @@
-/* What the Libogc.cpp files draw with. Rectangles and glyphs through GX and the textures the glyphs lie in. GX keeps its
-   state between draws, so every draw here sets all it needs itself
+/* What the Libogc.cpp files draw with: rectangles and glyphs through GX. GX keeps its state between draws, so every draw here
+   sets all it needs itself
 */
 #pragma once
-#include "AlignedMemory.hpp"
+#include "GxFill.hpp"
 #include "IncludeHelper.hpp"
 #include "IRectangle.hpp"
 #include "Matrix4.hpp"
@@ -11,7 +11,6 @@
 #include "Vector4.hpp"
 #include <array>
 #include <gccore.h>
-#include <memory>
 #include <span>
 #include <vector>
 
@@ -20,14 +19,30 @@ namespace RetroFuturaGUI
     class GxDraw final
     {
     public:
-        /// @brief A corner of a glyph's triangles, in the text's own space and on its page from 0 to 1
+        /// @brief A corner of a glyph's triangles, in the text's own space
         struct GlyphVertex
         {
-            f32
-                _X { 0.0f },
-                _Y { 0.0f },
-                _U { 0.0f },
-                _V { 0.0f };
+            Vector2
+                _Position { 0.0f },
+                _PagePlace { 0.0f }, //from 0 to 1
+                _MaskPosition { 0.0f }; //where the mask is laid by, when GlyphArea says so
+        };
+
+        /// @brief What a text's fill runs over, in the text's own space
+        struct GlyphArea
+        {
+            Vector2
+                _Size { 1.0f },
+                _Middle { 0.0f };
+            bool _HasMaskPlaces { false }; //a mask for each line, by _MaskPosition around the middle
+        };
+
+        /// @brief A text's layers lie closer than the depth tells apart, so they draw without writing it and it follows alone
+        enum class GlyphPass : u32
+        {
+            Color,
+            Depth,
+            ColorAndDepth //for a text of one layer
         };
 
         /// @brief A rectangle's outline
@@ -38,26 +53,15 @@ namespace RetroFuturaGUI
             f32 _BorderWidth { 0.0f }; //0: filled
         };
 
-        struct Fill
-        {
-            FillType _Type { FillType::Solid };
-            std::span<const Vector4> _Colors {};
-            f32
-                _Offset { 0.0f },
-                _Degree { 0.0f };
-        };
-
-        /// @brief The widest and highest texture GX takes, in pixels
-        static constexpr u32 _MaxTextureSide { 1024 };
-
     //Drawing
         /// @brief Draws a rectangle's background or border. The opacity of the OpacityScopes around it is applied here
         /// @param projection The projection's matrix, as OpenGL takes it
         /// @param placement From the rectangle's own space, in pixels around its middle, into the projection's
-        static void DrawShape(const Matrix4& projection, const Matrix4& placement, const Vector2& size, const Outline& outline, const Fill& fill);
+        static void DrawShape(const Matrix4& projection, const Matrix4& placement, const Vector2& size, const Outline& outline, const GxFill& fill);
 
-        /// @brief Draws triangles of glyphs in one color, seen through as the page's coverage says
-        static void DrawGlyphs(const Matrix4& projection, const Matrix4& placement, const Vector4& color, const u32 texture, std::span<const GlyphVertex> vertices);
+        /// @brief Draws triangles of glyphs with a fill, seen through as the page's coverage says
+        /// @param texture The page's number in GxTextures
+        static void DrawGlyphs(const Matrix4& projection, const Matrix4& placement, const GlyphArea& area, const GxFill& fill, const u32 texture, std::span<const GlyphVertex> vertices, const GlyphPass pass);
 
         /// @brief Has GX draw into the whole picture, with a layout pixel's middle where GX looks at a pixel
         /// @param layoutWidth How wide the layout is. Wider than the picture for a widescreen television, which stretches it
@@ -75,35 +79,7 @@ namespace RetroFuturaGUI
         /// @brief Frees what was kept for shapes and unused for a while. GX must have finished drawing
         static void EndFrame();
 
-    //Textures of one byte per pixel
-        /// @brief Creates an empty texture. Its sides are multiples of 8, up to _MaxTextureSide
-        /// @return Its number, 0 when there is no memory left or a side doesn't fit
-        static u32 CreateCoverageTexture(const u32 width, const u32 height, const bool isSmoothed);
-
-        /// @brief Copies rows of pixels into a texture. Its first row has to stay free, as markChanged writes there
-        static void WriteCoverageTexture(const u32 texture, const u32 x, const u32 y, const u32 width, const u32 height, std::span<const u8> pixels);
-
     private:
-        struct Texture
-        {
-            GXTexObj _Object {};
-            AlignedMemory _Texels { nullptr }; //in GX's blocks of 8 by 4 pixels
-            bool _IsSmoothed { false };
-            u32
-                _Width { 0 },
-                _Height { 0 },
-                _ChangeCount { 0 };
-        };
-
-        /// @brief A gradient's colors in a row once around
-        struct ColorRamp
-        {
-            GXTexObj _Object {};
-            AlignedMemory _Texels { nullptr };
-            std::vector<GXColor> _Colors {}; //what it's found by
-            u32 _LastFrame { 0 };
-        };
-
         /// @brief The part of the screen that is drawn, in pixels from the top left
         struct ScreenArea
         {
@@ -114,16 +90,6 @@ namespace RetroFuturaGUI
                 _Height;
         };
 
-        static constexpr u32
-            _rampWidth { 256 },
-            _rampHeight { 4 }, //a row of GX's blocks
-            _rampSize { _rampWidth * _rampHeight * 4 },
-            _keptFrameCount { 60 };
-
-        static constexpr u32
-            _blockWidth { 8 },
-            _blockHeight { 4 },
-            _blockSize { 32 }; //bytes, also what GX aligns textures to
         static constexpr uSize _verticesPerBatch { 65532 }; //GX_Begin counts in 16 bits. A multiple of 3
 
         static constexpr uSize _planesPerBox { 4 };
@@ -131,11 +97,10 @@ namespace RetroFuturaGUI
         static constexpr f32 _pixelMiddleShift { 1.0f / 12.0f }; //GX looks at a pixel 7/12 of its width in, instead of at its middle
         static inline const Vector2 _halfScreen { 320.0f, 240.0f }; //close enough to tell how large a pixel is
 
-        static inline std::vector<Texture> _textures {}; //a texture's number is its index + 1
-        static inline bool _areTexturesChanged { false };
-        static inline std::vector<std::unique_ptr<ColorRamp>> _ramps {};
-        static inline std::vector<GXColor> _drawnColors {}; //kept between draws to save the allocation
-        static inline u32 _frame { 0 };
+        static constexpr f32 _longestGradientEdge { 10.0f }; //pixels
+
+        static inline std::vector<GXColor> _drawnColors {}; //kept between draws to save the allocations
+        static inline std::vector<GlyphVertex> _splitVertices {};
         static inline ScreenArea
             _screen {},
             _clip {};
@@ -152,9 +117,6 @@ namespace RetroFuturaGUI
         /// @brief Returns how much the depth of a tilted rectangle changes from one pixel to the next, 0 when it lies flat
         static f32 getDepthPerPixel(const Matrix4& projection, const Matrix4& placement, const Vector2& size);
 
-        /// @brief Smooths a page while the picture is squeezed, as whole columns of its glyphs would be missing otherwise
-        static void setFilter(Texture& texture);
-
         /// @brief Loads both matrices
         static void place(const Matrix4& projection, const Matrix4& placement);
 
@@ -166,30 +128,21 @@ namespace RetroFuturaGUI
         static bool isWhole(const f32 value);
 
         /// @brief Has the ramp's colors run over the shape with the fill's direction, angle and offset
-        static void placeGradient(const Fill& fill, const ShapeMesh::Kind kind, const Vector2& middle, const Vector2& size);
+        static void placeGradient(const GxFill& fill, const ShapeMesh::Kind kind, const Vector2& middle, const Vector2& size);
 
-        /// @brief Returns the ramp holding _drawnColors, made or rewritten now if there is none
-        /// @return nullptr when there is no memory left
-        static ColorRamp* findRamp();
-        static void writeRamp(ColorRamp& ramp);
+        /// @brief Loads the matrix that leads from vertices to pixels around the middle of the fill
+        static void loadPosition(const u32 matrix, const Vector2& offset);
 
-        /// @brief Has Dolphin notice new pixels. The console itself doesn't need it
-        static void markChanged(Texture& texture);
+        /// @brief Splits triangles until none is long, into _splitVertices. GX runs a gradient straight between corners, so one
+        ///        around the middle needs them close together
+        static void splitTriangles(std::span<const GlyphVertex> vertices);
 
-        /// @brief Has GX read a texture from now on, with its latest pixels
-        static void useTexture(GXTexObj& texture);
+        /// @brief Returns where a triangle's corners lie along a radial or conic gradient
+        static std::array<f32, 3> getGradientPlaces(std::span<const GlyphVertex> triangle, const FillType type, const GlyphArea& area);
 
         /// @brief Sets the blending and depth every draw here shares
         static void setBlending();
         static u8 toByte(const f32 value);
         static GXColor toGxColor(const Vector4& color);
-        static bool isSameColor(const GXColor& left, const GXColor& right);
-
-        /// @brief Sets the color and the blending for what is drawn next
-        /// @return false when it would be invisible
-        static bool useColor(const Vector4& color);
-
-        /// @brief The texture with the number, or nullptr
-        static Texture* findTexture(const u32 texture);
     };
 }

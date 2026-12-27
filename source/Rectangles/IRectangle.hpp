@@ -114,7 +114,7 @@ namespace RetroFuturaGUI
 
 #if defined(RFG_RENDERER_LIBOGC)
         /// @brief Draws the rectangle with its fill and the corner radii shown now, or its border when borderWidth is above 0
-        void drawShape(const f32 borderWidth);
+        void drawShape(const f32 borderWidth, const GxFog& fog);
 #endif
 
         /// @brief Draws the shared quad as an effect lying on its caster (a shadow, a glow). Without writing depth, and pulled

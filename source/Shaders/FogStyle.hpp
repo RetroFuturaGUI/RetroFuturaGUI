@@ -7,6 +7,10 @@
 
 namespace RetroFuturaGUI
 {
+#if defined(RFG_RENDERER_LIBOGC)
+    struct GxFog;
+#endif
+
     /// @brief The fog laid over a fill, for Plane and Text
     class FogStyle
     {
@@ -34,6 +38,11 @@ namespace RetroFuturaGUI
 
         /// @brief Uploads the fog's uniforms. The fog drifts on by one step.
         void uploadFog(Shader& shader);
+
+#if defined(RFG_RENDERER_LIBOGC)
+        /// @brief Returns the fog as GxDraw takes it, without a density when it's off. It drifts on by one step
+        GxFog makeFog();
+#endif
 
     private:
         std::span<f32> _fogDensity;

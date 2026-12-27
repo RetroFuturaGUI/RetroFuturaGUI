@@ -34,7 +34,9 @@ namespace RetroFuturaGUI
             CutCorners _CutCorners { CutCorners::None };
             f32 _BorderWidth { 0.0f }; //0: filled
             Kind _Kind { Kind::Flat };
-            bool _IsCrisp { false }; //its edges run along whole pixels, so they need no fade
+            bool
+                _IsCrisp { false }, //its edges run along whole pixels, so they need no fade
+                _IsLayered { false }; //drawn with GxLayers, which place every texture from the corners
             Vector2 _Size { 0.0f }; //only for Radial and Conic
 
             bool operator==(const Shape&) const = default;
@@ -100,6 +102,10 @@ namespace RetroFuturaGUI
 
         void writeVertex(const Ring& ring, const uSize index) const;
         void describeVertices() const;
+
+        /// @brief The texture places whose matrix a vertex names. From the first up to the count
+        u32 getFirstIndexedPlace() const;
+        u32 getIndexedPlaceCount() const;
 
         static constexpr f32
             _maxError { 0.25f }, //pixels

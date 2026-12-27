@@ -45,6 +45,11 @@ namespace RetroFuturaGUI
         Shade // below mid-gray darkens, above it lightens: bright and dark bands turn an image into chrome
     };
 
+#if defined(RFG_RENDERER_LIBOGC)
+    struct GxFill;
+    struct GxFog;
+#endif
+
     /// @brief The fill and what is laid over it
     class FillStyle
     {
@@ -197,8 +202,12 @@ namespace RetroFuturaGUI
 
         /// @brief How much of an area of the given size a texture spans per axis when laid over it with the fit: 1 when
         ///        stretched, more along the axis it overhangs when filling, less along the axis it leaves free when fitting.
-        ///        Reads the size of the texture bound to GL_TEXTURE_2D.
         static Vector2 getCoverage(const ImageFit fit, const Vector2& size, const u32 texture);
+
+#if defined(RFG_RENDERER_LIBOGC)
+        /// @brief Returns the fill as GxDraw takes it, laid over an area of the size. The gradient and the raster move on by the time since the last draw
+        GxFill makeFill(const Vector2& size);
+#endif
 
     //Fill
         std::span<const Vector4> _colors; //this considers the color source may change many during runtime

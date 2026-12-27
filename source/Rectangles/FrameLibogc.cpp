@@ -1,6 +1,7 @@
 #include "Frame.hpp"
+#include "GxFill.hpp"
 
-//Its shape and fill so far. Gaps, glass, rasters and images are yet to come
+//Its shape, its fill, its image and its raster. Gaps and glass are yet to come
 void RetroFuturaGUI::Frame::Draw()
 {
     if(_colors.empty())
@@ -9,5 +10,5 @@ void RetroFuturaGUI::Frame::Draw()
     if(0.0f >= _borderWidth)
         return;
 
-    drawShape(_borderWidth);
+    drawShape(_borderWidth, GxFog {});
 }

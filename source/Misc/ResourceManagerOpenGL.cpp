@@ -1,3 +1,4 @@
+//SVGs and models, which only OpenGL draws
 #include "ResourceManager.hpp"
 #include "PlatformBridge.hpp"
 #include "SceneLoader.hpp"
@@ -11,22 +12,6 @@
 #include <functional>
 #include <iterator>
 #include <print>
-
-RetroFuturaGUI::Texture* RetroFuturaGUI::ResourceManager::GetTexture(std::string_view path)
-{
-    SceneLoader::recordAsset(path); //a texture handed out again counts for the scene asking too
-    return findOrLoadTexture(path);
-}
-
-u32 RetroFuturaGUI::ResourceManager::GetTextureID(std::string_view path)
-{
-    const Texture* texture { GetTexture(path) };
-
-    if(!texture)
-        return 0;
-
-    return texture->GetID();
-}
 
 std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::CreateSvgTexture(std::string_view path, Projection* projection, const IntVector2 initialResolution)
 {
@@ -80,32 +65,6 @@ std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::Cre
     return CreateSvgTexture(getIconPath("DropDownArrow.svg"), projection);
 }
 
-bool RetroFuturaGUI::ResourceManager::IsLoaded(std::string_view path)
-{
-    const uSize hash { hashPath(path) };
-    return _textures.contains(hash) || _svgSources.contains(hash) || _models.contains(hash);
-}
-
-void RetroFuturaGUI::ResourceManager::Free(std::string_view path)
-{
-    const uSize hash { hashPath(path) };
-    _textures.erase(hash);
-    _svgSources.erase(hash);
-    _models.erase(hash);
-}
-
-void RetroFuturaGUI::ResourceManager::Release()
-{
-    _models.clear();
-    _textures.clear();
-    _svgSources.clear();
-}
-
-uSize RetroFuturaGUI::ResourceManager::hashPath(std::string_view path)
-{
-    return std::hash<std::string_view>{}(path);
-}
-
 std::string RetroFuturaGUI::ResourceManager::getIconPath(std::string_view fileName)
 {
     const std::filesystem::path iconPath { PlatformBridge::Paths::GetModuleFolder() / "Resources" / "Images" / fileName };
@@ -142,23 +101,6 @@ const std::string* RetroFuturaGUI::ResourceManager::findSvgSource(std::string_vi
     return &found->second;
 }
 
-RetroFuturaGUI::Texture* RetroFuturaGUI::ResourceManager::findOrLoadTexture(std::string_view path)
-{
-    const uSize hash { hashPath(path) };
-    auto found { _textures.find(hash) };
-
-    if(_textures.end() != found)
-        return found->second.get();
-
-    SceneLoader::finishPreparing(path); //decoded on a loading thread already, perhaps
-    found = _textures.find(hash);
-
-    if(_textures.end() != found)
-        return found->second.get();
-
-    return _textures.emplace(hash, std::make_unique<Texture>(path, true)).first->second.get();
-}
-
 RetroFuturaGUI::ResourceManager::LoadedModel* RetroFuturaGUI::ResourceManager::findOrLoadModel(std::string_view path)
 {
     const uSize hash { hashPath(path) };
@@ -190,21 +132,6 @@ void RetroFuturaGUI::ResourceManager::recordModel(std::string_view path, const L
         SceneLoader::recordAsset(texturePath);
 }
 
-void RetroFuturaGUI::ResourceManager::adoptTexture(std::string_view path, DecodedImage&& image)
-{
-    const uSize hash { hashPath(path) };
-
-    if(_textures.contains(hash))
-        return;
-
-    _textures.emplace(hash, std::make_unique<Texture>(std::move(image)));
-}
-
-void RetroFuturaGUI::ResourceManager::adoptSvgSource(std::string_view path, std::string&& text)
-{
-    _svgSources.try_emplace(hashPath(path), std::move(text));
-}
-
 RetroFuturaGUI::ResourceManager::LoadedModel* RetroFuturaGUI::ResourceManager::adoptModel(std::string_view path, PreparedModel&& prepared)
 {
     const uSize hash { hashPath(path) };
@@ -219,7 +146,7 @@ RetroFuturaGUI::ResourceManager::LoadedModel* RetroFuturaGUI::ResourceManager::a
 std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::ResourceManager::prepareModel(std::string_view path, const bool decodeTextures)
 {
     Assimp::Importer importer;
-    const aiScene* scene { importer.ReadFile(std::string(path), aiProcess_Triangulate) }; //no aiProcess_FlipUVs: the textures are decoded bottom row first, so flipping the UVs as well turned them upside down.
+    const aiScene* scene { importer.ReadFile(std::string(path), aiProcess_Triangulate) }; //no aiProcess_FlipUVs. the textures are decoded bottom row first, so flipping the UVs as well turned them upside down.
 
     if(!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)
     {

@@ -26,13 +26,16 @@ namespace RetroFuturaGUI
         /// @brief Returns whether the pixels are stored bottom row first, the way OpenGL expects them.
         bool IsTextureVerticallyFlipped() const;
 
-        /// @brief Returns the OpenGL texture object ID.
+        /// @brief Returns the texture's ID: OpenGL's, or on the GameCube the library's own. 0 for none
         u32 GetID() const;
 
     protected:
         explicit ITexture(const bool verticallyFlipped);
         ITexture(ITexture&& other) noexcept;
         ITexture& operator=(ITexture&& other) noexcept;
+
+        /// @brief Deletes the texture and forgets its ID
+        void deleteTexture();
 
         u32 _id { 0 };
         IntVector2 _resolution { 0 };

@@ -29,6 +29,9 @@ namespace RetroFuturaGUI
         /// @brief Has a file name without a device in front look among the files. Surface::InitPlatform calls it
         static void Mount();
 
+        /// @brief Returns the bytes of the file with the name, on a multiple of 32 in memory. Empty when there is none
+        static std::span<const u8> GetBytes(std::string_view name);
+
     private:
         /// @brief What newlib keeps per open file
         struct OpenFile

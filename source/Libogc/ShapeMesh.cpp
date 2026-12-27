@@ -260,7 +260,7 @@ void RetroFuturaGUI::ShapeMesh::record(const std::vector<Ring>& rings)
         pointCount { rings.front()._Points.size() },
         fanCount { !isFilled ? 0 : isFlat ? pointCount : pointCount + 2 }, //around the first point, or around the middle
         stripCount { (pointCount + 1) * 2 },
-        vertexSize { 1 + 2 * sizeof(f32) + 4 + (isFlat ? 1 : 2 * sizeof(f32)) },
+        vertexSize { 1 + getIndexedPlaceCount() + 2 * sizeof(f32) + 4 + (isFlat ? 0 : 2 * sizeof(f32)) },
         commandSize { 3 },
         byteCount { commandSize + fanCount * vertexSize + (rings.size() - 1) * (commandSize + stripCount * vertexSize) },
         capacity { (byteCount + 31) / 32 * 32 + 64 }; //GX_EndDispList needs room to spare
@@ -284,6 +284,10 @@ void RetroFuturaGUI::ShapeMesh::record(const std::vector<Ring>& rings)
         if(!isFlat)
         {
             GX_MatrixIndex1x8(GX_PNMTX0 + _MiddleMatrix * _MatrixStep);
+
+            for(u32 place { 0 }; place < getIndexedPlaceCount(); ++place)
+                GX_MatrixIndex1x8(GX_TEXMTX0 + _MiddleMatrix * _MatrixStep);
+
             GX_Position2f32(0.0f, 0.0f);
             GX_Color4u8(255, 255, 255, 255);
 
@@ -325,7 +329,7 @@ void RetroFuturaGUI::ShapeMesh::writeVertex(const Ring& ring, const uSize index)
     const u8 matrixOffset { static_cast<u8>(point._Corner * _MatrixStep) };
     GX_MatrixIndex1x8(GX_PNMTX0 + matrixOffset);
 
-    if(Kind::Flat == _shape._Kind)
+    for(u32 place { 0 }; place < getIndexedPlaceCount(); ++place)
         GX_MatrixIndex1x8(GX_TEXMTX0 + matrixOffset);
 
     GX_Position2f32(point._Offset._X, point._Offset._Y);
@@ -335,14 +339,28 @@ void RetroFuturaGUI::ShapeMesh::writeVertex(const Ring& ring, const uSize index)
         GX_TexCoord2f32(ring._GradientPlaces[index]._X, ring._GradientPlaces[index]._Y);
 }
 
+u32 RetroFuturaGUI::ShapeMesh::getFirstIndexedPlace() const
+{
+    return Kind::Flat == _shape._Kind ? 0 : 1; //the first is the place along the gradient then, which is the same from every corner
+}
+
+u32 RetroFuturaGUI::ShapeMesh::getIndexedPlaceCount() const
+{
+    if(_shape._IsLayered)
+        return 8 - getFirstIndexedPlace();
+
+    return Kind::Flat == _shape._Kind ? 1 : 0;
+}
+
 void RetroFuturaGUI::ShapeMesh::describeVertices() const
 {
     GX_ClearVtxDesc();
     GX_SetVtxDesc(GX_VA_PTNMTXIDX, GX_DIRECT);
 
-    if(Kind::Flat == _shape._Kind)
-        GX_SetVtxDesc(GX_VA_TEX0MTXIDX, GX_DIRECT);
-    else
+    for(u32 place { 0 }; place < getIndexedPlaceCount(); ++place)
+        GX_SetVtxDesc(static_cast<u8>(GX_VA_TEX0MTXIDX + getFirstIndexedPlace() + place), GX_DIRECT);
+
+    if(Kind::Flat != _shape._Kind)
         GX_SetVtxDesc(GX_VA_TEX0, GX_DIRECT);
 
     GX_SetVtxDesc(GX_VA_POS, GX_DIRECT);

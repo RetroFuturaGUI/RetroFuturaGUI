@@ -91,31 +91,6 @@ void RetroFuturaGUI::FillStyle::uploadMask(Shader& shader, const Vector2& size) 
     glActiveTexture(GL_TEXTURE0);
 }
 
-RetroFuturaGUI::Vector2 RetroFuturaGUI::FillStyle::getCoverage(const ImageFit fit, const Vector2& size, const u32 texture)
-{
-    if(ImageFit::Stretch == fit)
-        return Vector2(1.0f);
-
-    const IntVector2 storedSize { TextureSizes::Get(texture) };
-    const GLint
-        width { storedSize._X },
-        height { storedSize._Y };
-
-    if(0 >= width || 0 >= height || 0.0f >= size._X || 0.0f >= size._Y)
-        return Vector2(1.0f);
-
-    const Vector2 textureSize { static_cast<f32>(width), static_cast<f32>(height) };
-
-    //One texture pixel to one screen pixel, so a tile keeps the texture's own size whatever the area's
-    if(ImageFit::Repeat == fit)
-        return textureSize / size;
-
-    //Scaled by the same factor both ways. The larger one covers the area, the smaller one fits into it
-    const Vector2 factors { size / textureSize };
-    const f32 factor { ImageFit::Fill == fit ? std::max(factors._X, factors._Y) : std::min(factors._X, factors._Y) };
-    return textureSize * factor / size;
-}
-
 void RetroFuturaGUI::FillStyle::uploadRaster(Shader& shader, const f32 seconds)
 {
     _rasterAnimationOffset += _rasterAnimationSpeed * seconds;

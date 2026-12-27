@@ -3,15 +3,11 @@
 #include "Math.hpp"
 #include <cmath>
 
-void RetroFuturaGUI::IRectangle::drawShape(const f32 borderWidth)
+void RetroFuturaGUI::IRectangle::drawShape(const f32 borderWidth, const GxFog& fog)
 {
     updateShownCornerRadii();
-    const f32 seconds { _stepClock.TakeSeconds() };
-    const std::span<const Vector4> colors { getDrawnColors() };
-    advanceGradient(seconds);
-
-    if(colors.empty())
-        return;
+    GxFill fill { makeFill(_scale) };
+    fill._Fog = fog;
 
     Matrix4 skew {};
     skew.GetMtx()[0][1] = std::tan(Math::DegreesToRadians(_skew)); //x moves by the height, as in Quad.vs
@@ -21,7 +17,7 @@ void RetroFuturaGUI::IRectangle::drawShape(const f32 borderWidth)
         Matrix4(Shader::GetDrawFrame()) * _translationMatrix * _rotationMatrix * skew,
         _scale,
         GxDraw::Outline { ._CornerRadii = _shownCornerRadii, ._CutCorners = _cutCorners, ._BorderWidth = borderWidth },
-        GxDraw::Fill { ._Type = _fillType, ._Colors = colors, ._Offset = _gradientOffset, ._Degree = _gradientDegree }
+        fill
     );
 }
 
