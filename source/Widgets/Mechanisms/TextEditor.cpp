@@ -536,13 +536,12 @@ bool RetroFuturaGUI::TextEditor::checkForSelectAllText()
     if((PlatformBridge::Input::IsKeyDown(PB_KEY_CONTROL_L) || PlatformBridge::Input::IsKeyDown(PB_KEY_CONTROL_R))
         && (PlatformBridge::Input::GetKeyPressState(PB_KEY_A) == PlatformBridge::KeyPressState::Press))
     {
-        if(text && (0 != _selectedPositionFirst || _selectedPositionLast != text->GetGlyphCount()))
+        if(text && (!_isSelected || 0 != _selectedPositionFirst || _selectedPositionLast != text->GetGlyphCount()))
         {
             _selectedPositionFirst = 0;
             _selectedPositionLast = text->GetGlyphCount();
-            _isSelected = true;
+            setCaretFromBoundary(_selectedPositionLast); //may scroll the text, which the highlight is laid out on.
             updateSelectedArea();
-            setCaretFromBoundary(_selectedPositionLast);
         }
 
         return true;

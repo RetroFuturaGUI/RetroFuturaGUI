@@ -348,6 +348,7 @@ RetroFuturaGUI aims to break these barriers!
 <li>Bitmap fonts (FontManager::AddFontFile, BitmapGlyphSource): encoded text on GameCube and Wii with an error for a font in another encoding, pages handed to GX as they are instead of unpacked (the test font takes 1.8 MB unpacked, beside the 1.1 MB in the program), and one set of glyphs for every size a bitmap font is shown at (each size uploads its own copy now)</li>
 <li>Bitmap fonts with their own colors, outlines or textures baked in, shown with the text effects off, which saves the GameCube the work (its pages hold coverage only so far)</li>
 <li>Pictures on the GameCube (built 2026-12-27, checked in Dolphin; Roux converts them). Left: trying them on a real console, pictures only C++ loads (they come with files beside the app), and smaller copies of a picture for showing it small (mipmaps)</li>
+<li>Text boxes on the GameCube (built 2026-12-27, checked in Dolphin). Left: typing with the C-stick, and trying them on a real console</li>
 <li>An on-screen keyboard for controllers</li>
 <li>A mask on a Background is set in C++ only (SetMaskTextureID). .bechaml has no attribute for it yet, as it has for Text</li>
 <li>Text in bitmap fonts: Arabic letters that join, Arabic and Hebrew from right to left, and Thai tone marks above a vowel instead of over it. The fonts themselves can be baked in their encodings (2026-12-26). Then several encodings in one app, as a European release with Greek and Polish needs</li>
