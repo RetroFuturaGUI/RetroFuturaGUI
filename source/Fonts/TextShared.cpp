@@ -1655,6 +1655,14 @@ const std::u32string& RetroFuturaGUI::Text::GetTextUTF32() const
     return _text.GetUtf32();
 }
 
+bool RetroFuturaGUI::Text::HasCharacter(const char32_t character) const
+{
+    if(!_fontInfo)
+        return false;
+
+    return FontManager::HasCharacter(*_fontInfo, _fontKey, character);
+}
+
 f32 RetroFuturaGUI::Text::GetGlyphSize() const
 {
     return _glyphSize._X;

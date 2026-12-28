@@ -60,6 +60,7 @@ void RetroFuturaGUI::TextEditor::BeginEditing()
 {
     _editingEnabled = true;
     _showCaret = true;
+    _controllerTyping.Reset();
     TakeKeyboardFocus();
 }
 
@@ -67,6 +68,7 @@ void RetroFuturaGUI::TextEditor::EndEditing()
 {
     _editingEnabled = false;
     _showCaret = false;
+    takeLetter();
 }
 
 bool RetroFuturaGUI::TextEditor::IsEditing() const
@@ -206,6 +208,7 @@ void RetroFuturaGUI::TextEditor::resetCaretBlink()
 
 void RetroFuturaGUI::TextEditor::deselect()
 {
+    takeLetter();
     _isMarking = false;
     _isSelected = false;
 }
@@ -480,6 +483,7 @@ void RetroFuturaGUI::TextEditor::moveCaretDown()
 
 void RetroFuturaGUI::TextEditor::setCaretFromBoundary(const uSize boundary)
 {
+    takeLetter();
     _caretPosition = boundary;
     updateCaretPosition();
 }
@@ -760,6 +764,105 @@ void RetroFuturaGUI::TextEditor::editText()
     checkForInsertKey();
     checkForTextInput();
     checkForEnterPress(); //after the text, so a multiline box's slot sees the line break
+    typeWithController();
+}
+
+void RetroFuturaGUI::TextEditor::typeWithController()
+{
+    const Surface* keyboardWindow { Window::KeyboardWindowOf(_keyboardWindow) };
+
+    if(!keyboardWindow || !keyboardWindow->IsFocused())
+        return;
+
+    const ControllerTypingInput input { _controllerTyping.Read() };
+
+    switch(input._Action)
+    {
+        case ControllerTypingAction::Space:
+            insertText(U" ");
+        break;
+        case ControllerTypingAction::Delete:
+            deleteBackward();
+        break;
+        case ControllerTypingAction::Enter:
+            insertLineBreak();
+            emitEnterPressed();
+            _enterPressed = true;
+        break;
+        case ControllerTypingAction::None:
+            if(input._IsCapitalStart && isChoosingLetter())
+                chooseLetter(input);
+        break;
+        default:
+            chooseLetter(input);
+        break;
+    }
+}
+
+void RetroFuturaGUI::TextEditor::chooseLetter(const ControllerTypingInput& input)
+{
+    Text* text { getActiveText() };
+
+    if(!text)
+        return;
+
+    const bool isChanging { isChoosingLetter() };
+    const char32_t letter { _controllerTyping.Choose(input, isChanging, *text) };
+
+    if(0 == letter)
+        return;
+
+    takeLetter();
+
+    if(isChanging)
+    {
+        std::u32string characters { text->GetTextUTF32() };
+        characters[_caretPosition - 1] = letter;
+        text->SetTextUTF32(characters);
+        updateCaretPosition();
+        emitChange();
+    }
+    else
+        insertText(std::u32string(1, letter));
+
+    //A slot of the change may have set another text
+    const std::u32string& characters { text->GetTextUTF32() };
+
+    if(0 == _caretPosition || characters.size() < _caretPosition || letter != characters[_caretPosition - 1])
+        return;
+
+    _isChoosingLetter = true;
+    updateLetterArea();
+}
+
+bool RetroFuturaGUI::TextEditor::isChoosingLetter() const
+{
+    const Text* text { getActiveText() };
+
+    if(!text)
+        return false;
+
+    return _isChoosingLetter && 0 < _caretPosition && text->GetTextUTF32().size() >= _caretPosition;
+}
+
+void RetroFuturaGUI::TextEditor::takeLetter()
+{
+    _isChoosingLetter = false;
+    _letterAreas.clear();
+}
+
+void RetroFuturaGUI::TextEditor::updateLetterArea()
+{
+    _letterAreas.clear();
+
+    if(!isChoosingLetter())
+        return;
+
+    _letterAreas = getLineAreas(_caretPosition - 1, _caretPosition);
+
+    //A mark without a width of its own, as Thai vowels above a letter. The letter carrying it shows the choice
+    if(_letterAreas.empty() && 1 < _caretPosition)
+        _letterAreas = getLineAreas(_caretPosition - 2, _caretPosition);
 }
 
 void RetroFuturaGUI::TextEditor::emitEnterPressed()
@@ -986,9 +1089,22 @@ void RetroFuturaGUI::TextEditor::updateSelectedArea()
     if(left == right) //nothing selected
         return;
 
+    _selectedLineAreas = getLineAreas(left, right);
+    _isSelected = !_selectedLineAreas.empty();
+}
+
+std::vector<RetroFuturaGUI::SelectedArea::LineArea> RetroFuturaGUI::TextEditor::getLineAreas(const uSize first, const uSize last) const
+{
+    const Text* text { getActiveText() };
+
+    if(!text)
+        return {};
+
+    std::vector<SelectedArea::LineArea> lineAreas {};
+
     //One box per stretch drawn without a break, where the caret sits (it may be clipped shorter): mixed right-to-left and
     //left-to-right text splits a line's selection, and in columns the boxes run down them
-    for(const TextSelectionArea& area : text->GetSelectionAreas(left, right, getCaretHeight()))
+    for(const TextSelectionArea& area : text->GetSelectionAreas(first, last, getCaretHeight()))
     {
         const f32
             clippedLeftX { ClampToTextBounds(area._Center._X - area._Size._X * 0.5f) },
@@ -1001,14 +1117,17 @@ void RetroFuturaGUI::TextEditor::updateSelectedArea()
         if(0.0f >= width || 0.0f >= height) //skip whatever is outside the visible text area
             continue;
 
-        _selectedLineAreas.push_back(SelectedArea::LineArea { ._Center = Vector2(clippedLeftX + width * 0.5f, clippedBottomY + height * 0.5f), ._Size = Vector2(width, height) });
+        lineAreas.push_back(SelectedArea::LineArea { ._Center = Vector2(clippedLeftX + width * 0.5f, clippedBottomY + height * 0.5f), ._Size = Vector2(width, height) });
     }
 
-    _isSelected = !_selectedLineAreas.empty();
+    return lineAreas;
 }
 
 void RetroFuturaGUI::TextEditor::DrawSelectedArea()
 {
+    if(!_letterAreas.empty())
+        _selectedArea.Draw(_letterAreas);
+
     if(!_isSelected)
         return;
 
@@ -1227,6 +1346,14 @@ void RetroFuturaGUI::TextEditor::moveOverwriteCaret(Text& text, const Vector3& c
 
 void RetroFuturaGUI::TextEditor::StepCaret(const SelectionDirection direction)
 {
+    //The caret is after the letter being chosen already
+    if(SelectionDirection::Right == direction && isChoosingLetter())
+    {
+        takeLetter();
+        resetCaretBlink();
+        return;
+    }
+
     switch(direction)
     {
         case SelectionDirection::Left:
@@ -1249,6 +1376,7 @@ void RetroFuturaGUI::TextEditor::StepCaret(const SelectionDirection direction)
 void RetroFuturaGUI::TextEditor::FollowText()
 {
     updateCaretPosition();
+    updateLetterArea();
 
     //Only a selection shown: the marks of one dropped (by an arrow key, say) stay, and would show it again
     if(!_isSelected)
@@ -1260,6 +1388,7 @@ void RetroFuturaGUI::TextEditor::FollowText()
 void RetroFuturaGUI::TextEditor::FollowScroll()
 {
     placeCaret(false);
+    updateLetterArea();
 
     //Only a selection shown. The marks of one dropped (by an arrow key, say) stay, and would show it again
     if(!_isSelected)

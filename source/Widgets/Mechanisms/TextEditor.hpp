@@ -1,6 +1,7 @@
 #pragma once
 #include "IncludeHelper.hpp"
 #include "Caret.hpp"
+#include "ControllerTyping.hpp"
 #include "SelectedArea.hpp"
 #include "Selection.hpp"
 #include "Signal.hpp"
@@ -47,8 +48,8 @@ namespace RetroFuturaGUI
         std::function<void()> _OnChange {}; //an edit changed the text. Emits the widget's own text-change signal
     };
 
-    /// @brief The editing every widget with editable text shares (TextBox, MultilineTextBox, Table): typing, the caret, the
-    ///        selection, the clipboard and the keyboard focus. The widget owns it and hands its caret, selection and signals
+    /// @brief The editing every widget with editable text shares (TextBox, MultilineTextBox, Table). Typing with the keyboard
+    ///        or a controller, the caret, the selection, the clipboard and the keyboard focus. The widget owns it and hands its caret, selection and signals
     ///        out through functions of its own
     class TextEditor final
     {
@@ -165,7 +166,7 @@ namespace RetroFuturaGUI
         void PlaceCaretAfterText();
 
         /// @brief Steps the caret once in the direction, as an arrow key does. For a controller's directions while the text is
-        ///        edited. The arrow keys reach it on their own
+        ///        edited. The arrow keys reach it on their own. Right takes the letter being chosen if there is one
         void StepCaret(const SelectionDirection direction);
 
         /// @brief Lays the caret and the selection out again where the text is now, after the widget moved, resized or scrolled
@@ -264,6 +265,22 @@ namespace RetroFuturaGUI
         /// @brief Applies the frame's typed text in the order it was typed: characters go in, \b deletes like Backspace and \r breaks the line where the text can have several
         void checkForTextInput();
 
+        /// @brief Applies what the controllers type this frame. A letter chosen with the right stick, a space, a deletion or
+        ///        Enter, which breaks the line where the text can have several
+        void typeWithController();
+
+        /// @brief Puts the letter in or changes the one being chosen
+        void chooseLetter(const ControllerTypingInput& input);
+
+        /// @brief Whether the character before the caret is a letter being chosen, which the right stick still changes
+        bool isChoosingLetter() const;
+
+        /// @brief Keeps the letter being chosen as it is. The next one goes after it
+        void takeLetter();
+
+        /// @brief Lays the highlight behind the letter being chosen
+        void updateLetterArea();
+
         /// @brief Switches between inserting and overwriting once per press of the Insert key
         void checkForInsertKey();
 
@@ -322,6 +339,9 @@ namespace RetroFuturaGUI
         /// @brief Resizes the selection highlight to the marked range
         void updateSelectedArea();
 
+        /// @brief The boxes behind a range of characters, cut to the text area
+        std::vector<SelectedArea::LineArea> getLineAreas(const uSize first, const uSize last) const;
+
         f32 clampToTextBoundsY(const f32 worldY) const;
 
         /// @brief Scrolls the edited text sideways so the caret stays inside the text area, and returns the caret's x after scrolling
@@ -354,6 +374,8 @@ namespace RetroFuturaGUI
             _insertPressCountSeen { 0 };
         bool _isOverwriting { false }; //insert mode: typing replaces the characters after the caret
         std::string _copiedText {};
+        ControllerTyping _controllerTyping {};
+        bool _isChoosingLetter { false };
 
         Signal<>
             _onEnterPressed,
@@ -386,7 +408,9 @@ namespace RetroFuturaGUI
             _isMarking { false },
             _isSelected { false };
         SelectedArea _selectedArea;
-        std::vector<SelectedArea::LineArea> _selectedLineAreas {};
+        std::vector<SelectedArea::LineArea>
+            _selectedLineAreas {},
+            _letterAreas {}; //behind the letter being chosen
 
         inline static const TextEditor* _keyboardFocus { nullptr }; //the text the keystrokes go to: the one clicked last, in any window
 

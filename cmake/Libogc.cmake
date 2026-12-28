@@ -74,6 +74,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/ITypedText.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/IWidget.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Label/LabelShared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/ControllerTyping.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/TextEditor.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/WidgetRegistry.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/MultilineTextBox.cpp"

@@ -357,6 +357,37 @@ const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::FindGlyph(const FontIn
     return findBlockGlyph(*block, codePoint);
 }
 
+bool RetroFuturaGUI::FontManager::HasCharacter(const FontInfo& font, const u32 sizeKey, const u32 codePoint)
+{
+    const auto found { font._Atlasses.find(sizeKey) };
+
+    if(font._Atlasses.end() == found)
+        return false;
+
+    /*Not const since looking for a character can load more of the font into the atlas.
+      Characters no font has aren't remembered, so asking for many of them takes no memory*/
+    GlyphAtlas& atlas { const_cast<GlyphAtlas&>(found->second) };
+
+    if(!findBlock(atlas, codePoint))
+        loadCharsetBlock(font, atlas, codePoint);
+
+    for(const auto& [blockKey, block] : atlas._GlyphBlocks)
+    {
+        if(block._Source && block._Source->HasGlyph(codePoint))
+            return true;
+    }
+
+    if(findCharsetFontBlock(font, atlas, codePoint))
+        return true;
+
+    const GlyphBlock* defaultFont { getDefaultFontBlock(font, atlas) };
+
+    if(!defaultFont)
+        return false;
+
+    return defaultFont->_Source && defaultFont->_Source->HasGlyph(codePoint);
+}
+
 const RetroFuturaGUI::Glyph* RetroFuturaGUI::FontManager::findBlockGlyph(GlyphBlock& block, const u32 codePoint)
 {
     const auto glyph { block._Glyphs.find(codePoint) };

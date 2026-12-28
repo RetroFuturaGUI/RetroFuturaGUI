@@ -219,6 +219,9 @@ namespace RetroFuturaGUI
         /// @brief Returns the number of glyphs in the text
         uSize GetGlyphCount() const;
 
+        /// @brief Returns whether the text's font can show a character
+        bool HasCharacter(const char32_t character) const;
+
         /// @brief Converts a glyph index to its corresponding byte position within the UTF-8 string
         /// @return The UTF-8 byte position
         uSize GetUtf8Position(uSize const glyphPosition) const;

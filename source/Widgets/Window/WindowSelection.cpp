@@ -61,7 +61,9 @@ void RetroFuturaGUI::Window::followSelection()
     Window* group { front ? front->getDockRoot() : nullptr };
 
     //A text that has the keystrokes keeps the arrow keys, Tab, and Enter
-    const bool isTyping { TextEditor::_keyboardFocus && TextEditor::_keyboardFocus->HasKeyboardFocus() };
+    const bool
+        isTyping { TextEditor::_keyboardFocus && TextEditor::_keyboardFocus->HasKeyboardFocus() },
+        isEditing { isTyping && TextEditor::_keyboardFocus->IsEditing() };
 
     if(front && !isTyping)
         front->TakeKeyboardInput();
@@ -101,7 +103,10 @@ void RetroFuturaGUI::Window::followSelection()
             moves { wasShown || !group->_selectedWidget };
 
         if(0 != input._WindowStep)
-            stepToWindow(front, input._WindowStep);
+        {
+            if(!isEditing) //else Y and X make a space and delete (see ControllerTyping)
+                stepToWindow(front, input._WindowStep);
+        }
         else if(input._IsBackPressed && wasShown)
             group->followBack(front);
         else if(input._IsNextWidget && moves)

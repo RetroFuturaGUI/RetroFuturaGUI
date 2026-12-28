@@ -1224,6 +1224,7 @@ namespace RetroFuturaGUI
             _wasMinimized { false },
             _wasCloseRequested { false }; //the layout is written once when the window is asked to close
 
+        friend class ControllerTyping; //reads the right stick as the selection reads the left one
         friend class IPopup; //creates its window through the private constructor and puts its scope
         friend class WindowTab; //registers itself, docks windows into itself and draws the selected one
         friend class IWidget; //reads the cursor through the host while its window is turned in a tab

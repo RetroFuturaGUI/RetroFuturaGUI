@@ -1743,9 +1743,12 @@ void RetroFuturaGUI::Table::toggleCheckBox(const uSize row, const uSize column)
 
 bool RetroFuturaGUI::Table::takeSelectionDirection(const SelectionDirection direction)
 {
-    //Kept while a cell is edited, so the selection stays until Back
+    //Kept while a cell is edited. The selection stays until Back. They step the caret as in a text box
     if(_hasEditCell)
+    {
+        _editor.StepCaret(direction);
         return true;
+    }
 
     if(RowSelection::None == _rowSelection)
         return false;

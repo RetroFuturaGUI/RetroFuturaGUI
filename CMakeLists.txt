@@ -214,6 +214,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/IRangedSingleValue.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/IRangedValue.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/ITextBox.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/ControllerTyping.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/TextEditor.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/WidgetRegistry.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Styling/Flavor.cpp"
@@ -356,6 +357,7 @@ list(APPEND RetroFuturaGuiSources
 )
 
 add_library("RetroFuturaGUI" STATIC "${RetroFuturaGuiSources}")
+target_compile_options("RetroFuturaGUI" PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>) #ControllerTyping.cpp holds letters beyond ASCII
 
 if(RFG_WINDOW_MODEL STREQUAL "MultiWindow")
     target_compile_definitions("RetroFuturaGUI" PUBLIC RFG_MULTI_WINDOW)

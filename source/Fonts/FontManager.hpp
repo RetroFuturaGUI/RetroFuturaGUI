@@ -187,6 +187,9 @@ namespace RetroFuturaGUI
         /// @return nullptr when no block of the font covers the code point, or no context is there to render it with.
         static const Glyph* FindGlyph(const FontInfo& font, const u32 sizeKey, const u32 codePoint);
 
+        /// @brief Whether the font or one of its fallback fonts has the character
+        static bool HasCharacter(const FontInfo& font, const u32 sizeKey, const u32 codePoint);
+
         /// @brief Lets the other windows' contexts see the glyphs rendered since the last call: textures are shared between
         ///        contexts, but another one sees a change only once it's flushed. Does nothing when nothing was rendered.
         static void FlushGlyphUploads();
