@@ -1,6 +1,7 @@
 #include "GxLayers.hpp"
 #include "Math.hpp"
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <numbers>
 
@@ -26,6 +27,7 @@ void RetroFuturaGUI::GxLayers::AddFill(const GxFill& fill, const u32 gradientSou
     addRaster(fill._Raster);
     addFog(fill._Fog);
     addMask(fill._Mask, maskSource);
+    addWave(fill._Wave);
 }
 
 void RetroFuturaGUI::GxLayers::AddCoverage(const bool usesVertexAlpha)
@@ -136,6 +138,14 @@ void RetroFuturaGUI::GxLayers::EndFrame()
             return false;
 
         GxTextures::Delete(fog._Texture);
+        return true;
+    });
+    std::erase_if(_waves, [](const Wave& wave)
+    {
+        if(_keptFrameCount >= _frame - wave._LastFrame)
+            return false;
+
+        GxTextures::Delete(wave._Texture);
         return true;
     });
     ++_frame;
@@ -563,6 +573,26 @@ void RetroFuturaGUI::GxLayers::addFog(const GxFog& fog)
     dropIfFull(before);
 }
 
+void RetroFuturaGUI::GxLayers::addWave(const GxWave& wave)
+{
+    if(0.0f >= wave._Length)
+        return;
+
+    const f32 areaHeight { std::max(std::round(_size._Y), 1.0f) }; //whole pixels so a moving shape doesn't need a new tile every frame
+    const u32 texture { getWaveTexture(wave, areaHeight) };
+
+    if(0 == texture)
+        return;
+
+    //The tile holds one wave as high as the shape, and repeats along it
+    const Usage before { _usage };
+    Stage& stage { addStage() };
+    stage._Place = addAreaPlace(Vector2(wave._Length, _size._Y), GX_TG_POS);
+    stage._Map = addMap(Map { ._Texture = texture, ._IsRepeated = true });
+    stage._Alpha = { GX_CA_ZERO, GX_CA_APREV, GX_CA_TEXA, GX_CA_ZERO };
+    dropIfFull(before);
+}
+
 RetroFuturaGUI::GxLayers::Stage& RetroFuturaGUI::GxLayers::addStage()
 {
     if(_usage._StageLimit <= _usage._StageCount)
@@ -792,6 +822,50 @@ u32 RetroFuturaGUI::GxLayers::bakeFog(const GxFog& fog)
     }
 
     return GxTextures::CreateTile(side, side, density, {}, true);
+}
+
+u32 RetroFuturaGUI::GxLayers::getWaveTexture(const GxWave& wave, const f32 areaHeight)
+{
+    for(Wave& baked : _waves)
+    {
+        if(baked._AreaHeight == areaHeight && baked._Settings._Thickness == wave._Thickness && baked._Settings._Height == wave._Height && baked._Settings._Length == wave._Length)
+        {
+            baked._LastFrame = _frame;
+            return baked._Texture;
+        }
+    }
+
+    const u32 texture { bakeWave(wave, areaHeight) };
+    _waves.push_back(Wave { ._Settings = wave, ._AreaHeight = areaHeight, ._Texture = texture, ._LastFrame = _frame });
+    return texture;
+}
+
+u32 RetroFuturaGUI::GxLayers::bakeWave(const GxWave& wave, const f32 areaHeight)
+{
+    //At least a texel per pixel, and sides GX can repeat
+    const auto toSide = [](const f32 pixels) { return std::bit_ceil(static_cast<u32>(std::clamp(std::ceil(pixels), static_cast<f32>(_minWaveSide), static_cast<f32>(_maxWaveSide)))); };
+    const u32
+        width { toSide(wave._Length) },
+        height { toSide(areaHeight) };
+    const f32 halfThickness { std::max(wave._Thickness, 0.0f) * 0.5f };
+    std::vector<u8> coverage(width * height, 0);
+
+    for(u32 x { 0 }; x < width; ++x)
+    {
+        //Wave.glsl's formula which widens the line where it's steep. Its hard edge is a soft one here
+        const f32
+            angle { ((static_cast<f32>(x) + 0.5f) / static_cast<f32>(width) - 0.5f) * 2.0f * std::numbers::pi_v<f32> },
+            waveY { std::sin(angle) * wave._Height },
+            edge { 1.0f + std::abs(std::cos(angle) * wave._Height * 2.0f * std::numbers::pi_v<f32> / wave._Length) };
+
+        for(u32 y { 0 }; y < height; ++y)
+        {
+            const f32 pixelY { (0.5f - (static_cast<f32>(y) + 0.5f) / static_cast<f32>(height)) * areaHeight }; //the first row is the top one
+            coverage[y * width + x] = toByte((halfThickness + edge - std::abs(pixelY - waveY)) / edge + 0.5f);
+        }
+    }
+
+    return GxTextures::CreateTile(width, height, coverage, {}, true);
 }
 
 f32 RetroFuturaGUI::GxLayers::getNoise(const NoiseLattice& lattice, const f32 x, const f32 y, const NoiseSmoothing smoothing, const u32 seed)

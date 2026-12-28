@@ -1,5 +1,5 @@
 /* What the shaders' modules do to a pixel's color as GX's color stages. The fill comes first, then the image under it, the
-   raster, the fog and the mask over it, and last how much of the pixel is covered.
+   raster, the fog and the mask over it, the wave it's cut down to and last how much of the pixel is covered.
    GX runs up to 16 stages per pixel and reads up to 8 textures at 8 places. A layer that doesn't fit anymore is left out
 */
 #pragma once
@@ -45,7 +45,7 @@ namespace RetroFuturaGUI
         /// @brief Sets back what the draws without layers rely on
         static void Reset();
 
-        /// @brief Frees fog unused for a while. GX must have finished drawing
+        /// @brief Frees fog and waves unused for a while. GX must have finished drawing.
         static void EndFrame();
 
     private:
@@ -123,6 +123,16 @@ namespace RetroFuturaGUI
                 _LastFrame { 0 };
         };
 
+        /// @brief A baked wave from one peak to the next, found by what it was made of
+        struct Wave
+        {
+            GxWave _Settings {};
+            f32 _AreaHeight { 0.0f }; //what the tile reaches over from top to bottom (pixels)
+            u32
+                _Texture { 0 },
+                _LastFrame { 0 };
+        };
+
         /// @brief A noise's cells on its tile. Its axes are turned so that no two layers of noise line up, and the tile still repeats without a seam
         struct NoiseLattice
         {
@@ -138,7 +148,9 @@ namespace RetroFuturaGUI
             _stripeHeight { 4 },
             _detailSide { 128 },
             _maxFogSide { 256 },
-            _firstFogSide { 64 };
+            _firstFogSide { 64 },
+            _minWaveSide { 8 },
+            _maxWaveSide { 256 };
         static constexpr f32
             _fogCellsPerTile { 8.0f },
             _detailCellsPerTile { 16.0f };
@@ -162,6 +174,7 @@ namespace RetroFuturaGUI
             _colors {}, //kept between draws to save the allocations
             _widths {};
         static inline std::vector<Fog> _fogs {};
+        static inline std::vector<Wave> _waves {};
         static inline u32 _frame { 0 };
 
         void addColors(const GxFill& fill, const u32 gradientSource);
@@ -169,6 +182,7 @@ namespace RetroFuturaGUI
         void addMask(const GxMask& mask, const u32 source);
         void addRaster(const GxRaster& raster);
         void addFog(const GxFog& fog);
+        void addWave(const GxWave& wave);
 
         /// @brief Adds how much of the pixel the raster's elements cover, into the second register's alpha
         /// @param pattern The place and the map of the pattern's tile, which holds the distance from the element's middle
@@ -199,6 +213,8 @@ namespace RetroFuturaGUI
         static u32 getFogDetailTexture(const FogNoise& noise);
         static u32 getFogTexture(const GxFog& fog);
         static u32 bakeFog(const GxFog& fog);
+        static u32 getWaveTexture(const GxWave& wave, const f32 areaHeight);
+        static u32 bakeWave(const GxWave& wave, const f32 areaHeight);
 
         /// @brief Returns the noise at a place on its tile, each from 0 to 1
         static f32 getNoise(const NoiseLattice& lattice, const f32 x, const f32 y, const NoiseSmoothing smoothing, const u32 seed);

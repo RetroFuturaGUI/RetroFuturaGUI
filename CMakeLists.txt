@@ -147,7 +147,8 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/IRectangleShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/PlaneShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ShapeCut.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/WavePlane.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/WavePlaneOpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/WavePlaneShared.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Scenes/Scene.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Scenes/SceneLoader.cpp"

@@ -635,7 +635,7 @@ void RetroFuturaGUI::GxDraw::loadProjection(const Matrix4& projection, const Mat
 void RetroFuturaGUI::GxDraw::setBlending()
 {
     GX_SetCullMode(GX_CULL_NONE);
-    GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GX_SetZMode(GX_TRUE, GX_LESS, GX_TRUE); //of two at the same depth the first drawn stays in front as in OpenGL. A Slider's marker and graph rely on it
     GX_SetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 }
 

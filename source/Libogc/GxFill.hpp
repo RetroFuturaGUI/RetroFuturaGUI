@@ -53,6 +53,15 @@ namespace RetroFuturaGUI
             _Offset { 0.0f }; //how far it has drifted, (pixels)
     };
 
+    /// @brief The sine wave everything is cut down to running through the middle. Without a length there is none
+    struct GxWave
+    {
+        f32
+            _Thickness { 0.0f },
+            _Height { 0.0f }, //from the middle to a peak
+            _Length { 0.0f }; //from peak to peak
+    };
+
     struct GxFill
     {
         FillType _Type { FillType::Solid };
@@ -64,11 +73,12 @@ namespace RetroFuturaGUI
         GxMask _Mask {};
         GxRaster _Raster {};
         GxFog _Fog {};
+        GxWave _Wave {};
 
         /// @brief Whether anything lies under or over the fill's colors
         bool HasLayers() const
         {
-            return 0 != _Image._Texture || 0 != _Mask._Texture || !_Raster._Widths.empty() || !_Fog._Density.empty();
+            return 0 != _Image._Texture || 0 != _Mask._Texture || !_Raster._Widths.empty() || !_Fog._Density.empty() || 0.0f < _Wave._Length;
         }
     };
 }
