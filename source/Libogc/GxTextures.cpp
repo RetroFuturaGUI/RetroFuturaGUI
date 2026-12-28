@@ -240,7 +240,7 @@ bool RetroFuturaGUI::GxTextures::HasAlpha(const u32 texture)
     if(!target)
         return false;
 
-    return GX_TF_I8 != target->_Format;
+    return GX_TF_I8 != target->_Format && GX_TF_I4 != target->_Format;
 }
 
 bool RetroFuturaGUI::GxTextures::IsRepeatable(const u32 texture)
@@ -336,6 +336,7 @@ uSize RetroFuturaGUI::GxTextures::getByteCount(const u32 format, const u32 width
         {
             blockWidth = 8;
         } break;
+        case GX_TF_I4:
         case GX_TF_CMPR:
         {
             blockWidth = 8;

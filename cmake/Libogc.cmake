@@ -68,6 +68,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Texture/TextureShared.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Button/ButtonShared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/CheckBox.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/Lasagna.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/ScrollView.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Image.cpp"

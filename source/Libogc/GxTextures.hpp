@@ -30,7 +30,7 @@ namespace RetroFuturaGUI
         static void SetPictureSqueezed(const bool isSqueezed);
 
     //Pictures
-        /// @brief Shows a picture Roux converted, header included, from where it lies. The bytes must outlive the texture
+        /// @brief Shows a picture Roux or tools/icon_masks converted, header included, from where it lies. The bytes must outlive the texture
         /// @return Its number, 0 when it isn't one
         static u32 CreateConverted(std::span<const u8> file);
 
@@ -109,7 +109,7 @@ namespace RetroFuturaGUI
             _rampSize { _rampWidth * _rampHeight * 4 },
             _keptFrameCount { 60 };
 
-        //The header of a picture Roux converted (Roux/packages/core/src/pictures/GxTexture.ts)
+        //The header of a picture Roux converted (Roux/packages/core/src/pictures/GxTexture.ts). tools/icon_masks writes it too.
         static constexpr uSize
             _headerSize { 32 },
             _widthOffset { 4 },
