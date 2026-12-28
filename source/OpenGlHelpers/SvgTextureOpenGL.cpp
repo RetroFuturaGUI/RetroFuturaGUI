@@ -6,8 +6,7 @@
 #include <print>
 #include <utility>
 
-RetroFuturaGUI::SvgTexture::SvgTexture(std::string_view source, std::string_view name, const bool flipVertically, Projection* projection,
-                                        IntVector2 initialResolution)
+RetroFuturaGUI::SvgTexture::SvgTexture(std::string_view source, std::string_view name, const bool flipVertically, Projection* projection, IntVector2 initialResolution)
     : _verticallyFlipped(flipVertically), _path(name), _projection(projection)
 {
     loadDocument(source);
@@ -49,7 +48,6 @@ RetroFuturaGUI::SvgTexture& RetroFuturaGUI::SvgTexture::operator=(SvgTexture&& o
         return *this;
 
     releaseGPUResources();
-
     _document = std::move(other._document);
     _documentIntrinsicSize = other._documentIntrinsicSize;
     _layers = std::move(other._layers);
@@ -69,11 +67,9 @@ RetroFuturaGUI::SvgTexture& RetroFuturaGUI::SvgTexture::operator=(SvgTexture&& o
     _scalingMatrix = other._scalingMatrix;
     _translationMatrix = other._translationMatrix;
     _rotationMatrix = other._rotationMatrix;
-
     other._baseLayerTextureId = 0;
     other._vbo = 0;
     other._ebo = 0;
-
     return *this;
 }
 
@@ -113,10 +109,10 @@ void RetroFuturaGUI::SvgTexture::Draw()
 
     _vertexArray->Bind();
 
-    // The base layer and every masked overlay share the exact same transform, so they land at
-    // identical depth. With the default GL_LESS depth func, anything after the first draw would
-    // fail the depth test and be silently discarded before blending - depth testing is meaningless
-    // between coplanar passes of the same widget, so it's disabled for the duration of this call.
+    /* The base layer and every masked overlay share the exact same transform, so they land at
+       identical depth. With the default GL_LESS depth func anything after the first draw would
+       fail the depth test and be silently discarded before blending. Depth testing is meaningless
+     between coplanar passes of the same widget, so it's disabled for the duration of this call! */
     glDisable(GL_DEPTH_TEST);
 
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
@@ -176,7 +172,6 @@ void RetroFuturaGUI::SvgTexture::drawMaskedLayer(PathLayer& layer, const f32 sec
     {
         layer._Fill._GradientOffset = StepClock::Wrap(layer._Fill._GradientOffset, layer._Fill._GradientAnimationSpeed * seconds, 1.0f);
         layer._Fill._GradientDegree = StepClock::Wrap(layer._Fill._GradientDegree, layer._Fill._GradientRotationSpeed * seconds, 360.0f);
-
         shader->SetUniformVec4("uColors", &layer._Fill._Colors[0][0], static_cast<u32>(layer._Fill._Colors.size()));
         shader->SetUniformInt("uNumColors", static_cast<i32>(layer._Fill._Colors.size()));
         shader->SetUniformFloat("uDegree", layer._Fill._GradientDegree);
@@ -187,35 +182,7 @@ void RetroFuturaGUI::SvgTexture::drawMaskedLayer(PathLayer& layer, const f32 sec
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, layer._MaskTextureId);
     glActiveTexture(GL_TEXTURE0);
-
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
-}
-
-void RetroFuturaGUI::SvgTexture::SetSize(const Vector2& size)
-{
-    if(size == _size)
-        return;
-
-    _size = size;
-    _scalingMatrix = Matrix4::Scaling(Vector3(size, 1.0f));
-}
-
-void RetroFuturaGUI::SvgTexture::SetPosition(const Vector3& position)
-{
-    if(position == _position)
-        return;
-
-    _position = position;
-    _translationMatrix = Matrix4::Translation(position);
-}
-
-void RetroFuturaGUI::SvgTexture::SetRotation(const Vector3& rotation)
-{
-    if(rotation == _rotation)
-        return;
-
-    _rotation = rotation;
-    _rotationMatrix = Matrix4::Rotation(rotation);
 }
 
 void RetroFuturaGUI::SvgTexture::Rasterize(IntVector2 targetResolution)
@@ -230,17 +197,12 @@ void RetroFuturaGUI::SvgTexture::Rasterize(IntVector2 targetResolution)
             materializeMask(layer, targetResolution);
 }
 
-const std::vector<RetroFuturaGUI::SvgPathInfo>& RetroFuturaGUI::SvgTexture::GetNamedPaths() const
-{
-    return _pathInfoCache;
-}
-
 void RetroFuturaGUI::SvgTexture::SetPathFill(std::string_view name, const SvgPathFill& fill)
 {
     PathLayer* layer = findLayer(name);
     if (!layer)
     {
-        std::println("SvgTexture::SetPathFill: no path named '{}'", name);
+        std::println("SvgTexture::SetPathFill: no path named '{}' :(", name);
         return;
     }
 
@@ -271,26 +233,6 @@ void RetroFuturaGUI::SvgTexture::ClearPathFill(std::string_view name)
     rasterizeBaseLayer(_resolution);
 }
 
-RetroFuturaGUI::IntVector2 RetroFuturaGUI::SvgTexture::GetResolution() const
-{
-    return _resolution;
-}
-
-f32 RetroFuturaGUI::SvgTexture::GetAspectRatio() const
-{
-    return _aspectRatio;
-}
-
-bool RetroFuturaGUI::SvgTexture::IsTextureVerticallyFlipped() const
-{
-    return _verticallyFlipped;
-}
-
-u32 RetroFuturaGUI::SvgTexture::GetBaseLayerTextureID() const
-{
-    return _baseLayerTextureId;
-}
-
 void RetroFuturaGUI::SvgTexture::loadDocument(std::string_view source)
 {
     _document = lunasvg::Document::loadFromData(source.data(), source.size());
@@ -307,10 +249,10 @@ void RetroFuturaGUI::SvgTexture::loadDocument(std::string_view source)
 
 void RetroFuturaGUI::SvgTexture::discoverNamedPaths()
 {
-    // Restricted to <path> elements specifically (via a CSS tag selector, since lunasvg's Element
-    // has no tagName() accessor to filter on directly) rather than walking every id-bearing node.
-    // Structural/metadata elements (<svg>, <defs>, <g> layer wrappers, <image>, etc.) commonly
-    // carry ids too - especially in Inkscape output - and aren't meaningful "named paths" to expose.
+    /* Restricted to <path> elements specifically (via a CSS tag selector, since lunasvg's Element
+       has no tagName() accessor to filter on directly) rather than walking every id-bearing node.
+       Structural/metadata elements (<svg>, <defs>, <g> layer wrappers, <image>, etc.) commonly
+       carry ids too (especially in Inkscape output) and aren't meaningful "named paths" to expose */
     for (const lunasvg::Element& element : _document->querySelectorAll("path"))
     {
         if (!element.hasAttribute("id"))
@@ -325,8 +267,8 @@ void RetroFuturaGUI::SvgTexture::discoverNamedPaths()
         _pathInfoCache.push_back(SvgPathInfo { ._Name = id, ._Bounds = Vector4(bounds.x, bounds.y, bounds.w, bounds.h) });
     }
 
-    //The whole drawing as one more layer under the empty name, so an icon is colored whole whatever its shapes are, or named.
-    //Its mask is everything the drawing covers, and with it overridden the base layer draws nothing
+    //The whole drawing as one more layer under the empty name, so an icon is colored whole whatever its shapes are (or named).
+    //Its mask is everything the drawing covers and with it overridden the base layer draws nothing
     _layers.push_back(PathLayer { ._Name = {}, ._Element = _document->documentElement() });
 }
 
@@ -356,28 +298,25 @@ void RetroFuturaGUI::SvgTexture::rasterizeBaseLayer(IntVector2 targetResolution)
         if (!layer._HasActiveOverride)
             continue;
 
-        hiddenOverrides.push_back({ layer._Element,
-            layer._Element.hasAttribute("display") ? layer._Element.getAttribute("display") : std::string() });
+        hiddenOverrides.push_back({ layer._Element, layer._Element.hasAttribute("display") ? layer._Element.getAttribute("display") : std::string() });
         layer._Element.setAttribute("display", "none");
     }
 
-    bitmap.clear(0x00000000);
+    bitmap.clear(0);
     _document->render(bitmap, computeScaleMatrix(targetResolution));
 
     for (auto& [element, originalDisplay] : hiddenOverrides)
         element.setAttribute("display", originalDisplay.empty() ? "inline" : originalDisplay);
 
     bitmap.convertToRGBA();
-
-    const uSize rowBytes = static_cast<uSize>(targetResolution._X) * 4;
-    const uSize srcStride = static_cast<uSize>(bitmap.stride());
+    const uSize rowBytes { static_cast<uSize>(targetResolution._X) * 4 };
+    const uSize srcStride { static_cast<uSize>(bitmap.stride()) };
     std::vector<u8> pixelData(rowBytes * static_cast<uSize>(targetResolution._Y));
 
-    for (i32 row = 0; row < targetResolution._Y; ++row)
+    for (uSize row { 0 }; row < static_cast<uSize>(targetResolution._Y); ++row)
     {
-        const u8* srcRow = bitmap.data() + static_cast<uSize>(row) * srcStride;
-        u8* dstRow = pixelData.data() +
-            static_cast<uSize>(_verticallyFlipped ? (targetResolution._Y - 1 - row) : row) * rowBytes;
+        const u8* srcRow { bitmap.data() + row * srcStride };
+        u8* dstRow { pixelData.data() + (_verticallyFlipped ? (targetResolution._Y - 1 - row) : row) * rowBytes };
         std::memcpy(dstRow, srcRow, rowBytes);
     }
 
@@ -393,16 +332,18 @@ void RetroFuturaGUI::SvgTexture::materializeMask(PathLayer& layer, IntVector2 ta
     if (bitmap.isNull())
         return;
 
-    // Element::render() renders in the element's own local coordinate space and does not
-    // resolve the document's viewBox-to-width/height scale the way Document::render() does,
-    // so isolating the element and rendering it through the (already-correct) document path
-    // is what keeps a mask aligned with the base layer for any SVG where viewBox != width/height.
+    /* Element::render() renders in the element's own local coordinate space and does not
+       resolve the document's viewBox-to-width/height scale the way Document::render() does.
+       So isolating the element and rendering it through the (already-correct) document path
+       is what keeps a mask aligned with the base layer for any SVG where viewBox != width/height
+    */
     std::vector<lunasvg::Element> ancestorChain;
-    for (lunasvg::Element current = layer._Element; !current.isNull(); current = current.parentElement())
+    for (lunasvg::Element current { layer._Element }; !current.isNull(); current = current.parentElement())
         ancestorChain.push_back(current);
 
     std::vector<std::pair<lunasvg::Element, std::string>> hiddenSiblings;
-    for (uSize i = 0; i + 1 < ancestorChain.size(); ++i)
+
+    for (uSize i { 0 }; i + 1 < ancestorChain.size(); ++i)
     {
         for (const lunasvg::Node& child : ancestorChain[i + 1].children())
         {
@@ -413,29 +354,28 @@ void RetroFuturaGUI::SvgTexture::materializeMask(PathLayer& layer, IntVector2 ta
             if (childElement == ancestorChain[i])
                 continue;
 
-            hiddenSiblings.push_back({ childElement,
-                childElement.hasAttribute("display") ? childElement.getAttribute("display") : std::string() });
+            hiddenSiblings.push_back({ childElement, childElement.hasAttribute("display") ? childElement.getAttribute("display") : std::string() });
             childElement.setAttribute("display", "none");
         }
     }
 
-    bitmap.clear(0x00000000);
+    bitmap.clear(0);
     _document->render(bitmap, computeScaleMatrix(targetResolution));
 
     for (auto& [element, originalDisplay] : hiddenSiblings)
         element.setAttribute("display", originalDisplay.empty() ? "inline" : originalDisplay);
 
-    const uSize srcStride = static_cast<uSize>(bitmap.stride());
-    const uSize width = static_cast<uSize>(targetResolution._X);
+    const uSize
+        srcStride { static_cast<uSize>(bitmap.stride()) },
+        width { static_cast<uSize>(targetResolution._X) };
     std::vector<u8> alphaOnly(width * static_cast<uSize>(targetResolution._Y));
 
-    for (i32 row = 0; row < targetResolution._Y; ++row)
+    for (uSize row { 0 }; row < targetResolution._Y; ++row)
     {
-        const u8* srcRow = bitmap.data() + static_cast<uSize>(row) * srcStride;
-        u8* dstRow = alphaOnly.data() +
-            static_cast<uSize>(_verticallyFlipped ? (targetResolution._Y - 1 - row) : row) * width;
+        const u8* srcRow { bitmap.data() + row * srcStride };
+        u8* dstRow { alphaOnly.data() + static_cast<uSize>(_verticallyFlipped ? (targetResolution._Y - 1 - row) : row) * width };
 
-        for (i32 col = 0; col < targetResolution._X; ++col)
+        for (uSize col { 0 }; col < static_cast<uSize>(targetResolution._X); ++col)
             dstRow[col] = srcRow[col * 4 + 3];
     }
 
@@ -454,7 +394,6 @@ void RetroFuturaGUI::SvgTexture::uploadBaseLayer(const std::vector<u8>& rgba, In
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     TextureSizes::Upload(GL_RGBA, resolution._X, resolution._Y, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
     glGenerateMipmap(GL_TEXTURE_2D);
-
     _resolution = resolution;
     _aspectRatio = static_cast<f32>(resolution._X) / static_cast<f32>(resolution._Y);
 }
@@ -470,8 +409,7 @@ void RetroFuturaGUI::SvgTexture::uploadMask(PathLayer& layer, const std::vector<
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    // R8 rows of arbitrary width aren't 4-byte aligned; every other texture upload in this
-    // codebase is RGBA, so the default alignment must be restored afterward.
+    // R8 rows of arbitrary width aren't 4-byte aligned. Every other texture upload in this codebase is RGBA. The default alignment must be restored afterward
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     TextureSizes::Upload(GL_R8, resolution._X, resolution._Y, GL_RED, GL_UNSIGNED_BYTE, alphaOnly.data());
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
@@ -483,7 +421,7 @@ void RetroFuturaGUI::SvgTexture::setupQuad()
     glBindBuffer(GL_ARRAY_BUFFER, _vbo);
     glBufferData(GL_ARRAY_BUFFER, sizeof(_vertices), _vertices, GL_STATIC_DRAW);
 
-    //Filled through GL_ARRAY_BUFFER, since the GL_ELEMENT_ARRAY_BUFFER binding belongs to whichever VAO is bound
+    //Filled through GL_ARRAY_BUFFER since the GL_ELEMENT_ARRAY_BUFFER binding belongs to whichever VAO is bound
     glGenBuffers(1, &_ebo);
     glBindBuffer(GL_ARRAY_BUFFER, _ebo);
     glBufferData(GL_ARRAY_BUFFER, sizeof(_indices), _indices, GL_STATIC_DRAW);

@@ -136,7 +136,8 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/ContextObjects.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/Projection.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/ScissorClip.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/SvgTexture.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/SvgTextureOpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/SvgTextureShared.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ColorField.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameShared.cpp"

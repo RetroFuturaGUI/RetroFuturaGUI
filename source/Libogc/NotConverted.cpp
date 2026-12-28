@@ -1,5 +1,5 @@
 /* What the GameCube's classes reach of the ones that don't draw with GX yet. Each does nothing here, or answers as if there
-   were none of it. No popups, tabs, docked windows, tooltips, SVGs or models. A class that gets its own Libogc.cpp file
+   were none of it. No popups, tabs, docked windows, tooltips or models. A class that gets its own Libogc.cpp file
    leaves this one
 */
 #include "ContextMenu.hpp"
@@ -11,7 +11,6 @@
 #include "ResourceManager.hpp"
 #include "ShaderManager.hpp"
 #include "ShapeCut.hpp"
-#include "SvgTexture.hpp"
 #include "Tooltip.hpp"
 #include "Window.hpp"
 #include "WindowTab.hpp"
@@ -29,19 +28,9 @@ void RetroFuturaGUI::ContextObject::ForgetContext(Surface*) {}
 RetroFuturaGUI::Shader::~Shader() {}
 void RetroFuturaGUI::ShaderManager::Init() {}
 
-//SVGs (which the console goes without to save its processor the work) and models
+//Models
 RetroFuturaGUI::Mesh::~Mesh() {}
 
-RetroFuturaGUI::SvgTexture::~SvgTexture() {}
-void RetroFuturaGUI::SvgTexture::Draw() {}
-void RetroFuturaGUI::SvgTexture::SetSize(const Vector2&) {}
-void RetroFuturaGUI::SvgTexture::SetPosition(const Vector3&) {}
-void RetroFuturaGUI::SvgTexture::SetRotation(const Vector3&) {}
-void RetroFuturaGUI::SvgTexture::SetPathFill(std::string_view, const SvgPathFill&) {}
-void RetroFuturaGUI::SvgTexture::Rasterize(IntVector2) {}
-f32 RetroFuturaGUI::SvgTexture::GetAspectRatio() const { return 0.0f; }
-
-std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::CreateSvgTexture(std::string_view, Projection*, const IntVector2) { return nullptr; }
 RetroFuturaGUI::ResourceManager::LoadedModel* RetroFuturaGUI::ResourceManager::adoptModel(std::string_view, PreparedModel&&) { return nullptr; }
 std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::ResourceManager::prepareModel(std::string_view, const bool) { return std::nullopt; }
 

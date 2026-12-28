@@ -388,7 +388,7 @@ RetroFuturaGUI aims to break these barriers!
 - Custom text renderer with many IANA character sets
 
 ### Known Bugs
-- SvgTexture.cpp
+- SvgTextureOpenGL.cpp
   - Draw() switches the depth test off for its whole draw so that its coplanar mask passes can blend over the base layer. That also lets any SVG drawn later in the frame paint over whatever is already there, whatever the z - an SvgImage in a later Lasagna cell paints over a widget reaching into it, for instance. Keeping the test on and using GL_LEQUAL for the mask passes would keep the blending and respect depth. An SvgImage drawn as meshes does the same around its meshes
 - Glow (Shadow.fs, GlowRectangle)
   - A thin seam shows between a border and its glow, on the outer edge and on the inner one toward a gap, even with frame and glow in the same color. On the frame's faded edge pixel the glow fills what the frame leaves uncovered, but the frame is drawn over it and hides part of that too, so the pixel comes out about 20 % dimmer. Raising the glow there by the caster's opacity (uCasterOpacity, ShadowCaster::_Opacity from IRectangle::GetLowestAlpha) brought back a whitish seam instead, not yet understood. Widgets' borders and backgrounds have the same seam, the window's frame shows it most

@@ -20,10 +20,13 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix3Libogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4Libogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4Shared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/ResourceManagerLibogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/ResourceManagerShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/TextTypes.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/Projection.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/SvgTextureLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/SvgTextureShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/TextureSizesLibogc.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameLibogc.cpp"
