@@ -16,8 +16,8 @@ void  RetroFuturaGUI::ProgressBar::Draw()
     _background.Draw();
     _border.Draw();
 
+    drawIndicator(); //first so the graph doesn't cover it. Both lie at the same depth
     drawGraph();
-    drawIndicator();
 }
 
 void RetroFuturaGUI::ProgressBar::applyColors(const ColorState state)
