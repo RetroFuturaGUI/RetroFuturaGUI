@@ -13,7 +13,7 @@
 
 namespace RetroFuturaGUI
 {
-    /// @brief A widget that visually represents a boolean
+    /// @brief A widget that visually represents a boolean. Its box is always a square (the largest one that fits into the widget's size) in the middle of it
     class CheckBox final : public IWidget, public IClickable
     {
     public:
@@ -119,6 +119,9 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the world position of the CheckBox.
         void applyPosition(const Vector3& position) override;
+
+        /// @brief The box's size's a square as wide as the widget's shorter side
+        Vector2 getShapeSize() const override;
 
     private:
         void applyColors(const ColorState state) override;

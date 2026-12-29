@@ -471,6 +471,9 @@ namespace RetroFuturaGUI
         ///        drawn. 0 unless the widget gives its background's
         virtual f32 getShapeSkew() const;
 
+        /// @brief The size of what the widget draws around its center. The pointer and the selection only reach this part. The shape is a aquare by default
+        virtual Vector2 getShapeSize() const;
+
         /// @brief Where a point of the window (bottom-up pixels) lies in an untilted layout drawn through the given frame. The
         ///        view through the point meets the layout's plane at the widget's depth
         std::optional<Vector2> toLayoutPoint(const Vector2& windowPoint, const Matrix4& frame) const;

@@ -3,6 +3,7 @@
 #include "IncludeHelper.hpp"
 #include "ResourceManager.hpp"
 #include "PlatformBridge.hpp"
+#include <algorithm>
 #include <memory>
 
 
@@ -42,9 +43,14 @@ void RetroFuturaGUI::CheckBox::Draw()
 void RetroFuturaGUI::CheckBox::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
-    _background.SetSize(size.GetXY());
-    _border.SetSize(size.GetXY());
+    _background.SetSize(getShapeSize());
+    _border.SetSize(getShapeSize());
     SetInnerPadding(_innerPadding);
+}
+
+RetroFuturaGUI::Vector2 RetroFuturaGUI::CheckBox::getShapeSize() const
+{
+    return Vector2(std::min(_size._X, _size._Y));
 }
 
 void RetroFuturaGUI::CheckBox::applyPosition(const Vector3& position)
@@ -374,11 +380,11 @@ void RetroFuturaGUI::CheckBox::SetInnerPadding(const f32 pixels)
         return;
 
     _innerPadding = pixels;
-    Vector3 size { _size - Vector3(_border.GetWidth() * 2.0f, _border.GetWidth() * 2.0f, 0.0f) };
+    Vector2 size { getShapeSize() - Vector2(_border.GetWidth() * 2.0f) };
 
-    _inheritFill->SetSize(size.GetXY());
-    size -= Vector3( _innerPadding * 2.0f,  _innerPadding * 2.0f, 0.0f);
-    _checkmark.SetSize(size.GetXY());
+    _inheritFill->SetSize(size);
+    size -= Vector2(_innerPadding * 2.0f);
+    _checkmark.SetSize(size);
 }
 
 f32 RetroFuturaGUI::CheckBox::GetInnerPadding() const

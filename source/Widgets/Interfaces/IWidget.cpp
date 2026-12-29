@@ -645,7 +645,7 @@ RetroFuturaGUI::Vector2 RetroFuturaGUI::IWidget::readSelectionMotion() const
 
 RetroFuturaGUI::Vector4 RetroFuturaGUI::IWidget::getSelectionArea() const
 {
-    const Vector2 size { _size.GetXY() };
+    const Vector2 size { getShapeSize() };
     return Vector4(_position.GetXY() - size * 0.5f, size);
 }
 
@@ -722,7 +722,12 @@ bool RetroFuturaGUI::IWidget::isPointInside(const Vector2& point) const
 {
     //A skewed shape leans its top to the right, so the point slides back along the lean, into the rectangle before the skew
     const f32 lean { std::tan(Math::DegreesToRadians(getShapeSkew())) * (point._Y - _position._Y) };
-    return isPointInsideRect(Vector2(point._X - lean, point._Y), _size, _position, Vector3()); //the widget's own rotation is in its frame
+    return isPointInsideRect(Vector2(point._X - lean, point._Y), Vector3(getShapeSize(), 0.0f), _position, Vector3()); //the widget's own rotation is in its frame
+}
+
+RetroFuturaGUI::Vector2 RetroFuturaGUI::IWidget::getShapeSize() const
+{
+    return _size.GetXY();
 }
 
 f32 RetroFuturaGUI::IWidget::getShapeSkew() const
