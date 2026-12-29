@@ -673,6 +673,7 @@ const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findCa
         across { -axis._Y, axis._X };
     const SelectionCandidate* best { nullptr };
     f32 bestScore { std::numeric_limits<f32>::max() };
+    bool isBestBeside { true };
 
     for(const SelectionCandidate& candidate : _lastSelectionCandidates)
     {
@@ -687,13 +688,21 @@ const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findCa
         if(0.0f >= distanceAhead)
             continue;
 
+        //A wide widget above or below reaches past the point both ways with its middle a little to the right. Right goes there only when nothing lies to the right
+        const f32 halfLength { std::abs(((candidate._Max - candidate._Min) * 0.5f).DotProduct(axis)) };
+        const bool isBeside { halfLength > distanceAhead };
+
+        if(isBeside && !isBestBeside)
+            continue;
+
         const f32 score { distanceAhead + 2.0f * getDistanceAcross(from, candidate._Min, candidate._Max, across) };
 
-        if(score >= bestScore)
+        if(isBeside == isBestBeside && score >= bestScore)
             continue;
 
         best = &candidate;
         bestScore = score;
+        isBestBeside = isBeside;
     }
 
     return best;

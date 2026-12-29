@@ -168,7 +168,7 @@
         <Arrow Colors=#FFFFFF/>
         <ItemText Colors:Enabled=#FFFFFF Colors:Hover=#FFFFFF Colors:Clicked=#FFFFFF Colors:Disabled=#808080/>
         <List>
-            <Background Colors=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+            <Background Colors:Enabled=#333333 Colors:Hover=#333333 Colors:Clicked=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
             <Border Colors=#808080 Width=1.0/>
             <Highlight Colors=#4D4DE6/>
         </List>
@@ -182,7 +182,7 @@
         <Arrow Colors=#FFFFFF/>
         <Preview Colors=#FFFFFF/>
         <List>
-            <Background Colors=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
+            <Background Colors:Enabled=#333333 Colors:Hover=#333333 Colors:Clicked=#333333 FillType="Solid" CornerRadii={ 4.0, 4.0, 4.0, 4.0 }/>
             <Border Colors=#808080 Width=1.0/>
             <Highlight Colors=#4D4DE6/>
         </List>

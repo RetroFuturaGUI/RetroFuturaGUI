@@ -624,7 +624,7 @@ namespace RetroFuturaGUI
         void enterWindow(const Vector2& from, const SelectionDirection direction);
 
         /// @brief The group's candidate ahead in the direction from the point, the one straight ahead winning over a nearer one
-        ///        off to the side. Only those of the given window, unless it is nullptr. nullptr when there is none
+        ///        off to the side. One reaching past the point both ways, as a wide widget below does for Right, comes last. Only those of the given window, unless it is nullptr. nullptr when there is none
         const SelectionCandidate* findCandidateAhead(const Vector2& from, const SelectionDirection direction, const Window* inWindow) const;
 
         /// @brief The group's candidate nearest its top left, or that of the given window's candidates, unless it is nullptr. Also
