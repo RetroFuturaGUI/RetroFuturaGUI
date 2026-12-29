@@ -142,11 +142,12 @@ namespace RetroFuturaGUI
         /// @param trackFraction Where along the track, 0 at the track's start; see toTrackFraction.
         void setIndicatorPosition(const f32 trackFraction);
 
-        /// @brief Sizes the graph to fill the track up to trackFraction.
-        void setGraphSize(const f32 trackFraction);
+        /// @brief Sizes the graph to fill the track from the minimum to the value
+        /// @param rangeFraction Where the value sits in the range. 0 at the minimum (see getRangeFraction)
+        void setGraphSize(const f32 rangeFraction);
 
-        /// @brief Sizes the graph to trackFraction and anchors it to the track's start.
-        void setGraphPosition(const f32 trackFraction);
+        /// @brief Sizes the graph to rangeFraction and anchors it to the minimum's end of the track
+        void setGraphPosition(const f32 rangeFraction);
 
         void setIndicatorColors(const ColorState state);
         void setGraphColors(const ColorState state);

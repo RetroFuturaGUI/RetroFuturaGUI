@@ -150,9 +150,8 @@ void RetroFuturaGUI::IRangedSingleValue::alignValueToRange()
 
 void RetroFuturaGUI::IRangedSingleValue::alignElementsToTrack()
 {
-    const f32 trackFraction { getTrackFraction() };
-    setIndicatorPosition(trackFraction);
-    setGraphPosition(trackFraction);
+    setIndicatorPosition(getTrackFraction());
+    setGraphPosition(getValueFraction());
 }
 
 void RetroFuturaGUI::IRangedSingleValue::setValueFromMousePosition(const Vector2& mousePos)

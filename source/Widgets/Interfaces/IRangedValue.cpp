@@ -284,7 +284,7 @@ void RetroFuturaGUI::IRangedValue::setIndicatorPosition(const f32 trackFraction)
     _indicator.Place(position, track->GetRotation());
 }
 
-void RetroFuturaGUI::IRangedValue::setGraphSize(const f32 trackFraction)
+void RetroFuturaGUI::IRangedValue::setGraphSize(const f32 rangeFraction)
 {
     const Background* track { getTrack() };
 
@@ -296,28 +296,29 @@ void RetroFuturaGUI::IRangedValue::setGraphSize(const f32 trackFraction)
     const f32
         trackWidth { contentSize._X },
         trackHeight { contentSize._Y },
-        graphWidth { trackWidth * trackFraction },
+        graphWidth { trackWidth * rangeFraction },
         thickness { _graph.GetWidth() },
         graphHeight { 0.0f < thickness ? (thickness < trackHeight ? thickness : trackHeight) : trackHeight };
 
     _graph.SetSize(Vector2(graphWidth, graphHeight));
 }
 
-void RetroFuturaGUI::IRangedValue::setGraphPosition(const f32 trackFraction)
+void RetroFuturaGUI::IRangedValue::setGraphPosition(const f32 rangeFraction)
 {
     const Background* track { getTrack() };
 
     if(!track)
         return;
 
-    setGraphSize(trackFraction);
+    setGraphSize(rangeFraction);
 
     const f32
         trackWidth { getContentSize()._X },
-        graphWidth { _graph.GetSize()._X };
+        graphWidth { _graph.GetSize()._X },
+        startOffset { (graphWidth - trackWidth) * 0.5f };
 
-    // The graph always grows along the track's local x-axis, anchored to its left edge inside the border and the inner padding.
-    const Vector2 localOffset(graphWidth * 0.5f - trackWidth * 0.5f, 0.0f);
+    //The graph grows along the track's local x-axis, inside the border and the inner padding. It starts at the minimum's end, which Inverted puts at the right
+    const Vector2 localOffset(TrackDirection::Inverted == _trackDirection ? -startOffset : startOffset, 0.0f);
     const f32 radians = Math::DegreesToRadians(track->GetRotation()._Z);
     const Vector2 rotatedOffset
     (
