@@ -654,6 +654,28 @@ void RetroFuturaGUI::IWidget::offerForSelection()
     if(!_isSelectableFlag || !IsEnabled())
         return;
 
+    const std::optional<SelectionArea> area { getWindowArea() };
+
+    if(!area)
+        return;
+
+    //The innermost prefab around it which stands in for it when it is the only one to select in there
+    const IWidget* prefab { nullptr };
+
+    for(const IHierarchyNode* ancestor { _parentWidget }; ancestor && !prefab; ancestor = ancestor->GetParent())
+    {
+        const IWidget* widget { dynamic_cast<const IWidget*>(ancestor) };
+
+        if(widget && WidgetTypeID::Prefab == widget->_widgetTypeID)
+            prefab = widget;
+    }
+
+    const std::optional<SelectionArea> prefabArea { prefab ? prefab->getWindowArea() : std::nullopt };
+    Window::addSelectionCandidate(*this, findScene(), *area, prefabArea ? prefab : nullptr, prefabArea.value_or(*area));
+}
+
+std::optional<RetroFuturaGUI::SelectionArea> RetroFuturaGUI::IWidget::getWindowArea() const
+{
     //Its corners as the window shows them, through the frame it is drawn in, tilt and perspective included
     const Matrix4 toClip { _projection.GetProjectionMatrix() * _frame };
     const Vector4 area { getSelectionArea() };
@@ -670,14 +692,14 @@ void RetroFuturaGUI::IWidget::offerForSelection()
         const Vector4 clip { toClip * Vector4(corner, _position._Z, 1.0f) };
 
         if(0.0f >= clip._W)
-            return; //behind the eye.
+            return std::nullopt; //behind the eye
 
         const Vector2 windowPoint { (clip.GetXY() / clip._W * 0.5f + 0.5f) * resolution };
         windowMin = Vector2::Minimum(windowMin, windowPoint);
         windowMax = Vector2::Maximum(windowMax, windowPoint);
     }
 
-    Window::addSelectionCandidate(*this, findScene(), windowMin, windowMax);
+    return SelectionArea { ._Min = windowMin, ._Max = windowMax };
 }
 
 bool RetroFuturaGUI::IWidget::isPointInsideRect(const Vector2& point, const Vector3& size, const Vector3& position, const Vector3& rotation) const

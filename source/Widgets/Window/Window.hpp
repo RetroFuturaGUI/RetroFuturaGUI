@@ -460,6 +460,10 @@ namespace RetroFuturaGUI
             Vector2
                 _Min { 0.0f },
                 _Max { 0.0f };
+            const IWidget* _Prefab { nullptr }; //the innermost prefab around it. Only compared as it may be gone by the next frame
+            Vector2
+                _PrefabMin { 0.0f },
+                _PrefabMax { 0.0f };
         };
 
         /// @brief What the keys and controllers did this frame
@@ -643,7 +647,11 @@ namespace RetroFuturaGUI
 
         /// @brief Adds a widget that interacts this frame to its docking group's candidates. Called by IWidget::Interact with its
         ///        scene, nullptr for none, and its rectangle's corners in its window's pixels, y running upward. Not for a widget under a popup
-        static void addSelectionCandidate(IWidget& widget, const Scene* scene, const Vector2& windowMin, const Vector2& windowMax);
+        /// @param prefab The innermost prefab around it, nullptr for none
+        static void addSelectionCandidate(IWidget& widget, const Scene* scene, const SelectionArea& area, const IWidget* prefab, const SelectionArea& prefabArea);
+
+        /// @brief Gives the only candidate of a prefab the prefab's whole area. The directions find a small one such as a LabeledCheckBox's box as easily as its caption
+        static void widenLoneCandidates();
 
         /// @brief Whether the widget is the selected one of the group in front and the selection shows
         static bool isSelectionShownOn(const IWidget& widget);

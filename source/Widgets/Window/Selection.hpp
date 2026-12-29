@@ -1,5 +1,6 @@
 #pragma once
 #include "IncludeHelper.hpp"
+#include "Vector2.hpp"
 
 namespace RetroFuturaGUI
 {
@@ -29,5 +30,13 @@ namespace RetroFuturaGUI
         bool
             _IsStart { false },
             _IsRelease { false };
+    };
+
+    /// @brief Two opposite corners of the upright rectangle something covers
+    struct SelectionArea
+    {
+        Vector2
+            _Min { 0.0f },
+            _Max { 0.0f };
     };
 }

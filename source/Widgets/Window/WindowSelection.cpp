@@ -49,6 +49,7 @@ void RetroFuturaGUI::Window::followSelection()
 {
     _lastSelectionCandidates.swap(_selectionCandidates);
     _selectionCandidates.clear();
+    widenLoneCandidates();
 
     //Its widget heard of the release last frame
     if(_isConfirmRelease)
@@ -87,6 +88,11 @@ void RetroFuturaGUI::Window::followSelection()
         _onForegroundInputDeviceChangedAsync.EmitAsync();
         _onForegroundInputDeviceChanged.Emit();
     }
+
+    const SelectionCandidate* selected { group ? group->findSelectedCandidate() : nullptr };
+
+    if(selected) //might have moved or scrolled since the last frame
+        group->_selectedCenter = (selected->_Min + selected->_Max) * 0.5f;
 
     //The press goes to the widget it started on, wherever the selection went meanwhile
     if(_isConfirmHeld && !input._IsConfirmDown)
@@ -779,7 +785,22 @@ RetroFuturaGUI::Vector2 RetroFuturaGUI::Window::getDirectionAxis(const Selection
     }
 }
 
-void RetroFuturaGUI::Window::addSelectionCandidate(IWidget& widget, const Scene* scene, const Vector2& windowMin, const Vector2& windowMax)
+void RetroFuturaGUI::Window::widenLoneCandidates()
+{
+    for(SelectionCandidate& candidate : _lastSelectionCandidates)
+    {
+        if(!candidate._Prefab)
+            continue;
+
+        if(1 != std::ranges::count(_lastSelectionCandidates, candidate._Prefab, &SelectionCandidate::_Prefab))
+            continue;
+
+        candidate._Min = candidate._PrefabMin;
+        candidate._Max = candidate._PrefabMax;
+    }
+}
+
+void RetroFuturaGUI::Window::addSelectionCandidate(IWidget& widget, const Scene* scene, const SelectionArea& area, const IWidget* prefab, const SelectionArea& prefabArea)
 {
     //A world's widgets lie in the window of the view that shows them
     Surface* surface { EnvironmentView::redirectWindow(widget.GetParentWindow()) };
@@ -810,8 +831,10 @@ void RetroFuturaGUI::Window::addSelectionCandidate(IWidget& widget, const Scene*
         priority { scene && scene->HasReservedEdge() ? sceneCount + scenePlace : scenePlace };
 
     const Vector2
-        first { window->windowPointToScreen(windowMin) },
-        second { window->windowPointToScreen(windowMax) };
+        first { window->windowPointToScreen(area._Min) },
+        second { window->windowPointToScreen(area._Max) },
+        prefabFirst { window->windowPointToScreen(prefabArea._Min) },
+        prefabSecond { window->windowPointToScreen(prefabArea._Max) };
     const SelectionCandidate candidate
     {
         ._Widget = WidgetReference<IWidget>(&widget),
@@ -819,14 +842,12 @@ void RetroFuturaGUI::Window::addSelectionCandidate(IWidget& widget, const Scene*
         ._Window = keyboardWindow,
         ._Priority = priority,
         ._Min = Vector2::Minimum(first, second),
-        ._Max = Vector2::Maximum(first, second)
+        ._Max = Vector2::Maximum(first, second),
+        ._Prefab = prefab,
+        ._PrefabMin = Vector2::Minimum(prefabFirst, prefabSecond),
+        ._PrefabMax = Vector2::Maximum(prefabFirst, prefabSecond)
     };
     _selectionCandidates.push_back(candidate);
-
-    if(&widget != group->_selectedWidget.Get())
-        return;
-
-    group->_selectedCenter = (candidate._Min + candidate._Max) * 0.5f;
 }
 
 bool RetroFuturaGUI::Window::isSelectionShownOn(const IWidget& widget)

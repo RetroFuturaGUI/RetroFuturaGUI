@@ -490,6 +490,9 @@ namespace RetroFuturaGUI
         /// @brief Offers the widget to its docking group's selection with its rectangle as the window shows it, while it is selectable and enabled
         void offerForSelection();
 
+        /// @brief Returns the selection area as the window shows it, in its pixels with y running upward. Nothing while it reaches behind the eye
+        std::optional<SelectionArea> getWindowArea() const;
+
         /// @brief Takes the state the widget's own and its scene's give it, when that changed since it last did
         void followSceneEnabled();
 

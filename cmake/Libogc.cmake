@@ -77,6 +77,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/ColorPreview.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/ComboBox.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/Lasagna.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/Prefab.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/ScrollView.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Image.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/IClickable.cpp"
@@ -128,10 +129,25 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/ShapeMesh.cpp"
 )
 
-# The library's flavors, which Roux generates. Its prefabs are made of widgets the GameCube doesn't have yet
+# The library's flavors and the prefabs made of the widgets above, which Roux generates. The prefabs left out use widgets
+# the GameCube doesn't have yet. A prefab's code written by hand is compiled with it
+set(RetroFuturaGuiPrefabs ColorSetup LabeledCheckBox SpinBox StepperSlider)
+
 if(DEFINED RETROFUTURAGUI_GENERATED_DIR)
     file(GLOB RetroFuturaGuiGeneratedSources CONFIGURE_DEPENDS "${RETROFUTURAGUI_GENERATED_DIR}/Styles/*.cpp")
     list(APPEND RetroFuturaGuiSources ${RetroFuturaGuiGeneratedSources})
+
+    foreach(prefab IN LISTS RetroFuturaGuiPrefabs)
+        file(GLOB RetroFuturaGuiPrefabSources CONFIGURE_DEPENDS
+            "${RETROFUTURAGUI_GENERATED_DIR}/Prefabs/${prefab}_prefab.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/source/Prefabs/${prefab}/code/*.cpp"
+        )
+        list(APPEND RetroFuturaGuiSources ${RetroFuturaGuiPrefabSources})
+    endforeach()
+
+    file(GLOB RetroFuturaGuiPrefabCodeFolders CONFIGURE_DEPENDS LIST_DIRECTORIES true
+        "${CMAKE_CURRENT_SOURCE_DIR}/source/Prefabs/*/code"
+    )
 endif()
 
 add_library("RetroFuturaGUI" STATIC ${RetroFuturaGuiSources})
@@ -140,7 +156,11 @@ target_link_libraries("RetroFuturaGUI" PUBLIC PlatformBridge)
 target_include_directories("RetroFuturaGUI" PUBLIC ${RetroFuturaGuiIncludeDirectories} "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc")
 
 if(DEFINED RETROFUTURAGUI_GENERATED_DIR)
-    target_include_directories("RetroFuturaGUI" PUBLIC "${RETROFUTURAGUI_GENERATED_DIR}/Styles")
+    target_include_directories("RetroFuturaGUI" PUBLIC
+        "${RETROFUTURAGUI_GENERATED_DIR}/Prefabs"
+        "${RETROFUTURAGUI_GENERATED_DIR}/Styles"
+        ${RetroFuturaGuiPrefabCodeFolders}
+    )
 endif()
 
 # What the GameCube goes without so far: scalable fonts, SVGs, Fishtank VR, and playing audio and video
