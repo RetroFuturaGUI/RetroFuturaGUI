@@ -96,6 +96,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Outline.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/SelectedArea.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/WidgetText.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/ProgressBar.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Slider.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/TextBox.cpp"
 
