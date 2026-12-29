@@ -3,9 +3,10 @@
 #   cmake -S tools/icon_masks -B <build folder> -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake
 #   cmake --build <build folder> --config Release
 #
-# Run from RetroFuturaGUI's folder whenever an icon changes, here for the checkmark:
+# Run from RetroFuturaGUI's folder whenever an icon changes. These are all of them:
 #
 #   MakeIconMask Resources/Images/checkmark.svg source/Libogc/Icons/checkmark.gx 64
+#   MakeIconMask Resources/Images/DropDownArrow.svg source/Libogc/Icons/DropDownArrow.gx 64
 cmake_minimum_required(VERSION 3.25)
 project(MakeIconMask LANGUAGES CXX)
 find_package(lunasvg CONFIG REQUIRED)

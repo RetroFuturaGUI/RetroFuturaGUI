@@ -5,7 +5,7 @@
 #include "ContextMenu.hpp"
 #include "ContextObjects.hpp"
 #include "EnvironmentView.hpp"
-#include "IDropDown.hpp"
+#include "ExtendedComboBox.hpp"
 #include "IPopup.hpp"
 #include "Mesh.hpp"
 #include "ResourceManager.hpp"
@@ -41,18 +41,11 @@ bool RetroFuturaGUI::ContextMenu::DrawShown(Surface*) { return false; }
 RetroFuturaGUI::Tooltip::~Tooltip() {}
 void RetroFuturaGUI::Tooltip::Update() {}
 bool RetroFuturaGUI::Tooltip::DrawShown(Surface*) { return false; }
-void RetroFuturaGUI::IDropDown::DrawShown() {}
-void RetroFuturaGUI::IDropDown::CaptureUnderOpenList(const IHierarchyNode*, Surface*, PointerState&) {}
 RetroFuturaGUI::Surface* RetroFuturaGUI::EnvironmentView::redirectWindow(Surface* window) { return window; }
+bool RetroFuturaGUI::EnvironmentView::IsDrawingWorld() { return false; }
 const std::optional<RetroFuturaGUI::EnvironmentView::ViewPointer>& RetroFuturaGUI::EnvironmentView::getViewPointer() { return _viewPointer; }
-bool RetroFuturaGUI::IDropDown::IsOpenListAt(Surface*, const Vector2&) { return false; }
 
 //The context menu's list of items. Never made, but a widget's destructor reaches it
-RetroFuturaGUI::IDropDown::~IDropDown() {}
-bool RetroFuturaGUI::IDropDown::IsPointInsideOpenDropDown(const Vector2&) const { return false; }
-void RetroFuturaGUI::IDropDown::applyColors(const ColorState) {}
-bool RetroFuturaGUI::IDropDown::takeSelectionDirection(const SelectionDirection) { return false; }
-bool RetroFuturaGUI::IDropDown::takeSelectionBack() { return false; }
 void RetroFuturaGUI::ExtendedComboBox::Draw() {}
 bool RetroFuturaGUI::ExtendedComboBox::IsPointInsideOpenDropDown(const Vector2&) const { return false; }
 void RetroFuturaGUI::ExtendedComboBox::SetDropDownPosition(const DropDownPosition) {}
