@@ -29,6 +29,13 @@ namespace RetroFuturaGUI
                 _MaskPosition { 0.0f }; //where the mask is laid by, when GlyphArea says so
         };
 
+        /// @brief A corner of a triangle whose color runs from corner to corner
+        struct ColorVertex
+        {
+            Vector2 _Position { 0.0f };
+            Vector4 _Color { 1.0f };
+        };
+
         /// @brief What a text's fill runs over, in the text's own space
         struct GlyphArea
         {
@@ -66,6 +73,10 @@ namespace RetroFuturaGUI
         /// @brief Draws triangles of glyphs with a fill, seen through as the page's coverage says
         /// @param texture The page's number in GxTextures
         static void DrawGlyphs(const Matrix4& projection, const Matrix4& placement, const GlyphArea& area, const GxFill& fill, const u32 texture, std::span<const GlyphVertex> vertices, const GlyphPass pass);
+
+        /// @brief Draws triangles with a color of their own in each corner. The opacity of the OpacityScopes around it is applied here.
+        /// @param brightness From 0 for black to 1 for the colors as they are.
+        static void DrawColorTriangles(const Matrix4& projection, const Matrix4& placement, std::span<const ColorVertex> vertices, const f32 brightness);
 
         /// @brief Has GX draw into the whole picture, with a layout pixel's middle where GX looks at a pixel
         /// @param layoutWidth How wide the layout is. Wider than the picture for a widescreen television, which stretches it

@@ -11,6 +11,7 @@ RetroFuturaGUI::ColorPicker::ColorPicker(std::string_view name, Projection* proj
     : IWidget(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
 {
     _widgetTypeID = WidgetTypeID::ColorPicker;
+    _isSelectableFlag = true;
     useFlavors(nullptr, &_border, nullptr);
     useSubPartFlavors(_indicator.GetBorder(), StylePart::IndicatorBorder);
     _colorPickerBackground = std::make_unique<ColorField>(projection);
@@ -212,9 +213,13 @@ void RetroFuturaGUI::ColorPicker::interact()
 
     if(!_isEnabledFlag)
     {
+        _isIndicatorHeld = false;
         setBorderStates(ColorState::Disabled, ColorState::Disabled);
         return;
     }
+
+    if(interactWithSelection())
+        return;
 
     if(pointer._IsCaptured || !pointer._HasPosition) //ScrollView above has taken the pointer, or it is outside the window
     {
@@ -239,6 +244,61 @@ void RetroFuturaGUI::ColorPicker::interact()
 
     const bool isPointerOnIndicator { isPointInsideRect(pointer._Position, Vector3(_indicator.GetSize(), 0.0f), _indicator.GetPosition(), Vector3(0.0f)) };
     setBorderStates(isPointerOnField ? ColorState::Hover : ColorState::Enabled, isPointerOnIndicator ? ColorState::Hover : ColorState::Enabled);
+}
+
+bool RetroFuturaGUI::ColorPicker::takeSelectionDirection([[maybe_unused]] const SelectionDirection direction)
+{
+    return _isIndicatorHeld;
+}
+
+bool RetroFuturaGUI::ColorPicker::takeSelectionBack()
+{
+    const bool wasHeld { _isIndicatorHeld };
+    _isIndicatorHeld = false;
+    return wasHeld;
+}
+
+bool RetroFuturaGUI::ColorPicker::interactWithSelection()
+{
+    if(!isSelected()) //the mouse took over or another window came to the front
+    {
+        _isIndicatorHeld = false;
+        return false;
+    }
+
+    if(readSelectionPress()._IsStart)
+    {
+        _isIndicatorHeld = !_isIndicatorHeld;
+        _lastMotionTime = std::chrono::steady_clock::now();
+    }
+
+    if(!_isIndicatorHeld)
+    {
+        setBorderStates(ColorState::Hover, ColorState::Enabled);
+        return true;
+    }
+
+    moveHeldIndicator();
+    setBorderStates(ColorState::Clicked, ColorState::Clicked);
+    return true;
+}
+
+void RetroFuturaGUI::ColorPicker::moveHeldIndicator()
+{
+    if(!_colorPickerBackground)
+        return;
+
+    const std::chrono::steady_clock::time_point now { std::chrono::steady_clock::now() };
+    const f32 seconds { std::min(std::chrono::duration<f32>(now - _lastMotionTime).count(), _longestMotionTime) };
+    _lastMotionTime = now;
+    const Vector2 motion { readSelectionMotion() };
+
+    if(0.0f == motion.GetLength())
+        return;
+
+    //Pushed past the edge it slides along it
+    const Vector2 fieldSize { _colorPickerBackground->GetSize() };
+    pickColorAt(_indicatorPosition.GetXY() + motion * fieldSize * _heldIndicatorSpeed * seconds, fieldSize);
 }
 
 void RetroFuturaGUI::ColorPicker::setBorderStates(const ColorState fieldState, const ColorState indicatorState)
@@ -319,14 +379,7 @@ void RetroFuturaGUI::ColorPicker::pickColorAt(const Vector2& fieldPoint, const V
 
 void RetroFuturaGUI::ColorPicker::updateColor(const bool emitSignal)
 {
-    //Each channel is full for a third of the hue circle, fades over a sixth on both sides, and is off for the rest.
-    const auto getChannel = [this](const f32 offset)
-    {
-        const f32 sector { _hue * 6.0f + offset };
-        return std::abs(sector - 6.0f * std::floor(sector / 6.0f) - 3.0f) - 1.0f;
-    };
-    const Vector3 hueColor { Vector3::Clamp(Vector3(getChannel(0.0f), getChannel(4.0f), getChannel(2.0f)), Vector3(0.0f), Vector3(1.0f)) };
-    _rgbaf = Vector4(_brightness * Vector3::Interpolate(Vector3(1.0f), hueColor, _saturation), _useAlpha ? _alpha : 1.0f);
+    _rgbaf = Vector4(_brightness * Vector3::Interpolate(Vector3(1.0f), ColorField::GetHueColor(_hue), _saturation), _useAlpha ? _alpha : 1.0f);
 
     const Vector4 channels { (_rgbaf * 255.0f).GetRounded() };
     const auto toByte = [](const f32 channel) { return static_cast<u32>(channel); };

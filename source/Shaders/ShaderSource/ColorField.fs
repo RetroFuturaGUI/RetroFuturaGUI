@@ -8,7 +8,7 @@ out vec4 fragColor;
 uniform vec2 uScale;       // the quad's size in pixels
 uniform float uBrightness; // 0..1, darkens the whole field
 
-/* The fully saturated color of hue (0..1, 0 = red). Must stay the same formula as ColorPicker::updateColor,
+/* The fully saturated color of hue (0..1, 0 = red). Must stay the same formula as ColorField::GetHueColor,
    or the color under the indicator differs from the color picked. */
 vec3 hueToRgb(float hue)
 {

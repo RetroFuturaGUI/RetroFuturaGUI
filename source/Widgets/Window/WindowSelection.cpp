@@ -839,6 +839,69 @@ RetroFuturaGUI::SelectionPress RetroFuturaGUI::Window::readSelectionPress(const 
     return SelectionPress { ._IsStart = _isConfirmStart && &widget == _shownSelectedWidget, ._IsRelease = _isConfirmRelease && &widget == _confirmedWidget.Get() };
 }
 
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Window::readSelectionMotion(const IWidget& widget)
+{
+    if(!isSelectionShownOn(widget))
+        return Vector2(0.0f);
+
+    const Vector2 keys { toMotion(PlatformBridge::Input::IsKeyDown(PB_KEY_UP), PlatformBridge::Input::IsKeyDown(PB_KEY_DOWN), PlatformBridge::Input::IsKeyDown(PB_KEY_LEFT), PlatformBridge::Input::IsKeyDown(PB_KEY_RIGHT)) };
+
+    if(0.0f < keys.GetLength())
+        return keys;
+
+    //The first controller pushing somewhere gives it
+    for(const PlatformBridge::Controller& controller : PlatformBridge::Controllers::GetControllers())
+    {
+        const Vector2 motion { readControllerMotion(controller) };
+
+        if(0.0f < motion.GetLength())
+            return motion;
+    }
+
+    return Vector2(0.0f);
+}
+
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Window::readControllerMotion(const PlatformBridge::Controller& controller)
+{
+    const u32 id { controller._Id };
+
+    if(PlatformBridge::ControllerKind::WiiRemote == controller._Kind)
+        return toMotion(PlatformBridge::Controllers::IsWiiRemoteButtonDown(id, PlatformBridge::WiiRemoteButton::DirectionalPadUp),
+            PlatformBridge::Controllers::IsWiiRemoteButtonDown(id, PlatformBridge::WiiRemoteButton::DirectionalPadDown),
+            PlatformBridge::Controllers::IsWiiRemoteButtonDown(id, PlatformBridge::WiiRemoteButton::DirectionalPadLeft),
+            PlatformBridge::Controllers::IsWiiRemoteButtonDown(id, PlatformBridge::WiiRemoteButton::DirectionalPadRight));
+
+    const Vector2 pad { toMotion(PlatformBridge::Controllers::IsButtonDown(id, PlatformBridge::ControllerButton::DirectionalPadUp),
+        PlatformBridge::Controllers::IsButtonDown(id, PlatformBridge::ControllerButton::DirectionalPadDown),
+        PlatformBridge::Controllers::IsButtonDown(id, PlatformBridge::ControllerButton::DirectionalPadLeft),
+        PlatformBridge::Controllers::IsButtonDown(id, PlatformBridge::ControllerButton::DirectionalPadRight)) };
+
+    if(0.0f < pad.GetLength())
+        return pad;
+
+    const Vector2 stick
+    {
+        controller._Axes[static_cast<uSize>(PlatformBridge::ControllerAxis::LeftStickX)],
+        controller._Axes[static_cast<uSize>(PlatformBridge::ControllerAxis::LeftStickY)]
+    };
+    const f32 push { stick.GetLength() };
+
+    if(_motionDeadZone >= push)
+        return Vector2(0.0f);
+
+    return stick.GetNormalized() * std::min((push - _motionDeadZone) / (1.0f - _motionDeadZone), 1.0f); //from 0 at the dead zone's edge.
+}
+
+RetroFuturaGUI::Vector2 RetroFuturaGUI::Window::toMotion(const bool up, const bool down, const bool left, const bool right)
+{
+    const Vector2 motion { static_cast<f32>(right) - static_cast<f32>(left), static_cast<f32>(up) - static_cast<f32>(down) };
+
+    if(0.0f == motion.GetLength())
+        return Vector2(0.0f);
+
+    return motion.GetNormalized();
+}
+
 bool RetroFuturaGUI::Window::isPointerHidden()
 {
     return InputDevice::Mouse != _foregroundInputDevice;

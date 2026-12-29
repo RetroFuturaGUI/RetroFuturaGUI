@@ -265,6 +265,61 @@ void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4
     GxLayers::Reset();
 }
 
+void RetroFuturaGUI::GxDraw::DrawColorTriangles(const Matrix4& projection, const Matrix4& placement, std::span<const ColorVertex> vertices, const f32 brightness)
+{
+    if(vertices.empty())
+        return;
+
+    if(_isAllCut)
+        return;
+
+    const u8 opacity { toByte(Shader::GetDrawOpacity()) };
+
+    if(0 == opacity)
+        return;
+
+    place(projection, placement);
+    setBlending();
+
+    //Pixels outside the shape leave the depth alone too
+    GX_SetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GX_SetZCompLoc(GX_FALSE);
+
+    //The corners' colors times the brightness. Their alpha times the opacity
+    const u8 shade { toByte(brightness) };
+    GX_SetNumChans(1);
+    GX_SetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHTNULL, GX_DF_NONE, GX_AF_NONE);
+    GX_SetNumTexGens(0);
+    GX_SetNumTevStages(1);
+    GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORDNULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GX_SetTevColor(GX_TEVREG0, GXColor { .r = shade, .g = shade, .b = shade, .a = opacity });
+    GX_SetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_RASC, GX_CC_C0, GX_CC_ZERO);
+    GX_SetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GX_SetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_A0, GX_CA_ZERO);
+    GX_SetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GX_ClearVtxDesc();
+    GX_SetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GX_SetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+
+    while(!vertices.empty())
+    {
+        const std::span<const ColorVertex> batch { vertices.first(std::min(vertices.size(), _verticesPerBatch)) };
+        vertices = vertices.subspan(batch.size());
+        GX_Begin(GX_TRIANGLES, GX_VTXFMT0, static_cast<u16>(batch.size()));
+
+        for(const ColorVertex& vertex : batch)
+        {
+            const GXColor color { toGxColor(vertex._Color) };
+            GX_Position3f32(vertex._Position._X, vertex._Position._Y, 0.0f);
+            GX_Color4u8(color.r, color.g, color.b, color.a);
+        }
+
+        GX_End();
+    }
+}
+
 void RetroFuturaGUI::GxDraw::splitTriangles(std::span<const GlyphVertex> vertices)
 {
     _splitVertices.assign(vertices.begin(), vertices.end());

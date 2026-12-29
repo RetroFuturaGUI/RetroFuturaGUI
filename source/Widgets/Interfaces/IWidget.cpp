@@ -638,6 +638,11 @@ RetroFuturaGUI::SelectionPress RetroFuturaGUI::IWidget::readSelectionPress() con
     return Window::readSelectionPress(*this);
 }
 
+RetroFuturaGUI::Vector2 RetroFuturaGUI::IWidget::readSelectionMotion() const
+{
+    return Window::readSelectionMotion(*this);
+}
+
 RetroFuturaGUI::Vector4 RetroFuturaGUI::IWidget::getSelectionArea() const
 {
     const Vector2 size { _size.GetXY() };

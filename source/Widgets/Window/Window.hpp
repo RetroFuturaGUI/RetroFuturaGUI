@@ -651,6 +651,15 @@ namespace RetroFuturaGUI
         /// @brief The confirm button's changes this frame for the widget (see SelectionPress)
         static SelectionPress readSelectionPress(const IWidget& widget);
 
+        /// @brief How far the arrow keys or a controller push now for the widget (see IWidget::readSelectionMotion)
+        static Vector2 readSelectionMotion(const IWidget& widget);
+
+        /// @brief How far a controller's directional pad or left stick is pushed. Y upward and at most 1 long
+        static Vector2 readControllerMotion(const PlatformBridge::Controller& controller);
+
+        /// @brief The held arrows as one push. 1 long, also between two of them
+        static Vector2 toMotion(const bool up, const bool down, const bool left, const bool right);
+
         /// @brief Whether the keys or a controller are in the foreground, so the pointer hovers nothing
         static bool isPointerHidden();
 
@@ -1119,7 +1128,9 @@ namespace RetroFuturaGUI
         static inline Signal<>
             _onForegroundInputDeviceChanged,
             _onForegroundInputDeviceChangedAsync;
-        static constexpr f32 _stickDeadZone { 0.5f };
+        static constexpr f32
+            _stickDeadZone { 0.5f },
+            _motionDeadZone { 0.2f }; //smaller, so a slight push moves slowly
         static constexpr std::chrono::milliseconds
             _controllerRepeatDelay { 400 },
             _controllerRepeatInterval { 100 };

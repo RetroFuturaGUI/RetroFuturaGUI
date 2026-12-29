@@ -11,6 +11,7 @@
 #include "Vector4.hpp"
 #include "Vector3.hpp"
 #include "Vector2.hpp"
+#include <chrono>
 #include <memory>
 #include <span>
 #include <vector>
@@ -18,6 +19,7 @@
 namespace RetroFuturaGUI
 {
     // A colorpicker which value can be set by dragging its indicator
+    // With the keys or a controller, confirm takes hold of the indicator. The directions move it and confirm or Back lets go
     class ColorPicker final : public IWidget
     {
     public:
@@ -82,8 +84,21 @@ namespace RetroFuturaGUI
 
         void applyPosition(const Vector3& position) override;
 
+        /// @brief Keeps the directions while the indicator is held. They move it then (see moveHeldIndicator)
+        bool takeSelectionDirection(const SelectionDirection direction) override;
+
+        /// @brief Lets go of the indicator
+        bool takeSelectionBack() override;
+
     private:
         void interact() override;
+
+        /// @brief Follows the keys and controllers while the ColorPicker is selected
+        /// @return false when it isn't, so the pointer has it
+        bool interactWithSelection();
+
+        /// @brief Moves the held indicator as far as the directions push it in this frame
+        void moveHeldIndicator();
         
         /// @brief Rebuilds _rgbaf from hue, saturation, brightness and alpha, then emits OnColorChanged.
         void updateColor(const bool emitSignal);
@@ -121,10 +136,17 @@ namespace RetroFuturaGUI
         Vector4 _rgbaf {};
         u32 _rgba { 0x000000FF };
 
+    // Keys and controllers
+        static constexpr f32
+            _heldIndicatorSpeed { 0.5f }, //of the field's size per second
+            _longestMotionTime { 0.1f }; //seconds to make a slow frame not throwing the indicator across the field
+        std::chrono::steady_clock::time_point _lastMotionTime {};
+
     // Settings
         ColorPickerType _colorPickerType { ColorPickerType::Circle };
         bool
             _isIndicatorDragging { false },
+            _isIndicatorHeld { false }, //by the keys or a controller
             _wasClicked { false }, //the left button was down last frame, which tells a new press from a held one
             _useAlpha { true };
 

@@ -366,6 +366,10 @@ namespace RetroFuturaGUI
         ///        left mouse button's is
         SelectionPress readSelectionPress() const;
 
+        /// @brief How far the arrow keys, a directional pad or the left stick push now while the widget is selected. Y upward
+        ///        and at most 1 long. For moving something smoothly, where takeSelectionDirection steps
+        Vector2 readSelectionMotion() const;
+
         /// @brief Whether node is one of the widget's ancestors
         bool isInside(const IHierarchyNode* node) const;
 

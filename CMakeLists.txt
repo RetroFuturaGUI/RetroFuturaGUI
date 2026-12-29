@@ -139,7 +139,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/SvgTextureOpenGL.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/SvgTextureShared.cpp"
 
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ColorField.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ColorFieldShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ShadowRectangleShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/GlowRectangleShared.cpp"
@@ -343,6 +343,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4OpenGL.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/ResourceManagerOpenGL.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/TextureSizesOpenGL.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ColorFieldOpenGL.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/IRectangleOpenGL.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameOpenGL.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/GlowRectangleOpenGL.cpp"

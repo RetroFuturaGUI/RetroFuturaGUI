@@ -1,5 +1,10 @@
 #pragma once
 #include "IRectangle.hpp"
+#include "Vector3.hpp"
+#if defined(RFG_RENDERER_LIBOGC)
+#include "GxDraw.hpp"
+#include <vector>
+#endif
 
 namespace RetroFuturaGUI
 {
@@ -20,8 +25,24 @@ namespace RetroFuturaGUI
         /// @brief Sets how bright the field is drawn, 0..1.
         void SetBrightness(const f32 brightness);
 
+        /// @brief The fully saturated color of a hue, from red at 0 through green and blue back to red at 1. ColorField.fs has the same formula
+        static Vector3 GetHueColor(const f32 hue);
+
     private:
         ColorFieldShape _shape { ColorFieldShape::Circle };
         f32 _brightness { 1.0f };
+
+#if defined(RFG_RENDERER_LIBOGC)
+        /// @brief The color at a hue and saturation at full brightness
+        static Vector4 getColor(const f32 hue, const f32 saturation);
+
+        /// @brief Adds two triangles between four corners given in order around them
+        void addQuad(const GxDraw::ColorVertex& first, const GxDraw::ColorVertex& second, const GxDraw::ColorVertex& third, const GxDraw::ColorVertex& fourth);
+        void addCircle();
+        void addSquare();
+
+        static constexpr uSize _hueStepCount { 72 }; //a multiple of 6. Between those six hues the colors change evenly
+        std::vector<GxDraw::ColorVertex> _vertices {};
+#endif
     };
 }

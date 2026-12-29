@@ -29,6 +29,8 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/SvgTextureShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/OpenGlHelpers/TextureSizesLibogc.cpp"
 
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ColorFieldLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/ColorFieldShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameLibogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/FrameShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Rectangles/GlowRectangleLibogc.cpp"
@@ -71,6 +73,8 @@ list(APPEND RetroFuturaGuiSources
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Button/ButtonShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/CheckBox.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/ColorPicker.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/ColorPreview.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/ComboBox.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/Lasagna.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Containers/ScrollView.cpp"
@@ -91,6 +95,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Background.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Border.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Caret.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/ColorPickerIndicator.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/DropDownList.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Graph.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Icon.cpp"
