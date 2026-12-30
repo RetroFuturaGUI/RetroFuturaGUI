@@ -7,6 +7,8 @@
 #
 #   MakeIconMask Resources/Images/checkmark.svg source/Libogc/Icons/checkmark.gx 64
 #   MakeIconMask Resources/Images/DropDownArrow.svg source/Libogc/Icons/DropDownArrow.gx 64
+#   MakeIconMask Resources/Images/CloseIcon.svg source/Libogc/Icons/CloseIcon.gx 32
+#   MakeIconMask Resources/Images/ScrollArrow.svg source/Libogc/Icons/ScrollArrow.gx 32
 cmake_minimum_required(VERSION 3.25)
 project(MakeIconMask LANGUAGES CXX)
 find_package(lunasvg CONFIG REQUIRED)

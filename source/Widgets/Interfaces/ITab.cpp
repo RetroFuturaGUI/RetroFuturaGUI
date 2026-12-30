@@ -5,7 +5,6 @@
 #include "Window.hpp"
 #include <algorithm>
 #include <cmath>
-#include <filesystem>
 #include <optional>
 
 RetroFuturaGUI::ITab::ITab(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
@@ -1068,18 +1067,6 @@ bool RetroFuturaGUI::ITab::isVisible(std::span<const Vector4> colors)
 bool RetroFuturaGUI::ITab::contains(const Vector4& rect, const Vector2& point)
 {
     return point._X >= rect._X && point._X <= rect._X + rect._Z && point._Y >= rect._Y && point._Y <= rect._Y + rect._W;
-}
-
-std::string RetroFuturaGUI::ITab::getImagePath(std::string_view fileName)
-{
-    std::filesystem::path path { PlatformBridge::Paths::GetModuleFolder() };
-    path /= "Resources";
-    path /= "Images";
-    path /= std::u8string(fileName.begin(), fileName.end());
-
-    //Not path.string(): on Windows that goes through the ANSI code page and turns names outside it into '?'
-    const std::u8string text { path.u8string() };
-    return std::string(text.begin(), text.end());
 }
 
 void RetroFuturaGUI::ITab::setFieldStyleDefaults()

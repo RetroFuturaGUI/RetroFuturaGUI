@@ -65,6 +65,16 @@ std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::Cre
     return CreateSvgTexture(getIconPath("DropDownArrow.svg"), projection);
 }
 
+std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::CreateCloseIcon(Projection* projection)
+{
+    return CreateSvgTexture(getIconPath("CloseIcon.svg"), projection, IntVector2(32));
+}
+
+std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::CreateScrollArrowIcon(Projection* projection)
+{
+    return CreateSvgTexture(getIconPath("ScrollArrow.svg"), projection, IntVector2(32));
+}
+
 std::string RetroFuturaGUI::ResourceManager::getIconPath(std::string_view fileName)
 {
     const std::filesystem::path iconPath { PlatformBridge::Paths::GetModuleFolder() / "Resources" / "Images" / fileName };

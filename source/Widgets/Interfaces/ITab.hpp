@@ -316,17 +316,14 @@ namespace RetroFuturaGUI
 
         static bool contains(const Vector4& rect, const Vector2& point);
 
-        /// @brief The UTF-8 path of an image in the Resources/Images folder next to the executable.
-        static std::string getImagePath(std::string_view fileName);
-
     //Elements
         std::vector<Field> _fields {};
         Background _background { &_projection };
         Border _border { &_projection };
         Box _fieldStyle { &_projection };
         IconButton
-            _closeButton { &_projection, ResourceManager::CreateSvgTexture(getImagePath("CloseIcon.svg"), &_projection, IntVector2(32)), "CloseIcon" }, //its own, so its colors and size are this tab's alone.
-            _scrollButton { &_projection, ResourceManager::CreateSvgTexture(getImagePath("ScrollArrow.svg"), &_projection, IntVector2(32)), "ScrollArrow" };
+            _closeButton { &_projection, ResourceManager::CreateCloseIcon(&_projection), "CloseIcon" }, //its own, so its colors and size are this tab's alone
+            _scrollButton { &_projection, ResourceManager::CreateScrollArrowIcon(&_projection), "ScrollArrow" };
 
     //Design
         f32

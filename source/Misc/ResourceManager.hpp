@@ -38,11 +38,20 @@ namespace RetroFuturaGUI
         ///        texture, so every Model widget showing the file borrows the same ones. nullptr when the file didn't import
         static std::vector<Mesh>* GetModel(std::string_view path);
 
-        /// @brief A new checkmark icon of its own; see CreateSvgTexture.
+    //The library's own icons. Made from their SVGs with OpenGL. The GameCube has them as I4 textures in the program and reads no SVG!
+        
+    
+        /// @brief A new checkmark icon of its own
         static std::unique_ptr<SvgTexture> CreateCheckmarkIcon(Projection* projection);
 
-        /// @brief A new drop-down arrow icon of its own; see CreateSvgTexture.
+        /// @brief A new drop-down arrow icon of its own
         static std::unique_ptr<SvgTexture> CreateDropDownArrowIcon(Projection* projection);
+
+        /// @brief A new cross of its own as on a tab's close button
+        static std::unique_ptr<SvgTexture> CreateCloseIcon(Projection* projection);
+
+        /// @brief A new arrow of its own pointing to the left as at the ends of a tab strip
+        static std::unique_ptr<SvgTexture> CreateScrollArrowIcon(Projection* projection);
 
         /// @brief Whether a texture, SVG text or model from path is kept
         static bool IsLoaded(std::string_view path);
