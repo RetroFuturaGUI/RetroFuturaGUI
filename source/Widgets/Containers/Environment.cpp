@@ -540,11 +540,6 @@ void RetroFuturaGUI::Environment::drawDebugBox()
     _debugBox->SetPosition(_position); //untilted: the Environment's frame turns it
     _debugBox->SetSize(_extent.GetXY() * (2.0f * _scale));
 
-    
-    const bool depthTestWasEnabled { static_cast<bool>(glIsEnabled(GL_DEPTH_TEST)) };
-    glDisable(GL_DEPTH_TEST); //Draw debug lines over everything
+    const Shader::DrawOverScope drawOver {}; //Draw debug lines over everything
     _debugBox->Draw();
-
-    if(depthTestWasEnabled)
-        glEnable(GL_DEPTH_TEST);
 }

@@ -77,6 +77,18 @@ void RetroFuturaGUI::Shader::clearDepthBuffer()
     glClear(GL_DEPTH_BUFFER_BIT);
 }
 
+bool RetroFuturaGUI::Shader::enableDepthTest(const bool enable)
+{
+    const bool wasEnabled { GL_TRUE == glIsEnabled(GL_DEPTH_TEST) };
+
+    if(enable)
+        glEnable(GL_DEPTH_TEST);
+    else
+        glDisable(GL_DEPTH_TEST);
+
+    return wasEnabled;
+}
+
 void RetroFuturaGUI::Shader::UseProgram()
 {
     glUseProgram(_programId);

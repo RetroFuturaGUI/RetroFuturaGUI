@@ -154,6 +154,15 @@ RetroFuturaGUI::Shader::DepthClearScope::~DepthClearScope()
     _depthClear = std::move(_outerClear);
 }
 
+RetroFuturaGUI::Shader::DrawOverScope::DrawOverScope()
+    : _outerTest(enableDepthTest(false))
+{}
+
+RetroFuturaGUI::Shader::DrawOverScope::~DrawOverScope()
+{
+    enableDepthTest(_outerTest);
+}
+
 void RetroFuturaGUI::Shader::ClearDepth()
 {
     if(!_depthClear)

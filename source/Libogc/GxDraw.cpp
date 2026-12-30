@@ -8,6 +8,7 @@
 #include <cmath>
 #include <limits>
 #include <numbers>
+#include <utility>
 
 void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4& placement, const Vector2& size, const Outline& outline, const GxFill& fill)
 {
@@ -103,7 +104,7 @@ void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4&
     GX_SetNumChans(1);
 
     if(isFade)
-        GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE); //nothing it lies under or over may lose to it
+        setDepth(GX_LEQUAL, false); //nothing it lies under or over may lose to it
 
     //Pixels outside the shape leave the depth alone too
     GX_SetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
@@ -201,7 +202,7 @@ void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4
     place(projection, placement);
     loadPosition(GxLayers::_PositionMatrix, -area._Middle);
     setBlending();
-    GX_SetZMode(GX_TRUE, GX_LEQUAL, GlyphPass::Color == pass ? GX_FALSE : GX_TRUE);
+    setDepth(GX_LEQUAL, GlyphPass::Color != pass);
     GX_SetColorUpdate(isDepthPass ? GX_FALSE : GX_TRUE);
     GX_SetNumChans(1);
     GX_SetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, GX_LIGHTNULL, GX_DF_NONE, GX_AF_NONE);
@@ -688,10 +689,26 @@ void RetroFuturaGUI::GxDraw::loadProjection(const Matrix4& projection, const Mat
     }
 }
 
+bool RetroFuturaGUI::GxDraw::EnableDepthTest(const bool enable)
+{
+    return std::exchange(_isDepthTested, enable);
+}
+
+void RetroFuturaGUI::GxDraw::setDepth(const u8 comparison, const bool isWritten)
+{
+    if(!_isDepthTested)
+    {
+        GX_SetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+        return;
+    }
+
+    GX_SetZMode(GX_TRUE, comparison, isWritten ? GX_TRUE : GX_FALSE);
+}
+
 void RetroFuturaGUI::GxDraw::setBlending()
 {
     GX_SetCullMode(GX_CULL_NONE);
-    GX_SetZMode(GX_TRUE, GX_LESS, GX_TRUE); //of two at the same depth the first drawn stays in front as in OpenGL. A Slider's marker and graph rely on it
+    setDepth(GX_LESS, true); //of two at the same depth the first drawn stays in front as in OpenGL. A Slider's marker and graph rely on it
     GX_SetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 }
 

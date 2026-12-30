@@ -178,6 +178,21 @@ namespace RetroFuturaGUI
             std::function<void()> _outerClear {};
         };
 
+        /// @brief While one lives, what draws covers all that is drawn already, however near that is, and leaves the depth as it was. For lines that have to stay visible
+        class DrawOverScope
+        {
+        public:
+            DrawOverScope();
+            DrawOverScope(const DrawOverScope&) = delete;
+            DrawOverScope(DrawOverScope&&) = delete;
+            auto operator =(const DrawOverScope&) = delete;
+            auto operator =(DrawOverScope&&) = delete;
+            ~DrawOverScope();
+
+        private:
+            bool _outerTest { true };
+        };
+
         /// @brief Gives what draws next a fresh depth buffer: clears it, or inside a DepthClearScope resets it the scope's way
         static void ClearDepth();
 
@@ -284,6 +299,9 @@ namespace RetroFuturaGUI
 
         /// @brief Clears the whole window's depth buffer.
         static void clearDepthBuffer();
+
+        /// @brief Switches the depth test on or off and returns whether it was on
+        static bool enableDepthTest(const bool enable);
 
         u32 _programId = 0;
         i32 _projectionLocation = -1;

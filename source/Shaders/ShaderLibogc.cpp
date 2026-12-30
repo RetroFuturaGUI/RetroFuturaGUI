@@ -13,3 +13,8 @@ void RetroFuturaGUI::Shader::clearDepthBuffer()
 {
     GxDraw::ClearDepth();
 }
+
+bool RetroFuturaGUI::Shader::enableDepthTest(const bool enable)
+{
+    return GxDraw::EnableDepthTest(enable);
+}

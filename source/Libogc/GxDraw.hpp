@@ -93,6 +93,9 @@ namespace RetroFuturaGUI
         /// @brief Sets the whole screen's depth back to the farthest and leaves the colors
         static void ClearDepth();
 
+        /// @brief Has everything drawn from now on hide behind what is nearer or cover it. Returns what was set before
+        static bool EnableDepthTest(const bool enable);
+
         /// @brief Frees what was kept for shapes and unused for a while. GX must have finished drawing
         static void EndFrame();
 
@@ -123,6 +126,7 @@ namespace RetroFuturaGUI
             _clip {};
         static inline f32 _pixelsPerLayoutPixel { 1.0f }; //across. Below 1 on a widescreen television, whose picture is squeezed
         static inline bool _isAllCut { false }; //GX takes no empty rectangle, so the draws themselves stop
+        static inline bool _isDepthTested { true };
 
         /// @brief Has GX draw only inside an area
         static void applyScissor(const ScreenArea& area);
@@ -162,6 +166,9 @@ namespace RetroFuturaGUI
 
         /// @brief Sets the blending and depth every draw here shares
         static void setBlending();
+
+        /// @brief Sets how depth is tested and whether it is written. Neither happens while the test is off
+        static void setDepth(const u8 comparison, const bool isWritten);
         static u8 toByte(const f32 value);
         static GXColor toGxColor(const Vector4& color);
     };
