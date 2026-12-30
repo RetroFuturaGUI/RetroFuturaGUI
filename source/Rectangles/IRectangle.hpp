@@ -117,7 +117,8 @@ namespace RetroFuturaGUI
         /// @param size The shape's size. An effect's is its caster's, which it reaches out of
         /// @param borderWidth 0: the whole shape, else its border
         /// @param fade Makes it the caster's shadow or glow. By default its edges are drawn as they are
-        void drawShape(const Vector2& size, const f32 borderWidth, const GxFade& fade, const GxFill& fill);
+        /// @param gaps What is left out of it
+        void drawShape(const Vector2& size, const f32 borderWidth, const GxFade& fade, const GxFill& fill, const GxGaps& gaps);
 #endif
 
         /// @brief Draws the shared quad as an effect lying on its caster (a shadow, a glow). Without writing depth, and pulled

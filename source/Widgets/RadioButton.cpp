@@ -3,6 +3,7 @@
 #include "RadioButtonGroup.hpp"
 #include "IncludeHelper.hpp"
 #include "PlatformBridge.hpp"
+#include <algorithm>
 #include <memory>
 #include <string>
 
@@ -20,6 +21,7 @@ RetroFuturaGUI::RadioButton::RadioButton(std::string_view name, Projection* proj
     useBorderGap(&_background, &_border);
     useFlavors(&_background, &_border, nullptr);
     _parentGroup = parentGroup;
+    setIndicatorColors();
 }
 
 void RetroFuturaGUI::RadioButton::Draw()
@@ -40,10 +42,18 @@ void RetroFuturaGUI::RadioButton::applySize(const Vector3& size)
 {
     IWidget::applySize(size);
 
-    _background.SetSize(size.GetXY());
-    _border.SetSize(size.GetXY());
-
+    //Round unless a style or a setter says otherwise
+    const Vector4 radii { getShapeSize()._X * 0.5f };
+    _background.SetBuiltInCornerRadii(styleKey(), radii);
+    _border.SetBuiltInCornerRadii(styleKey(), radii);
+    _background.SetSize(getShapeSize());
+    _border.SetSize(getShapeSize());
     SetIndicatorPadding(_indicatorPadding);
+}
+
+RetroFuturaGUI::Vector2 RetroFuturaGUI::RadioButton::getShapeSize() const
+{
+    return Vector2(std::min(_size._X, _size._Y));
 }
 
 void RetroFuturaGUI::RadioButton::applyPosition(const Vector3& position)
@@ -311,10 +321,7 @@ void RetroFuturaGUI::RadioButton::SetIndicatorPadding(const f32 pixels)
         return;
 
     _indicatorPadding = pixels;
-    Vector3 size { _size - Vector3(_border.GetWidth() * 2, _border.GetWidth() * 2, 0.0f) };
-    size -= Vector3(_indicatorPadding * 2,  _indicatorPadding * 2, 0.0f);
-
-    _indicator->SetSize(size.GetXY());
+    _indicator->SetSize(getShapeSize() - Vector2((_border.GetWidth() + _indicatorPadding) * 2.0f));
     updateIndicatorShape();
 }
 

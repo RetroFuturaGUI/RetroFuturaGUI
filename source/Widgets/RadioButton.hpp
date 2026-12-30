@@ -105,6 +105,9 @@ namespace RetroFuturaGUI
         /// @brief Sets the world position of the button.
         void applyPosition(const Vector3& position) override;
 
+        /// @brief As wide as high (the button is stretched)
+        Vector2 getShapeSize() const override;
+
     private:
         void applyColors(const ColorState state) override;
         void setIndicatorColors();

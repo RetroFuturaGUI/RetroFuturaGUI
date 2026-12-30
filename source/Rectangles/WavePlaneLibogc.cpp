@@ -1,6 +1,7 @@
 #include "WavePlane.hpp"
 #include "GxFade.hpp"
 #include "GxFill.hpp"
+#include "GxGaps.hpp"
 #include <algorithm>
 
 void RetroFuturaGUI::WavePlane::Draw()
@@ -17,5 +18,5 @@ void RetroFuturaGUI::WavePlane::Draw()
     GxFill fill { makeFill(_scale) };
     fill._Fog = makeFog();
     fill._Wave = GxWave { ._Thickness = _waveThickness, ._Height = _waveHeight, ._Length = std::max(_waveLength, 1.0f) };
-    drawShape(_scale, 0.0f, GxFade {}, fill);
+    drawShape(_scale, 0.0f, GxFade {}, fill, makeGaps());
 }

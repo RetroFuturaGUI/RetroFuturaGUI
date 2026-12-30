@@ -1,11 +1,15 @@
 #include "ShapeMesh.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <functional>
 #include <gccore.h>
 #include <malloc.h>
 #include <numbers>
 #include <print>
+#include <ranges>
+#include <span>
+#include <utility>
 
 const RetroFuturaGUI::ShapeMesh* RetroFuturaGUI::ShapeMesh::Find(Shape shape, const Vector2& size)
 {
@@ -20,7 +24,7 @@ const RetroFuturaGUI::ShapeMesh* RetroFuturaGUI::ShapeMesh::Find(Shape shape, co
 
     std::unique_ptr<ShapeMesh> mesh { new ShapeMesh(shape) };
 
-    if(!mesh->_displayList)
+    if(!mesh->_displayList && !mesh->_isAllGap)
         return nullptr;
 
     mesh->_lastFrame = _frame;
@@ -62,7 +66,18 @@ RetroFuturaGUI::ShapeMesh::ShapeMesh(const Shape& shape)
         setGradientPlaces(rings, shape);
     }
 
-    record(rings);
+    if(!hasGaps(shape))
+    {
+        record(rings);
+        return;
+    }
+
+    std::vector<Piece> pieces { makePieces(rings, shape) };
+
+    for(const GapRow& row : makeGapRows(shape))
+        pieces = cutGaps(std::move(pieces), row);
+
+    recordPieces(pieces);
 }
 
 RetroFuturaGUI::ShapeMesh::Shape RetroFuturaGUI::ShapeMesh::simplify(Shape shape, const Vector2& size)
@@ -90,7 +105,7 @@ RetroFuturaGUI::ShapeMesh::Shape RetroFuturaGUI::ShapeMesh::simplify(Shape shape
     }
 
     shape._CutCorners = static_cast<CutCorners>(cutCorners);
-    shape._Size = Kind::Flat == shape._Kind ? Vector2(0.0f) : size;
+    shape._Size = Kind::Flat == shape._Kind && !hasGaps(shape) ? Vector2(0.0f) : size;
 
     if(!isFade)
         return shape;
@@ -155,6 +170,24 @@ RetroFuturaGUI::GxFade RetroFuturaGUI::ShapeMesh::RoundFade(GxFade fade)
     fade._CasterOpacity = toStep(fade._CasterOpacity, _opacitySteps);
     fade._Offset = Vector2(toStep(fade._Offset._X, _fadeSteps), toStep(fade._Offset._Y, _fadeSteps));
     return fade;
+}
+
+void RetroFuturaGUI::ShapeMesh::SetGaps(Shape& shape, const GxGaps& gaps)
+{
+    const auto cuts = [](const Vector4& gap) { return 0.0f < gap._Z && 0 != static_cast<i32>(gap._W); };
+
+    if(cuts(gaps._Across))
+        shape._GapAcross = gaps._Across;
+
+    if(0.0f >= gaps._Depth)
+        return;
+
+    for(const Vector4& gap : gaps._Edges)
+        if(cuts(gap))
+            shape._EdgeGaps.push_back(gap);
+
+    if(!shape._EdgeGaps.empty())
+        shape._GapDepth = gaps._Depth;
 }
 
 f32 RetroFuturaGUI::ShapeMesh::GetFadeMargin(const GxFade& fade)
@@ -516,43 +549,17 @@ void RetroFuturaGUI::ShapeMesh::record(const std::vector<Ring>& rings)
         pointCount { rings.front()._Points.size() },
         fanCount { !isFilled ? 0 : isFlat ? pointCount : pointCount + 2 }, //around the first point, or around the middle
         stripCount { (pointCount + 1) * 2 },
-        vertexSize { 1 + getIndexedPlaceCount() + 2 * sizeof(f32) + 4 + (isFlat ? 0 : 2 * sizeof(f32)) },
-        commandSize { 3 },
-        byteCount { commandSize + fanCount * vertexSize + (rings.size() - 1) * (commandSize + stripCount * vertexSize) },
-        capacity { (byteCount + 31) / 32 * 32 + 64 }; //GX_EndDispList needs room to spare
+        vertexSize { getVertexSize() };
 
-    _displayList.reset(static_cast<u8*>(memalign(32, capacity)));
-
-    if(!_displayList)
-    {
-        std::println("ERROR::GX: no memory left for a shape of {} bytes", capacity);
+    if(!startRecording(_commandSize + fanCount * vertexSize + (rings.size() - 1) * (_commandSize + stripCount * vertexSize)))
         return;
-    }
-
-    DCInvalidateRange(_displayList.get(), capacity);
-    describeVertices();
-    GX_BeginDispList(_displayList.get(), static_cast<u32>(capacity));
 
     if(isFilled)
     {
         GX_Begin(GX_TRIANGLEFAN, GX_VTXFMT1, static_cast<u16>(fanCount));
 
         if(!isFlat)
-        {
-            GX_MatrixIndex1x8(GX_PNMTX0 + _MiddleMatrix * _MatrixStep);
-
-            for(uSize place { 0 }; place < getIndexedPlaceCount(); ++place)
-                GX_MatrixIndex1x8(GX_TEXMTX0 + _MiddleMatrix * _MatrixStep);
-
-            GX_Position2f32(0.0f, 0.0f);
-            GX_Color4u8(255, 255, 255, 255);
-
-            //Every angle meets in the middle. Not quite 0, as GX divides by the second value
-            if(Kind::Radial == _shape._Kind)
-                GX_TexCoord2f32(0.0f, 1.0f);
-            else
-                GX_TexCoord2f32(0.5f * _middleDistance, _middleDistance);
-        }
+            writeVertex(_MiddleMatrix, Vector2(0.0f), 1.0f, getMiddlePlace(_shape._Kind));
 
         for(uSize index { 0 }; index < fanCount - (isFlat ? 0 : 1); ++index)
             writeVertex(rings.front(), index);
@@ -573,26 +580,340 @@ void RetroFuturaGUI::ShapeMesh::record(const std::vector<Ring>& rings)
         GX_End();
     }
 
+    endRecording();
+}
+
+bool RetroFuturaGUI::ShapeMesh::startRecording(const uSize byteCount)
+{
+    const uSize capacity { (byteCount + 31) / 32 * 32 + 64 }; //GX_EndDispList needs room to spare
+    _displayList.reset(static_cast<u8*>(memalign(32, capacity)));
+
+    if(!_displayList)
+    {
+        std::println("ERROR::GX: no memory left for a shape of {} bytes", capacity);
+        return false;
+    }
+
+    DCInvalidateRange(_displayList.get(), capacity);
+    describeVertices();
+    GX_BeginDispList(_displayList.get(), static_cast<u32>(capacity));
+    return true;
+}
+
+void RetroFuturaGUI::ShapeMesh::endRecording()
+{
     _displayListSize = GX_EndDispList();
 
     if(0 == _displayListSize)
         _displayList.reset();
 }
 
+uSize RetroFuturaGUI::ShapeMesh::getVertexSize() const
+{
+    return 1 + getIndexedPlaceCount() + 2 * sizeof(f32) + 4 + (Kind::Flat == _shape._Kind ? 0 : 2 * sizeof(f32));
+}
+
+RetroFuturaGUI::Vector2 RetroFuturaGUI::ShapeMesh::getMiddlePlace(const Kind kind)
+{
+    //Every angle meets in the middle. Not quite 0, as GX divides by the second value
+    return Kind::Radial == kind ? Vector2(0.0f, 1.0f) : Vector2(0.5f, 1.0f) * _middleDistance;
+}
+
+bool RetroFuturaGUI::ShapeMesh::hasGaps(const Shape& shape)
+{
+    return !shape._EdgeGaps.empty() || 0.0f < shape._GapAcross._Z;
+}
+
+std::vector<RetroFuturaGUI::ShapeMesh::GapRow> RetroFuturaGUI::ShapeMesh::makeGapRows(const Shape& shape)
+{
+    //Clockwise from the top, as BorderEdge counts
+    static constexpr std::array<std::array<f32, 2>, _CornerCount> towardEdges {{ { 0.0f, 1.0f }, { 1.0f, 0.0f }, { 0.0f, -1.0f }, { -1.0f, 0.0f } }};
+    const Vector2 halfSize { shape._Size * 0.5f };
+    std::vector<GapRow> rows {};
+
+    for(uSize edge { 0 }; edge < _CornerCount; ++edge)
+    {
+        const bool isAcross { 0 == edge % 2 }; //the top and bottom edges run from left to right, the others from top to bottom.
+        const f32 halfLength { isAcross ? halfSize._X : halfSize._Y };
+        GapRow row
+        {
+            ._TowardEdge = Vector2(towardEdges[edge][0], towardEdges[edge][1]),
+            ._Along = isAcross ? Vector2(1.0f, 0.0f) : Vector2(0.0f, 1.0f),
+            ._EdgeStart = (isAcross ? halfSize._Y : halfSize._X) - shape._GapDepth
+        };
+
+        for(const Vector4& gap : shape._EdgeGaps)
+        {
+            const u32 packedEdge { static_cast<u32>(gap._X + 0.5f) };
+
+            if(edge != (packedEdge & 3u))
+                continue;
+
+            const f32 direction { isAcross == (0 == (packedEdge & 4u)) ? 1.0f : -1.0f }; //y runs up, so a side's pattern starts at the high end.
+            addStretches(row, gap, -halfLength * direction, direction, halfLength * 2.0f);
+        }
+
+        joinStretches(row);
+
+        if(!row._Stretches.empty())
+            rows.push_back(std::move(row));
+    }
+
+    if(0.0f >= shape._GapAcross._Z)
+        return rows;
+
+    //From the corner where the pattern starts, as in BackgroundGap.glsl
+    const f32 angle { Math::DegreesToRadians(shape._GapAcross._X) };
+    const Vector2 along { std::cos(angle), std::sin(angle) };
+    const f32 halfLength { std::abs(along._X) * halfSize._X + std::abs(along._Y) * halfSize._Y };
+    GapRow row { ._TowardEdge = Vector2(0.0f), ._Along = along, ._EdgeStart = -1.0f };
+    addStretches(row, shape._GapAcross, -halfLength, 1.0f, halfLength * 2.0f);
+    joinStretches(row);
+    rows.push_back(std::move(row));
+    return rows;
+}
+
+void RetroFuturaGUI::ShapeMesh::addStretches(GapRow& row, const Vector4& gap, const f32 start, const f32 direction, const f32 length)
+{
+    const f32 period { gap._Y + gap._Z };
+
+    if(0.0f >= period)
+        return;
+
+    const i32 repeat { static_cast<i32>(gap._W) };
+    const uSize gapCount { 0 > repeat ? _maxGapsPerPattern : std::min(static_cast<uSize>(repeat), static_cast<uSize>(_maxGapsPerPattern)) };
+
+    for(uSize index { 0 }; index < gapCount; ++index)
+    {
+        f32
+            from { static_cast<f32>(index) * period + gap._Y },
+            to { static_cast<f32>(index + 1) * period };
+
+        if(length <= from)
+            return;
+
+        //At the ends of the edge. The pixel it fades over goes too
+        if(0.0f >= from)
+            from = -1.0f;
+
+        if(length <= to)
+            to = length + 1.0f;
+
+        const f32
+            first { start + from * direction },
+            last { start + to * direction };
+        row._Stretches.push_back(GapRow::Stretch { ._From = std::min(first, last), ._To = std::max(first, last) });
+    }
+}
+
+void RetroFuturaGUI::ShapeMesh::joinStretches(GapRow& row)
+{
+    std::ranges::sort(row._Stretches, {}, &GapRow::Stretch::_From);
+    std::vector<GapRow::Stretch> joined {};
+
+    for(const GapRow::Stretch& stretch : row._Stretches)
+    {
+        if(joined.empty() || joined.back()._To + _smallestCut < stretch._From)
+        {
+            joined.push_back(stretch);
+            continue;
+        }
+
+        joined.back()._To = std::max(joined.back()._To, stretch._To);
+    }
+
+    row._Stretches = std::move(joined);
+}
+
+std::vector<RetroFuturaGUI::ShapeMesh::Piece> RetroFuturaGUI::ShapeMesh::makePieces(const std::vector<Ring>& rings, const Shape& shape)
+{
+    std::vector<Piece> pieces {};
+
+    if(rings.empty())
+        return pieces;
+
+    const bool isFlat { Kind::Flat == shape._Kind };
+    const uSize pointCount { rings.front()._Points.size() };
+    const auto makeVertex = [&](const Ring& ring, const uSize index)
+    {
+        const Point& point { ring._Points[index % pointCount] };
+        return Vertex { ._Position = getPosition(point, shape._Size), ._Alpha = point._Alpha, ._GradientPlace = isFlat ? Vector2(0.0f) : ring._GradientPlaces[index] };
+    };
+
+    if(isFilled(shape))
+    {
+        const Ring& ring { rings.front() };
+        const Vertex middle { isFlat ? makeVertex(ring, 0) : Vertex { ._Position = Vector2(0.0f), ._Alpha = 1.0f, ._GradientPlace = getMiddlePlace(shape._Kind) } };
+
+        for(uSize index { isFlat ? 1u : 0u }; index < pointCount - (isFlat ? 1 : 0); ++index)
+            pieces.push_back(Piece { middle, makeVertex(ring, index), makeVertex(ring, index + 1) });
+    }
+
+    for(uSize ring { 1 }; ring < rings.size(); ++ring)
+        for(uSize index { 0 }; index < pointCount; ++index)
+        {
+            const Vertex
+                outer { makeVertex(rings[ring - 1], index) },
+                inner { makeVertex(rings[ring], index) },
+                nextOuter { makeVertex(rings[ring - 1], index + 1) },
+                nextInner { makeVertex(rings[ring], index + 1) };
+            pieces.push_back(Piece { outer, inner, nextOuter });
+            pieces.push_back(Piece { nextOuter, inner, nextInner });
+        }
+
+    return pieces;
+}
+
+std::vector<RetroFuturaGUI::ShapeMesh::Piece> RetroFuturaGUI::ShapeMesh::cutGaps(std::vector<Piece> pieces, const GapRow& row)
+{
+    std::vector<Piece> left {};
+    left.reserve(pieces.size());
+    const auto keep = [&left](Piece& piece)
+    {
+        if(!piece.empty())
+            left.push_back(std::move(piece));
+    };
+
+    for(const Piece& piece : pieces)
+    {
+        Piece
+            before {},
+            rest {};
+        split(piece, row._TowardEdge, row._EdgeStart, before, rest);
+        keep(before);
+
+        for(const GapRow::Stretch& stretch : row._Stretches)
+        {
+            if(rest.empty())
+                break;
+
+            const auto [lowest, highest] { std::ranges::minmax(rest | std::views::transform([&row](const Vertex& vertex) { return vertex._Position.DotProduct(row._Along); })) };
+
+            if(highest <= stretch._From)
+                break;
+
+            if(lowest >= stretch._To)
+                continue;
+
+            Piece
+                inGap {},
+                gapAndRest {};
+            split(rest, row._Along, stretch._From, before, gapAndRest);
+            keep(before);
+            split(gapAndRest, row._Along, stretch._To, inGap, rest);
+        }
+
+        keep(rest);
+    }
+
+    return left;
+}
+
+void RetroFuturaGUI::ShapeMesh::split(const Piece& piece, const Vector2& direction, const f32 limit, Piece& before, Piece& beyond)
+{
+    before.clear();
+    beyond.clear();
+    bool
+        hasBefore { false },
+        hasBeyond { false };
+    const auto getDistance = [&](const Vertex& vertex)
+    {
+        const f32 distance { vertex._Position.DotProduct(direction) - limit };
+        return _smallestCut > std::abs(distance) ? 0.0f : distance;
+    };
+
+    for(uSize index { 0 }; index < piece.size(); ++index)
+    {
+        const Vertex
+            & from { piece[index] },
+            & to { piece[(index + 1) % piece.size()] };
+        const f32
+            distance { getDistance(from) },
+            nextDistance { getDistance(to) };
+        hasBefore |= 0.0f > distance;
+        hasBeyond |= 0.0f < distance;
+
+        if(0.0f >= distance)
+            before.push_back(from);
+
+        if(0.0f <= distance)
+            beyond.push_back(from);
+
+        if(0.0f <= distance * nextDistance)
+            continue;
+
+        //The edge crosses the line
+        const f32 way { distance / (distance - nextDistance) };
+        const Vertex crossing
+        {
+            ._Position = Vector2::Interpolate(from._Position, to._Position, way),
+            ._Alpha = std::lerp(from._Alpha, to._Alpha, way),
+            ._GradientPlace = Vector2::Interpolate(from._GradientPlace, to._GradientPlace, way)
+        };
+        before.push_back(crossing);
+        beyond.push_back(crossing);
+    }
+
+    if(!hasBefore)
+        before.clear();
+
+    if(!hasBeyond)
+        beyond.clear();
+}
+
+void RetroFuturaGUI::ShapeMesh::recordPieces(const std::vector<Piece>& pieces)
+{
+    //Around each piece's first corner
+    std::vector<Vertex> vertices {};
+
+    for(const Piece& piece : pieces)
+        for(uSize index { 2 }; index < piece.size(); ++index)
+            vertices.insert(vertices.end(), { piece.front(), piece[index - 1], piece[index] });
+
+    if(vertices.empty())
+    {
+        _isAllGap = true;
+        return;
+    }
+
+    if(!startRecording((vertices.size() / _verticesPerBatch + 1) * _commandSize + vertices.size() * getVertexSize()))
+        return;
+
+    const Vector2 corner { GetCornerPosition(0, _shape._Size) }; //the size is known, so one corner does for all.
+
+    for(uSize start { 0 }; start < vertices.size(); start += _verticesPerBatch)
+    {
+        const std::span<const Vertex> batch { std::span<const Vertex>(vertices).subspan(start, std::min(vertices.size() - start, static_cast<uSize>(_verticesPerBatch))) };
+        GX_Begin(GX_TRIANGLES, GX_VTXFMT1, static_cast<u16>(batch.size()));
+
+        for(const Vertex& vertex : batch)
+            writeVertex(0, vertex._Position - corner, vertex._Alpha, vertex._GradientPlace);
+
+        GX_End();
+    }
+
+    endRecording();
+}
+
 void RetroFuturaGUI::ShapeMesh::writeVertex(const Ring& ring, const uSize index) const
 {
     const Point& point { ring._Points[index % ring._Points.size()] };
-    const u8 matrixOffset { static_cast<u8>(point._Corner * _MatrixStep) };
+    writeVertex(point._Corner, point._Offset, point._Alpha, Kind::Flat == _shape._Kind ? Vector2(0.0f) : ring._GradientPlaces[index]);
+}
+
+void RetroFuturaGUI::ShapeMesh::writeVertex(const u32 matrix, const Vector2& position, const f32 alpha, const Vector2& gradientPlace) const
+{
+    const u8 matrixOffset { static_cast<u8>(matrix * _MatrixStep) };
     GX_MatrixIndex1x8(GX_PNMTX0 + matrixOffset);
 
     for(uSize place { 0 }; place < getIndexedPlaceCount(); ++place)
         GX_MatrixIndex1x8(GX_TEXMTX0 + matrixOffset);
 
-    GX_Position2f32(point._Offset._X, point._Offset._Y);
-    GX_Color4u8(255, 255, 255, static_cast<u8>(std::lround(std::clamp(point._Alpha, 0.0f, 1.0f) * 255.0f)));
+    GX_Position2f32(position._X, position._Y);
+    GX_Color4u8(255, 255, 255, static_cast<u8>(std::lround(std::clamp(alpha, 0.0f, 1.0f) * 255.0f)));
 
     if(Kind::Flat != _shape._Kind)
-        GX_TexCoord2f32(ring._GradientPlaces[index]._X, ring._GradientPlaces[index]._Y);
+        GX_TexCoord2f32(gradientPlace._X, gradientPlace._Y);
 }
 
 u32 RetroFuturaGUI::ShapeMesh::getFirstIndexedPlace() const

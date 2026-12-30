@@ -49,6 +49,7 @@ namespace RetroFuturaGUI
     struct GxFade;
     struct GxFill;
     struct GxFog;
+    struct GxGaps;
 #endif
 
     /// @brief The fill and what is laid over it

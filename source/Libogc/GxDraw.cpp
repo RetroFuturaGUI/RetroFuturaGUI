@@ -66,6 +66,7 @@ void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4&
     shape._IsCrisp = !isFade && isAligned && Vector4(0.0f) == outline._CornerRadii && isWhole(outline._BorderWidth * matrix[0][0]) && isWhole(outline._BorderWidth * matrix[1][1]);
 
     shape._IsLayered = hasLayers;
+    ShapeMesh::SetGaps(shape, outline._Gaps);
 
     if(isFade)
         ShapeMesh::GrowCorners(shape, shownSize - Vector2(margin * 2.0f), margin);

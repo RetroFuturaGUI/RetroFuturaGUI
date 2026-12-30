@@ -95,6 +95,11 @@ namespace RetroFuturaGUI
         /// @brief Makes the shader current and uploads everything a plane's shader reads.
         void uploadPlane(Shader& shader);
 
+#if defined(RFG_RENDERER_LIBOGC)
+        /// @brief The plane's own gaps and those of its border over it
+        GxGaps makeGaps() const;
+#endif
+
     private:
         Vector4 _backgroundGapData { 0.0f };
     };

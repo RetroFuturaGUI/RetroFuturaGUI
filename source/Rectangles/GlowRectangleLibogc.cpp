@@ -1,6 +1,7 @@
 #include "GlowRectangle.hpp"
 #include "GxFade.hpp"
 #include "GxFill.hpp"
+#include "GxGaps.hpp"
 
 void RetroFuturaGUI::GlowRectangle::Draw()
 {
@@ -20,5 +21,5 @@ void RetroFuturaGUI::GlowRectangle::Draw()
         ._RingWidth = _ringWidth,
         ._CasterOpacity = _casterOpacity * Shader::GetDrawOpacity()
     };
-    drawShape(_shapeSize, 0.0f, fade, _glow->makeFill(_shapeSize));
+    drawShape(_shapeSize, 0.0f, fade, _glow->makeFill(_shapeSize), GxGaps {});
 }

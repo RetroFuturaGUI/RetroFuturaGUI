@@ -1,9 +1,10 @@
 #include "IRectangle.hpp"
 #include "GxDraw.hpp"
+#include "GxGaps.hpp"
 #include "Math.hpp"
 #include <cmath>
 
-void RetroFuturaGUI::IRectangle::drawShape(const Vector2& size, const f32 borderWidth, const GxFade& fade, const GxFill& fill)
+void RetroFuturaGUI::IRectangle::drawShape(const Vector2& size, const f32 borderWidth, const GxFade& fade, const GxFill& fill, const GxGaps& gaps)
 {
     updateShownCornerRadii();
     Matrix4 skew {};
@@ -13,7 +14,14 @@ void RetroFuturaGUI::IRectangle::drawShape(const Vector2& size, const f32 border
         _projection.GetProjectionMatrix(),
         Matrix4(Shader::GetDrawFrame()) * _translationMatrix * _rotationMatrix * skew,
         size,
-        GxDraw::Outline { ._CornerRadii = _shownCornerRadii, ._CutCorners = _cutCorners, ._BorderWidth = borderWidth, ._Fade = fade },
+        GxDraw::Outline
+        { 
+            ._CornerRadii = _shownCornerRadii, 
+            ._CutCorners = _cutCorners, 
+            ._BorderWidth = borderWidth, 
+            ._Fade = fade, 
+            ._Gaps = gaps 
+        },
         fill
     );
 }

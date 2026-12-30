@@ -4,6 +4,7 @@
 #pragma once
 #include "GxFade.hpp"
 #include "GxFill.hpp"
+#include "GxGaps.hpp"
 #include "IncludeHelper.hpp"
 #include "IRectangle.hpp"
 #include "Matrix4.hpp"
@@ -62,6 +63,7 @@ namespace RetroFuturaGUI
             CutCorners _CutCorners { CutCorners::None };
             f32 _BorderWidth { 0.0f }; //0: filled
             GxFade _Fade {}; //draws its shadow or glow in place of the shape itself
+            GxGaps _Gaps {};
         };
 
     //Drawing

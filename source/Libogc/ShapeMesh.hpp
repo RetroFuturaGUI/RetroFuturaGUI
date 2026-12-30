@@ -5,10 +5,13 @@
    middle in several colors need one per size.
 
    A shadow or a glow is a mesh too: rings along the edge, each as see-through as Shadow.fs says for its distance
+
+   Gaps are cut out of the triangles, so a shape with gaps needs a mesh per size as well
 */
 #pragma once
 #include "AlignedMemory.hpp"
 #include "GxFade.hpp"
+#include "GxGaps.hpp"
 #include "IncludeHelper.hpp"
 #include "IRectangle.hpp"
 #include "Math.hpp"
@@ -41,9 +44,12 @@ namespace RetroFuturaGUI
                 _IsCrisp { false }, //its edges run along whole pixels, so they need no fade
                 _IsLayered { false }; //drawn with GxLayers, which place every texture from the corners
             Vector2
-                _Size { 0.0f }, //only for Radial and Conic
+                _Size { 0.0f }, //only for Radial, Conic and gaps
                 _FadeReach { 0.0f }; //only for a fade. How far from its corner it matters. At most to the middle of the shape
             GxFade _Fade {};
+            std::vector<Vector4> _EdgeGaps {}; //the three of GxGaps.
+            f32 _GapDepth { 0.0f };
+            Vector4 _GapAcross { 0.0f };
 
             bool operator==(const Shape&) const = default;
         };
@@ -66,6 +72,9 @@ namespace RetroFuturaGUI
 
         /// @brief Rounds a fade's numbers, so one that moves needs fewer meshes on its way
         static GxFade RoundFade(GxFade fade);
+
+        /// @brief Gives the shape the gaps that cut anything
+        static void SetGaps(Shape& shape, const GxGaps& gaps);
 
         /// @brief How far a fade reaches out of the shape on every side
         static f32 GetFadeMargin(const GxFade& fade);
@@ -93,6 +102,34 @@ namespace RetroFuturaGUI
                 _Alpha { 1.0f };
             std::vector<Point> _Points {}; //clockwise from the top left corner
             std::vector<Vector2> _GradientPlaces {}; //one per point and the first again. Radial and Conic, the place along the gradient times y, and y
+        };
+
+        /// @brief A corner of a triangle that gaps are cut out of.
+        struct Vertex
+        {
+            Vector2 _Position { 0.0f }; //from the shape's middle.
+            f32 _Alpha { 1.0f };
+            Vector2 _GradientPlace { 0.0f };
+        };
+
+        using Piece = std::vector<Vertex>; //what cutting leaves of a triangle, without dents.
+
+        /// @brief The gaps of one edge, or those through the whole shape. A place lies in them when it is beyond _EdgeStart
+        ///        toward the edge, and in one of the stretches along _Along
+        struct GapRow
+        {
+            struct Stretch
+            {
+                f32
+                    _From { 0.0f },
+                    _To { 0.0f };
+            };
+
+            Vector2
+                _TowardEdge { 0.0f }, //0 for gaps through the whole shape.
+                _Along { 0.0f };
+            f32 _EdgeStart { 0.0f };
+            std::vector<Stretch> _Stretches {}; //in order, without overlaps.
         };
 
         explicit ShapeMesh(const Shape& shape);
@@ -142,7 +179,46 @@ namespace RetroFuturaGUI
         /// @brief Records the triangles into a display list, which GX reads by itself at every draw
         void record(const std::vector<Ring>& rings);
 
+        /// @brief Makes room for a display list and starts recording it
+        /// @return false when there is no memory left.
+        bool startRecording(const uSize byteCount);
+        void endRecording();
+        uSize getVertexSize() const;
+
+        /// @brief The middle's place along a radial or conic gradient, as Ring::_GradientPlaces holds them.
+        static Vector2 getMiddlePlace(const Kind kind);
+
+        static bool hasGaps(const Shape& shape);
+
+        /// @brief The gaps of each edge that has some, and those through the whole shape
+        static std::vector<GapRow> makeGapRows(const Shape& shape);
+
+        /// @brief Adds a pattern of gaps to a row, as PeriodicGap.glsl repeats it
+        /// @param start Where along the row the pattern starts
+        /// @param direction 1 or -1: which way it runs from there
+        /// @param length How far it can run
+        static void addStretches(GapRow& row, const Vector4& gap, const f32 start, const f32 direction, const f32 length);
+
+        /// @brief Puts a row's stretches in order and joins those that touch
+        static void joinStretches(GapRow& row);
+
+        /// @brief The triangles between the rings one by one, for the gaps to be cut out of
+        static std::vector<Piece> makePieces(const std::vector<Ring>& rings, const Shape& shape);
+
+        /// @brief Returns what a row's gaps leave of the pieces.
+        static std::vector<Piece> cutGaps(std::vector<Piece> pieces, const GapRow& row);
+
+        /// @brief Splits a piece along a line. A part with nothing in it is empty
+        /// @param direction Where the place along it is above the limit, the piece goes into beyond, elsewhere into before
+        static void split(const Piece& piece, const Vector2& direction, const f32 limit, Piece& before, Piece& beyond);
+
+        /// @brief Records the triangles the gaps leave, as record does for a shape without gaps.
+        void recordPieces(const std::vector<Piece>& pieces);
+
         void writeVertex(const Ring& ring, const uSize index) const;
+
+        /// @brief Writes a vertex relative to a corner or the middle.
+        void writeVertex(const u32 matrix, const Vector2& position, const f32 alpha, const Vector2& gradientPlace) const;
         void describeVertices() const;
 
         /// @brief The texture places whose matrix a vertex names. From the first up to the count
@@ -158,17 +234,22 @@ namespace RetroFuturaGUI
             _radiusSteps { 16.0f }, //radii are rounded to 1/16 pixel
             _fadeSteps { 4.0f }, //a fade's width and offset to 1/4 pixel
             _opacitySteps { 8.0f },
-            _pixelsPerFadePiece { 2.0f };
+            _pixelsPerFadePiece { 2.0f },
+            _smallestCut { 1e-3f }; //pixels. A cut this close to a piece's corner runs through it.
         static constexpr u32
             _keptFrameCount { 60 },
             _maxFadePieceCount { 8 }, //straight pieces that follow the curve closely enough
             _maxMovedPieceCount { 12 },
-            _edgePieceCount { 4 }; //beside a corner where a moved inner glow changes along the edge
+            _edgePieceCount { 4 }, //beside a corner where a moved inner glow changes along the edge
+            _maxGapsPerPattern { 1024 },
+            _commandSize { 3 }, //bytes GX_Begin writes.
+            _verticesPerBatch { 65532 }; //GX_Begin counts in 16 bits. A multiple of 3.
 
         Shape _shape {};
         AlignedMemory _displayList { nullptr };
         u32 _displayListSize { 0 };
         u32 _lastFrame { 0 };
+        bool _isAllGap { false }; //the gaps leave nothing to draw.
 
         static inline std::vector<std::unique_ptr<ShapeMesh>> _meshes {};
         static inline u32 _frame { 0 };
