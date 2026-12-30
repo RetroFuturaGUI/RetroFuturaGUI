@@ -37,6 +37,8 @@ namespace RetroFuturaGUI
 
         /// @brief Sets whether the text overlay is drawn. While it is, the line carries a gap sized
         /// to hold it, so the background gap is driven from here rather than set directly
+        /// @bechaml setter
+        /// @bechaml name TextShown
         void ShowText(const bool enable);
 
         /// @brief Returns whether the text shows in a gap in the line
