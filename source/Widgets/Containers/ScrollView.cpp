@@ -623,14 +623,19 @@ bool RetroFuturaGUI::ScrollView::isScrollEnabled(const ScrollEnable axis) const
     return 0 != (static_cast<u32>(_enableMask) & static_cast<u32>(axis));
 }
 
-void RetroFuturaGUI::ScrollView::bringChildIntoView(const IWidget& child)
+void RetroFuturaGUI::ScrollView::bringChildIntoView(const IWidget& child, const IWidget& widget)
 {
     const auto cell { std::ranges::find_if(_items, [&child](const ScrollViewCell& item) { return &child == item._Widget.get(); }) };
 
     if(_items.end() == cell)
         return;
 
-    const Vector3 viewSize { getInnerSize() };
+    const Vector3
+        viewSize { getInnerSize() },
+        contentOrigin { contentToWindow(Vector3(0.0f)) },
+        widgetSize { widget.GetSize() },
+        widgetPosition { widget.GetPosition() };
+    const Vector2 widgetStart { widgetPosition._X - widgetSize._X * 0.5f - contentOrigin._X, contentOrigin._Y - widgetPosition._Y - widgetSize._Y * 0.5f }; //in the content, whose y runs downward.
     Vector3 scrollPosition { _scrollPosition };
 
     for(uSize axis = 0; 3 > axis; ++axis)
@@ -638,9 +643,11 @@ void RetroFuturaGUI::ScrollView::bringChildIntoView(const IWidget& child)
         if(!canScrollAlong(static_cast<ScrollEnable>(1u << axis))) //the bits run X, Y, Z, as a vector's axes are numbered
             continue;
 
+        //A cell larger than the view can't show whole, so the widget in it decides. A layer always counts whole along Z
+        const bool isWidgetShown { 2 > axis && cell->_Size[axis] > viewSize[axis] };
         const f32
-            start { cell->_Position[axis] },
-            end { start + cell->_Size[axis] };
+            start { !isWidgetShown ? cell->_Position[axis] : 0 == axis ? widgetStart._X : widgetStart._Y },
+            end { start + (isWidgetShown ? widgetSize[axis] : cell->_Size[axis]) };
 
         if(end > scrollPosition[axis] + viewSize[axis])
             scrollPosition[axis] = end - viewSize[axis];
@@ -653,6 +660,34 @@ void RetroFuturaGUI::ScrollView::bringChildIntoView(const IWidget& child)
         return;
 
     applyScrollPosition(scrollPosition);
+}
+
+bool RetroFuturaGUI::ScrollView::isChildCoveredAt(const IWidget& child, const Vector2& windowPoint) const
+{
+    if(ScrollAxis::Z != _alignmentDirection)
+        return false;
+
+    for(const ScrollViewCell& cell : _items)
+    {
+        if(&child == cell._Widget.get())
+            return false; //the ones after it lie behind
+
+        if(cell._PendingRemoval)
+            continue;
+
+        if(!cell._Widget)
+            continue;
+
+        if(!isCellInDepth(cell))
+            continue;
+
+        const std::optional<Vector2> cellPoint { cell._Widget->toOwnLayoutPoint(windowPoint) };
+
+        if(cellPoint && cell._Widget->isPointInside(*cellPoint))
+            return true;
+    }
+
+    return false;
 }
 
 void RetroFuturaGUI::ScrollView::EnableBackground(const bool enable)

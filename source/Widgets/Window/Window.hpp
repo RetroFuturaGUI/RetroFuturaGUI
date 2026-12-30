@@ -464,6 +464,7 @@ namespace RetroFuturaGUI
             Vector2
                 _PrefabMin { 0.0f },
                 _PrefabMax { 0.0f };
+            SelectionView _View {};
         };
 
         /// @brief What the keys and controllers did this frame
@@ -629,7 +630,15 @@ namespace RetroFuturaGUI
 
         /// @brief The group's candidate ahead in the direction from the point, the one straight ahead winning over a nearer one
         ///        off to the side. One reaching past the point both ways, as a wide widget below does for Right, comes last. Only those of the given window, unless it is nullptr. nullptr when there is none
+        ///        In a ScrollView the ones straight ahead in it come first for the selection to leave it at the content's end.
+        ///        One scrolled out of view counts only from inside that view and one covered by a cell in front of it last of all
         const SelectionCandidate* findCandidateAhead(const Vector2& from, const SelectionDirection direction, const Window* inWindow) const;
+
+        /// @brief Whether the group's selection can go to the candidate. It shows, or the selected widget is in the ScrollView it is scrolled out of, which then scrolls to it
+        bool isWithinReach(const SelectionCandidate& candidate) const;
+
+        /// @brief Whether the widget lies in the container. The container is only compared
+        static bool isInside(const IWidget* widget, const IWidget* container);
 
         /// @brief The group's candidate nearest its top left, or that of the given window's candidates, unless it is nullptr. Also
         ///        nullptr when there is none
@@ -648,7 +657,8 @@ namespace RetroFuturaGUI
         /// @brief Adds a widget that interacts this frame to its docking group's candidates. Called by IWidget::Interact with its
         ///        scene, nullptr for none, and its rectangle's corners in its window's pixels, y running upward. Not for a widget under a popup
         /// @param prefab The innermost prefab around it, nullptr for none
-        static void addSelectionCandidate(IWidget& widget, const Scene* scene, const SelectionArea& area, const IWidget* prefab, const SelectionArea& prefabArea);
+        /// @param view How the ScrollViews around it show it
+        static void addSelectionCandidate(IWidget& widget, const Scene* scene, const SelectionArea& area, const IWidget* prefab, const SelectionArea& prefabArea, const SelectionView& view);
 
         /// @brief Gives the only candidate of a prefab the prefab's whole area. The directions find a small one such as a LabeledCheckBox's box as easily as its caption
         static void widenLoneCandidates();

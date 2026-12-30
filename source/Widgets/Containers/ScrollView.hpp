@@ -247,8 +247,12 @@ namespace RetroFuturaGUI
         /// @brief True when the axis is enabled and holds more content than fits, so a drag along it can scroll.
         bool canScrollAlong(const ScrollEnable axis) const;
 
-        /// @brief Scrolls the least that shows the child's whole cell along the axes that scroll, its start when the cell is larger than the view
-        void bringChildIntoView(const IWidget& child) override;
+        /// @brief Scrolls the least that shows the child's whole cell along the axes that scroll. Where the cell is larger than
+        ///        the view (it shows the widget inside it) or the start of whichever is larger still
+        void bringChildIntoView(const IWidget& child, const IWidget& widget) override;
+
+        /// @brief Whether a cell in front of the child's covers the point in a stack along Z. As findPointerCell finds the pointer's
+        bool isChildCoveredAt(const IWidget& child, const Vector2& windowPoint) const override;
 
         /// @brief Whether a cell lies within the view's depth. Neither scrolled past its front nor beyond its back. (Always true
         ///        while nothing scrolls along Z)

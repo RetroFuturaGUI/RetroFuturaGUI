@@ -549,7 +549,9 @@ void RetroFuturaGUI::Window::select(const SelectionCandidate& candidate)
 
 void RetroFuturaGUI::Window::bringIntoView(IWidget* widget)
 {
-    //Every container around it. The innermost first - a ScrollView scrolls the cell holding it in, a Carousel turns it to the front
+    //Every container around it. The innermost first. A ScrollView scrolls the cell holding it in and a Carousel turns it to the front
+    IWidget* shown { widget };
+
     for(IWidget* child { widget }; child; )
     {
         IWidget* container { dynamic_cast<IWidget*>(child->_parentWidget) };
@@ -557,8 +559,14 @@ void RetroFuturaGUI::Window::bringIntoView(IWidget* widget)
         if(!container)
             return;
 
-        container->bringChildIntoView(*child);
+        container->bringChildIntoView(*child, *shown);
         child = container;
+
+        //These place their widgets in a room of their own, so outside it only their own place counts
+        const WidgetTypeID type { container->_widgetTypeID };
+
+        if(WidgetTypeID::Environment == type || WidgetTypeID::Node == type || WidgetTypeID::Carousel == type || WidgetTypeID::GraphHolder == type)
+            shown = container;
     }
 }
 
@@ -677,9 +685,21 @@ const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findCa
     const Vector2
         axis { getDirectionAxis(direction) },
         across { -axis._Y, axis._X };
+        
+    enum class Rank : u32 //the first ones win
+    {
+        AheadInView, //straight ahead in the ScrollView the selected widget is in
+        Ahead,
+        Beside,
+        Covered,
+        None
+    };
+
+    const SelectionCandidate* selected { findSelectedCandidate() };
+    const IWidget* selectedView { selected ? selected->_View._Innermost : nullptr };
     const SelectionCandidate* best { nullptr };
     f32 bestScore { std::numeric_limits<f32>::max() };
-    bool isBestBeside { true };
+    Rank bestRank { Rank::None };
 
     for(const SelectionCandidate& candidate : _lastSelectionCandidates)
     {
@@ -689,6 +709,9 @@ const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findCa
         if(inWindow && inWindow != candidate._Window)
             continue;
 
+        if(!isWithinReach(candidate))
+            continue;
+
         const f32 distanceAhead { ((candidate._Min + candidate._Max) * 0.5f - from).DotProduct(axis) };
 
         if(0.0f >= distanceAhead)
@@ -696,22 +719,55 @@ const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findCa
 
         //A wide widget above or below reaches past the point both ways with its middle a little to the right. Right goes there only when nothing lies to the right
         const f32 halfLength { std::abs(((candidate._Max - candidate._Min) * 0.5f).DotProduct(axis)) };
-        const bool isBeside { halfLength > distanceAhead };
+        const f32 distanceAcross { getDistanceAcross(from, candidate._Min, candidate._Max, across) };
+        Rank rank { Rank::Ahead };
 
-        if(isBeside && !isBestBeside)
+        if(candidate._View._IsCovered)
+            rank = Rank::Covered;
+        else if(halfLength > distanceAhead)
+            rank = Rank::Beside;
+        else if(0.0f == distanceAcross && isInside(candidate._Widget.Get(), selectedView))
+            rank = Rank::AheadInView;
+
+        if(rank > bestRank)
             continue;
 
-        const f32 score { distanceAhead + 2.0f * getDistanceAcross(from, candidate._Min, candidate._Max, across) };
+        const f32 score { distanceAhead + 2.0f * distanceAcross };
 
-        if(isBeside == isBestBeside && score >= bestScore)
+        if(rank == bestRank && score >= bestScore)
             continue;
 
         best = &candidate;
         bestScore = score;
-        isBestBeside = isBeside;
+        bestRank = rank;
     }
 
     return best;
+}
+
+bool RetroFuturaGUI::Window::isWithinReach(const SelectionCandidate& candidate) const
+{
+    if(!candidate._View._HiddenBy)
+        return true;
+
+    return isInside(_selectedWidget.Get(), candidate._View._HiddenBy);
+}
+
+bool RetroFuturaGUI::Window::isInside(const IWidget* widget, const IWidget* container)
+{
+    if(!widget)
+        return false;
+
+    if(!container)
+        return false;
+
+    for(const IHierarchyNode* ancestor { widget->_parentWidget }; ancestor; ancestor = ancestor->GetParent())
+    {
+        if(container == dynamic_cast<const IWidget*>(ancestor))
+            return true;
+    }
+
+    return false;
 }
 
 const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findFirstCandidate(const Window* inWindow) const
@@ -723,6 +779,9 @@ const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findFi
         if(this != candidate._Group || !candidate._Widget || (inWindow && inWindow != candidate._Window))
             continue;
 
+        if(!isWithinReach(candidate))
+            continue;
+
         topLeft = Vector2::Minimum(topLeft, candidate._Min);
     }
 
@@ -732,6 +791,9 @@ const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findFi
     for(const SelectionCandidate& candidate : _lastSelectionCandidates)
     {
         if(this != candidate._Group || !candidate._Widget || (inWindow && inWindow != candidate._Window))
+            continue;
+
+        if(!isWithinReach(candidate))
             continue;
 
         const f32 distance { candidate._Min.GetDistance(topLeft) };
@@ -800,7 +862,7 @@ void RetroFuturaGUI::Window::widenLoneCandidates()
     }
 }
 
-void RetroFuturaGUI::Window::addSelectionCandidate(IWidget& widget, const Scene* scene, const SelectionArea& area, const IWidget* prefab, const SelectionArea& prefabArea)
+void RetroFuturaGUI::Window::addSelectionCandidate(IWidget& widget, const Scene* scene, const SelectionArea& area, const IWidget* prefab, const SelectionArea& prefabArea, const SelectionView& view)
 {
     //A world's widgets lie in the window of the view that shows them
     Surface* surface { EnvironmentView::redirectWindow(widget.GetParentWindow()) };
@@ -845,7 +907,8 @@ void RetroFuturaGUI::Window::addSelectionCandidate(IWidget& widget, const Scene*
         ._Max = Vector2::Maximum(first, second),
         ._Prefab = prefab,
         ._PrefabMin = Vector2::Minimum(prefabFirst, prefabSecond),
-        ._PrefabMax = Vector2::Maximum(prefabFirst, prefabSecond)
+        ._PrefabMax = Vector2::Maximum(prefabFirst, prefabSecond),
+        ._View = view
     };
     _selectionCandidates.push_back(candidate);
 }
