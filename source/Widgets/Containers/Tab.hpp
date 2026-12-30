@@ -102,6 +102,8 @@ namespace RetroFuturaGUI
 
     //Close buttons
         /// @brief Shows or hides the cross on every field (shown by default). Without it, pages are only removed by RemovePage
+        /// @bechaml setter
+        /// @bechaml name CloseButtonsShown
         void ShowCloseButtons(const bool show);
 
         /// @brief Returns whether the fields show their cross

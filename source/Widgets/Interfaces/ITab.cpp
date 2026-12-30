@@ -337,6 +337,12 @@ void RetroFuturaGUI::ITab::reselectAfterErase(const uSize index)
 
 bool RetroFuturaGUI::ITab::takeSelectionDirection(const SelectionDirection direction)
 {
+    if(_isCloseButtonSelected)
+    {
+        _isCloseButtonSelected = false;
+        return true;
+    }
+
     if(SelectionDirection::Left != direction && SelectionDirection::Right != direction)
         return false;
 
@@ -366,6 +372,34 @@ bool RetroFuturaGUI::ITab::takeSelectionDirection(const SelectionDirection direc
     return false;
 }
 
+bool RetroFuturaGUI::ITab::takeSelectionBack()
+{
+    const bool wasOnCloseButton { _isCloseButtonSelected };
+    _isCloseButtonSelected = false;
+    return wasOnCloseButton;
+}
+
+void RetroFuturaGUI::ITab::followSelection()
+{
+    const uSize shown { indexOf(_selectedItem) };
+
+    if(!isSelected() || !showsCloseButtons() || _kNoField == shown)
+    {
+        _isCloseButtonSelected = false;
+        return;
+    }
+
+    if(!readSelectionPress()._IsStart)
+        return;
+
+    _isCloseButtonSelected = !_isCloseButtonSelected;
+
+    if(_isCloseButtonSelected)
+        return;
+
+    closeField(shown);
+}
+
 RetroFuturaGUI::Vector4 RetroFuturaGUI::ITab::getSelectionArea() const
 {
     return getStripRect();
@@ -387,6 +421,7 @@ uSize RetroFuturaGUI::ITab::indexOf(const IHierarchyNode* item) const
 
 void RetroFuturaGUI::ITab::followPointer()
 {
+    followSelection();
     const PointerState pointer { readPointer() };
     const bool
         isPressed { pointer._LeftButtonPressed },
@@ -404,7 +439,7 @@ void RetroFuturaGUI::ITab::followPointer()
     if(pointer._IsCaptured || !pointer._HasPosition)
     {
         _hoveredField = isSelected() ? indexOf(_selectedItem) : _kNoField; //selected by the keys or a controller, the shown field looks hovered
-        _hoveredCloseButton = _kNoField;
+        _hoveredCloseButton = _isCloseButtonSelected ? _hoveredField : _kNoField;
         _hoveredScrollButton = ScrollSide::None;
         return; //a ScrollView above has taken the pointer, or a popup lies over the window
     }
@@ -1019,10 +1054,10 @@ void RetroFuturaGUI::ITab::applyTitleFont(Text* title) const
 
 RetroFuturaGUI::ColorState RetroFuturaGUI::ITab::fieldStyleState(const ColorState state, const bool selected)
 {
-    if(ColorState::Disabled == state)
-        return ColorState::Disabled;
+    if(ColorState::Enabled != state)
+        return state;
 
-    return selected ? ColorState::Selected : state;
+    return selected ? ColorState::Selected : ColorState::Enabled;
 }
 
 const std::vector<RetroFuturaGUI::Vector4>& RetroFuturaGUI::ITab::colorFor(const FieldColors& colors, const ColorState state, const bool selected)

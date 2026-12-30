@@ -706,12 +706,14 @@ const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findCa
     enum class Rank : u32 //the first ones win
     {
         AheadInView, //straight ahead in the ScrollView the selected widget is in
+        InRow, //beside the selected widget on the same line for Left and Right only. Down would skip a column of small check boxes for the next wide slider
         Ahead,
         Beside,
         Covered,
         None
     };
 
+    const bool isSideways { SelectionDirection::Left == direction || SelectionDirection::Right == direction };
     const SelectionCandidate* selected { findSelectedCandidate() };
     const IWidget* selectedView { selected ? selected->_View._Innermost : nullptr };
     const SelectionCandidate* best { nullptr };
@@ -745,6 +747,8 @@ const RetroFuturaGUI::Window::SelectionCandidate* RetroFuturaGUI::Window::findCa
             rank = Rank::Beside;
         else if(0.0f == distanceAcross && isInside(candidate._Widget.Get(), selectedView))
             rank = Rank::AheadInView;
+        else if(isSideways && 0.0f == distanceAcross)
+            rank = Rank::InRow;
 
         if(rank > bestRank)
             continue;

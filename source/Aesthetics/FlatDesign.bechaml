@@ -226,13 +226,15 @@
         <Border Width=0.0/>
     </ScrollView>
 
-    <Tab> <!-- Tab strips: the fields gray, the selected one in the old blue -->
+    <Tab> <!-- Tab strips: the fields gray, the selected one in the old blue, in the hue star's frame while hovered -->
         <Background Colors=#1A1A1A FillType="Solid"/>
         <Border Width=0.0/>
         <FieldStyle>
             <Background Colors:Enabled=#333333 Colors:Hover=#4D4D4D Colors:Clicked=#666666 Colors:Selected=#4D4DE6 FillType="Solid"
                         CornerRadii={ 4.0, 4.0, 0.0, 0.0 }/>
-            <Border Width=0.0/>
+            <Border Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF }
+                    Colors:Clicked=#FFFFFF Colors:Disabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Selected={ 0.0, 0.0, 0.0, 0.0 } FillType="ConicShift" GradientRotationSpeed=300.0 Width=2.0
+                    CornerRadii={ 4.0, 4.0, 0.0, 0.0 }/>
         </FieldStyle>
         <CloseButton>
             <Background Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover={ 1.0, 0.2, 0.2, 0.45 } Colors:Clicked={ 1.0, 0.3, 0.3, 0.6 } FillType="Solid"/>
@@ -250,7 +252,9 @@
         <FieldStyle>
             <Background Colors:Enabled=#333333 Colors:Hover=#4D4D4D Colors:Clicked=#666666 Colors:Selected=#4D4DE6 FillType="Solid"
                         CornerRadii={ 4.0, 4.0, 0.0, 0.0 }/>
-            <Border Width=0.0/>
+            <Border Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover={ #067AF6, #067AF6, #FAD9DF, #F6C2F6, #067AF6, #067AF6, #B7F9FD, #FAD9DF, #FAD9DF }
+                    Colors:Clicked=#FFFFFF Colors:Disabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Selected={ 0.0, 0.0, 0.0, 0.0 } FillType="ConicShift" GradientRotationSpeed=300.0 Width=2.0
+                    CornerRadii={ 4.0, 4.0, 0.0, 0.0 }/>
         </FieldStyle>
         <CloseButton>
             <Background Colors:Enabled={ 0.0, 0.0, 0.0, 0.0 } Colors:Hover={ 1.0, 0.2, 0.2, 0.45 } Colors:Clicked={ 1.0, 0.3, 0.3, 0.6 } FillType="Solid"/>

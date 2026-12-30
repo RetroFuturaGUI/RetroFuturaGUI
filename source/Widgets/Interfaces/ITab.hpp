@@ -162,8 +162,11 @@ namespace RetroFuturaGUI
         /// @brief Sets the size of the whole strip and content area together
         void applySize(const Vector3& size) override;
 
-        /// @brief Left and Right show the field beside the shown one, until the strip's first or last
+        /// @brief Left and Right show the field beside the shown one, until the strip's first or last. On a cross, every direction leaves it
         bool takeSelectionDirection(const SelectionDirection direction) override;
+
+        /// @brief Leaves the shown field's cross
+        bool takeSelectionBack() override;
 
         /// @brief The strip of fields. The content area is left to the shown page's own widgets
         Vector4 getSelectionArea() const override;
@@ -226,6 +229,9 @@ namespace RetroFuturaGUI
     //Interaction
         /// @brief Selects or closes on a press, and drags the pressed field along the strip until the button is let go
         void followPointer();
+
+        /// @brief Follows the confirm button while the strip is selected. The first press goes to the shown field's cross, the second one closes the field
+        void followSelection();
 
         /// @brief Selects the field and remembers where it was grabbed, in case the press turns into a drag
         void pressField(const uSize index, const Vector2& point);
@@ -302,7 +308,7 @@ namespace RetroFuturaGUI
         void drawTitle(Text* title, const Vector4& field, const f32 z, const std::vector<Vector4>& colors);
         void applyTitleFont(Text* title) const;
 
-        /// @brief The state a field's look shows. Disabled, Selected for the selected field, or the field's own
+        /// @brief The state a field's look shows. Its own while disabled, pressed or hovered, else Selected for the selected field
         static ColorState fieldStyleState(const ColorState state, const bool selected);
 
         /// @brief The colors to draw with. The selected ones for the selected field unless it is disabled, else the state's
@@ -386,7 +392,8 @@ namespace RetroFuturaGUI
         StepClock _dragScrollClock {}; //the time between frames while a dragged field or a held arrow scrolls the strip.
         bool
             _isDraggingField { false },
-            _wasPressed { false };
+            _wasPressed { false },
+            _isCloseButtonSelected { false }; //the keys or a controller are on the shown field's cross
 
     private:
         /// @brief Gives the field look its default colors, corners and border width
