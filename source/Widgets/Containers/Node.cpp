@@ -130,6 +130,20 @@ void RetroFuturaGUI::Node::interact()
     }
 }
 
+RetroFuturaGUI::IWidget* RetroFuturaGUI::Node::findSelectableChild()
+{
+    for(const EnvironmentEntry& entry : _entries)
+    {
+        if(!entry._Show)
+            continue;
+
+        if(IWidget* found { findSelectableIn(entry._Widget.get()) })
+            return found;
+    }
+
+    return nullptr;
+}
+
 void RetroFuturaGUI::Node::update()
 {
     for(const EnvironmentEntry& entry : _entries)

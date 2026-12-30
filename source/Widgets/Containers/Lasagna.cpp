@@ -241,6 +241,26 @@ void RetroFuturaGUI::Lasagna::interact()
     }
 }
 
+RetroFuturaGUI::IWidget* RetroFuturaGUI::Lasagna::findSelectableChild()
+{
+    for(const auto& row : _lasagna)
+    {
+        for(const auto& column : row)
+        {
+            for(const auto& cell : column)
+            {
+                if(cell._SpanOccupied || !cell._Show)
+                    continue;
+
+                if(IWidget* found { findSelectableIn(cell._Widget.get()) })
+                    return found;
+            }
+        }
+    }
+
+    return nullptr;
+}
+
 void RetroFuturaGUI::Lasagna::update()
 {
     for(auto& row : _lasagna)

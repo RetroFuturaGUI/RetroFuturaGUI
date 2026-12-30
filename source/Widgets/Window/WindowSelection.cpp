@@ -437,9 +437,14 @@ RetroFuturaGUI::SelectionDirection RetroFuturaGUI::Window::toDirection(const boo
 void RetroFuturaGUI::Window::followDirection(const SelectionDirection direction, const bool isFromWiiRemote)
 {
     //The selected widget may use the direction itself (a Slider stepping its value for instance)
-    for(IWidget* selected : findSelectionChain(findOfferedSelectedWidget()) | std::views::reverse)
+    IWidget* offered { findOfferedSelectedWidget() };
+
+    for(IWidget* selected : findSelectionChain(offered) | std::views::reverse)
         if(selected->takeSelectionDirection(direction))
             return;
+
+    if(stepInsideContainers(offered, direction))
+        return;
 
     if(moveSelection(direction))
         return;
@@ -515,6 +520,36 @@ bool RetroFuturaGUI::Window::moveSelection(const SelectionDirection direction)
 
     select(*candidate);
     return true;
+}
+
+bool RetroFuturaGUI::Window::stepInsideContainers(IWidget* selected, const SelectionDirection direction)
+{
+    if(!selected)
+        return false;
+
+    const SelectionCandidate* ahead { findCandidateAhead(_selectedCenter, direction, nullptr) };
+    const IWidget* child { selected };
+
+    for(IWidget* container { dynamic_cast<IWidget*>(selected->_parentWidget) }; container; container = dynamic_cast<IWidget*>(container->_parentWidget))
+    {
+        //A neighbor in the same child comes first, such as the second button of a card on a ring
+        if(ahead && isInside(ahead->_Widget.Get(), child))
+            return false;
+
+        IWidget* next { container->stepSelectionInside(*selected, direction) };
+
+        if(!next)
+        {
+            child = container;
+            continue;
+        }
+
+        _selectedWidget = WidgetReference<IWidget>(next);
+        bringIntoView(next);
+        return true;
+    }
+
+    return false;
 }
 
 void RetroFuturaGUI::Window::selectNextWidget()
@@ -937,6 +972,11 @@ void RetroFuturaGUI::Window::addSelectionCandidate(IWidget& widget, const Scene*
 bool RetroFuturaGUI::Window::isSelectionShownOn(const IWidget& widget)
 {
     return std::ranges::contains(_shownSelection, &widget, &WidgetReference<IWidget>::Get);
+}
+
+bool RetroFuturaGUI::Window::isSelectionShownInside(const IWidget& widget)
+{
+    return std::ranges::any_of(_shownSelection, [&widget](const WidgetReference<IWidget>& shown) { return &widget == shown.Get() || isInside(shown.Get(), &widget); });
 }
 
 RetroFuturaGUI::SelectionPress RetroFuturaGUI::Window::readSelectionPress(const IWidget& widget)

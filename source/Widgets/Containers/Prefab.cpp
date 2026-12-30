@@ -45,6 +45,11 @@ void RetroFuturaGUI::Prefab::interact()
     _rootContainer->Interact();
 }
 
+RetroFuturaGUI::IWidget* RetroFuturaGUI::Prefab::findSelectableChild()
+{
+    return findSelectableIn(_rootContainer.get());
+}
+
 void RetroFuturaGUI::Prefab::update()
 {
     _onUpdate.Emit();

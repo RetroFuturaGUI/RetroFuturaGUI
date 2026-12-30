@@ -422,6 +422,20 @@ namespace RetroFuturaGUI
         /// @param widget The selected widget, or what holds it in this container's layout. The child itself or inside it
         virtual void bringChildIntoView([[maybe_unused]] const IWidget& child, [[maybe_unused]] const IWidget& widget) {}
 
+        /// @brief Offered a direction on a container when the selected widget inside it didn't use it and nothing beside that widget (in the same child) lies that way
+        /// @return The widget inside the container to select next. nullptr moves the selection as usual. A Carousel turns its ring to the next widget
+        virtual IWidget* stepSelectionInside([[maybe_unused]] const IWidget& selected, [[maybe_unused]] const SelectionDirection direction) { return nullptr; }
+
+        /// @brief The first widget inside this container that could be selected if it was shown. nullptr for none. A container that
+        ///        isn't selected itself overrides it. Without it a Carousel skips the container
+        virtual IWidget* findSelectableChild() { return nullptr; }
+
+        /// @brief The widget itself if it can be selected, otherwise the first one inside it. nullptr when there is none
+        static IWidget* findSelectableIn(IWidget* widget);
+
+        /// @brief Whether the given widget or one inside it is selected and the selection shows
+        static bool isSelectionInside(const IWidget& widget);
+
         /// @brief Whether another child of this container lies over the given one at a point of the window (bottom-up pixels)
         virtual bool isChildCoveredAt([[maybe_unused]] const IWidget& child, [[maybe_unused]] const Vector2& windowPoint) const { return false; }
 

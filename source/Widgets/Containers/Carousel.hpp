@@ -139,7 +139,8 @@ namespace RetroFuturaGUI
         void applyPosition(const Vector3& position) override;
 
     private:
-        /// @brief Sweeps the removed widgets, then passes the frame's input on to the shown widgets on the ring's near half
+        /// @brief Sweeps the removed widgets, then passes the frame's input on to the shown widgets on the ring's near half, and
+        ///        to the selected one while the ring still brings it there
         void interact() override;
 
         /// @brief Turns the ring, faces the widgets toward the eye, then passes the frame's update on to every widget
@@ -166,6 +167,13 @@ namespace RetroFuturaGUI
 
         /// @brief Turns the child to the front, the shorter way round, and emits OnFrontChanged
         void bringChildIntoView(const IWidget& child, const IWidget& widget) override;
+
+        /// @brief Turns the ring on to the next widget that can be selected: with Left and Right, or Up and Down around the X axis.
+        ///        The other two directions leave the ring
+        IWidget* stepSelectionInside(const IWidget& selected, const SelectionDirection direction) override;
+
+        /// @brief The place of the widget that is the given one or holds it. The widget count when none does
+        uSize findPlaceOf(const IWidget& widget) const;
 
         /// @brief The placement a widget shows now. Its own with its motions on top
         static EnvironmentPlacement getShownPlacement(const EnvironmentEntry& entry);

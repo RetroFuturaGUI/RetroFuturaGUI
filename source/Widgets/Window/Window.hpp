@@ -607,6 +607,10 @@ namespace RetroFuturaGUI
         /// @return false when no candidate lies that way.
         bool moveSelection(const SelectionDirection direction);
 
+        /// @brief Offers the direction to the containers around the selected widget the innermost first (see IWidget::stepSelectionInside)
+        /// @return Whether one of them had a widget to select
+        bool stepInsideContainers(IWidget* selected, const SelectionDirection direction);
+
         /// @brief Selects the group's next candidate: by their scenes' priority, then in reading order, rows from the top, each
         ///        from the left. The first one again after the last
         void selectNextWidget();
@@ -668,6 +672,9 @@ namespace RetroFuturaGUI
 
         /// @brief Whether the widget is the selected one of the group in front, or counts as selected along with it. The selection shows
         static bool isSelectionShownOn(const IWidget& widget);
+
+        /// @brief Whether isSelectionShownOn holds for the widget or one inside it.
+        static bool isSelectionShownInside(const IWidget& widget);
 
         /// @brief The confirm button's changes this frame for the widget (see SelectionPress)
         static SelectionPress readSelectionPress(const IWidget& widget);

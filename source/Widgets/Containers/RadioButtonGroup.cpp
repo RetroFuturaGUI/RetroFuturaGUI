@@ -57,6 +57,16 @@ void RetroFuturaGUI::RadioButtonGroup::interact()
         }
 }
 
+RetroFuturaGUI::IWidget* RetroFuturaGUI::RadioButtonGroup::findSelectableChild()
+{
+    for(const auto& row : _grid)
+        for(const auto& column : row)
+            if(IWidget* found { findSelectableIn(column._RadioButton.get()) })
+                return found;
+
+    return nullptr;
+}
+
 void RetroFuturaGUI::RadioButtonGroup::update()
 {
     for(const auto& row : _grid)

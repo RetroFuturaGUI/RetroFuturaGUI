@@ -111,6 +111,59 @@ void RetroFuturaGUI::Carousel::bringChildIntoView(const IWidget& child, [[maybe_
     SetFrontIndex(static_cast<uSize>(std::distance(_entries.begin(), entry)), true);
 }
 
+RetroFuturaGUI::IWidget* RetroFuturaGUI::Carousel::stepSelectionInside(const IWidget& selected, const SelectionDirection direction)
+{
+    //The next place lies to the right of the front one, above it around the X axis
+    const bool isUpright { Axis::X == _axis };
+    const SelectionDirection
+        forward { isUpright ? SelectionDirection::Up : SelectionDirection::Right },
+        backward { isUpright ? SelectionDirection::Down : SelectionDirection::Left };
+
+    if(forward != direction && backward != direction)
+        return nullptr;
+
+    const uSize
+        count { _entries.size() },
+        place { findPlaceOf(selected) };
+
+    if(count <= place)
+        return nullptr;
+
+    for(uSize step { 1 }; step < count; ++step)
+    {
+        const uSize index { (place + (forward == direction ? step : count - step)) % count };
+
+        if(!_entries[index]._Show)
+            continue;
+
+        IWidget* next { findSelectableIn(_entries[index]._Widget.get()) };
+
+        if(!next)
+            continue;
+
+        //Turned here, as bringing it into view would take the shorter way round, against the direction after a long step
+        const i32 places { static_cast<i32>(step) };
+        SetFrontIndex(place, false);
+        turnBy(forward == direction ? places : -places, true);
+        return next;
+    }
+
+    return nullptr;
+}
+
+uSize RetroFuturaGUI::Carousel::findPlaceOf(const IWidget& widget) const
+{
+    for(const IHierarchyNode* node { &widget }; node; node = node->GetParent())
+    {
+        const auto entry { std::ranges::find_if(_entries, [node](const EnvironmentEntry& candidate) { return node == candidate._Widget.get(); }) };
+
+        if(_entries.end() != entry)
+            return static_cast<uSize>(std::distance(_entries.begin(), entry));
+    }
+
+    return _entries.size();
+}
+
 void RetroFuturaGUI::Carousel::SetFrontIndex(const uSize index, const bool emitSignal)
 {
     const i32 count { static_cast<i32>(_entries.size()) };
@@ -209,7 +262,8 @@ void RetroFuturaGUI::Carousel::interact()
     if(std::erase_if(_entries, [](const EnvironmentEntry& entry) { return !entry._Widget; }))
         placeWidgets();
 
-    //Only the near half takes the pointer, so a click on a widget at the front never reaches one behind it
+    //Only the near half takes the pointer, so a click on a widget at the front never reaches one behind it. The selected widget
+    //takes the keys while the ring still turns to it, or the next press would find nothing selected
     for(uSize index { 0 }; index < _entries.size(); ++index)
     {
         IWidget* widget { _entries[index]._Widget.get() };
@@ -217,7 +271,9 @@ void RetroFuturaGUI::Carousel::interact()
         if(!widget || !_entries[index]._Show)
             continue;
 
-        if(_nearHalf.size() <= index || !_nearHalf[index])
+        const bool isNear { index < _nearHalf.size() && _nearHalf[index] };
+
+        if(!isNear && !isSelectionInside(*widget))
             continue;
 
         widget->Interact();

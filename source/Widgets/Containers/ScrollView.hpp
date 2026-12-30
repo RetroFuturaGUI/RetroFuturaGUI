@@ -235,6 +235,9 @@ namespace RetroFuturaGUI
         /// @brief Sweeps the removed cells, follows the view's own press, passes the input on to the widgets, then scrolls by the wheel.
         void interact() override;
 
+        /// @brief The first widget inside it to select for a Carousel it is on
+        IWidget* findSelectableChild() override;
+
         /// @brief Passes the frame's update on to every widget, hidden ones included.
         void update() override;
 

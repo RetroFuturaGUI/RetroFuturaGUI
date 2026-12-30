@@ -97,6 +97,9 @@ namespace RetroFuturaGUI
         /// @brief Sweeps the removed widgets, then passes the frame's input on to the shown ones in attachment order
         void interact() override;
 
+        /// @brief The first widget inside it to be selected for a Carousel it is on
+        IWidget* findSelectableChild() override;
+
         /// @brief Places the widgets whose motions move them, then passes the frame's update on to every widget, hidden ones included
         void update() override;
 

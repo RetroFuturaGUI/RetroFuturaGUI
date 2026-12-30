@@ -193,6 +193,9 @@ namespace RetroFuturaGUI
         /// @brief Passes the frame's input on to the shown widgets, in the order they draw.
         void interact() override;
 
+        /// @brief The first widget inside it to select for a Carousel it is on
+        IWidget* findSelectableChild() override;
+
         /// @brief Passes the frame's update on to every widget, hidden ones included.
         void update() override;
 

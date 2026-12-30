@@ -633,6 +633,22 @@ bool RetroFuturaGUI::IWidget::isSelected() const
     return Window::isSelectionShownOn(*this);
 }
 
+bool RetroFuturaGUI::IWidget::isSelectionInside(const IWidget& widget)
+{
+    return Window::isSelectionShownInside(widget);
+}
+
+RetroFuturaGUI::IWidget* RetroFuturaGUI::IWidget::findSelectableIn(IWidget* widget)
+{
+    if(!widget)
+        return nullptr;
+
+    if(widget->_isSelectableFlag && widget->IsEnabled())
+        return widget;
+
+    return widget->findSelectableChild();
+}
+
 RetroFuturaGUI::SelectionPress RetroFuturaGUI::IWidget::readSelectionPress() const
 {
     return Window::readSelectionPress(*this);

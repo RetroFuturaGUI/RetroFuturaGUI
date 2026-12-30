@@ -151,6 +151,20 @@ f32 RetroFuturaGUI::ScrollView::GetCellPadding() const
     return _cellPadding;
 }
 
+RetroFuturaGUI::IWidget* RetroFuturaGUI::ScrollView::findSelectableChild()
+{
+    for(const ScrollViewCell& cell : _items)
+    {
+        if(cell._PendingRemoval)
+            continue;
+
+        if(IWidget* found { findSelectableIn(cell._Widget.get()) })
+            return found;
+    }
+
+    return nullptr;
+}
+
 void RetroFuturaGUI::ScrollView::update()
 {
     bool isResized { false };
