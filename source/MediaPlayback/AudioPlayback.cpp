@@ -30,12 +30,12 @@ void RetroFuturaGUI::AudioPlayback::writeSpectrumSamples(RetroFuturaGUI::AudioMe
 
         f32* mono { static_cast<f32*>(buffer) };
 
-        for(u32 frameIndex = 0; frameIndex < acquiredFrameCount; ++frameIndex)
+        for(uSize frameIndex { 0 }; frameIndex < acquiredFrameCount; ++frameIndex)
         {
-            const f32* frame { input + static_cast<uSize>(writtenFrameCount + frameIndex) * channels };
+            const f32* frame { input + (writtenFrameCount + frameIndex) * channels };
             f32 sum { 0.0f };
 
-            for(u32 channel = 0; channel < channels; ++channel)
+            for(uSize channel { 0 }; channel < channels; ++channel)
                 sum += frame[channel];
 
             mono[frameIndex] = sum * channelWeight;
@@ -82,11 +82,11 @@ void RetroFuturaGUI::AudioPlayback::meterProcess(ma_node* node, const float** fr
     const u32 channels = meter->_Channels;
     const f32* input = framesin[0];
 
-    for(u32 ch = 0; ch < channels; ++ch)
+    for(uSize ch { 0 }; ch < channels; ++ch)
     {
         f32 sumofsquares = 0.0f;
 
-        for(u32 i = 0; i < framecount; ++i)
+        for(uSize i { 0 }; i < framecount; ++i)
         {
             const f32 sample = input[i * channels + ch];
             sumofsquares += sample * sample;
@@ -136,7 +136,7 @@ bool RetroFuturaGUI::AudioPlayback::initMeter()
 
     _meter._Channels = channels;
 
-    for(u32 ch = 0; ch < MaxMeterChannels; ++ch)
+    for(uSize ch { 0 }; ch < MaxMeterChannels; ++ch)
         _meter._Levels[ch].store(0.0f, std::memory_order_relaxed);
 
     // Optional as well: without it the spectrum stays empty and the levels still work. Made before the node
@@ -628,7 +628,7 @@ ma_node* RetroFuturaGUI::AudioPlayback::GetOutputNode()
     return ma_engine_get_endpoint(&_engine);
 }
 
-f32 RetroFuturaGUI::AudioPlayback::GetChannelVolume(const u32 channel) const
+f32 RetroFuturaGUI::AudioPlayback::GetChannelVolume(const uSize channel) const
 {
     if(!_meterReady)
         return 0.0f;
@@ -704,7 +704,7 @@ void RetroFuturaGUI::AudioPlayback::followPlayback()
     //The loudest channel on the decibel scale, from the meter, which falls by itself
     f32 rms { 0.0f };
 
-    for(u32 channel { 0 }; channel < GetChannelCount(); ++channel)
+    for(uSize channel { 0 }; channel < GetChannelCount(); ++channel)
         rms = (std::max)(rms, GetChannelVolume(channel));
 
     _level = 0.0f < rms ? std::clamp(1.0f - 20.0f * std::log10(rms) / _levelFloorDecibels, 0.0f, 1.0f) : 0.0f;

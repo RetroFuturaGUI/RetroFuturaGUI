@@ -276,7 +276,7 @@ RetroFuturaGUI::Vector4 RetroFuturaGUI::Window::cornerRadiiDockedAt(const Vector
     std::array<bool, 4> squared {};
     squareEdgeCorners(squared, oppositeEdge(edge));
 
-    for(uSize corner = 0; 4 > corner; ++corner)
+    for(uSize corner { 0 }; 4 > corner; ++corner)
     {
         if(squared[corner])
             radii[corner] = 0.0f;

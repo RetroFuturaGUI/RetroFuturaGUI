@@ -638,7 +638,7 @@ void RetroFuturaGUI::ScrollView::bringChildIntoView(const IWidget& child, const 
     const Vector2 widgetStart { widgetPosition._X - widgetSize._X * 0.5f - contentOrigin._X, contentOrigin._Y - widgetPosition._Y - widgetSize._Y * 0.5f }; //in the content, whose y runs downward.
     Vector3 scrollPosition { _scrollPosition };
 
-    for(uSize axis = 0; 3 > axis; ++axis)
+    for(uSize axis { 0 }; 3 > axis; ++axis)
     {
         if(!canScrollAlong(static_cast<ScrollEnable>(1u << axis))) //the bits run X, Y, Z, as a vector's axes are numbered
             continue;
@@ -733,7 +733,7 @@ void RetroFuturaGUI::ScrollView::layoutCells()
 
         cell._Size = cell._Widget->GetSize();
 
-        for(uSize axis = 0; 3 > axis; ++axis)
+        for(uSize axis { 0 }; 3 > axis; ++axis)
         {
             if(axis == stackAxis)
                 contentExtent[axis] += cell._Size[axis];

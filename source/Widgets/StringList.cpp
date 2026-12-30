@@ -191,7 +191,7 @@ void RetroFuturaGUI::StringList::placeItems()
         cellSize { _size._X / static_cast<f32>(_columnCount), _size._Y / static_cast<f32>(rowCount) },
         topLeft { _position._X - _size._X * 0.5f, _position._Y + _size._Y * 0.5f }; //y runs up the layout.
 
-    for(uSize index = 0; _items.size() > index; ++index)
+    for(uSize index { 0 }; _items.size() > index; ++index)
     {
         const std::unique_ptr<Text>& item { _items[index] };
 

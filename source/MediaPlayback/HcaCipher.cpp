@@ -63,7 +63,7 @@ void RetroFuturaGUI::HcaCipher::initFixedTable()
 {
     u32 value { 0 };
 
-    for(uSize entry = 1; entry < 0xFF; ++entry) //keep 0x00 and 0xFF
+    for(uSize entry { 1 }; entry < 0xFF; ++entry) //keep 0x00 and 0xFF
     {
         value = (value * 13 + 11) & 0xFF;
 
@@ -103,18 +103,18 @@ void RetroFuturaGUI::HcaCipher::initKeyedTable(u64 keyCode)
     std::array<u8, 16> rows {}, columns {};
     createNibbleTable(&rows, keyBytes[0]);
 
-    for(uSize row = 0; row < 16; ++row)
+    for(uSize row { 0 }; 16 > row; ++row)
     {
         createNibbleTable(&columns, seeds[row]);
 
-        for(uSize column = 0; column < 16; ++column)
+        for(uSize column { 0 }; 16 > column; ++column)
             base[row * 16 + column] = static_cast<u8>(rows[row] << 4 | columns[column]);
     }
 
     //Shuffled by stepping 17 through it, 0x00 and 0xFF left still remain untouched
     uSize step { 0 }, entry { 1 };
 
-    for(uSize count = 0; count < 256 && entry < 0xFF; ++count)
+    for(uSize count { 0 }; 256 > count && entry < 0xFF; ++count)
     {
         step = (step + 17) & 0xFF;
 

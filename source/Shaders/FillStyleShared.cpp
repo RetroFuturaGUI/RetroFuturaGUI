@@ -44,7 +44,7 @@ std::span<const RetroFuturaGUI::Vector4> RetroFuturaGUI::FillStyle::getShownColo
     Transitions::ResampleStops(_targetColors, stopCount, _targetStops);
     _shownColors.resize(stopCount);
 
-    for(uSize stop = 0; stop < stopCount; ++stop)
+    for(uSize stop { 0 }; stop < stopCount; ++stop)
         _shownColors[stop] = Transitions::BlendColor(_fromStops[stop], _targetStops[stop], progress);
 
     return _shownColors;

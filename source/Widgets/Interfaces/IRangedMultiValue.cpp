@@ -162,7 +162,7 @@ std::string RetroFuturaGUI::IRangedMultiValue::getDataValueAsString(const uSize 
 
 bool RetroFuturaGUI::IRangedMultiValue::isOtherSetBound(const uSize nthSet) const
 {
-    for(uSize i = 0; i < _dataCount.size(); ++i)
+    for(uSize i { 0 }; i < _dataCount.size(); ++i)
     {
         if(i != nthSet && 0 != _dataCount[i])
             return true;
@@ -285,7 +285,7 @@ void RetroFuturaGUI::IRangedMultiValue::pickValueNumbers(const f32 length)
     const u32 decimals { decimalsOf(step) };
     const f64 first { std::ceil(low / step - _stepTolerance) * step };
 
-    for(uSize index = 0; index < _maxRangeNumbers; ++index)
+    for(uSize index { 0 }; index < _maxRangeNumbers; ++index)
     {
         const f64 value { first + step * static_cast<f64>(index) };
 
@@ -316,7 +316,7 @@ f64 RetroFuturaGUI::IRangedMultiValue::chooseValueStep(const f64 low, const f64 
     const bool isWhole { isWholeNumberType() };
     f64 power { std::pow(10.0, std::floor(std::log10(range)) - 3.0) };
 
-    for(u32 decade = 0; decade < 8; ++decade, power *= 10.0)
+    for(uSize decade { 0 }; 8 > decade; ++decade, power *= 10.0)
     {
         for(const f64 multiple : { 1.0, 2.0, 5.0 })
         {
@@ -363,7 +363,7 @@ void RetroFuturaGUI::IRangedMultiValue::pickIndexNumbers(const f32 length)
         //Every index, else every 2nd, 5th, 10th, 20th and so on. The first that keeps a gap between the numbers
         bool isFound { false };
 
-        for(uSize power = 1; !isFound && power <= count; power *= 10)
+        for(uSize power { 1 }; !isFound && power <= count; power *= 10)
         {
             for(const uSize multiple : { uSize { 1 }, uSize { 2 }, uSize { 5 } })
             {
@@ -376,7 +376,7 @@ void RetroFuturaGUI::IRangedMultiValue::pickIndexNumbers(const f32 length)
         }
     }
 
-    for(uSize index = 0; index < count && _horizontalNumbers.size() < _maxRangeNumbers; index += step)
+    for(uSize index { 0 }; index < count && _horizontalNumbers.size() < _maxRangeNumbers; index += step)
     {
         std::string text { std::to_string(index) };
         const f32 width { _horizontalAxis.measureNumber(text) };
@@ -609,7 +609,7 @@ f32 RetroFuturaGUI::IRangedMultiValue::readableAngle(const f32 degrees)
 
 u32 RetroFuturaGUI::IRangedMultiValue::decimalsOf(const f64 step)
 {
-    for(u32 decimals = 0; decimals < 9; ++decimals)
+    for(u32 decimals { 0 }; 9 > decimals; ++decimals)
     {
         const f64 scaled { step * std::pow(10.0, static_cast<f64>(decimals)) };
 

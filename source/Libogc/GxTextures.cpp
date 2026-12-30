@@ -45,15 +45,15 @@ void RetroFuturaGUI::GxTextures::WriteCoverage(const u32 texture, const u32 x, c
     u8* texels { target->_Texels.get() };
     const u32 blockRowSize { target->_Width * _pageBlockHeight };
 
-    for(u32 row { 0 }; row < height; ++row)
+    for(uSize row { 0 }; row < height; ++row)
     {
         const u32 targetY { y + row };
         u8* blockRow { texels + targetY / _pageBlockHeight * blockRowSize + targetY % _pageBlockHeight * _pageBlockWidth };
 
-        for(u32 column { 0 }; column < width; ++column)
+        for(uSize column { 0 }; column < width; ++column)
         {
             const u32 targetX { x + column };
-            blockRow[targetX / _pageBlockWidth * _blockSize + targetX % _pageBlockWidth] = pixels[static_cast<uSize>(row) * width + column];
+            blockRow[targetX / _pageBlockWidth * _blockSize + targetX % _pageBlockWidth] = pixels[row * width + column];
         }
     }
 
@@ -137,17 +137,17 @@ u32 RetroFuturaGUI::GxTextures::CreatePicture(std::span<const u8> pixels, const 
 
     u8* target { texture._Texels.get() };
 
-    for(u32 top { 0 }; top < height; top += blockHeight)
+    for(uSize top { 0 }; top < height; top += blockHeight)
     {
-        for(u32 left { 0 }; left < width; left += blockWidth)
+        for(uSize left { 0 }; left < width; left += blockWidth)
         {
-            for(u32 texel { 0 }; texel < blockWidth * blockHeight; ++texel)
+            for(uSize texel { 0 }; texel < blockWidth * blockHeight; ++texel)
             {
                 //Past the edges the last pixels go on, so nothing foreign is blended in there
-                const u32
-                    x { std::min(left + texel % blockWidth, width - 1) },
-                    y { std::min(top + texel / blockWidth, height - 1) };
-                const u8* pixel { pixels.data() + (static_cast<uSize>(height - 1 - y) * width + x) * 4 };
+                const uSize
+                    x { std::min<uSize>(left + texel % blockWidth, width - 1) },
+                    y { std::min<uSize>(top + texel / blockWidth, height - 1) };
+                const u8* pixel { pixels.data() + ((height - 1 - y) * width + x) * 4 };
 
                 if(GX_TF_I8 == format)
                 {
@@ -189,13 +189,13 @@ u32 RetroFuturaGUI::GxTextures::CreateTile(const u32 width, const u32 height, st
 
     u8* target { texture._Texels.get() };
 
-    for(u32 top { 0 }; top < height; top += blockHeight)
+    for(uSize top { 0 }; top < height; top += blockHeight)
     {
-        for(u32 left { 0 }; left < width; left += blockWidth)
+        for(uSize left { 0 }; left < width; left += blockWidth)
         {
-            for(u32 texel { 0 }; texel < blockWidth * blockHeight; ++texel)
+            for(uSize texel { 0 }; texel < blockWidth * blockHeight; ++texel)
             {
-                const uSize pixel { static_cast<uSize>(top + texel / blockWidth) * width + left + texel % blockWidth };
+                const uSize pixel { (top + texel / blockWidth) * width + left + texel % blockWidth };
 
                 if(!alphas.empty())
                     *target++ = alphas[pixel];
@@ -399,7 +399,7 @@ void RetroFuturaGUI::GxTextures::markChanged(Texture& texture)
     //shows it every change). Each holds 0 to 3 of 255, too faint to see
     ++texture._ChangeCount;
 
-    for(u32 x { 0 }; x < _pageBlockWidth; ++x)
+    for(uSize x { 0 }; x < _pageBlockWidth; ++x)
         texture._Texels.get()[x] = static_cast<u8>(texture._ChangeCount >> 2 * x & 3);
 
     DCFlushRange(texture._Texels.get(), _blockSize);
@@ -447,7 +447,7 @@ void RetroFuturaGUI::GxTextures::writeRamp(ColorRamp& ramp, std::span<const GXCo
     const uSize colorCount { colors.size() };
     u8* texels { ramp._Texels.get() };
 
-    for(u32 x { 0 }; x < _rampWidth; ++x)
+    for(uSize x { 0 }; x < _rampWidth; ++x)
     {
         //Gradient.glsl's stops. Evenly spread, the last one running back into the first
         const f32 place { (static_cast<f32>(x) + 0.5f) / static_cast<f32>(_rampWidth) * static_cast<f32>(colorCount) };
@@ -462,7 +462,7 @@ void RetroFuturaGUI::GxTextures::writeRamp(ColorRamp& ramp, std::span<const GXCo
         //GX_TF_RGBA8: blocks of 4 by 4 pixels, first alpha and red of all 16, then green and blue
         u8* block { texels + x / 4 * 64 };
 
-        for(u32 y { 0 }; y < _rampHeight; ++y)
+        for(uSize y { 0 }; y < _rampHeight; ++y)
         {
             const u32 pixel { (y * 4 + x % 4) * 2 };
             block[pixel] = color.a;

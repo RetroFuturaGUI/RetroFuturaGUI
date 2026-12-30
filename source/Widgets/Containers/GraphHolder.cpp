@@ -293,7 +293,7 @@ void RetroFuturaGUI::GraphHolder::interact()
     followDrag(pointer, isPressStart);
     followZoom(pointer, isPressStart);
 
-    for(uSize index = 0; index < _entries.size(); ++index)
+    for(uSize index { 0 }; index < _entries.size(); ++index)
     {
         IWidget* widget { _entries[index]._Widget.get() };
 
@@ -315,7 +315,7 @@ void RetroFuturaGUI::GraphHolder::update()
             placeWidget(entry);
     }
 
-    for(uSize index = 0; index < _entries.size(); ++index)
+    for(uSize index { 0 }; index < _entries.size(); ++index)
     {
         IWidget* widget { _entries[index]._Widget.get() };
 
@@ -950,7 +950,7 @@ f64 RetroFuturaGUI::GraphHolder::chooseStep(const f64 low, const f64 high, const
     const f64 pixelsPerUnit { static_cast<f64>(length) / range };
     f64 power { std::pow(10.0, std::floor(std::log10(range)) - 3.0) };
 
-    for(u32 decade { 0 }; 8 > decade; ++decade, power *= 10.0)
+    for(uSize decade { 0 }; 8 > decade; ++decade, power *= 10.0)
     {
         for(const f64 multiple : { 1.0, 2.0, 5.0 })
         {

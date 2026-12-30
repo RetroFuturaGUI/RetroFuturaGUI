@@ -119,8 +119,8 @@ namespace RetroFuturaGUI
         static inline std::unordered_map<std::string, std::shared_ptr<const GlyphTable>> _sharedTables {}; //by path, kept until the program ends
         static constexpr i32
             _maxSize { 512 }, //FontCartographer's biggest font size
-            _maxSide { 8192 }, //of a page, and the farthest a glyph may reach
-            _tileSide { 8 };
+            _maxSide { 8192 }; //of a page, and the farthest a glyph may reach
+        static constexpr uSize _tileSide { 8 };
         static constexpr std::uintmax_t _maxFileBytes { 64ull << 20 };
     };
 }

@@ -255,7 +255,7 @@ void RetroFuturaGUI::Environment::Draw()
 void RetroFuturaGUI::Environment::drawWidgets()
 {
     //By index, since a slot that runs while a widget draws, like a Video's, may attach another one
-    for(uSize index = 0; index < _entries.size(); ++index)
+    for(uSize index { 0 }; index < _entries.size(); ++index)
     {
         IWidget* widget { _entries[index]._Widget.get() };
 
@@ -346,7 +346,7 @@ void RetroFuturaGUI::Environment::interact()
 void RetroFuturaGUI::Environment::interactWidgets()
 {
     //By index, since a widget's slot may attach another one, which can move the entries
-    for(uSize index = 0; index < _entries.size(); ++index)
+    for(uSize index { 0 }; index < _entries.size(); ++index)
     {
         IWidget* widget { _entries[index]._Widget.get() };
 
@@ -369,7 +369,7 @@ void RetroFuturaGUI::Environment::update()
     }
 
     //By index, since a widget's slot may attach another one, which can move the entries
-    for(uSize index = 0; index < _entries.size(); ++index)
+    for(uSize index { 0 }; index < _entries.size(); ++index)
     {
         IWidget* widget { _entries[index]._Widget.get() };
 

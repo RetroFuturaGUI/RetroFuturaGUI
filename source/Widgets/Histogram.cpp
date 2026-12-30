@@ -131,7 +131,7 @@ void RetroFuturaGUI::Histogram::drawGraph()
     if(!_graph.IsShown())
         return;
 
-    for(uSize i = 0; i < _dataCount.front(); ++i)
+    for(uSize i { 0 }; i < _dataCount.front(); ++i)
     {
         Vector3 
             barPosition = calculateBarPosition(i),

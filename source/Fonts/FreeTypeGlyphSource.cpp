@@ -103,7 +103,7 @@ void RetroFuturaGUI::FreeTypeGlyphSource::setVariableWeight(FT_Library library, 
     std::vector<FT_Fixed> coordinates(axes->num_axis);
     bool hasWeightAxis { false };
 
-    for(FT_UInt axis = 0; axis < axes->num_axis; ++axis)
+    for(uSize axis { 0 }; axis < axes->num_axis; ++axis)
     {
         const FT_Var_Axis& range { axes->axis[axis] };
         coordinates[axis] = range.def;
@@ -149,7 +149,7 @@ bool RetroFuturaGUI::FreeTypeGlyphSource::SetPixelSize(const f32 pixels)
 
         FT_Int closest { 0 };
 
-        for(FT_Int sizeIndex = 1; sizeIndex < _face->num_fixed_sizes; ++sizeIndex)
+        for(FT_Int sizeIndex { 1 }; sizeIndex < _face->num_fixed_sizes; ++sizeIndex)
         {
             if(std::abs(_face->available_sizes[sizeIndex].y_ppem / 64.0f - pixels) < std::abs(_face->available_sizes[closest].y_ppem / 64.0f - pixels))
                 closest = sizeIndex;
@@ -196,7 +196,7 @@ std::vector<f32> RetroFuturaGUI::FreeTypeGlyphSource::GetPixelSizes() const
 
     std::vector<f32> sizes {};
 
-    for(FT_Int sizeIndex = 0; sizeIndex < _face->num_fixed_sizes; ++sizeIndex)
+    for(FT_Int sizeIndex { 0 }; sizeIndex < _face->num_fixed_sizes; ++sizeIndex)
         sizes.push_back(_face->available_sizes[sizeIndex].y_ppem / 64.0f);
 
     std::ranges::sort(sizes);
@@ -387,7 +387,7 @@ bool RetroFuturaGUI::FreeTypeGlyphSource::Shape(std::u32string_view text, const 
     const hb_glyph_position_t* positions { hb_buffer_get_glyph_positions(_shapingBuffer, &glyphCount) };
     glyphs->reserve(glyphCount);
 
-    for(uint32_t glyph = 0; glyph < glyphCount; ++glyph)
+    for(uSize glyph { 0 }; glyph < glyphCount; ++glyph)
     {
         glyphs->push_back(ShapedGlyph
         {
@@ -466,7 +466,7 @@ bool RetroFuturaGUI::FreeTypeGlyphSource::copyBitmap(const FT_Bitmap& rendered, 
             bitmap->_Pixels.resize(width * height);
 
             //FreeType's rows may be padded, so they're copied tight
-            for(uSize row = 0; row < height; ++row)
+            for(uSize row { 0 }; row < height; ++row)
                 std::copy_n(rendered.buffer + static_cast<ptrdiff_t>(row) * rendered.pitch, width, bitmap->_Pixels.data() + row * width);
 
             return true;
@@ -476,8 +476,8 @@ bool RetroFuturaGUI::FreeTypeGlyphSource::copyBitmap(const FT_Bitmap& rendered, 
             bitmap->_Format = GlyphPixelFormat::Coverage;
             bitmap->_Pixels.resize(width * height);
 
-            for(uSize row = 0; row < height; ++row)
-                for(uSize column = 0; column < width; ++column)
+            for(uSize row { 0 }; row < height; ++row)
+                for(uSize column { 0 }; column < width; ++column)
                     bitmap->_Pixels[row * width + column] = (rendered.buffer[static_cast<ptrdiff_t>(row) * rendered.pitch + column / 8] & (0x80 >> (column % 8))) ? 255 : 0;
 
             return true;
@@ -488,9 +488,9 @@ bool RetroFuturaGUI::FreeTypeGlyphSource::copyBitmap(const FT_Bitmap& rendered, 
             bitmap->_Pixels.resize(width * height * 4);
 
             //Blue and red swapped. the colors stay premultiplied, as FreeType blends the layers
-            for(uSize row = 0; row < height; ++row)
+            for(uSize row { 0 }; row < height; ++row)
             {
-                for(uSize column = 0; column < width; ++column)
+                for(uSize column { 0 }; column < width; ++column)
                 {
                     const u8* source { rendered.buffer + static_cast<ptrdiff_t>(row) * rendered.pitch + column * 4 };
                     u8* target { bitmap->_Pixels.data() + (row * width + column) * 4 };

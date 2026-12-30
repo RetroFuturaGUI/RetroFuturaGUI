@@ -26,7 +26,7 @@ void RetroFuturaGUI::Frame::SetBorderGaps(std::span<const BorderGap> gaps)
     _borderGapCount = std::min<uSize>(gaps.size(), _maxBorderGapCount);
     _borderGapData.resize(_borderGapCount);
 
-    for(uSize i = 0; i < _borderGapCount; ++i)
+    for(uSize i { 0 }; i < _borderGapCount; ++i)
     {
         const BorderGap& gap = gaps[i];
         f32 packedEdge = static_cast<f32>(gap._Edge) + (gap._AnchorFarCorner ? 4.0f : 0.0f) + (gap._CutsBackground ? 8.0f : 0.0f); //bit 3 only the background reads.

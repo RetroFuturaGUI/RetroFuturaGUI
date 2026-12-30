@@ -173,13 +173,13 @@ std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::Re
 
 void RetroFuturaGUI::ResourceManager::prepareNode(const aiNode* node, const aiScene* scene, std::string_view directory, PreparedModel& model)
 {
-    for(u32 i = 0; i < node->mNumMeshes; ++i)
+    for(uSize i { 0 }; i < node->mNumMeshes; ++i)
     {
         PreparedMesh& mesh { model._Meshes.emplace_back(prepareMesh(scene->mMeshes[node->mMeshes[i]], scene, directory, model)) };
         mesh._ObjectName = node->mName.C_Str(); //an OBJ's object, whose meshes Assimp names after their materials
     }
 
-    for(u32 i = 0; i < node->mNumChildren; ++i)
+    for(uSize i { 0 }; i < node->mNumChildren; ++i)
         prepareNode(node->mChildren[i], scene, directory, model);
 }
 
@@ -189,7 +189,7 @@ RetroFuturaGUI::ResourceManager::PreparedMesh RetroFuturaGUI::ResourceManager::p
     mesh._Name = unprocessedMesh->mName.C_Str();
     mesh._Vertices.reserve(unprocessedMesh->mNumVertices);
 
-    for(u32 i = 0; i < unprocessedMesh->mNumVertices; ++i)
+    for(uSize i { 0 }; i < unprocessedMesh->mNumVertices; ++i)
     {
         Vertex vertex;
         Vector3 vector;
@@ -223,14 +223,14 @@ RetroFuturaGUI::ResourceManager::PreparedMesh RetroFuturaGUI::ResourceManager::p
         mesh._Vertices.push_back(vertex);
     }
 
-    for(u32 i = 0; i < unprocessedMesh->mNumFaces; ++i)
+    for(uSize i { 0 }; i < unprocessedMesh->mNumFaces; ++i)
     {
         const aiFace& face { unprocessedMesh->mFaces[i] };
 
         if(3 != face.mNumIndices)
             continue; //a loose point or line, which would shift the triangles after it
 
-        for(u32 j = 0; j < face.mNumIndices; ++j)
+        for(uSize j { 0 }; j < face.mNumIndices; ++j)
             mesh._Indices.push_back(face.mIndices[j]);
     }
 
@@ -242,10 +242,10 @@ RetroFuturaGUI::ResourceManager::PreparedMesh RetroFuturaGUI::ResourceManager::p
     if(aiReturn_SUCCESS == material->Get(AI_MATKEY_COLOR_DIFFUSE, color))
         mesh._Color = Vector4(color.r, color.g, color.b, 1.0f);
 
-    for(u32 i = 0; i < material->GetTextureCount(aiTextureType_DIFFUSE); ++i)
+    for(uSize i { 0 }; i < material->GetTextureCount(aiTextureType_DIFFUSE); ++i)
     {
         aiString file;
-        material->GetTexture(aiTextureType_DIFFUSE, i, &file);
+        material->GetTexture(aiTextureType_DIFFUSE, static_cast<u32>(i), &file);
         std::string fullPath { std::string(directory) + "/" + file.C_Str() };
 
         if(std::find(model._TexturePaths.begin(), model._TexturePaths.end(), fullPath) == model._TexturePaths.end())

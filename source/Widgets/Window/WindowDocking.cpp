@@ -50,7 +50,7 @@ void RetroFuturaGUI::Window::collectEdgeGaps(std::vector<EdgeGaps>& gaps)
 {
     EdgeGaps own { ._Window = this };
 
-    for(uSize edge = 0; edge < GapEdges.size(); ++edge)
+    for(uSize edge { 0 }; edge < GapEdges.size(); ++edge)
         own._Gaps[edge] = edgeGap(GapEdges[edge], nullptr);
 
     gaps.push_back(own);
@@ -63,7 +63,7 @@ void RetroFuturaGUI::Window::collectEdgeGaps(std::vector<EdgeGaps>& gaps)
 
 void RetroFuturaGUI::Window::shareGapChanges(const std::array<i32, 4>& before)
 {
-    for(uSize index = 0; index < GapEdges.size(); ++index)
+    for(uSize index { 0 }; index < GapEdges.size(); ++index)
     {
         const DockEdge edge { GapEdges[index] };
         const std::list<Window*>& docked { dockedWindows(edge) };

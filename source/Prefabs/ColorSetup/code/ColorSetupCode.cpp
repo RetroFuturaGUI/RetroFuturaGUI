@@ -183,17 +183,17 @@ void RetroFuturaGUI::Prefabs::ColorSetupCode::showText()
         {
             const std::array values { static_cast<i32>(std::lround(_hsv._X)), toWhole(_hsv._Y, 100.0f), toWhole(_hsv._Z, 100.0f), toWhole(_color._A, 100.0f) };
 
-            for(uSize index = 0; boxes.size() > index; ++index)
+            for(uSize index { 0 }; boxes.size() > index; ++index)
                 boxes[index]->SetValue<i32>(values[index], false);
         } break;
         case Mode::RGBF:
         {
-            for(uSize index = 0; boxes.size() > index; ++index)
+            for(uSize index { 0 }; boxes.size() > index; ++index)
                 boxes[index]->SetValue<f32>(_color[static_cast<uSize>(index)], false);
         } break;
         default: //RGB
         {
-            for(uSize index = 0; boxes.size() > index; ++index)
+            for(uSize index { 0 }; boxes.size() > index; ++index)
                 boxes[index]->SetValue<i32>(toWhole(_color[static_cast<uSize>(index)], 255.0f), false);
         } break;
     }
@@ -229,7 +229,7 @@ void RetroFuturaGUI::Prefabs::ColorSetupCode::applyMode()
 
     const std::array boxes { _widgets._FirstBox.Get(), _widgets._SecondBox.Get(), _widgets._ThirdBox.Get(), _widgets._FourthBox.Get() };
 
-    for(uSize index = 0; boxes.size() > index; ++index)
+    for(uSize index { 0 }; boxes.size() > index; ++index)
     {
         switch(_mode)
         {
@@ -291,7 +291,7 @@ std::optional<RetroFuturaGUI::Vector4> RetroFuturaGUI::Prefabs::ColorSetupCode::
     const uSize count { _isAlphaEnabled ? boxes.size() : boxes.size() - 1 };
     Vector4 values { 0.0f, 0.0f, 0.0f, 1.0f };
 
-    for(uSize index = 0; count > index; ++index)
+    for(uSize index { 0 }; count > index; ++index)
     {
         if(!boxes[index]->FitsExpectedType())
             return std::nullopt;
@@ -383,7 +383,7 @@ std::optional<RetroFuturaGUI::Vector4> RetroFuturaGUI::Prefabs::ColorSetupCode::
 
     Vector4 color { 1.0f };
 
-    for(uSize channel = 0; text.size() / 2 > channel; ++channel)
+    for(uSize channel { 0 }; text.size() / 2 > channel; ++channel)
     {
         u32 byte { 0 };
         const char* first { text.data() + channel * 2 };

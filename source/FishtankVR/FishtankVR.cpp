@@ -553,7 +553,7 @@ void RetroFuturaGUI::FishtankVR::openScreenWindows(Environment& world)
         return _placedScreens.end() == placed || !placed->_ShowsRoom;
     });
 
-    for(uSize index = 1; index < _placedScreens.size(); ++index)
+    for(uSize index { 1 }; index < _placedScreens.size(); ++index)
     {
         if(!_placedScreens[index]._ShowsRoom)
             continue;

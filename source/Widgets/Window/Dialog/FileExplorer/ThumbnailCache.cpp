@@ -14,7 +14,7 @@ void RetroFuturaGUI::FileExplorer::ThumbnailCache::ShowIcons(Table& table, std::
 {
     drawIcons(iconSide);
 
-    for(uSize row = 0; row < kinds.size(); ++row)
+    for(uSize row { 0 }; row < kinds.size(); ++row)
         table.SetValue(iconOf(kinds[row]), TrackIndex { ._Row = row, ._Column = column, ._Layer = 0 });
 
     //No row holds a thumbnail now, so none has to be given its icon back
@@ -39,7 +39,7 @@ void RetroFuturaGUI::FileExplorer::ThumbnailCache::Update(Table& table, const st
     endRow = std::min(endRow, entries.size());
 
     //Rows that left the view show their icons again, so a thumbnail let go below is never drawn
-    for(uSize row = _shownFirstRow; row < _shownEndRow && row < entries.size(); ++row)
+    for(uSize row { _shownFirstRow }; row < _shownEndRow && row < entries.size(); ++row)
     {
         if(firstRow <= row && endRow > row)
             continue;
@@ -47,7 +47,7 @@ void RetroFuturaGUI::FileExplorer::ThumbnailCache::Update(Table& table, const st
         table.SetValue(iconOf(fileKindOf(entries[row])), TrackIndex { ._Row = row, ._Column = column, ._Layer = 0 });
     }
 
-    for(uSize row = firstRow; row < endRow; ++row)
+    for(uSize row { firstRow }; row < endRow; ++row)
         table.SetValue(pictureOf(entries[row]), TrackIndex { ._Row = row, ._Column = column, ._Layer = 0 });
 
     _shownFirstRow = firstRow;
@@ -165,7 +165,7 @@ void RetroFuturaGUI::FileExplorer::ThumbnailCache::drawIcons(const i32 side)
     const std::filesystem::path iconFolder { PlatformBridge::Paths::GetModuleFolder() / "Resources" / "Images" };
     _iconSide = side;
 
-    for(uSize kind = 0; kind < iconFiles.size(); ++kind)
+    for(uSize kind { 0 }; kind < iconFiles.size(); ++kind)
     {
         std::optional<DecodedImage> icon { Texture::DecodeFile(iconFolder / iconFiles[kind], true, side) };
         _icons[kind] = icon ? std::make_unique<Texture>(std::move(*icon)) : nullptr; //without one, that kind shows nothing

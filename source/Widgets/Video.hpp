@@ -40,7 +40,7 @@ namespace RetroFuturaGUI
         i64 GetDuration() const;
 
         /// @brief The video sound's level per channel, linear RMS 0.0 to ~1.0 - see AudioPlayback::GetChannelVolume.
-        f32 GetChannelVolume(const u32 channel) const;
+        f32 GetChannelVolume(const uSize channel) const;
 
         /// @brief The video sound's spectrum, one level per frequency band, 0 to 1 - see AudioPlayback::GetFrequencyBands.
         /// The Update loop keeps the levels current in place, so bind a Histogram to it once.

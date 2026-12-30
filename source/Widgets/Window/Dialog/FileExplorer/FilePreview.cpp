@@ -309,7 +309,7 @@ void RetroFuturaGUI::FileExplorer::FilePreview::showLayer(const std::optional<Me
     if(!_pane)
         return;
 
-    for(uSize index = 0; index < _axis._LayerDefinition.size(); ++index)
+    for(uSize index { 0 }; index < _axis._LayerDefinition.size(); ++index)
     {
         LasagnaCell* cell { _pane->GetCell(TrackIndex { ._Row = 0, ._Column = 0, ._Layer = index }) };
 
@@ -338,7 +338,7 @@ void RetroFuturaGUI::FileExplorer::FilePreview::setDetails(const std::vector<std
     _details->SetTrackReadOnly(0, true);
     _details->SetTrackReadOnly(1, true);
 
-    for(uSize row = 0; row < details.size(); ++row)
+    for(uSize row { 0 }; row < details.size(); ++row)
     {
         _details->SetValue(details[row].first, TrackIndex { ._Row = row, ._Column = 0, ._Layer = 0 }, false);
         _details->SetValue(details[row].second, TrackIndex { ._Row = row, ._Column = 1, ._Layer = 0 }, false);

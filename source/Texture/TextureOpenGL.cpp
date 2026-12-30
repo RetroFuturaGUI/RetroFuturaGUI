@@ -70,12 +70,12 @@ std::optional<RetroFuturaGUI::DecodedImage> RetroFuturaGUI::Texture::decodeSvg(s
     DecodedImage image { ._Pixels = std::vector<u8>(rowBytes * height), ._Resolution = IntVector2(static_cast<i32>(width), static_cast<i32>(height)), ._SourceResolution = IntVector2(static_cast<i32>(std::lround(documentWidth)), static_cast<i32>(std::lround(documentHeight))), ._IsFlipped = false };
 
     //lunasvg writes premultiplied BGRA. The texture wants straight RGBA
-    for(u32 row = 0; row < height; ++row)
+    for(uSize row { 0 }; row < height; ++row)
     {
         const u8* sourceRow { bitmap.data() + row * sourceStride };
         u8* targetRow { image._Pixels.data() + row * rowBytes };
 
-        for(u32 column = 0; column < width; ++column)
+        for(uSize column { 0 }; column < width; ++column)
         {
             const u8* source { sourceRow + column * 4 };
             u8* target { targetRow + column * 4 };

@@ -210,7 +210,7 @@ void RetroFuturaGUI::Carousel::interact()
         placeWidgets();
 
     //Only the near half takes the pointer, so a click on a widget at the front never reaches one behind it
-    for(uSize index = 0; index < _entries.size(); ++index)
+    for(uSize index { 0 }; index < _entries.size(); ++index)
     {
         IWidget* widget { _entries[index]._Widget.get() };
 
@@ -228,7 +228,7 @@ void RetroFuturaGUI::Carousel::update()
 {
     placeWidgets();
 
-    for(uSize index = 0; index < _entries.size(); ++index)
+    for(uSize index { 0 }; index < _entries.size(); ++index)
     {
         IWidget* widget { _entries[index]._Widget.get() };
 
@@ -263,7 +263,7 @@ void RetroFuturaGUI::Carousel::placeWidgets()
     _nearHalf.assign(_entries.size(), false);
     _drawOrder.clear();
 
-    for(uSize index = 0; index < _entries.size(); ++index)
+    for(uSize index { 0 }; index < _entries.size(); ++index)
     {
         const EnvironmentEntry& entry { _entries[index] };
 

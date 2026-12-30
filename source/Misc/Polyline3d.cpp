@@ -157,7 +157,7 @@ void RetroFuturaGUI::Polyline3d::drawPass(Shader& shader, const f32 thickness, c
         //The strongest glow first, a band of coverage at a time, so a pixel takes the strongest any piece gives it
         shader.SetUniformInt("uCoverageBand", 3);
 
-        for(i32 band { 0 }; _glowBandCount > band; ++band)
+        for(uSize band { 0 }; _glowBandCount > band; ++band)
         {
             const f32 top { 1.0f - static_cast<f32>(band) / static_cast<f32>(_glowBandCount) };
             shader.SetUniformVec2("uCoverageRange", top - 1.0f / static_cast<f32>(_glowBandCount), 0 == band ? 2.0f : top); //the first band takes full coverage too.

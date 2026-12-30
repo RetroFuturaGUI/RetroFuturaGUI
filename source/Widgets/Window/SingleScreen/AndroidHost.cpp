@@ -9,6 +9,7 @@
 #include <format>
 #include <string>
 #include <system_error>
+#include "config.hpp"
 
 namespace
 {
@@ -32,7 +33,7 @@ namespace
     /// @brief CPython's library, named after its version (libpython3.14.so), or nullptr when the APK holds none
     void* openPython()
     {
-        for(int minor { 40 }; 8 <= minor; --minor)
+        for(uSize minor { 40 }; 8 <= minor; --minor)
         {
             const std::string name { std::format("libpython3.{}.so", minor) };
 

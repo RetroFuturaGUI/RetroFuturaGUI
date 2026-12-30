@@ -1228,7 +1228,7 @@ void RetroFuturaGUI::FileExplorer::updateHeaderTexts()
 
     _widgets._Files->SetHorizontalHeaderText("", 0); //the icons' column has no name
 
-    for(uSize column = 0; column < _fileColumnCount; ++column)
+    for(uSize column { 0 }; column < _fileColumnCount; ++column)
     {
         std::string text { names[column] };
 
@@ -1272,7 +1272,7 @@ void RetroFuturaGUI::FileExplorer::selectPaths(const std::vector<std::filesystem
     std::sort(wanted.begin(), wanted.end());
     std::vector<uSize> rows {};
 
-    for(uSize row = 0; row < _shownEntries.size(); ++row)
+    for(uSize row { 0 }; row < _shownEntries.size(); ++row)
     {
         if(!std::binary_search(wanted.begin(), wanted.end(), _shownEntries[row]._Path.native()))
             continue;
@@ -1307,7 +1307,7 @@ void RetroFuturaGUI::FileExplorer::fillTable(Table::Content&& content)
 
 
     //The read-only flags follow the columns.
-    for(uSize column = 0; column < _nameColumn + _fileColumnCount; ++column)
+    for(uSize column { 0 }; column < _nameColumn + _fileColumnCount; ++column)
         _widgets._Files->SetTrackReadOnly(column, true);
 
     //Every row shows its type icon, which a thumbnail takes the place of once ready while thumbnails show
@@ -1335,7 +1335,7 @@ RetroFuturaGUI::Table::Content RetroFuturaGUI::FileExplorer::makeTableContent(co
 {
     Table::Content content { std::vector<Table::TrackDefinition>(rows.size(), Table::TrackDefinition { ._Sizing = Table::TrackSizing::Fixed, ._Value = look._RowHeight }), look._Columns };
 
-    for(uSize row = 0; row < rows.size() && !stop.stop_requested(); ++row)
+    for(uSize row { 0 }; row < rows.size() && !stop.stop_requested(); ++row)
     {
         const RowTexts& texts { rows[row] };
         content.SetText(displayName(texts, look._ShowsExtensions), row, _nameColumn);
@@ -1357,7 +1357,7 @@ void RetroFuturaGUI::FileExplorer::updateNameColumn()
     if(!_widgets._Files)
         return;
 
-    for(uSize row = 0; row < _shownRows.size(); ++row)
+    for(uSize row { 0 }; row < _shownRows.size(); ++row)
         _widgets._Files->SetValue(displayName(_shownRows[row], _showExtensions), TrackIndex { ._Row = row, ._Column = _nameColumn, ._Layer = 0 }, false);
 }
 
@@ -3137,7 +3137,7 @@ void RetroFuturaGUI::FileExplorer::updateMenus()
         if(!menu)
             continue;
 
-        for(uSize index = 0; index < actions->size(); ++index)
+        for(uSize index { 0 }; index < actions->size(); ++index)
             menu->SetItemEnabled(index, isMenuActionAvailable((*actions)[index]));
     }
 }
@@ -3244,7 +3244,7 @@ void RetroFuturaGUI::FileExplorer::updateViewMenu()
     if(!_widgets._ViewMenu)
         return;
 
-    for(uSize index = 0; index < _viewMenuActions.size(); ++index)
+    for(uSize index { 0 }; index < _viewMenuActions.size(); ++index)
     {
         const MenuAction action { _viewMenuActions[index] };
         _widgets._ViewMenu->SetItemText(index, switchText(action, isSwitchedOn(action)));
@@ -3334,7 +3334,7 @@ void RetroFuturaGUI::FileExplorer::jumpToTypedName(std::string_view typed)
         _typedName.clear();
 
     //Character by character, so two letters typed within one frame step as two keystrokes do
-    for(uSize start = 0, end = 0; start < typed.size(); start = end)
+    for(uSize start { 0 }, end { 0 }; start < typed.size(); start = end)
     {
         end = start + 1;
 
@@ -3371,7 +3371,7 @@ void RetroFuturaGUI::FileExplorer::selectTypedName()
         rowCount { _shownEntries.size() },
         start { selected.empty() ? 0 : selected.front() + (isOneLetter ? 1 : 0) };
 
-    for(uSize step = 0; step < rowCount; ++step)
+    for(uSize step { 0 }; step < rowCount; ++step)
     {
         const uSize row { (start + step) % rowCount };
         const std::filesystem::path::string_type name { _shownEntries[row]._Path.filename().native() };
@@ -3585,7 +3585,7 @@ void RetroFuturaGUI::FileExplorer::sortEntries(std::vector<Entry>& entries, cons
     std::vector<SortKey> keys {};
     keys.reserve(entries.size());
 
-    for(uSize index = 0; index < entries.size(); ++index)
+    for(uSize index { 0 }; index < entries.size(); ++index)
         keys.push_back(SortKey { ._Name = entries[index]._Path.filename().native(), ._Type = lowerCase(typeName(entries[index])), ._Index = index }); //"PNG" sorts with "png"
 
     std::sort(keys.begin(), keys.end(), [&entries, column, isDescending](const SortKey& left, const SortKey& right) { return isSortedBefore(left, right, entries, column, isDescending); });
@@ -3679,7 +3679,7 @@ bool RetroFuturaGUI::FileExplorer::isNameBefore(const std::filesystem::path::str
             if(leftDigitCount != rightDigitCount)
                 return leftDigitCount < rightDigitCount;
 
-            for(uSize digit = 0; digit < leftDigitCount; ++digit)
+            for(uSize digit { 0 }; digit < leftDigitCount; ++digit)
             {
                 if(left[leftStart + digit] != right[rightStart + digit])
                     return left[leftStart + digit] < right[rightStart + digit];

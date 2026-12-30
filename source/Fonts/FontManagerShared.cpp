@@ -237,7 +237,7 @@ const RetroFuturaGUI::FontInfo* RetroFuturaGUI::FontManager::GetFontInfo(std::st
     const u32 sizeKey { FontSizeToKey(ToPixels(size, sizeUnit)) };
 
     //Twice at most: the font may only be loaded in between
-    for(u32 attempt = 0; attempt < 2; ++attempt)
+    for(uSize attempt { 0 }; 2 > attempt; ++attempt)
     {
         for (const auto& font : _fonts)
         {
@@ -807,7 +807,7 @@ void RetroFuturaGUI::FontManager::ShapeText(const FontInfo& font, const u32 size
     //and so does whatever follows a joiner, so the font sees a whole sequence (⬛ in 🐈‍⬛ is in a block the text may not load)
     std::vector<GlyphBlock*> drawing(text.size(), nullptr);
 
-    for(uSize character = 0; character < text.size(); ++character)
+    for(uSize character { 0 }; character < text.size(); ++character)
     {
         const bool isJoined { 0 < character && drawing[character - 1] != nullptr && (isAttaching(text[character]) || 0x200D == text[character - 1]) };
 
@@ -827,7 +827,7 @@ void RetroFuturaGUI::FontManager::ShapeText(const FontInfo& font, const u32 size
     std::vector<std::vector<PlacedGlyph>> runs {};
     std::vector<ShapedGlyph> shaped {};
 
-    for(uSize start = 0; start < text.size();)
+    for(uSize start { 0 }; start < text.size();)
     {
         GlyphBlock* block { drawing[start] };
         IGlyphSource* source { block ? block->_Source.get() : nullptr };
@@ -840,7 +840,7 @@ void RetroFuturaGUI::FontManager::ShapeText(const FontInfo& font, const u32 size
 
         if(!source || !source->Shape(text.substr(start, end - start), direction, &shaped))
         {
-            for(uSize character = start; character < end; ++character)
+            for(uSize character { start }; character < end; ++character)
             {
                 //A joiner or variation selector the font lacks shows nothing, rather than a box for a missing character
                 GlyphBlock* drawingBlock { drawing[character] };

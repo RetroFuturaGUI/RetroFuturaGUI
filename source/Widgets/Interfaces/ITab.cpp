@@ -355,7 +355,7 @@ bool RetroFuturaGUI::ITab::takeSelectionDirection(const SelectionDirection direc
 
     const uSize targetSlot { isRight ? slot + 1 : slot - 1 };
 
-    for(uSize index = 0; index < _fields.size(); ++index)
+    for(uSize index { 0 }; index < _fields.size(); ++index)
     {
         if(targetSlot != getFieldSlot(index))
             continue;
@@ -377,7 +377,7 @@ uSize RetroFuturaGUI::ITab::indexOf(const IHierarchyNode* item) const
     if(!item)
         return _kNoField;
 
-    for(uSize index = 0; index < _fields.size(); ++index)
+    for(uSize index { 0 }; index < _fields.size(); ++index)
     {
         if(_fields[index]._Item == item)
             return index;
@@ -558,7 +558,7 @@ uSize RetroFuturaGUI::ITab::fieldAt(const Vector2& point) const
     if(_kNoField != dragged && contains(fieldRect(dragged), point))
         return dragged;
 
-    for(uSize index = 0; index < _fields.size(); ++index)
+    for(uSize index { 0 }; index < _fields.size(); ++index)
     {
         const Vector4 field { fieldRect(index) };
 
@@ -658,7 +658,7 @@ void RetroFuturaGUI::ITab::syncFieldRects()
     const Transition transition { Transitions::Resolve(_transitionSettings, TransitionProperty::Position) };
     _stripScroll = std::clamp(_stripScroll, 0.0f, getMaxStripScroll()); //a removed field or a wider strip leaves less to scroll.
 
-    for(uSize index = 0; index < _fields.size(); ++index)
+    for(uSize index { 0 }; index < _fields.size(); ++index)
     {
         Field& field { _fields[index] };
         const Vector2 target { getFieldTarget(index) };
@@ -837,7 +837,7 @@ void RetroFuturaGUI::ITab::drawFields()
 
         const uSize dragged { _isDraggingField ? indexOf(_pressedItem) : _kNoField };
 
-        for(uSize index = 0; index < _fields.size(); ++index)
+        for(uSize index { 0 }; index < _fields.size(); ++index)
         {
             if(index == dragged)
                 continue;

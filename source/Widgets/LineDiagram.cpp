@@ -202,7 +202,7 @@ void RetroFuturaGUI::LineDiagram::alignElementsToTrack()
 
     layoutPlot();
 
-    for(uSize lineIndex = 0; lineIndex < _lines.size(); ++lineIndex)
+    for(uSize lineIndex { 0 }; lineIndex < _lines.size(); ++lineIndex)
         alignLine(lineIndex, *track);
 }
 
@@ -260,7 +260,7 @@ void RetroFuturaGUI::LineDiagram::updatePoints()
     for(std::vector<Vector2>& points : _points)
         points.clear();
 
-    for(uSize lineIndex = 0; lineIndex < _points.size(); ++lineIndex)
+    for(uSize lineIndex { 0 }; lineIndex < _points.size(); ++lineIndex)
         updateLinePoints(lineIndex);
 }
 
@@ -284,7 +284,7 @@ void RetroFuturaGUI::LineDiagram::updateLinePoints(const uSize lineIndex)
     std::vector<Vector2>& points { _points[lineIndex] };
     const f32 xStep { 1 < spacingCount ? 1.0f / static_cast<f32>(spacingCount - 1) : 0.0f };
 
-    for(uSize i = 0; i < pointCount; ++i)
+    for(uSize i { 0 }; i < pointCount; ++i)
     {
         // A value beyond the min/max range is drawn at the track's 
         const f32 value { getDataValueAsF32(lineIndex, std::min(i, dataCount - 1)) };
@@ -299,7 +299,7 @@ void RetroFuturaGUI::LineDiagram::drawGraph()
     if(!_graph.IsShown() || !HasLineGraphMode(_graphMask, LineGraphMask::Line))
         return;
 
-    for(uSize lineIndex = 0; lineIndex < _lines.size(); ++lineIndex)
+    for(uSize lineIndex { 0 }; lineIndex < _lines.size(); ++lineIndex)
     {
         // hovered line is drawn last, so it lies over the others
         if(_lineHovered && lineIndex == _hoveredLineIndex)
@@ -340,7 +340,7 @@ void RetroFuturaGUI::LineDiagram::drawPointMarkers()
     if(!track)
         return;
 
-    for(uSize lineIndex = 0; lineIndex < _points.size(); ++lineIndex)
+    for(uSize lineIndex { 0 }; lineIndex < _points.size(); ++lineIndex)
     {
         if(_lineHovered && lineIndex == _hoveredLineIndex)
             continue; //drawn last, as its line
@@ -360,7 +360,7 @@ void RetroFuturaGUI::LineDiagram::drawLineMarkers(const uSize lineIndex, const B
     //A point past the end of a shorter set only holds its last value, so it gets no marker.
     const uSize markedCount { std::min(_points[lineIndex].size(), _dataCount[lineIndex]) };
 
-    for(uSize pointIndex = 0; pointIndex < markedCount; ++pointIndex)
+    for(uSize pointIndex { 0 }; pointIndex < markedCount; ++pointIndex)
         _pointMarker.drawAt(toWorldSpace(toPlotPoint(_points[lineIndex][pointIndex]), track, 0.022f), track.GetRotation()._Z, getLineColors(lineIndex), growth); //over the lines, under the labels
 }
 
@@ -379,7 +379,7 @@ void RetroFuturaGUI::LineDiagram::drawLineLabels()
     glGetIntegerv(GL_DEPTH_FUNC, &depthFunction);
     glDepthFunc(GL_LEQUAL);
 
-    for(uSize lineIndex = 0; lineIndex < _labels.size(); ++lineIndex)
+    for(uSize lineIndex { 0 }; lineIndex < _labels.size(); ++lineIndex)
         drawLineLabel(lineIndex, *track);
 
     glDepthFunc(static_cast<GLenum>(depthFunction));
@@ -600,7 +600,7 @@ void RetroFuturaGUI::LineDiagram::followHover(const PointerState& pointer)
 
 bool RetroFuturaGUI::LineDiagram::findHoveredLine(const Vector2& point, uSize& lineIndex) const
 {
-    for(uSize i = _points.size(); 0 < i; --i)
+    for(uSize i { _points.size() }; 0 < i; --i)
     {
         if(!isPointOnGraph(point, i - 1, 0.0f))
             continue;
@@ -637,7 +637,7 @@ bool RetroFuturaGUI::LineDiagram::isPointOnMarker(const Vector2& point, const uS
     const f32 radius { std::max(markerSize._X, markerSize._Y) * 0.5f };
     const uSize markedCount { std::min(_points[lineIndex].size(), _dataCount[lineIndex]) }; //as drawLineMarkers
 
-    for(uSize i = 0; i < markedCount; ++i)
+    for(uSize i { 0 }; i < markedCount; ++i)
     {
         if(radius >= trackPoint.GetDistance(toPlotPoint(_points[lineIndex][i])))
             return true;
@@ -665,7 +665,7 @@ bool RetroFuturaGUI::LineDiagram::isPointOnLine(const Vector2& point, const uSiz
     const Vector2 trackPoint { toTrackSpace(point, *track) };
     const f32 radius { thickness * 0.5f };
 
-    for(uSize i = 1; i < points.size(); ++i)
+    for(uSize i { 1 }; i < points.size(); ++i)
     {
         const Vector2
             start { toPlotPoint(points[i - 1]) },

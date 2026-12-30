@@ -199,7 +199,7 @@ RetroFuturaGUI::IWidget* RetroFuturaGUI::Tab::pageOf(const uSize index) const
 
 uSize RetroFuturaGUI::Tab::indexOf(std::string_view name) const
 {
-    for(uSize index = 0; index < _fields.size(); ++index)
+    for(uSize index { 0 }; index < _fields.size(); ++index)
     {
         const IWidget* page { pageOf(index) };
 
@@ -229,7 +229,7 @@ void RetroFuturaGUI::Tab::interact()
 void RetroFuturaGUI::Tab::update()
 {
     //By index, since an page's slot may add another one, which can move the fields
-    for(uSize index = 0; index < _fields.size(); ++index)
+    for(uSize index { 0 }; index < _fields.size(); ++index)
     {
         IWidget* page { pageOf(index) };
 

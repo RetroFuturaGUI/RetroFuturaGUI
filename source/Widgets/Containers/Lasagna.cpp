@@ -46,9 +46,9 @@ bool RetroFuturaGUI::Lasagna::RemoveWidget(std::string_view name)
     //Kept alive until the next Interact, since one of its own slots may be running right now
     _removedWidgets.push_back(std::move(origin._Widget));
 
-    for(uSize r = index->_Row; r < index->_Row + origin._RowSpan; ++r)
-        for(uSize c = index->_Column; c < index->_Column + origin._ColSpan; ++c)
-            for(uSize l = index->_Layer; l < index->_Layer + origin._LayerSpan; ++l)
+    for(uSize r { index->_Row }; r < index->_Row + origin._RowSpan; ++r)
+        for(uSize c { index->_Column }; c < index->_Column + origin._ColSpan; ++c)
+            for(uSize l { index->_Layer }; l < index->_Layer + origin._LayerSpan; ++l)
                 _lasagna[r][c][l]._SpanOccupied = false;
 
     origin._RowSpan = 1;
@@ -97,9 +97,9 @@ const RetroFuturaGUI::LasagnaCell* RetroFuturaGUI::Lasagna::findCell(std::string
 
 std::optional<RetroFuturaGUI::TrackIndex> RetroFuturaGUI::Lasagna::findWidgetIndex(std::string_view name) const
 {
-    for(uSize row = 0; row < _lasagna.size(); ++row)
-        for(uSize column = 0; column < _lasagna[row].size(); ++column)
-            for(uSize layer = 0; layer < _lasagna[row][column].size(); ++layer)
+    for(uSize row { 0 }; row < _lasagna.size(); ++row)
+        for(uSize column { 0 }; column < _lasagna[row].size(); ++column)
+            for(uSize layer { 0 }; layer < _lasagna[row][column].size(); ++layer)
             {
                 const LasagnaCell& cell { _lasagna[row][column][layer] };
 
@@ -122,9 +122,9 @@ bool RetroFuturaGUI::Lasagna::isPlacementFree(const CellPlacement& placement) co
     || _axisDefinition._LayerDefinition.size() < placement._Layer + layerSpan)
         return false;
 
-    for(u32 r = placement._Row; r < placement._Row + rowSpan; ++r)
-        for(u32 c = placement._Column; c < placement._Column + colSpan; ++c)
-            for(u32 l = placement._Layer; l < placement._Layer + layerSpan; ++l)
+    for(uSize r { placement._Row }; r < placement._Row + rowSpan; ++r)
+        for(uSize c { placement._Column }; c < placement._Column + colSpan; ++c)
+            for(uSize l { placement._Layer }; l < placement._Layer + layerSpan; ++l)
                 if(_lasagna[r][c][l]._SpanOccupied || _lasagna[r][c][l]._Widget)
                     return false;
 
@@ -150,9 +150,9 @@ void RetroFuturaGUI::Lasagna::placeWidget(std::unique_ptr<IWidget> widget, const
     origin._PaddingPixels = Vector3(placement._Padding, placement._Padding, 0.0f);
     origin._Widget = std::move(widget);
 
-    for(u32 r = row; r < row + rowSpan; ++r)
-        for(u32 c = col; c < col + colSpan; ++c)
-            for(u32 l = layer; l < layer + layerSpan; ++l)
+    for(uSize r { row }; r < row + rowSpan; ++r)
+        for(uSize c { col }; c < col + colSpan; ++c)
+            for(uSize l { layer }; l < layer + layerSpan; ++l)
                 if(r != row || c != col || l != layer)
                     _lasagna[r][c][l]._SpanOccupied = true;
 
@@ -312,9 +312,9 @@ std::vector<std::string> RetroFuturaGUI::Lasagna::SetAxisDefinition(const AxisDe
     CellArray& previousCells { _retiredCells.back() };
     std::vector<std::string> removedNames {};
 
-    for(uSize row = 0; row < previousCells.size(); ++row)
-        for(uSize column = 0; column < previousCells[row].size(); ++column)
-            for(uSize layer = 0; layer < previousCells[row][column].size(); ++layer)
+    for(uSize row { 0 }; row < previousCells.size(); ++row)
+        for(uSize column { 0 }; column < previousCells[row].size(); ++column)
+            for(uSize layer { 0 }; layer < previousCells[row][column].size(); ++layer)
             {
                 LasagnaCell& cell { previousCells[row][column][layer] };
 
@@ -418,19 +418,19 @@ void RetroFuturaGUI::Lasagna::updateSpanSize(LasagnaCell& originCell, const uSiz
         sizePixels { 0.0f },
         sizeNormalized { 0.0f };
 
-    for(u32 r = 0; r < originCell._RowSpan; ++r)
+    for(uSize r { 0 }; r < originCell._RowSpan; ++r)
     {
         sizePixels._Y += _lasagna[row + r][column][layer]._SizePixels._Y;
         sizeNormalized._Y += _lasagna[row + r][column][layer]._SizeNormalized._Y;
     }
 
-    for(u32 c = 0; c < originCell._ColSpan; ++c)
+    for(uSize c { 0 }; c < originCell._ColSpan; ++c)
     {
         sizePixels._X += _lasagna[row][column + c][layer]._SizePixels._X;
         sizeNormalized._X += _lasagna[row][column + c][layer]._SizeNormalized._X;
     }
 
-    for(u32 l = 0; l < originCell._LayerSpan; ++l)
+    for(uSize l { 0 }; l < originCell._LayerSpan; ++l)
     {
         sizePixels._Z += _lasagna[row][column][layer + l]._SizePixels._Z;
         sizeNormalized._Z += _lasagna[row][column][layer + l]._SizeNormalized._Z;
@@ -461,29 +461,29 @@ void RetroFuturaGUI::Lasagna::resizeCells()
     //Tab's background, and the depth test would hide it
     f32 layersDepth { 0.0f };
 
-    for(uSize layer = 0; layer < _axisDefinition._LayerDefinition.size(); ++layer)
+    for(uSize layer { 0 }; layer < _axisDefinition._LayerDefinition.size(); ++layer)
         layersDepth += getLayerDepth(layer);
 
     const f32 forward { std::max(layersDepth - _size._Z, 0.0f) };
 
-    for(uSize row = 0; row < _axisDefinition._RowDefinition.size(); ++row)
+    for(uSize row { 0 }; row < _axisDefinition._RowDefinition.size(); ++row)
     {
-        for(uSize column = 0; column < _axisDefinition._ColumnDefinition.size(); ++column)
+        for(uSize column { 0 }; column < _axisDefinition._ColumnDefinition.size(); ++column)
         {
-            for(uSize layer = 0; layer < _axisDefinition._LayerDefinition.size(); ++layer)
+            for(uSize layer { 0 }; layer < _axisDefinition._LayerDefinition.size(); ++layer)
             {
                 f32
                     posX { 0.0f },
                     posY { 0.0f },
                     posZ { 0.0f };
 
-                for(uSize i = 0; i < column; ++i)
+                for(uSize i { 0 }; i < column; ++i)
                     posX += _axisDefinition._ColumnDefinition[i] * _size._X;
 
-                for(uSize i = 0; i < row; ++i)
+                for(uSize i { 0 }; i < row; ++i)
                     posY += _axisDefinition._RowDefinition[i] * _size._Y;
 
-                for(uSize i = 0; i < layer; ++i)
+                for(uSize i { 0 }; i < layer; ++i)
                     posZ += getLayerDepth(i);
 
                 posZ = forward - posZ; // Higher layer indices sit further from the camera (behind lower layers),
@@ -498,11 +498,11 @@ void RetroFuturaGUI::Lasagna::resizeCells()
 
     // Cells that were attached with a span merge their base sizes across the spanned range,
     // so this must run after every cell above has its up-to-date single-cell size.
-    for(uSize row = 0; row < _axisDefinition._RowDefinition.size(); ++row)
+    for(uSize row { 0 }; row < _axisDefinition._RowDefinition.size(); ++row)
     {
-        for(uSize column = 0; column < _axisDefinition._ColumnDefinition.size(); ++column)
+        for(uSize column { 0 }; column < _axisDefinition._ColumnDefinition.size(); ++column)
         {
-            for(uSize layer = 0; layer < _axisDefinition._LayerDefinition.size(); ++layer)
+            for(uSize layer { 0 }; layer < _axisDefinition._LayerDefinition.size(); ++layer)
             {
                 LasagnaCell& cell = _lasagna[row][column][layer];
 

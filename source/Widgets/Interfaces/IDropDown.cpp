@@ -76,7 +76,7 @@ void RetroFuturaGUI::IDropDown::DrawShown()
         return;
 
     //By index: an ExtendedComboBox's row may be a drop-down itself, whose list joins while the panel draws
-    for(uSize index = 0; index < _shownDropDowns.size(); ++index)
+    for(uSize index { 0 }; index < _shownDropDowns.size(); ++index)
     {
         IDropDown* dropDown { _shownDropDowns[index] };
 

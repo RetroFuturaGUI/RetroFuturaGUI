@@ -174,7 +174,7 @@ std::array<RetroFuturaGUI::Vector4, 4> RetroFuturaGUI::Shader::clipPlanesOf(cons
     const Vector3 middle { place(box._X + box._Z * 0.5f, box._Y + box._W * 0.5f) };
     std::array<Vector4, 4> planes {};
 
-    for(uSize edge = 0; 4 > edge; ++edge)
+    for(uSize edge { 0 }; 4 > edge; ++edge)
     {
         // The plane holds the edge and the view or the orthographic direction the eye looks along
         const Vector3

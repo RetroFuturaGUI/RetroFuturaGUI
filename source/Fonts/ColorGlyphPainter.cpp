@@ -87,7 +87,7 @@ bool RetroFuturaGUI::ColorGlyphPainter::Paint(FT_Face face, hb_font_t* font, con
     const f32* channels { glyph.data()->_Data };
     u8* pixels { bitmap->_Pixels.data() };
 
-    for(uSize channel = 0; channel < glyph.size() * 4; ++channel)
+    for(uSize channel { 0 }; channel < glyph.size() * 4; ++channel)
         pixels[channel] = static_cast<u8>(std::clamp(channels[channel], 0.0f, 1.0f) * 255.0f + 0.5f);
 
     return true;
@@ -209,7 +209,7 @@ void RetroFuturaGUI::ColorGlyphPainter::pushClipRectangle(hb_paint_funcs_t*, voi
     std::array<FT_Vector, 4> points {};
     const std::array<Vector2, 4> corners { Vector2(xMin, yMin), Vector2(xMax, yMin), Vector2(xMax, yMax), Vector2(xMin, yMax) };
 
-    for(uSize corner = 0; corner < corners.size(); ++corner)
+    for(uSize corner { 0 }; corner < corners.size(); ++corner)
     {
         const Vector3 placed { transform * Vector3(corners[corner], 1.0f) };
         points[corner] = FT_Vector { .x = static_cast<FT_Pos>(std::lround(placed._X)), .y = static_cast<FT_Pos>(std::lround(placed._Y)) };
@@ -398,18 +398,18 @@ void RetroFuturaGUI::ColorGlyphPainter::popGroup(hb_paint_funcs_t*, void* data, 
     f32* backdropColors { backdrop._Colors.data()->_Data };
     const Clip* clip { painter->_clips.empty() ? nullptr : &painter->_clips.back() };
 
-    for(u32 row = area._Top; row < area._Bottom; ++row)
+    for(uSize row { area._Top }; row < area._Bottom; ++row)
     {
-        const f32* coverageRow { clip != nullptr ? clip->_Coverage.data() + static_cast<uSize>(row - clip->_Top) * (clip->_Right - clip->_Left) : nullptr };
+        const f32* coverageRow { clip != nullptr ? clip->_Coverage.data() + (row - clip->_Top) * (clip->_Right - clip->_Left) : nullptr };
 
-        for(u32 column = area._Left; column < area._Right; ++column)
+        for(uSize column { area._Left }; column < area._Right; ++column)
         {
             const f32 coverage { coverageRow != nullptr ? coverageRow[column - clip->_Left] : 1.0f };
 
             if(0.0f >= coverage)
                 continue;
 
-            const uSize pixel { (static_cast<uSize>(row) * painter->_width + column) * 4 };
+            const uSize pixel { (row * painter->_width + column) * 4 };
             const f32* sourceColor { sourceColors + pixel };
             f32* backdropColor { backdropColors + pixel };
 
@@ -419,7 +419,7 @@ void RetroFuturaGUI::ColorGlyphPainter::popGroup(hb_paint_funcs_t*, void* data, 
             {
                 const f32 keep { 1.0f - sourceColor[3] * coverage };
 
-                for(uSize channel = 0; channel < 4; ++channel)
+                for(uSize channel { 0 }; 4 > channel; ++channel)
                     backdropColor[channel] = sourceColor[channel] * coverage + backdropColor[channel] * keep;
 
                 continue;
@@ -429,7 +429,7 @@ void RetroFuturaGUI::ColorGlyphPainter::popGroup(hb_paint_funcs_t*, void* data, 
                 under { backdropColor[0], backdropColor[1], backdropColor[2], backdropColor[3] },
                 laid { Vector4::Interpolate(under, composite(Vector4(sourceColor[0], sourceColor[1], sourceColor[2], sourceColor[3]), under, mode), coverage) };
 
-            for(uSize channel = 0; channel < 4; ++channel)
+            for(uSize channel { 0 }; 4 > channel; ++channel)
                 backdropColor[channel] = laid[channel];
         }
     }
@@ -438,8 +438,8 @@ void RetroFuturaGUI::ColorGlyphPainter::popGroup(hb_paint_funcs_t*, void* data, 
         addDrawnArea(&backdrop, area);
 
     //Cleared where it drew, ready for the next push
-    for(u32 row = source._Top; row < source._Bottom; ++row)
-        std::fill_n(sourceColors + (static_cast<uSize>(row) * painter->_width + source._Left) * 4, static_cast<uSize>(source._Right - source._Left) * 4, 0.0f);
+    for(uSize row { source._Top }; row < source._Bottom; ++row)
+        std::fill_n(sourceColors + (row * painter->_width + source._Left) * 4, static_cast<uSize>(source._Right - source._Left) * 4, 0.0f);
 
     source._Left = source._Top = source._Right = source._Bottom = 0;
     painter->_spareGroups.push_back(std::move(source));
@@ -519,11 +519,11 @@ void RetroFuturaGUI::ColorGlyphPainter::pushClipOutline(FT_Outline* outline)
     const u8* filled { coverage.data() };
     f32* combined { clip._Coverage.data() };
 
-    for(u32 row = 0; row < clipHeight; ++row)
+    for(uSize row { 0 }; row < clipHeight; ++row)
     {
-        const f32* outerRow { outerClip != nullptr ? outerClip->_Coverage.data() + static_cast<uSize>(clip._Top + row - outerClip->_Top) * (outerClip->_Right - outerClip->_Left) + (clip._Left - outerClip->_Left) : nullptr };
+        const f32* outerRow { outerClip != nullptr ? outerClip->_Coverage.data() + (clip._Top + row - outerClip->_Top) * (outerClip->_Right - outerClip->_Left) + (clip._Left - outerClip->_Left) : nullptr };
 
-        for(u32 column = 0; column < clipWidth; ++column, ++filled, ++combined)
+        for(uSize column { 0 }; column < clipWidth; ++column, ++filled, ++combined)
             *combined = *filled / 255.0f * (outerRow != nullptr ? outerRow[column] : 1.0f);
     }
 
@@ -575,7 +575,7 @@ void RetroFuturaGUI::ColorGlyphPainter::fill(const ColorAt& colorAt)
     const u32 areaWidth { area._Right - area._Left };
     f32 color[4] {};
 
-    for(u32 row = area._Top; row < area._Bottom; ++row)
+    for(uSize row { area._Top }; row < area._Bottom; ++row)
     {
         //The row's first pixel center in 1/64 pixels from the glyph's origin, y up
         const f32
@@ -584,10 +584,10 @@ void RetroFuturaGUI::ColorGlyphPainter::fill(const ColorAt& colorAt)
         f32
             x { xx * centerX + xy * centerY + dx },
             y { yx * centerX + yy * centerY + dy };
-        const f32* coverageRow { clip != nullptr ? clip->_Coverage.data() + static_cast<uSize>(row - clip->_Top) * areaWidth : nullptr };
-        f32* target { colors + (static_cast<uSize>(row) * _width + area._Left) * 4 };
+        const f32* coverageRow { clip != nullptr ? clip->_Coverage.data() + (row - clip->_Top) * areaWidth : nullptr };
+        f32* target { colors + (row * _width + area._Left) * 4 };
 
-        for(u32 column = 0; column < areaWidth; ++column, x += stepX, y += stepY, target += 4)
+        for(uSize column { 0 }; column < areaWidth; ++column, x += stepX, y += stepY, target += 4)
         {
             const f32 coverage { coverageRow != nullptr ? coverageRow[column] : 1.0f };
 
@@ -655,7 +655,7 @@ RetroFuturaGUI::ColorGlyphPainter::ColorLine RetroFuturaGUI::ColorGlyphPainter::
     //In order of their offsets, a foreground stop coming with the foreground's color
     std::vector<std::pair<f32, Vector4>> sorted {};
 
-    for(uint32_t stop = 0; stop < stopCount; ++stop)
+    for(uSize stop { 0 }; stop < stopCount; ++stop)
         sorted.emplace_back(stops[stop].offset, toPremultiplied(stops[stop].color));
 
     std::ranges::stable_sort(sorted, {}, &std::pair<f32, Vector4>::first);
@@ -847,7 +847,7 @@ RetroFuturaGUI::Vector4 RetroFuturaGUI::ColorGlyphPainter::composite(const Vecto
             blended = blendNonSeparable(sourceColor, backdropColor, mode);
             break;
         default:
-            for(uSize channel = 0; channel < 3; ++channel)
+            for(uSize channel { 0 }; 3 > channel; ++channel)
                 blended[channel] = blendChannel(sourceColor[channel], backdropColor[channel], mode);
             break;
     }

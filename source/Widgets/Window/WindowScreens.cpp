@@ -73,7 +73,7 @@ void RetroFuturaGUI::Window::removeCompanion(Window& companion)
 void RetroFuturaGUI::Window::interactCompanions()
 {
     //By index, as a slot of a companion's widgets may add or take away another
-    for(uSize index = 0; index < _companions.size(); ++index)
+    for(uSize index { 0 }; index < _companions.size(); ++index)
     {
         Window* companion { _companions[index] };
 
@@ -86,7 +86,7 @@ void RetroFuturaGUI::Window::interactCompanions()
 
 void RetroFuturaGUI::Window::updateCompanions()
 {
-    for(uSize index = 0; index < _companions.size(); ++index)
+    for(uSize index { 0 }; index < _companions.size(); ++index)
     {
         Window* companion { _companions[index] };
 
@@ -99,7 +99,7 @@ void RetroFuturaGUI::Window::updateCompanions()
 
 void RetroFuturaGUI::Window::drawCompanions()
 {
-    for(uSize index = 0; index < _companions.size(); ++index)
+    for(uSize index { 0 }; index < _companions.size(); ++index)
     {
         Window* companion { _companions[index] };
 

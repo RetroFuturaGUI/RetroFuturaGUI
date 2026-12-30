@@ -89,7 +89,7 @@ RetroFuturaGUI::IntVector2 RetroFuturaGUI::EnvironmentView::getPictureSize() con
     std::array<Vector2, 4> corners {};
     const std::array<Vector2, 4> offsets { Vector2(-1.0f, -1.0f), Vector2(1.0f, -1.0f), Vector2(1.0f, 1.0f), Vector2(-1.0f, 1.0f) };
 
-    for(uSize corner = 0; 4 > corner; ++corner)
+    for(uSize corner { 0 }; 4 > corner; ++corner)
     {
         const Vector4 clip { toClip * Vector4(_position + Vector3(offsets[corner] * halfSize, 0.0f), 1.0f) };
 

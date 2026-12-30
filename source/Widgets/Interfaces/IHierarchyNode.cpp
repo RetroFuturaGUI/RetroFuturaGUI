@@ -11,7 +11,7 @@ std::string RetroFuturaGUI::IHierarchyNode::GetPath() const
 
     std::string path;
 
-    for(uSize i = chain.size(); 0 < i; --i)
+    for(uSize i { chain.size() }; 0 < i; --i)
     {
         path += chain[i - 1]->GetName();
 

@@ -173,7 +173,7 @@ namespace RetroFuturaGUI
         /// Measured after volume and pitch, with a fast attack and slow decay so it stays
         /// readable when polled once a frame. Returns 0 for channels the device does not
         /// have. Use 20*log10 for a dB display.
-        f32 GetChannelVolume(const u32 channel) const;
+        f32 GetChannelVolume(const uSize channel) const;
 
         /// @brief Returns how many channels GetChannelVolume reports on.
         u32 GetChannelCount() const;

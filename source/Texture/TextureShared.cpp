@@ -158,30 +158,29 @@ bool RetroFuturaGUI::Texture::looksLikeSvg(std::span<const u8> bytes)
 
 void RetroFuturaGUI::Texture::ShrinkToFit(DecodedImage& image, const i32 maxSide)
 {
-    const i32
-        width { image._Resolution._X },
-        height { image._Resolution._Y },
-        longest { std::max(width, height) };
+    const i32 longest { std::max(image._Resolution._X, image._Resolution._Y) };
 
     if(0 >= maxSide || longest <= maxSide)
         return;
 
     const f64 scale { static_cast<f64>(maxSide) / static_cast<f64>(longest) };
-    const i32
-        targetWidth { std::max(1, static_cast<i32>(std::lround(width * scale))) },
-        targetHeight { std::max(1, static_cast<i32>(std::lround(height * scale))) };
-    std::vector<u8> pixels(static_cast<uSize>(targetWidth) * static_cast<uSize>(targetHeight) * 4);
+    const uSize
+        width { static_cast<uSize>(image._Resolution._X) },
+        height { static_cast<uSize>(image._Resolution._Y) },
+        targetWidth { static_cast<uSize>(std::max(1l, std::lround(image._Resolution._X * scale))) },
+        targetHeight { static_cast<uSize>(std::max(1l, std::lround(image._Resolution._Y * scale))) };
+    std::vector<u8> pixels(targetWidth * targetHeight * 4);
 
     //Each target pixel averages the source rectangle it covers
-    for(i32 targetY = 0; targetY < targetHeight; ++targetY)
+    for(uSize targetY { 0 }; targetY < targetHeight; ++targetY)
     {
-        const i32
+        const uSize
             sourceTop { targetY * height / targetHeight },
             sourceBottom { std::max(sourceTop + 1, (targetY + 1) * height / targetHeight) };
 
-        for(i32 targetX = 0; targetX < targetWidth; ++targetX)
+        for(uSize targetX { 0 }; targetX < targetWidth; ++targetX)
         {
-            const i32
+            const uSize
                 sourceLeft { targetX * width / targetWidth },
                 sourceRight { std::max(sourceLeft + 1, (targetX + 1) * width / targetWidth) };
             u64
@@ -191,13 +190,13 @@ void RetroFuturaGUI::Texture::ShrinkToFit(DecodedImage& image, const i32 maxSide
                 alpha { 0 },
                 pixelCount { 0 };
 
-            for(i32 sourceY = sourceTop; sourceY < sourceBottom; ++sourceY)
+            for(uSize sourceY { sourceTop }; sourceY < sourceBottom; ++sourceY)
             {
-                const u8* sourceRow { image._Pixels.data() + static_cast<uSize>(sourceY) * static_cast<uSize>(width) * 4 };
+                const u8* sourceRow { image._Pixels.data() + sourceY * width * 4 };
 
-                for(i32 sourceX = sourceLeft; sourceX < sourceRight; ++sourceX)
+                for(uSize sourceX { sourceLeft }; sourceX < sourceRight; ++sourceX)
                 {
-                    const u8* source { sourceRow + static_cast<uSize>(sourceX) * 4 };
+                    const u8* source { sourceRow + sourceX * 4 };
                     red += static_cast<u64>(source[0]) * source[3];
                     green += static_cast<u64>(source[1]) * source[3];
                     blue += static_cast<u64>(source[2]) * source[3];
@@ -206,7 +205,7 @@ void RetroFuturaGUI::Texture::ShrinkToFit(DecodedImage& image, const i32 maxSide
                 }
             }
 
-            u8* target { pixels.data() + (static_cast<uSize>(targetY) * static_cast<uSize>(targetWidth) + static_cast<uSize>(targetX)) * 4 };
+            u8* target { pixels.data() + (targetY * targetWidth + targetX) * 4 };
             target[0] = static_cast<u8>(0 < alpha ? red / alpha : 0);
             target[1] = static_cast<u8>(0 < alpha ? green / alpha : 0);
             target[2] = static_cast<u8>(0 < alpha ? blue / alpha : 0);
@@ -215,7 +214,7 @@ void RetroFuturaGUI::Texture::ShrinkToFit(DecodedImage& image, const i32 maxSide
     }
 
     image._Pixels = std::move(pixels);
-    image._Resolution = IntVector2(targetWidth, targetHeight);
+    image._Resolution = IntVector2(static_cast<i32>(targetWidth), static_cast<i32>(targetHeight));
 }
 
 bool RetroFuturaGUI::Texture::isDecodableSize(const i64 width, const i64 height)
@@ -227,7 +226,7 @@ void RetroFuturaGUI::Texture::flipRows(DecodedImage& image)
 {
     const uSize rowBytes { static_cast<uSize>(image._Resolution._X) * 4 };
 
-    for(i32 top = 0, bottom = image._Resolution._Y - 1; top < bottom; ++top, --bottom)
+    for(i32 top { 0 }, bottom { image._Resolution._Y - 1 }; top < bottom; ++top, --bottom)
         std::swap_ranges(image._Pixels.begin() + static_cast<std::ptrdiff_t>(top * rowBytes), image._Pixels.begin() + static_cast<std::ptrdiff_t>((top + 1) * rowBytes), image._Pixels.begin() + static_cast<std::ptrdiff_t>(bottom * rowBytes));
 
     image._IsFlipped = !image._IsFlipped;

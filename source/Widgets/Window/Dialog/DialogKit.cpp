@@ -161,7 +161,7 @@ RetroFuturaGUI::Vector3 RetroFuturaGUI::DialogKit::cellSize(const AxisDefinition
 
     f32 columnShare { 0.0f };
 
-    for(uSize column = cell._Column; column < cell._Column + cell._ColumnSpan; ++column)
+    for(uSize column { cell._Column }; column < cell._Column + cell._ColumnSpan; ++column)
         columnShare += axis._ColumnDefinition[column];
 
     return Vector3(columnShare * windowSize._X - 2.0f * _margin, axis._RowDefinition[cell._Row] * windowSize._Y - 2.0f * _margin, 0.01f);

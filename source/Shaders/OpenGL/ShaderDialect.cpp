@@ -19,7 +19,7 @@ bool RetroFuturaGUI::ShaderDialect::HasGeometryShaders()
 
 void RetroFuturaGUI::ShaderDialect::EnableClipPlanes(const u32 count, const u32 previousCount)
 {
-    for(u32 plane = std::min(count, previousCount); std::max(count, previousCount) > plane; ++plane)
+    for(u32 plane { std::min(count, previousCount) }; std::max(count, previousCount) > plane; ++plane)
     {
         if(count > plane)
             glEnable(GL_CLIP_DISTANCE0 + plane);

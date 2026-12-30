@@ -44,7 +44,7 @@ void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4&
     const bool isAligned { isPixelAligned(projection, placement) };
     const f32 margin { ShapeMesh::GetFadeMargin(fade) };
 
-    for(u32 corner { 0 }; corner < ShapeMesh::_CornerCount; ++corner)
+    for(uSize corner { 0 }; corner < ShapeMesh::_CornerCount; ++corner)
     {
         corners[corner] = ShapeMesh::GetCornerPosition(corner, size);
 
@@ -86,13 +86,13 @@ void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4&
     Mtx modelView {};
     loadProjection(projection, placement, pull, modelView);
 
-    for(u32 corner { 0 }; corner <= ShapeMesh::_MiddleMatrix; ++corner)
+    for(uSize corner { 0 }; corner <= ShapeMesh::_MiddleMatrix; ++corner)
     {
         const Vector2 position { ShapeMesh::_MiddleMatrix == corner ? middle : corners[corner] };
         Mtx cornerView {};
         guMtxCopy(modelView, cornerView);
 
-        for(u32 row { 0 }; row < 3; ++row)
+        for(uSize row { 0 }; 3 > row; ++row)
             cornerView[row][3] += modelView[row][0] * position._X + modelView[row][1] * position._Y;
 
         GX_LoadPosMtxImm(cornerView, GX_PNMTX0 + corner * ShapeMesh::_MatrixStep);
@@ -117,7 +117,7 @@ void RetroFuturaGUI::GxDraw::DrawShape(const Matrix4& projection, const Matrix4&
         if(!layers.Apply())
             return;
 
-        for(u32 corner { 0 }; corner <= ShapeMesh::_MiddleMatrix; ++corner)
+        for(uSize corner { 0 }; corner <= ShapeMesh::_MiddleMatrix; ++corner)
             loadPosition(GxLayers::_PositionMatrix + corner * ShapeMesh::_MatrixStep, ShapeMesh::_MiddleMatrix == corner ? Vector2(0.0f) : ShapeMesh::GetCornerPosition(corner, shownSize));
 
         //The vertices' alpha times the opacity, which GX's lighting without a light multiplies
@@ -590,7 +590,7 @@ void RetroFuturaGUI::GxDraw::placeGradient(const GxFill& fill, const ShapeMesh::
     const f32 angle { Math::DegreesToRadians(fill._Degree) };
     const Vector2 perPixel { Vector2(std::cos(angle), std::sin(angle)) * 0.5f / size };
 
-    for(u32 corner { 0 }; corner < ShapeMesh::_CornerCount; ++corner)
+    for(uSize corner { 0 }; corner < ShapeMesh::_CornerCount; ++corner)
     {
         const f32 start { perPixel.DotProduct(ShapeMesh::GetCornerPosition(corner, size)) + 0.25f + fill._Offset };
         Mtx matrix { { perPixel._X, perPixel._Y, 0.0f, start }, { 0.0f, 0.0f, 0.0f, 0.5f }, { 0.0f, 0.0f, 0.0f, 1.0f } };
@@ -613,7 +613,7 @@ f32 RetroFuturaGUI::GxDraw::getDepthPerPixel(const Matrix4& projection, const Ma
     const Matrix4 combined { projection * placement };
     std::array<Vector3, 3> points {};
 
-    for(u32 corner { 0 }; corner < points.size(); ++corner)
+    for(uSize corner { 0 }; corner < points.size(); ++corner)
     {
         const Vector4 clip { combined * Vector4(ShapeMesh::GetCornerPosition(corner, size), Vector2(0.0f, 1.0f)) };
 
@@ -649,7 +649,7 @@ void RetroFuturaGUI::GxDraw::loadProjection(const Matrix4& projection, const Mat
     {
         const f32 w { 0.0f == clip[3][3] ? 1.0f : clip[3][3] };
 
-        for(u32 column { 0 }; column < 4; ++column)
+        for(uSize column { 0 }; 4 > column; ++column)
         {
             modelView[0][column] = clip[0][column] / w;
             modelView[1][column] = clip[1][column] / w;
@@ -671,7 +671,7 @@ void RetroFuturaGUI::GxDraw::loadProjection(const Matrix4& projection, const Mat
             depthPerZ { -lens[2][axis] / lens[3][axis] },
             depthOffset { lens[2][3] + depthPerZ * lens[3][3] };
 
-        for(u32 column { 0 }; column < 4; ++column)
+        for(uSize column { 0 }; 4 > column; ++column)
         {
             modelView[0][column] = clip[0][column];
             modelView[1][column] = clip[1][column];

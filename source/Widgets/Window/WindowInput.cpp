@@ -410,7 +410,7 @@ void RetroFuturaGUI::Window::dropCallback(Surface* surface, const int32_t pathCo
 
     DroppedFiles dropped {};
 
-    for(int32_t index { 0 }; index < pathCount; ++index)
+    for(uSize index { 0 }; index < static_cast<uSize>(pathCount); ++index)
     {
         if(!paths[index])
             continue;

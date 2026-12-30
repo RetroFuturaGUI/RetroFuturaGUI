@@ -83,7 +83,7 @@ void RetroFuturaGUI::Prefabs::MediaPlayerWithInfoCode::showDetails(const MediaDe
     _widgets._Details->SetTrackReadOnly(0, true);
     _widgets._Details->SetTrackReadOnly(1, true);
 
-    for(uSize row = 0; row < details.size(); ++row)
+    for(uSize row { 0 }; row < details.size(); ++row)
     {
         _widgets._Details->SetValue(details[row].first, TrackIndex { ._Row = row, ._Column = 0, ._Layer = 0 }, false);
         _widgets._Details->SetValue(details[row].second, TrackIndex { ._Row = row, ._Column = 1, ._Layer = 0 }, false);

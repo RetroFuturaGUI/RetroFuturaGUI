@@ -262,7 +262,7 @@ RetroFuturaGUI::Matrix4 RetroFuturaGUI::Window::getTurnedContentFrame(const TabP
 
     const f32 depthScale { 0.999f * std::max(nearestW, 1e-4f) };
 
-    for(uSize column = 0; 4 > column; ++column)
+    for(uSize column { 0 }; 4 > column; ++column)
         laidOn.SetValue(2, column, depthScale * contentProjection.GetValue(2, column));
 
     return contentProjection.GetInverse() * laidOn;
@@ -414,7 +414,7 @@ void RetroFuturaGUI::Window::resetShownTabs()
 
         tab->_isShown = false;
 
-        for(uSize index = 0; index < tab->GetWindowCount(); ++index)
+        for(uSize index { 0 }; index < tab->GetWindowCount(); ++index)
         {
             Window* window { tab->GetWindow(index) };
 

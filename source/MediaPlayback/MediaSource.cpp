@@ -33,7 +33,7 @@ i32 RetroFuturaGUI::MediaSource::FindBestStream(const AVMediaType type) const
 
 i32 RetroFuturaGUI::MediaSource::FindVideoStream() const
 {
-    for(u32 index = 0; index < GetStreamCount(); ++index)
+    for(uSize index { 0 }; index < GetStreamCount(); ++index)
     {
         const AVStream* stream { GetStream(static_cast<i32>(index)) };
         const bool isPicture { stream && stream->codecpar && AVMEDIA_TYPE_VIDEO == stream->codecpar->codec_type };
@@ -110,7 +110,7 @@ bool RetroFuturaGUI::MediaSource::hasHeaderInformation() const
 
     bool hasLength { 0 < _formatContext->duration && AV_NOPTS_VALUE != _formatContext->duration };
 
-    for(u32 index = 0; index < _formatContext->nb_streams; ++index)
+    for(uSize index { 0 }; index < _formatContext->nb_streams; ++index)
     {
         const AVStream* stream { _formatContext->streams[index] };
 

@@ -71,7 +71,7 @@ namespace RetroFuturaGUI
         std::vector<f32> _uploadedHeights {}; //the heights with the ends doubled, as the points are
 
         Projection& _projection;
-        static constexpr i32 _glowBandCount { 16 }; //how finely a glow's coverage is drawn strongest first
+        static constexpr uSize _glowBandCount { 16 }; //how finely a glow's coverage is drawn strongest first
 
     //Design
         Vector4

@@ -111,7 +111,7 @@ namespace RetroFuturaGUI
 
         /// @brief Returns which edge of the frame as it stands in Landscape (left, right, top, bottom: 0 to 3) stands where the
         ///        given edge does after the rotation
-        static i32 getLandscapeEdge(const i32 standingEdge, const ScreenOrientation rotation);
+        static uSize getLandscapeEdge(const uSize standingEdge, const ScreenOrientation rotation);
 
         /// @brief Returns how the screen's box stands as the desk turns it. The system turns its picture otherwisw
         static ScreenOrientation getRotation(const DeskLayout& desk, const Screen& screen);

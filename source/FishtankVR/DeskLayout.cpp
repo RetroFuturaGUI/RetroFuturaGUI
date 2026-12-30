@@ -382,7 +382,7 @@ std::optional<VectorType> RetroFuturaGUI::DeskLayout::readVector(std::string_vie
     constexpr uSize axisCount { std::extent_v<decltype(VectorType::_Data)> };
     VectorType vector {};
 
-    for(uSize axis = 0; axisCount > axis; ++axis)
+    for(uSize axis { 0 }; axisCount > axis; ++axis)
     {
         const uSize comma { value.find(',') };
         const std::optional<f32> number { readNumber(value.substr(0, comma)) };
@@ -407,7 +407,7 @@ std::string RetroFuturaGUI::DeskLayout::writeVector(const VectorType& vector)
     constexpr uSize axisCount { std::extent_v<decltype(VectorType::_Data)> };
     std::string written { std::format("{}", vector[0]) };
 
-    for(uSize axis = 1; axisCount > axis; ++axis)
+    for(uSize axis { 1 }; axisCount > axis; ++axis)
         written += std::format(",{}", vector[axis]);
 
     return written;

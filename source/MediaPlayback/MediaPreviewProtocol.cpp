@@ -66,7 +66,7 @@ std::optional<RetroFuturaGUI::MediaPreviewResult> RetroFuturaGUI::MediaPreviewPr
 
     MediaPreviewResult result {};
 
-    for(u32 detail = 0; detail < *detailCount; ++detail)
+    for(uSize detail { 0 }; detail < *detailCount; ++detail)
     {
         std::optional<std::string>
             key { readString(message, offset) },
@@ -123,7 +123,7 @@ std::optional<RetroFuturaGUI::MediaPreviewResult> RetroFuturaGUI::MediaPreviewPr
 
 void RetroFuturaGUI::MediaPreviewProtocol::writeU32(std::vector<u8>& message, const u32 value)
 {
-    for(u32 shift = 0; shift < 32; shift += 8)
+    for(u32 shift { 0 }; 32 > shift; shift += 8)
         message.push_back(static_cast<u8>(value >> shift));
 }
 

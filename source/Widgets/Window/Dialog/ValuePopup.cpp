@@ -45,14 +45,14 @@ RetroFuturaGUI::ValueForm::ValueForm(Window* window, const uSize number, std::st
     _hasDescription = !description.empty();
     std::vector<f32> rowHeights { _barHeight, measureDescription() };
 
-    for(uSize field = 0; field < fieldCount; ++field)
+    for(uSize field { 0 }; field < fieldCount; ++field)
         rowHeights.push_back(rowHeightOf(kinds[field]));
 
     //A choice's list opens on a side of its row where its items fit. What neither side has goes in above the buttons
     const f32 listItemHeight { _fieldHeight - 2.0f * _margin }; //as tall as the box
     f32 spacerHeight { 0.0f };
 
-    for(uSize field = 0; field < fieldCount && field < listItemCounts.size(); ++field)
+    for(uSize field { 0 }; field < fieldCount && field < listItemCounts.size(); ++field)
     {
         if(0 == listItemCounts[field])
             continue;
@@ -62,10 +62,10 @@ RetroFuturaGUI::ValueForm::ValueForm(Window* window, const uSize number, std::st
             above { _margin },
             below { _margin + _buttonRowHeight };
 
-        for(uSize track = 1; track < 2 + field; ++track)
+        for(uSize track { 1 }; track < 2 + field; ++track)
             above += rowHeights[track];
 
-        for(uSize track = 3 + field; track < rowHeights.size(); ++track)
+        for(uSize track { 3 + field }; track < rowHeights.size(); ++track)
             below += rowHeights[track];
 
         if(neededHeight <= above || neededHeight <= below)
@@ -101,7 +101,7 @@ RetroFuturaGUI::ValueForm::ValueForm(Window* window, const uSize number, std::st
     MenuBar* bar { attachBar(*_host, *lasagna, title, _columnCount, _barHeight, windowSize, font) };
     _close = bar ? bar->GetWidget<Button>(_barCloseIndex) : nullptr;
 
-    for(uSize field = 0; field < fieldCount; ++field)
+    for(uSize field { 0 }; field < fieldCount; ++field)
         attachRow(*lasagna, 2 + field, kinds[field], labels[field], axis, windowSize);
 
     const ViewCell
@@ -183,10 +183,10 @@ void RetroFuturaGUI::ValueForm::attachRow(Lasagna& lasagna, const uSize lasagnaR
         case ValueRowKind::Choice:
         {
             //The room for its list on either side, the bar left out. FitChoiceList picks the side once the items are known
-            for(uSize track = 1; track < lasagnaRow; ++track)
+            for(uSize track { 1 }; track < lasagnaRow; ++track)
                 _rows[row]._SpaceAbove += axis._RowDefinition[track] * windowSize._Y;
 
-            for(uSize track = lasagnaRow + 1; track < axis._RowDefinition.size(); ++track)
+            for(uSize track { lasagnaRow + 1 }; track < axis._RowDefinition.size(); ++track)
                 _rows[row]._SpaceBelow += axis._RowDefinition[track] * windowSize._Y;
 
             _rows[row]._SpaceAbove += _margin;

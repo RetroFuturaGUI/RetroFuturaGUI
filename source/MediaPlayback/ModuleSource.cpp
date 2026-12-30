@@ -89,7 +89,7 @@ std::set<std::string, std::less<>> RetroFuturaGUI::ModuleSource::readModuleExten
     const std::string list { takeString(openmpt_get_supported_extensions()) };
     std::set<std::string, std::less<>> extensions {};
 
-    for(uSize start = 0; start < list.size(); )
+    for(uSize start { 0 }; start < list.size(); )
     {
         const uSize end { std::min(list.find(';', start), list.size()) };
         std::string extension { lowerCase(std::string_view { list }.substr(start, end - start)) };
@@ -143,13 +143,13 @@ std::optional<RetroFuturaGUI::AudioMetadata> RetroFuturaGUI::ModuleSource::ReadM
     details._InstrumentCount = static_cast<uSize>(std::max(openmpt_module_get_num_instruments(module), 0));
     details._SampleCount = static_cast<uSize>(std::max(openmpt_module_get_num_samples(module), 0));
 
-    for(i32 index = 0; index < openmpt_module_get_num_subsongs(module); ++index)
+    for(i32 index { 0 }; index < openmpt_module_get_num_subsongs(module); ++index)
         details._SubsongNames.push_back(takeString(openmpt_module_get_subsong_name(module, index)));
 
-    for(i32 index = 0; index < static_cast<i32>(details._InstrumentCount); ++index)
+    for(i32 index { 0 }; index < static_cast<i32>(details._InstrumentCount); ++index)
         details._InstrumentNames.push_back(takeString(openmpt_module_get_instrument_name(module, index)));
 
-    for(i32 index = 0; index < static_cast<i32>(details._SampleCount); ++index)
+    for(i32 index { 0 }; index < static_cast<i32>(details._SampleCount); ++index)
         details._SampleNames.push_back(takeString(openmpt_module_get_sample_name(module, index)));
 
     AudioMetadata metadata;
@@ -173,7 +173,7 @@ std::optional<RetroFuturaGUI::AudioMetadata> RetroFuturaGUI::ModuleSource::ReadM
     // Every item libopenmpt has, as tags; the keys come as one list separated by semicolons
     const std::string keys { takeString(openmpt_module_get_metadata_keys(module)) };
 
-    for(uSize start = 0; start < keys.size();)
+    for(uSize start { 0 }; start < keys.size();)
     {
         const uSize end { std::min(keys.find(';', start), keys.size()) };
         const std::string key { keys.substr(start, end - start) };

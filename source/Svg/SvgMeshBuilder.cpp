@@ -574,7 +574,7 @@ std::optional<RetroFuturaGUI::SvgMeshData> RetroFuturaGUI::SvgMeshBuilder::meshF
             const u32 bandStart { static_cast<u32>(mesh._Vertices.size()) };
             const u32 pointCount { static_cast<u32>(ring.size()) };
 
-            for(u32 point { 0 }; pointCount > point; ++point)
+            for(uSize point { 0 }; pointCount > point; ++point)
             {
                 const Vector2
                     current { points[firstPoint + point] },

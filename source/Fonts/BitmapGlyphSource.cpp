@@ -114,7 +114,7 @@ bool RetroFuturaGUI::BitmapGlyphSource::RenderGlyph(const u32 codePoint, GlyphBi
     bitmap->_Height = static_cast<u32>(glyph._Height);
     bitmap->_Pixels.reserve(static_cast<uSize>(glyph._Width) * static_cast<uSize>(glyph._Height));
 
-    for(i32 row = 0; row < glyph._Height; ++row)
+    for(uSize row { 0 }; row < bitmap->_Height; ++row)
     {
         const auto start { page._Pixels.begin() + static_cast<std::ptrdiff_t>(glyph._Y + row) * page._Width + glyph._X };
         bitmap->_Pixels.insert(bitmap->_Pixels.end(), start, start + glyph._Width);
@@ -177,7 +177,7 @@ std::string RetroFuturaGUI::BitmapGlyphSource::readTable(std::string_view path, 
     bool isAtGlyphs { false };
     uSize readGlyphsCount { 0 };
 
-    for(uSize lineNumber = 2; !text.empty(); ++lineNumber)
+    for(uSize lineNumber { 2 }; !text.empty(); ++lineNumber)
     {
         const std::string_view line { takeLine(text) };
 
@@ -340,23 +340,25 @@ bool RetroFuturaGUI::BitmapGlyphSource::unpackPage(const std::vector<u8>& file, 
 
 bool RetroFuturaGUI::BitmapGlyphSource::unpackI4(const std::vector<u8>& file, Page& page)
 {
-    if(0 != page._Width % _tileSide || 0 != page._Height % _tileSide)
+    const uSize
+        width { static_cast<uSize>(page._Width) },
+        height { static_cast<uSize>(page._Height) };
+
+    if(0 != width % _tileSide || 0 != height % _tileSide)
         return false;
 
-    const uSize width { static_cast<uSize>(page._Width) };
-
-    if(width * static_cast<uSize>(page._Height) / 2 != file.size())
+    if(width * height / 2 != file.size())
         return false;
 
     page._Pixels.resize(file.size() * 2);
     uSize byte { 0 };
 
-    for(i32 tileY = 0; tileY < page._Height; tileY += _tileSide)
-        for(i32 tileX = 0; tileX < page._Width; tileX += _tileSide)
-            for(i32 y = tileY; y < tileY + _tileSide; ++y)
-                for(i32 x = tileX; x < tileX + _tileSide; x += 2)
+    for(uSize tileY { 0 }; tileY < height; tileY += _tileSide)
+        for(uSize tileX { 0 }; tileX < width; tileX += _tileSide)
+            for(uSize y { tileY }; y < tileY + _tileSide; ++y)
+                for(uSize x { tileX }; x < tileX + _tileSide; x += 2)
                 {
-                    const uSize left { static_cast<uSize>(y) * width + static_cast<uSize>(x) };
+                    const uSize left { y * width + x };
                     page._Pixels[left] = static_cast<u8>((file[byte] >> 4) * 17); //16 levels spread over 0 to 255.
                     page._Pixels[left + 1] = static_cast<u8>((file[byte] & 0x0F) * 17);
                     ++byte;
@@ -443,8 +445,8 @@ void RetroFuturaGUI::BitmapGlyphSource::renderMissingGlyph(GlyphBitmap& bitmap) 
     bitmap._BearingY = static_cast<i32>(height);
     bitmap._Pixels.assign(static_cast<uSize>(width) * height, 0);
 
-    for(u32 y = 0; y < height; ++y)
-        for(u32 x = 0; x < width; ++x)
+    for(uSize y { 0 }; y < height; ++y)
+        for(uSize x { 0 }; x < width; ++x)
             if(0 == x || 0 == y || width - 1 == x || height - 1 == y)
-                bitmap._Pixels[static_cast<uSize>(y) * width + x] = 255;
+                bitmap._Pixels[y * width + x] = 255;
 }

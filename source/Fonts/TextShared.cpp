@@ -475,7 +475,7 @@ void RetroFuturaGUI::Text::updateMesh()
     _characterSpans.clear();
     _isInsideCluster.clear();
 
-    for(uSize line = 0; line < _shapedLines.size() && line < _lineRanges.size(); ++line)
+    for(uSize line { 0 }; line < _shapedLines.size() && line < _lineRanges.size(); ++line)
     {
         const LineRange& range { _lineRanges[line] };
         const uSize lineLength { range._Length };
@@ -554,7 +554,7 @@ void RetroFuturaGUI::Text::updateMesh()
         //end as it reads: the right end, or the left end of a right-to-left line
         uSize clusterStart { 0 };
 
-        for(uSize character = 0; character < lineLength; ++character)
+        for(uSize character { 0 }; character < lineLength; ++character)
         {
             if(0.0f <= clusterSpans[character]._X)
                 clusterStart = character;
@@ -746,7 +746,7 @@ std::vector<RetroFuturaGUI::Vector2> RetroFuturaGUI::Text::getClusterMiddles(con
 
     std::vector<Vector2> middles(lineLength, Vector2(0.0f));
 
-    for(uSize character = 0; character < lineLength; ++character)
+    for(uSize character { 0 }; character < lineLength; ++character)
     {
         const Vector4& box { boxes[character] };
 
@@ -940,7 +940,7 @@ uSize RetroFuturaGUI::Text::getClosestOnLine(const uSize line, const f32 along) 
     uSize closest { first };
     f32 closestDistance { std::abs(_glyphPositions[first] - along) };
 
-    for(uSize i = first + 1; i < end; ++i)
+    for(uSize i { first + 1 }; i < end; ++i)
     {
         if(isInsideCluster(i))
             continue;
@@ -1256,7 +1256,7 @@ void RetroFuturaGUI::Text::calculateTextSpan()
     _lineWidths.clear();
     _lineRanges.clear();
 
-    for(uSize lineStart = 0; lineStart <= text.size();)
+    for(uSize lineStart { 0 }; lineStart <= text.size();)
     {
         const uSize lineEnd { std::min(text.find(U'\n', lineStart), text.size()) };
 
@@ -1311,7 +1311,7 @@ void RetroFuturaGUI::Text::wrapLine(const uSize start, const uSize length, const
         //The longest piece ending after a run of spaces that still fits; the spaces stay on the line.
         uSize breakAt { lineStart };
 
-        for(uSize position = lineStart; position < end; ++position)
+        for(uSize position { lineStart }; position < end; ++position)
         {
             if(U' ' != text[position])
                 continue;
@@ -1335,7 +1335,7 @@ void RetroFuturaGUI::Text::wrapLine(const uSize start, const uSize length, const
         {
             breakAt = lineStart + 1;
 
-            for(uSize pieceEnd = lineStart + 2; pieceEnd < end; ++pieceEnd)
+            for(uSize pieceEnd { lineStart + 2 }; pieceEnd < end; ++pieceEnd)
             {
                 shapeLine(text.substr(lineStart, pieceEnd - lineStart), &glyphs, &isRightToLeft);
 
@@ -1443,7 +1443,7 @@ void RetroFuturaGUI::Text::shapeLine(std::u32string_view line, std::vector<Place
     const SBRun* runs { SBLineGetRunsPtr(bidiLine) };
     std::vector<PlacedGlyph> runGlyphs {};
 
-    for(SBUInteger run = 0; run < SBLineGetRunCount(bidiLine); ++run)
+    for(uSize run { 0 }; run < SBLineGetRunCount(bidiLine); ++run)
     {
         const ShapeDirection direction { 0 != (runs[run].level & 1) ? ShapeDirection::RightToLeft : ShapeDirection::LeftToRight };
         FontManager::ShapeText(*_fontInfo, _fontKey, line.substr(runs[run].offset, runs[run].length), direction, &runGlyphs);
@@ -1537,7 +1537,7 @@ uSize RetroFuturaGUI::Text::GetBoundaryBeside(const uSize boundary, const CaretM
         last { GetLineLastBoundary(line) };
     uSize nearest { current };
 
-    for(uSize candidate = first; candidate <= last; ++candidate)
+    for(uSize candidate { first }; candidate <= last; ++candidate)
     {
         const f32 candidateAlong { _glyphPositions[candidate] };
 
@@ -1577,13 +1577,13 @@ std::vector<RetroFuturaGUI::TextSelectionArea> RetroFuturaGUI::Text::GetSelectio
         end { std::min(std::max(first, last), GetGlyphCount()) };
     const f32 lineBreakWidth { _glyphSize._Y * 0.3f }; //so a selected empty line still shows
 
-    for(uSize line = GetBoundaryLine(start); start < end && line <= GetBoundaryLine(end); ++line)
+    for(uSize line { GetBoundaryLine(start) }; start < end && line <= GetBoundaryLine(end); ++line)
     {
         //The stretches of the selected characters on this line, joined where they touch
         const uSize lineLast { GetLineLastBoundary(line) };
         std::vector<Vector2> spans {};
 
-        for(uSize character = start; character < end; ++character)
+        for(uSize character { start }; character < end; ++character)
         {
             if(_glyphLines[character] != line)
                 continue;

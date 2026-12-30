@@ -467,7 +467,7 @@ void RetroFuturaGUI::WindowTab::drawDropPreview()
 
 void RetroFuturaGUI::WindowTab::syncTitles()
 {
-    for(uSize index = 0; index < _fields.size(); ++index)
+    for(uSize index { 0 }; index < _fields.size(); ++index)
     {
         const Window* window { windowOf(index) };
 

@@ -92,7 +92,7 @@ bool RetroFuturaGUI::VideoTexture::allocate(const i32 width, const i32 height)
     TextureSizes::Upload(GL_RGBA8, width, height, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
 
     // the planes: one channel each, U and V at half size. Linear filtering upsamples the chroma smoothly.
-    for(uSize plane = 0; _planeTextureIds.size() > plane; ++plane)
+    for(uSize plane { 0 }; _planeTextureIds.size() > plane; ++plane)
     {
         glBindTexture(GL_TEXTURE_2D, _planeTextureIds[plane]);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -183,7 +183,7 @@ void RetroFuturaGUI::VideoTexture::uploadPlanes(const AVFrame* frame)
     // planes straight from the decoder's memory, without copying them tight first
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-    for(uSize plane = 0; _planeTextureIds.size() > plane; ++plane)
+    for(uSize plane { 0 }; _planeTextureIds.size() > plane; ++plane)
     {
         const i32 planeWidth { 0 == plane ? frame->width : chromaSize(frame->width) };
         const i32 planeHeight { 0 == plane ? frame->height : chromaSize(frame->height) };
@@ -213,7 +213,7 @@ void RetroFuturaGUI::VideoTexture::convert(const AVFrame* frame)
     shader.SetUniformVec3("uScale", conversion._Scale);
     shader.SetUniformMat3("uYuvToRgb", conversion._Matrix);
 
-    for(u32 plane = 0; 3 > plane; ++plane)
+    for(u32 plane { 0 }; 3 > plane; ++plane)
     {
         glActiveTexture(GL_TEXTURE0 + plane);
         glBindTexture(GL_TEXTURE_2D, _planeTextureIds[plane]);
@@ -302,7 +302,7 @@ RetroFuturaGUI::VideoTexture::SavedGlState RetroFuturaGUI::VideoTexture::saveGlS
     glGetIntegerv(GL_UNPACK_ALIGNMENT, &state._UnpackAlignment);
     glGetIntegerv(GL_VIEWPORT, state._Viewport);
 
-    for(u32 unit = 0; 3 > unit; ++unit)
+    for(u32 unit { 0 }; 3 > unit; ++unit)
     {
         glActiveTexture(GL_TEXTURE0 + unit);
         glGetIntegerv(GL_TEXTURE_BINDING_2D, &state._Textures[unit]);
@@ -333,7 +333,7 @@ void RetroFuturaGUI::VideoTexture::restoreGlState(const SavedGlState& state)
     glPixelStorei(GL_UNPACK_ALIGNMENT, state._UnpackAlignment);
     glViewport(state._Viewport[0], state._Viewport[1], state._Viewport[2], state._Viewport[3]);
 
-    for(u32 unit = 0; 3 > unit; ++unit)
+    for(u32 unit { 0 }; 3 > unit; ++unit)
     {
         glActiveTexture(GL_TEXTURE0 + unit);
         glBindTexture(GL_TEXTURE_2D, static_cast<u32>(state._Textures[unit]));

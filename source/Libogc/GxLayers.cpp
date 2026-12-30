@@ -669,7 +669,7 @@ u32 RetroFuturaGUI::GxLayers::getInsideTexture()
 
     std::vector<u8> inside(_insideSide * _insideSide, 0);
 
-    for(u32 y { 1 }; y + 1 < _insideSide; ++y)
+    for(uSize y { 1 }; y + 1 < _insideSide; ++y)
         std::fill_n(inside.begin() + y * _insideSide + 1, _insideSide - 2, 255);
 
     texture = GxTextures::CreateTile(_insideSide, _insideSide, inside, {}, false);
@@ -697,9 +697,9 @@ u32 RetroFuturaGUI::GxLayers::getPatternTexture(const RasterPattern pattern)
         grays(_patternSide * height, 0),
         alphas(_patternSide * height, 0);
 
-    for(u32 y { 0 }; y < height; ++y)
+    for(uSize y { 0 }; y < height; ++y)
     {
-        for(u32 x { 0 }; x < _patternSide; ++x)
+        for(uSize x { 0 }; x < _patternSide; ++x)
         {
             const f32
                 across { (static_cast<f32>(x) + 0.5f) / static_cast<f32>(_patternSide) * cellCount },
@@ -731,9 +731,9 @@ u32 RetroFuturaGUI::GxLayers::getFogDetailTexture(const FogNoise& noise)
 
     std::vector<u8> shades(_detailSide * _detailSide, 0);
 
-    for(u32 y { 0 }; y < _detailSide; ++y)
+    for(uSize y { 0 }; y < _detailSide; ++y)
     {
-        for(u32 x { 0 }; x < _detailSide; ++x)
+        for(uSize x { 0 }; x < _detailSide; ++x)
             shades[y * _detailSide + x] = toByte(std::lerp(0.55f, 1.0f, getNoise(_detailLattice, (static_cast<f32>(x) + 0.5f) / _detailSide, (static_cast<f32>(y) + 0.5f) / _detailSide, noise._Smoothing, noise._Seed)));
     }
 
@@ -775,9 +775,9 @@ u32 RetroFuturaGUI::GxLayers::bakeFog(const GxFog& fog)
             side *= 2;
             std::vector<f32> larger(side * side, 0.0f);
 
-            for(u32 y { 0 }; y < side; ++y)
+            for(uSize y { 0 }; y < side; ++y)
             {
-                for(u32 x { 0 }; x < side; ++x)
+                for(uSize x { 0 }; x < side; ++x)
                 {
                     //Between the four nearest, past the edge from the other side
                     const u32
@@ -801,9 +801,9 @@ u32 RetroFuturaGUI::GxLayers::bakeFog(const GxFog& fog)
         if(0.0f == weight)
             continue;
 
-        for(u32 y { 0 }; y < side; ++y)
+        for(uSize y { 0 }; y < side; ++y)
         {
-            for(u32 x { 0 }; x < side; ++x)
+            for(uSize x { 0 }; x < side; ++x)
                 sum[y * side + x] += weight * getNoise(_fogLattices[layer], (static_cast<f32>(x) + 0.5f) / static_cast<f32>(side), (static_cast<f32>(y) + 0.5f) / static_cast<f32>(side), fog._Noise._Smoothing, fog._Noise._Seed + static_cast<u32>(layer) * 7919u);
         }
     }
@@ -850,7 +850,7 @@ u32 RetroFuturaGUI::GxLayers::bakeWave(const GxWave& wave, const f32 areaHeight)
     const f32 halfThickness { std::max(wave._Thickness, 0.0f) * 0.5f };
     std::vector<u8> coverage(width * height, 0);
 
-    for(u32 x { 0 }; x < width; ++x)
+    for(uSize x { 0 }; x < width; ++x)
     {
         //Wave.glsl's formula which widens the line where it's steep. Its hard edge is a soft one here
         const f32
@@ -858,7 +858,7 @@ u32 RetroFuturaGUI::GxLayers::bakeWave(const GxWave& wave, const f32 areaHeight)
             waveY { std::sin(angle) * wave._Height },
             edge { 1.0f + std::abs(std::cos(angle) * wave._Height * 2.0f * std::numbers::pi_v<f32> / wave._Length) };
 
-        for(u32 y { 0 }; y < height; ++y)
+        for(uSize y { 0 }; y < height; ++y)
         {
             const f32 pixelY { (0.5f - (static_cast<f32>(y) + 0.5f) / static_cast<f32>(height)) * areaHeight }; //the first row is the top one
             coverage[y * width + x] = toByte((halfThickness + edge - std::abs(pixelY - waveY)) / edge + 0.5f);

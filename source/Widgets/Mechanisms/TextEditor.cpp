@@ -412,16 +412,16 @@ void RetroFuturaGUI::TextEditor::moveCaret()
         upStrokeCount { getKeyStrokeCount(PB_KEY_UP) },
         downStrokeCount { getKeyStrokeCount(PB_KEY_DOWN) };
 
-    for(uSize stroke = 0; stroke < leftStrokeCount; ++stroke)
+    for(uSize stroke { 0 }; stroke < leftStrokeCount; ++stroke)
         moveCaretLeft();
 
-    for(uSize stroke = 0; stroke < rightStrokeCount; ++stroke)
+    for(uSize stroke { 0 }; stroke < rightStrokeCount; ++stroke)
         moveCaretRight();
 
-    for(uSize stroke = 0; stroke < upStrokeCount; ++stroke)
+    for(uSize stroke { 0 }; stroke < upStrokeCount; ++stroke)
         moveCaretUp();
 
-    for(uSize stroke = 0; stroke < downStrokeCount; ++stroke)
+    for(uSize stroke { 0 }; stroke < downStrokeCount; ++stroke)
         moveCaretDown();
 }
 

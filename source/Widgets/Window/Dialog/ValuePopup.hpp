@@ -404,7 +404,7 @@ namespace RetroFuturaGUI
             const std::array<bool, sizeof...(Is)> isValid { readRow<Ts>(Is).has_value()... };
             bool isEveryValid { true };
 
-            for(uSize row = 0; row < isValid.size(); ++row)
+            for(uSize row { 0 }; row < isValid.size(); ++row)
             {
                 _form.MarkInvalid(row, !isValid[row]);
                 isEveryValid = isEveryValid && isValid[row];

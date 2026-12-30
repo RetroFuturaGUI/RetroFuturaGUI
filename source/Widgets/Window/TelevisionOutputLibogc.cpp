@@ -75,7 +75,7 @@ bool RetroFuturaGUI::TelevisionOutput::isSafeStartAsked()
 {
     PAD_Init();
 
-    for(u32 frame { 0 }; _padWaitFrames > frame; ++frame)
+    for(uSize frame { 0 }; _padWaitFrames > frame; ++frame)
     {
         VIDEO_WaitVSync();
         PAD_ScanPads();

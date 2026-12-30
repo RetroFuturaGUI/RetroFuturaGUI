@@ -8,7 +8,7 @@ RetroFuturaGUI::AudioSpectrum::AudioSpectrum()
 {
     f32 windowSum { 0.0f };
 
-    for(uSize sampleIndex = 0; sampleIndex < WindowSize; ++sampleIndex)
+    for(uSize sampleIndex { 0 }; sampleIndex < WindowSize; ++sampleIndex)
     {
         _window[sampleIndex] = 0.5f - 0.5f * std::cos(2.0f * std::numbers::pi_v<f32> * static_cast<f32>(sampleIndex) / static_cast<f32>(WindowSize));
         windowSum += _window[sampleIndex];
@@ -96,17 +96,17 @@ void RetroFuturaGUI::AudioSpectrum::Update()
 
     _newSampleCount = 0;
 
-    for(uSize sampleIndex = 0; sampleIndex < WindowSize; ++sampleIndex)
+    for(uSize sampleIndex { 0 }; sampleIndex < WindowSize; ++sampleIndex)
         _windowedSamples[sampleIndex] = _history[(_historyIndex + sampleIndex) % WindowSize] * _window[sampleIndex];
 
     _transform(_context, _bins.data(), _windowedSamples.data(), sizeof(f32));
 
-    for(uSize bandIndex = 0; bandIndex < _bands.size(); ++bandIndex)
+    for(uSize bandIndex { 0 }; bandIndex < _bands.size(); ++bandIndex)
     {
         const BandBins& bandBins { _bandBins[bandIndex] };
         f32 peakSquared { 0.0f };
 
-        for(uSize binIndex = bandBins._FirstBin; binIndex <= bandBins._LastBin; ++binIndex)
+        for(uSize binIndex { bandBins._FirstBin }; binIndex <= bandBins._LastBin; ++binIndex)
         {
             const AVComplexFloat& bin { _bins[binIndex] };
             const f32 magnitudeSquared { bin.re * bin.re + bin.im * bin.im };
@@ -149,7 +149,7 @@ void RetroFuturaGUI::AudioSpectrum::computeBandBins()
 
     f32 lowerEdge { _lowestFrequency };
 
-    for(uSize bandIndex = 0; bandIndex < _bands.size(); ++bandIndex)
+    for(uSize bandIndex { 0 }; bandIndex < _bands.size(); ++bandIndex)
     {
         const f32 upperEdge { lowerEdge * bandRatio };
 

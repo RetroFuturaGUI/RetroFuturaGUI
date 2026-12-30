@@ -358,7 +358,7 @@ RetroFuturaGUI::SceneLoader::LoadingThreads& RetroFuturaGUI::SceneLoader::getLoa
         cores { std::thread::hardware_concurrency() },
         threadCount { 2 > cores ? 1 : std::min<u32>(cores - 1, 4) };
 
-    for(u32 i = 0; i < threadCount; ++i)
+    for(uSize i { 0 }; i < threadCount; ++i)
         loading._Threads.emplace_back([](std::stop_token stop) { runLoadingThread(stop, loading); });
 
     _hasLoadingThreads = true;

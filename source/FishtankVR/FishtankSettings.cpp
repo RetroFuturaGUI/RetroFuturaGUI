@@ -167,7 +167,7 @@ void RetroFuturaGUI::FishtankSettings::attachPanel(Lasagna& lasagna, const AxisD
     {
         styleComboBox(*_screenChoice, cellSize(axis, windowSize, screenCell), font);
 
-        for(uSize index = 0; index < _pieces.size(); ++index)
+        for(uSize index { 0 }; index < _pieces.size(); ++index)
             _screenChoice->AddItem(std::format("{}  {}{}", index + 1, _pieces[index]._Name, _pieces[index]._Name == _mainName ? " (main)" : ""));
     }
 
@@ -256,7 +256,7 @@ void RetroFuturaGUI::FishtankSettings::attachPanel(Lasagna& lasagna, const AxisD
         _wiiRemoteChoice->SetDropDownPosition(IDropDown::DropDownPosition::Top);
         _wiiRemoteChoice->AddItem("First connected");
 
-        for(u32 player = 1; player <= DeskLayout::_wiiRemotePlayerCount; ++player)
+        for(u32 player { 1 }; player <= DeskLayout::_wiiRemotePlayerCount; ++player)
             _wiiRemoteChoice->AddItem(std::format("Player {}", player));
     }
 
@@ -272,7 +272,7 @@ void RetroFuturaGUI::FishtankSettings::attachPanel(Lasagna& lasagna, const AxisD
         _cameraView->ShowDebugBox(true); //the camera's frame
         const std::string boxPath { toUtf8(PlatformBridge::Paths::GetModuleFolder() / "Resources" / "Models" / "Box" / "Box.obj") };
 
-        for(uSize index = 0; index < _dots.size(); ++index)
+        for(uSize index { 0 }; index < _dots.size(); ++index)
         {
             _dots[index] = _cameraView->AddWidget<Model>(std::format("Dot{}", index), EnvironmentPlacement {});
 
@@ -358,7 +358,7 @@ void RetroFuturaGUI::FishtankSettings::attachPreview(Lasagna& lasagna)
         return box;
     };
 
-    for(uSize index = 0; index < _pieces.size(); ++index)
+    for(uSize index { 0 }; index < _pieces.size(); ++index)
     {
         ScreenPiece& piece { _pieces[index] };
         piece._Box = attachBox(std::format("Box{}", index), _boxColor);
@@ -516,7 +516,7 @@ void RetroFuturaGUI::FishtankSettings::followFields()
     bool isEveryValid { true };
 
     //A field the selected screen doesn't have, such as the main screen's position, is switched off and skipped
-    for(uSize index = 0; index < fieldCount; ++index)
+    for(uSize index { 0 }; index < fieldCount; ++index)
     {
         TextBox* textBox { _fields[index] };
 
@@ -646,7 +646,7 @@ void RetroFuturaGUI::FishtankSettings::showTracking()
     const PlatformBridge::WiiRemote* wiiRemote { controller ? PlatformBridge::Controllers::GetWiiRemote(controller->_Id) : nullptr };
     uSize dotCount { 0 };
 
-    for(uSize index = 0; index < _dots.size(); ++index)
+    for(uSize index { 0 }; index < _dots.size(); ++index)
     {
         if(!_dots[index] || !_cameraView)
             continue;
@@ -803,7 +803,7 @@ void RetroFuturaGUI::FishtankSettings::showPreview()
     {
         _isPreviewChanged = false;
 
-        for(uSize index = 0; index < _pieces.size(); ++index)
+        for(uSize index { 0 }; index < _pieces.size(); ++index)
         {
             const ScreenPiece& piece { _pieces[index] };
 
@@ -1104,7 +1104,7 @@ void RetroFuturaGUI::FishtankSettings::identify()
         return;
 
     //A badge on each screen, and the same number on its box
-    for(uSize index = 0; index < _pieces.size(); ++index)
+    for(uSize index { 0 }; index < _pieces.size(); ++index)
     {
         const ScreenPiece& piece { _pieces[index] };
         const Screen* screen { ScreenManager::GetScreen(piece._Name) };
@@ -1175,7 +1175,7 @@ RetroFuturaGUI::Vector3 RetroFuturaGUI::FishtankSettings::snapBox(const std::str
     Vector3 snapped { middle };
 
     //Along each of the box's axes the drag moves it on: the nearest face of a neighbour's that is parallel to one of its own
-    for(uSize axis = 0; 3 > axis; ++axis)
+    for(uSize axis { 0 }; 3 > axis; ++axis)
     {
         const Vector3& direction { axes[axis] };
 
@@ -1198,7 +1198,7 @@ RetroFuturaGUI::Vector3 RetroFuturaGUI::FishtankSettings::snapBox(const std::str
             //How far the two middles lie apart across the axis, and how far their faces reach there
             const f32 across { (apart - direction * along).GetLength() };
 
-            for(uSize otherAxis = 0; 3 > otherAxis; ++otherAxis)
+            for(uSize otherAxis { 0 }; 3 > otherAxis; ++otherAxis)
             {
                 if(0.999f > std::abs(direction.DotProduct(otherAxes[otherAxis])))
                     continue;

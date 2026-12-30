@@ -145,7 +145,7 @@ void RetroFuturaGUI::Video::Stop()
     
 }
 
-f32 RetroFuturaGUI::Video::GetChannelVolume(const u32 channel) const
+f32 RetroFuturaGUI::Video::GetChannelVolume(const uSize channel) const
 {
     if(!_audioPlayback)
         return 0.0f;

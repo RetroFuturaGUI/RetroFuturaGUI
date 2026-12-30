@@ -86,7 +86,7 @@ void RetroFuturaGUI::ScreenBadge::buildScene(const uSize number, std::string_vie
     const std::array<std::string, 2> texts { std::format("{}", number), std::string(name) };
     const std::array<f32, 2> fontSizes { 96.0f, 18.0f };
 
-    for(uSize row = 0; row < texts.size(); ++row)
+    for(uSize row { 0 }; row < texts.size(); ++row)
     {
         Label* label { lasagna->AddWidget<Label>(std::format("Line{}", row), CellPlacement { ._Row = static_cast<u32>(row), ._Column = 0, ._Layer = 0, ._SizingMode = SizingMode::FILL, ._RowSpan = 1, ._ColSpan = 1, ._LayerSpan = 1, ._Padding = 4.0f }) };
 

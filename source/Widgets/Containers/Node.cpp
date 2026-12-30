@@ -119,7 +119,7 @@ void RetroFuturaGUI::Node::interact()
     _removedWidgets.clear(); //No slot of the removed widgets runs between frames!
     std::erase_if(_entries, [](const EnvironmentEntry& entry) { return !entry._Widget; });
 
-    for(uSize index = 0; index < _entries.size(); ++index)
+    for(uSize index { 0 }; index < _entries.size(); ++index)
     {
         IWidget* widget { _entries[index]._Widget.get() };
 
@@ -141,7 +141,7 @@ void RetroFuturaGUI::Node::update()
             placeWidget(entry);
     }
 
-    for(uSize index = 0; index < _entries.size(); ++index)
+    for(uSize index { 0 }; index < _entries.size(); ++index)
     {
         IWidget* widget { _entries[index]._Widget.get() };
 

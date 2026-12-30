@@ -270,7 +270,7 @@ std::optional<RetroFuturaGUI::DecodedImage> RetroFuturaGUI::ConvertPictureToImag
         ._IsFlipped = flipVertically
     };
 
-    for(i32 row = 0; row < height; ++row)
+    for(i32 row { 0 }; row < height; ++row)
     {
         const i32 sourceRow { flipVertically ? height - 1 - row : row };
         std::memcpy(image._Pixels.data() + static_cast<uSize>(row) * rowBytes, converted->data[0] + static_cast<ptrdiff_t>(sourceRow) * converted->linesize[0], rowBytes);

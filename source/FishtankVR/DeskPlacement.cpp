@@ -70,7 +70,7 @@ RetroFuturaGUI::DeskLayout RetroFuturaGUI::DeskPlacement::Convert(const DeskLayo
     //away from its picture. The pictures then stay where the older file stood them
     for(const std::string& name : waiting)
     {
-        static constexpr i32
+        static constexpr uSize
             parentEdges[] { 1, 0, 2, 3 }, //by DeskSide: the parent's right, left, top or bottom edge
             childEdges[] { 0, 1, 3, 2 }; //the child's edge against it
 
@@ -288,7 +288,7 @@ void RetroFuturaGUI::DeskPlacement::placeAsTheSystem(const DeskLayout& desk, std
 
         for(auto it = waiting.begin(); waiting.end() != it; ++it)
         {
-            for(uSize index = 0; index < placed.size(); ++index)
+            for(uSize index { 0 }; index < placed.size(); ++index)
             {
                 const Screen* neighbour { ScreenManager::GetScreen(placed[index]._Name) };
 
@@ -387,17 +387,17 @@ RetroFuturaGUI::Vector4 RetroFuturaGUI::DeskPlacement::turnFrame(const Vector4& 
 {
     Vector4 standing { 0.0f };
 
-    for(i32 edge = 0; 4 > edge; ++edge)
+    for(uSize edge { 0 }; 4 > edge; ++edge)
         standing[edge] = frame[getLandscapeEdge(edge, rotation)];
 
     return standing;
 }
 
-i32 RetroFuturaGUI::DeskPlacement::getLandscapeEdge(const i32 standingEdge, const ScreenOrientation rotation)
+uSize RetroFuturaGUI::DeskPlacement::getLandscapeEdge(const uSize standingEdge, const ScreenOrientation rotation)
 {
     //Portrait is the box turned a quarter clockwise, seen from the front, as Windows' Portrait wants it. its Landscape left
     //edge is on top. PortraitFlipped is turned the other way, LandscapeFlipped upside down
-    static constexpr i32 landscapeEdges[4][4]
+    static constexpr uSize landscapeEdges[4][4]
     {
         { 0, 1, 2, 3 }, //Landscape
         { 3, 2, 0, 1 }, //Portrait
@@ -405,7 +405,7 @@ i32 RetroFuturaGUI::DeskPlacement::getLandscapeEdge(const i32 standingEdge, cons
         { 2, 3, 1, 0 } //PortraitFlipped
     };
 
-    return landscapeEdges[static_cast<uSize>(rotation) % 4][static_cast<uSize>(standingEdge) % 4];
+    return landscapeEdges[static_cast<uSize>(rotation) % 4][standingEdge % 4];
 }
 
 RetroFuturaGUI::ScreenOrientation RetroFuturaGUI::DeskPlacement::getRotation(const DeskLayout& desk, const Screen& screen)

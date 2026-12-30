@@ -150,7 +150,7 @@ std::string RetroFuturaGUI::Window::writeLayout()
 
             text += std::format("\n[WindowTab][{}]\n", tab->GetPath());
 
-            for(uSize index = 0; index < tab->GetWindowCount(); ++index)
+            for(uSize index { 0 }; index < tab->GetWindowCount(); ++index)
             {
                 const Window* tabbed { tab->GetWindow(index) };
 

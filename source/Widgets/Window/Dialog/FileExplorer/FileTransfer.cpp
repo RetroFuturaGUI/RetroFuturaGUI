@@ -105,7 +105,7 @@ void RetroFuturaGUI::FileTransfer::run(Request&& request, std::stop_token stop)
     Outcome outcome { ._Operation = request._Operation, ._TotalCount = request._Sources.size(), ._Done = {}, ._NotTrashed = {}, ._Skipped = {}, ._PutBack = {}, ._FailedPath = {}, ._Error = {}, ._FailedCount = 0, ._IsStopped = false };
     std::optional<ClashAnswer> standingAnswer {}; //given for the remaining clashes
 
-    for(uSize index = 0; index < request._Sources.size(); ++index)
+    for(uSize index { 0 }; index < request._Sources.size(); ++index)
     {
         if(stop.stop_requested())
         {

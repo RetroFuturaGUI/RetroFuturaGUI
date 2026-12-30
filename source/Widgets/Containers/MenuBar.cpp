@@ -493,7 +493,7 @@ void RetroFuturaGUI::MenuBar::followWindowCorners()
         borderRadii { _border.GetCornerRadii() };
     bool followsAny { false };
 
-    for(uSize corner = 0; 4 > corner; ++corner)
+    for(uSize corner { 0 }; 4 > corner; ++corner)
     {
         const Vector2 direction { CornerDirections[corner] };
         const Vector2 inset { ((windowShape._Center + direction * windowHalfSize) - (barCenter + direction * barHalfSize)).GetAbsolute() };

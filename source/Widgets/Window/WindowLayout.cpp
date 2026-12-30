@@ -201,7 +201,7 @@ RetroFuturaGUI::Vector4 RetroFuturaGUI::Window::drawnCornerRadii(const Vector4& 
 
     const std::array<bool, 4> squared { getSquaredCorners() };
 
-    for(uSize corner = 0; 4 > corner; ++corner)
+    for(uSize corner { 0 }; 4 > corner; ++corner)
     {
         if(squared[corner])
             radii[corner] = 0.0f;

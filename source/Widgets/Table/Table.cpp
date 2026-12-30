@@ -151,9 +151,9 @@ void RetroFuturaGUI::Table::Draw()
             rowEnd { _displayedRows[1] < _rowDefinition.size() ? _displayedRows[1] : _rowDefinition.size() },
             columnEnd { _displayedColumns[1] < _columnDefinition.size() ? _displayedColumns[1] : _columnDefinition.size() };
 
-        for(uSize row = _displayedRows[0]; row < rowEnd; ++row)
+        for(uSize row { _displayedRows[0] }; row < rowEnd; ++row)
         {
-            for(uSize column = _displayedColumns[0]; column < columnEnd; ++column)
+            for(uSize column { _displayedColumns[0] }; column < columnEnd; ++column)
             {
                 const BodyCell* cell { cellAt(row, column) };
 
@@ -290,7 +290,7 @@ void RetroFuturaGUI::Table::drawHeaderBand(std::vector<TableCell>& cells, const 
 
     const ColorState state { _isEnabledFlag ? ColorState::Enabled : ColorState::Disabled };
 
-    for(uSize index = first; index < end && index < cells.size(); ++index)
+    for(uSize index { first }; index < end && index < cells.size(); ++index)
     {
         TableCell& cell { cells[index] };
 
@@ -374,8 +374,8 @@ void RetroFuturaGUI::Table::SetTrackDefinitions(const std::vector<TrackDefinitio
     {
         std::vector<BodyCell> cells(_rowDefinition.size() * _columnDefinition.size());
 
-        for(uSize row = 0; row < previousRowCount && row < _rowDefinition.size(); ++row)
-            for(uSize column = 0; column < previousColumnCount && column < _columnDefinition.size(); ++column)
+        for(uSize row { 0 }; row < previousRowCount && row < _rowDefinition.size(); ++row)
+            for(uSize column { 0 }; column < previousColumnCount && column < _columnDefinition.size(); ++column)
                 cells[row * _columnDefinition.size() + column] = std::move(_cells[row * previousColumnCount + column]);
 
         _cells = std::move(cells);
@@ -587,7 +587,7 @@ void RetroFuturaGUI::Table::resolveTrackSizes(const std::vector<TrackDefinition>
     // Star tracks only divide what the fixed ones left behind, so they can never push the content past the viewport
     const f32 leftover { viewportExtent > fixedTotal ? viewportExtent - fixedTotal : 0.0f };
 
-    for(uSize track = 0; track < tracks.size(); ++track)
+    for(uSize track { 0 }; track < tracks.size(); ++track)
     {
         const f32 value { 0.0f < tracks[track]._Value ? tracks[track]._Value : 0.0f };
 
@@ -605,7 +605,7 @@ void RetroFuturaGUI::Table::resolveTrackOffsets(const std::vector<f32>& sizes, s
 {
     outOffsets.assign(sizes.size() + 1, 0.0f);
 
-    for(uSize track = 0; track < sizes.size(); ++track)
+    for(uSize track { 0 }; track < sizes.size(); ++track)
         outOffsets[track + 1] = outOffsets[track] + sizes[track];
 }
 
@@ -676,7 +676,7 @@ void RetroFuturaGUI::Table::layoutView()
 
     //The texts scrolled out of view go back to the pool, the edited cell keeping its own with its caret and selection.
     //The rest move with their cells. Cells not drawn yet take their text when they first draw.
-    for(uSize index = 0; index < _shownTexts.size();)
+    for(uSize index { 0 }; index < _shownTexts.size();)
     {
         const ShownText& shown { _shownTexts[index] };
 
@@ -721,7 +721,7 @@ void RetroFuturaGUI::Table::layoutHeaders()
             : tableTop - headers._Y * 0.5f };
         f32 accumX { 0.0f };
 
-        for(uSize column = 0; column < _horizontalHeaderCells.size() && column < _resolvedColumnSizes.size(); ++column)
+        for(uSize column { 0 }; column < _horizontalHeaderCells.size() && column < _resolvedColumnSizes.size(); ++column)
         {
             const f32 cellSizeX { _resolvedColumnSizes[column] };
             TableCell& cell { _horizontalHeaderCells[column] };
@@ -748,7 +748,7 @@ void RetroFuturaGUI::Table::layoutHeaders()
             : tableLeft + headers._X * 0.5f };
         f32 accumY { 0.0f };
 
-        for(uSize row = 0; row < _verticalHeaderCells.size() && row < _resolvedRowSizes.size(); ++row)
+        for(uSize row { 0 }; row < _verticalHeaderCells.size() && row < _resolvedRowSizes.size(); ++row)
         {
             const f32 cellSizeY { _resolvedRowSizes[row] };
             TableCell& cell { _verticalHeaderCells[row] };
@@ -859,7 +859,7 @@ RetroFuturaGUI::Table::HeaderPosition RetroFuturaGUI::Table::GetVerticalHeaderPo
 
 void RetroFuturaGUI::Table::SetHorizontalHeaderTexts(const std::vector<std::string>& texts)
 {
-    for(uSize column = 0; column < texts.size(); ++column)
+    for(uSize column { 0 }; column < texts.size(); ++column)
         SetHorizontalHeaderText(texts[column], column);
 }
 
@@ -892,7 +892,7 @@ std::string_view RetroFuturaGUI::Table::GetHorizontalHeaderText(const uSize colu
 
 void RetroFuturaGUI::Table::SetVerticalHeaderTexts(const std::vector<std::string>& texts)
 {
-    for(uSize row = 0; row < texts.size(); ++row)
+    for(uSize row { 0 }; row < texts.size(); ++row)
         SetVerticalHeaderText(texts[row], row);
 }
 
@@ -1470,7 +1470,7 @@ RetroFuturaGUI::TableText* RetroFuturaGUI::Table::shownTextAt(const uSize row, c
 
 void RetroFuturaGUI::Table::releaseText(const uSize row, const uSize column)
 {
-    for(uSize index = 0; index < _shownTexts.size(); ++index)
+    for(uSize index { 0 }; index < _shownTexts.size(); ++index)
     {
         if(_shownTexts[index]._Row != row || _shownTexts[index]._Column != column)
             continue;
@@ -1805,7 +1805,7 @@ void RetroFuturaGUI::Table::confirmSelection()
         track { _hasCursorRow ? _cursorRow : 0 },
         cellCount { isRowOrientation ? _columnDefinition.size() : _rowDefinition.size() };
 
-    for(uSize along = 0; along < cellCount; ++along)
+    for(uSize along { 0 }; along < cellCount; ++along)
     {
         const uSize
             row { isRowOrientation ? track : along },
@@ -2280,7 +2280,7 @@ void RetroFuturaGUI::Table::beginRowPress(const uSize row, const Vector2& point,
             first { _selectionAnchorRow < row ? _selectionAnchorRow : row },
             last { _selectionAnchorRow < row ? row : _selectionAnchorRow };
 
-        for(uSize selected = first; selected <= last && selected < _selectedRowFlags.size(); ++selected)
+        for(uSize selected { first }; selected <= last && selected < _selectedRowFlags.size(); ++selected)
             _selectedRowFlags[selected] = true;
 
         _pressGesture = PressGesture::None; //a range neither drags nor draws a band
@@ -2488,7 +2488,7 @@ void RetroFuturaGUI::Table::selectBandRows(const Vector2& point)
         first { static_cast<uSize>(std::upper_bound(offsets.begin() + 1, offsets.end(), low) - (offsets.begin() + 1)) },
         endRow { static_cast<uSize>(std::upper_bound(offsets.begin(), offsets.end() - 1, high) - offsets.begin()) };
 
-    for(uSize row = first; row < endRow && row < _selectedRowFlags.size(); ++row)
+    for(uSize row { first }; row < endRow && row < _selectedRowFlags.size(); ++row)
         _selectedRowFlags[row] = true;
 
     emitSelectionChange(previousFlags);
@@ -2574,7 +2574,7 @@ void RetroFuturaGUI::Table::navigateByKeys()
     //Every key is polled each frame, so none fires late once Ctrl or Alt is released
     std::array<bool, 6> isTriggered {};
 
-    for(uSize index = 0; index < _navigationKeys.size(); ++index)
+    for(uSize index { 0 }; index < _navigationKeys.size(); ++index)
         isTriggered[index] = isKeyTriggered(_navigationKeys[index], 4 > index); //Up, Down, PageUp and PageDown repeat while held
 
     const bool isSelectAllTriggered { isKeyTriggered(_selectAllKey, false) };
@@ -2637,7 +2637,7 @@ void RetroFuturaGUI::Table::moveCursorTo(const uSize row, const bool extend)
             first { _selectionAnchorRow < row ? _selectionAnchorRow : row },
             last { _selectionAnchorRow < row ? row : _selectionAnchorRow };
 
-        for(uSize selected = first; selected <= last && selected < _selectedRowFlags.size(); ++selected)
+        for(uSize selected { first }; selected <= last && selected < _selectedRowFlags.size(); ++selected)
             _selectedRowFlags[selected] = true;
     }
     else
@@ -2739,7 +2739,7 @@ bool RetroFuturaGUI::Table::findHorizontalHeaderAt(const Vector2& point, uSize& 
 
     const uSize columnEnd { _displayedColumns[1] < _horizontalHeaderCells.size() ? _displayedColumns[1] : _horizontalHeaderCells.size() };
 
-    for(uSize column = _displayedColumns[0]; column < columnEnd; ++column)
+    for(uSize column { _displayedColumns[0] }; column < columnEnd; ++column)
     {
         const TableCell& cell { _horizontalHeaderCells[column] };
 
@@ -3182,7 +3182,7 @@ bool RetroFuturaGUI::Table::findResizeLineAt(const Vector2& point, bool& outIsCo
             && point._Y <= contentOrigin._Y + _resizeGrabDistance && point._Y >= contentOrigin._Y - _innerSize._Y - _resizeGrabDistance };
 
     //The line after each track in view, which the track's far edge is
-    for(uSize column = _displayedColumns[0]; isInColumnHeader && column < _displayedColumns[1] && column + 1 < _columnOffsets.size(); ++column)
+    for(uSize column { _displayedColumns[0] }; isInColumnHeader && column < _displayedColumns[1] && column + 1 < _columnOffsets.size(); ++column)
     {
         if(_resizeGrabDistance < std::abs(point._X - (contentOrigin._X - _scrollPosition._X + _columnOffsets[column + 1])))
             continue;
@@ -3192,7 +3192,7 @@ bool RetroFuturaGUI::Table::findResizeLineAt(const Vector2& point, bool& outIsCo
         return true;
     }
 
-    for(uSize row = _displayedRows[0]; isInRowHeader && row < _displayedRows[1] && row + 1 < _rowOffsets.size(); ++row)
+    for(uSize row { _displayedRows[0] }; isInRowHeader && row < _displayedRows[1] && row + 1 < _rowOffsets.size(); ++row)
     {
         if(_resizeGrabDistance < std::abs(point._Y - (contentOrigin._Y + _scrollPosition._Y - _rowOffsets[row + 1])))
             continue;
@@ -3293,7 +3293,7 @@ bool RetroFuturaGUI::Table::findTabTarget(const uSize fromRow, const uSize fromC
     const uSize start { fromRow * columnCount + fromColumn };
 
     //Row after row, every cell once, the start itself last
-    for(uSize step = 1; step <= cellCount; ++step)
+    for(uSize step { 1 }; step <= cellCount; ++step)
     {
         const uSize index { backward ? (start + cellCount - step % cellCount) % cellCount : (start + step) % cellCount };
 
@@ -3313,7 +3313,7 @@ bool RetroFuturaGUI::Table::findEditableCellInTrack(const uSize track, const boo
     const bool isRowOrientation { _tableOrientation == TableOrientation::Row };
     const uSize cellCount { isRowOrientation ? _columnDefinition.size() : _rowDefinition.size() };
 
-    for(uSize step = 0; step < cellCount; ++step)
+    for(uSize step { 0 }; step < cellCount; ++step)
     {
         const uSize
             along { backward ? cellCount - 1 - step : step },

@@ -80,7 +80,7 @@ RetroFuturaGUI::ShapeMesh::Shape RetroFuturaGUI::ShapeMesh::simplify(Shape shape
 
     u32 cutCorners { static_cast<u32>(shape._CutCorners) };
 
-    for(u32 corner { 0 }; corner < _CornerCount; ++corner)
+    for(uSize corner { 0 }; corner < _CornerCount; ++corner)
     {
         f32& radius { shape._CornerRadii[corner] };
         radius = shape._IsCrisp ? 0.0f : std::round(std::clamp(radius, 0.0f, halfSide) * _radiusSteps) / _radiusSteps;
@@ -141,7 +141,7 @@ std::vector<RetroFuturaGUI::ShapeMesh::Ring> RetroFuturaGUI::ShapeMesh::makeRing
     }
 
     for(Ring& ring : rings)
-        for(u32 corner { 0 }; corner < _CornerCount; ++corner)
+        for(uSize corner { 0 }; corner < _CornerCount; ++corner)
             addCorner(shape, corner, ring);
 
     return rings;
@@ -172,7 +172,7 @@ void RetroFuturaGUI::ShapeMesh::GrowCorners(Shape& shape, const Vector2& size, c
     const f32 halfSide { std::min(size._X, size._Y) * 0.5f };
     u32 cutCorners { static_cast<u32>(shape._CutCorners) };
 
-    for(u32 corner { 0 }; corner < _CornerCount; ++corner)
+    for(uSize corner { 0 }; corner < _CornerCount; ++corner)
     {
         f32& radius { shape._CornerRadii[corner] };
 
@@ -193,7 +193,7 @@ std::vector<RetroFuturaGUI::ShapeMesh::Ring> RetroFuturaGUI::ShapeMesh::makeFade
         rings.push_back(Ring { ._Inset = GetFadeMargin(shape._Fade) + depth, ._Alpha = getFadeCoverage(shape._Fade, depth) });
 
     for(Ring& ring : rings)
-        for(u32 corner { 0 }; corner < _CornerCount; ++corner)
+        for(uSize corner { 0 }; corner < _CornerCount; ++corner)
             addCorner(shape, corner, ring);
 
     return rings;
@@ -208,7 +208,7 @@ std::vector<f32> RetroFuturaGUI::ShapeMesh::getFadeDepths(const Shape& shape)
     std::vector<f32> depths {};
     const auto addDepths = [&depths](const f32 from, const f32 to, const u32 pieceCount)
     {
-        for(u32 piece { 0 }; piece <= pieceCount; ++piece)
+        for(uSize piece { 0 }; piece <= pieceCount; ++piece)
             depths.push_back(std::lerp(from, to, static_cast<f32>(piece) / static_cast<f32>(pieceCount)));
     };
     const auto countPieces = [](const f32 length, const f32 pieceLength, const u32 maxCount) { return std::clamp(static_cast<u32>(std::ceil(length / pieceLength)), 2u, maxCount); };
@@ -385,7 +385,7 @@ void RetroFuturaGUI::ShapeMesh::addCorner(const Shape& shape, const u32 corner, 
 
         const f32 end { std::max(isSide ? shape._FadeReach._Y : shape._FadeReach._X, middle) };
 
-        for(u32 piece { 1 }; piece <= _edgePieceCount; ++piece)
+        for(uSize piece { 1 }; piece <= _edgePieceCount; ++piece)
         {
             const f32 along { std::lerp(middle, end, static_cast<f32>(isTowardCorner ? _edgePieceCount + 1 - piece : piece) / static_cast<f32>(_edgePieceCount)) };
             addPoint(isSide ? Vector2(ring._Inset, along) : Vector2(along, ring._Inset));
@@ -393,7 +393,7 @@ void RetroFuturaGUI::ShapeMesh::addCorner(const Shape& shape, const u32 corner, 
     };
     addEdge(startsAtSide, true);
 
-    for(u32 segment { 0 }; segment <= segmentCount; ++segment)
+    for(uSize segment { 0 }; segment <= segmentCount; ++segment)
     {
         const f32 angle { 0 == segmentCount ? 0.0f : static_cast<f32>(startsAtSide ? segment : segmentCount - segment) / static_cast<f32>(segmentCount) * std::numbers::pi_v<f32> * 0.5f };
         addPoint(Vector2(middle - shownRadius * std::cos(angle), middle - shownRadius * std::sin(angle)));
@@ -439,7 +439,7 @@ void RetroFuturaGUI::ShapeMesh::splitEdges(std::vector<Ring>& rings, const Vecto
             fromAngle { std::atan2(from._Y, from._X) },
             angle { angleBetween(from, to) };
 
-        for(u32 piece { 0 }; piece < pieceCount; ++piece)
+        for(uSize piece { 0 }; piece < pieceCount; ++piece)
         {
             //Where the ray at this angle meets the edge, as a part of the way along it
             const f32
@@ -541,7 +541,7 @@ void RetroFuturaGUI::ShapeMesh::record(const std::vector<Ring>& rings)
         {
             GX_MatrixIndex1x8(GX_PNMTX0 + _MiddleMatrix * _MatrixStep);
 
-            for(u32 place { 0 }; place < getIndexedPlaceCount(); ++place)
+            for(uSize place { 0 }; place < getIndexedPlaceCount(); ++place)
                 GX_MatrixIndex1x8(GX_TEXMTX0 + _MiddleMatrix * _MatrixStep);
 
             GX_Position2f32(0.0f, 0.0f);
@@ -585,7 +585,7 @@ void RetroFuturaGUI::ShapeMesh::writeVertex(const Ring& ring, const uSize index)
     const u8 matrixOffset { static_cast<u8>(point._Corner * _MatrixStep) };
     GX_MatrixIndex1x8(GX_PNMTX0 + matrixOffset);
 
-    for(u32 place { 0 }; place < getIndexedPlaceCount(); ++place)
+    for(uSize place { 0 }; place < getIndexedPlaceCount(); ++place)
         GX_MatrixIndex1x8(GX_TEXMTX0 + matrixOffset);
 
     GX_Position2f32(point._Offset._X, point._Offset._Y);
@@ -613,7 +613,7 @@ void RetroFuturaGUI::ShapeMesh::describeVertices() const
     GX_ClearVtxDesc();
     GX_SetVtxDesc(GX_VA_PTNMTXIDX, GX_DIRECT);
 
-    for(u32 place { 0 }; place < getIndexedPlaceCount(); ++place)
+    for(uSize place { 0 }; place < getIndexedPlaceCount(); ++place)
         GX_SetVtxDesc(static_cast<u8>(GX_VA_TEX0MTXIDX + getFirstIndexedPlace() + place), GX_DIRECT);
 
     if(Kind::Flat != _shape._Kind)

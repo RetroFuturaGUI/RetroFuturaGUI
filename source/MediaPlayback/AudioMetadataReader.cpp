@@ -33,7 +33,7 @@ std::string RetroFuturaGUI::AudioMetadataReader::toHex(const u8* bytes, const uS
 
     std::string hex;
 
-    for(uSize i = 0; i < count; ++i)
+    for(uSize i { 0 }; i < count; ++i)
         hex += std::format("{:02x}", bytes[i]);
 
     return hex;
@@ -193,7 +193,7 @@ std::vector<RetroFuturaGUI::AudioChapter> RetroFuturaGUI::AudioMetadataReader::r
     if(!context)
         return chapters;
 
-    for(u32 i = 0; i < context->nb_chapters; ++i)
+    for(uSize i { 0 }; i < context->nb_chapters; ++i)
     {
         const AVChapter* chapter = context->chapters[i];
 
@@ -217,7 +217,7 @@ uSize RetroFuturaGUI::AudioMetadataReader::findPictureStart(const u8* data, cons
     constexpr std::array<u8, 3> jpegSignature { 0xFF, 0xD8, 0xFF };
     constexpr std::array<u8, 4> pngSignature { 0x89, 'P', 'N', 'G' };
 
-    for(uSize start = 0; start < searchLimit && start < size; ++start)
+    for(uSize start { 0 }; start < searchLimit && start < size; ++start)
     {
         const bool
             isJpeg { start + jpegSignature.size() <= size && std::equal(jpegSignature.begin(), jpegSignature.end(), data + start) },
@@ -235,7 +235,7 @@ void RetroFuturaGUI::AudioMetadataReader::readCoverArt(const AVFormatContext* co
     if(!context)
         return;
 
-    for(u32 i = 0; i < context->nb_streams; ++i)
+    for(uSize i { 0 }; i < context->nb_streams; ++i)
     {
         const AVStream* stream = context->streams[i];
 
@@ -287,7 +287,7 @@ bool RetroFuturaGUI::AudioMetadataReader::hasVideoStream(const AVFormatContext* 
     if(!context)
         return false;
 
-    for(u32 i = 0; i < context->nb_streams; ++i)
+    for(uSize i { 0 }; i < context->nb_streams; ++i)
     {
         const AVStream* stream = context->streams[i];
 
@@ -412,9 +412,9 @@ RetroFuturaGUI::WavMetadata RetroFuturaGUI::AudioMetadataReader::readWavDetails(
 
             const u32 loopCount = AV_RL32(sampler.data() + 0x1C);
 
-            for(u32 i = 0; i < loopCount; ++i)
+            for(uSize i { 0 }; i < loopCount; ++i)
             {
-                const uSize loopOffset = 0x24 + static_cast<uSize>(i) * 24;
+                const uSize loopOffset = 0x24 + i * 24;
 
                 // the count can claim more loops than the chunk holds
                 if(loopOffset + 24 > sampler.size())
@@ -490,7 +490,7 @@ RetroFuturaGUI::AiffMetadata RetroFuturaGUI::AudioMetadataReader::readAiffDetail
                 uSize markerOffset { 2 };
 
                 // The count can claim more markers than the chunk holds
-                for(u32 marker = 0; marker < markerCount && markerOffset + 6 <= data.size(); ++marker)
+                for(uSize marker { 0 }; marker < markerCount && markerOffset + 6 <= data.size(); ++marker)
                 {
                     AiffMarker read { ._Id = AV_RB16(data.data() + markerOffset), ._Position = AV_RB32(data.data() + markerOffset + 2), ._Name = {} };
                     markerOffset += 6;
@@ -548,7 +548,7 @@ std::optional<u64> RetroFuturaGUI::AudioMetadataReader::readEbmlNumber(std::span
     u64 value { isId ? first : static_cast<u64>(first & (0xFF >> length)) };
     bool isAllOnes { (first & (0xFF >> length)) == (0xFF >> length) };
 
-    for(uSize index = 1; index < length; ++index)
+    for(uSize index { 1 }; index < length; ++index)
     {
         value = (value << 8) | data[offset + index];
         isAllOnes = isAllOnes && 0xFF == data[offset + index];
@@ -562,7 +562,7 @@ u64 RetroFuturaGUI::AudioMetadataReader::readEbmlUnsigned(std::span<const u8> va
 {
     u64 number { 0 };
 
-    for(uSize index = 0; index < value.size() && index < 8; ++index)
+    for(uSize index { 0 }; index < value.size() && 8 > index; ++index)
         number = (number << 8) | value[index];
 
     return number;
@@ -729,7 +729,7 @@ RetroFuturaGUI::Mp3Metadata RetroFuturaGUI::AudioMetadataReader::readMp3Details(
 
     const std::vector<u8> window = readBytes(file, audioStart, 65536);
 
-    for(uSize i = 0; i + 4 <= window.size(); ++i)
+    for(uSize i { 0 }; i + 4 <= window.size(); ++i)
     {
         const u32 header = AV_RB32(window.data() + i);
 
@@ -911,7 +911,7 @@ std::optional<RetroFuturaGUI::HcaMetadata> RetroFuturaGUI::AudioMetadataReader::
         if(offset + 4 > header.size())
             return false;
 
-        for(uSize byte = 0; byte < 4; ++byte)
+        for(uSize byte { 0 }; 4 > byte; ++byte)
         {
             if((header[offset + byte] & 0x7F) != static_cast<u8>(id[byte]))
                 return false;
@@ -1076,7 +1076,7 @@ const AVStream* RetroFuturaGUI::AudioMetadataReader::findAudioStream(const Retro
     // av_find_best_stream skips an audio stream without a channel count, and that is exactly how one
     // looks after FFmpeg's decoder refused it - type 4 ADX and AHX, for instance. Its metadata is
     // still worth reading, so fall back to the first audio stream there is.
-    for(u32 i = 0; i < source.GetStreamCount(); ++i)
+    for(uSize i { 0 }; i < source.GetStreamCount(); ++i)
     {
         const AVStream* stream = source.GetStream(static_cast<i32>(i));
 

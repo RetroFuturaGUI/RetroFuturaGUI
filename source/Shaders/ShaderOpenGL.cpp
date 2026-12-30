@@ -103,7 +103,7 @@ void RetroFuturaGUI::Shader::UseProgram()
 
 void RetroFuturaGUI::Shader::SetUniformBool(std::string_view name, bool value) const
 {
-    glUniform1i(getUniformLocation(name), (int)value);
+    glUniform1i(getUniformLocation(name), (i32)value);
 }
 
 void RetroFuturaGUI::Shader::SetUniformInt(std::string_view name, int32_t value) const
