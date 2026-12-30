@@ -599,6 +599,9 @@ namespace RetroFuturaGUI
         /// @brief The group's selected widget while it interacted last frame, so it can be seen and used. nullptr otherwise.
         IWidget* findOfferedSelectedWidget() const;
 
+        /// @brief Returns the selected widget and those inside it that count as selected along with it from the outside in
+        static std::vector<IWidget*> findSelectionChain(IWidget* selected);
+
         /// @brief Moves the group's selection one step in the direction. With nothing selected, or the selected widget gone, it
         ///        selects the candidate nearest the group's top left instead
         /// @return false when no candidate lies that way.
@@ -663,7 +666,7 @@ namespace RetroFuturaGUI
         /// @brief Gives the only candidate of a prefab the prefab's whole area. The directions find a small one such as a LabeledCheckBox's box as easily as its caption
         static void widenLoneCandidates();
 
-        /// @brief Whether the widget is the selected one of the group in front and the selection shows
+        /// @brief Whether the widget is the selected one of the group in front, or counts as selected along with it. The selection shows
         static bool isSelectionShownOn(const IWidget& widget);
 
         /// @brief The confirm button's changes this frame for the widget (see SelectionPress)
@@ -1129,8 +1132,9 @@ namespace RetroFuturaGUI
         static inline std::vector<SelectionCandidate>
             _selectionCandidates {}, //this frame's, as the widgets interact
             _lastSelectionCandidates {}; //last frame's, which the directions choose from
-        static inline const IWidget* _shownSelectedWidget { nullptr }; //the selected widget of the group in front, while the keys or a controller are in the foreground
-        static inline WidgetReference<IWidget> _confirmedWidget {}; //the widget that took the confirm button's press, until it is let go
+        static inline std::vector<WidgetReference<IWidget>>
+            _shownSelection {}, //the selected widget of the group in front and those inside it selected along with it, while the keys or a controller are in the foreground
+            _confirmedWidgets {}; //the widgets that took the confirm button's press, until it is let go
         static inline InputDevice _foregroundInputDevice { InputDevice::Mouse };
         static inline u32 _foregroundControllerId { 0 };
         static inline SelectionDirection _heldControllerDirection { SelectionDirection::None };
@@ -1142,7 +1146,7 @@ namespace RetroFuturaGUI
             _wasConfirmButtonDown { false },
             _isConfirmHeld { false }, //confirm was pressed on a selected widget and hasn't been let go yet
             _isConfirmStart { false }, //this frame's, for the selected widget
-            _isConfirmRelease { false }; //this frame's, for _confirmedWidget
+            _isConfirmRelease { false }; //this frame's, for _confirmedWidgets
         static inline Signal<>
             _onForegroundInputDeviceChanged,
             _onForegroundInputDeviceChangedAsync;

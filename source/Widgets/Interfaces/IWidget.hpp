@@ -409,6 +409,14 @@ namespace RetroFuturaGUI
         /// @return Whether the widget used it, a ComboBox closing its list for instance
         virtual bool takeSelectionBack() { return false; }
 
+        /// @brief Offered every widget inside this one that could be selected
+        /// @return Whether it picks among them itself while it is selected (an ExtendedComboBox its rows for instance), so the selection doesn't stop at them
+        virtual bool keepSelectionCandidate([[maybe_unused]] IWidget& widget) { return false; }
+
+        /// @brief The widget inside this one that counts as selected along with it, nullptr for none. It is offered the
+        ///        directions and Back first, and the confirm button clicks both
+        virtual IWidget* getInnerSelection() const { return nullptr; }
+
         /// @brief Called on a container when the keys or a controller selected the given child of its, or a widget inside
         ///        that child. A ScrollView scrolls the child's cell into view, a Carousel turns it to the front
         /// @param widget The selected widget, or what holds it in this container's layout. The child itself or inside it

@@ -654,6 +654,10 @@ void RetroFuturaGUI::IWidget::offerForSelection()
     if(!_isSelectableFlag || !IsEnabled())
         return;
 
+    for(IWidget* container { dynamic_cast<IWidget*>(_parentWidget) }; container; container = dynamic_cast<IWidget*>(container->_parentWidget))
+        if(container->keepSelectionCandidate(*this))
+            return;
+
     const std::optional<SelectionArea> area { getWindowArea() };
 
     if(!area)

@@ -5,7 +5,6 @@
 #include "ContextMenu.hpp"
 #include "ContextObjects.hpp"
 #include "EnvironmentView.hpp"
-#include "ExtendedComboBox.hpp"
 #include "IPopup.hpp"
 #include "Mesh.hpp"
 #include "ResourceManager.hpp"
@@ -57,22 +56,6 @@ bool RetroFuturaGUI::Tooltip::DrawShown(Surface*) { return false; }
 RetroFuturaGUI::Surface* RetroFuturaGUI::EnvironmentView::redirectWindow(Surface* window) { return window; }
 bool RetroFuturaGUI::EnvironmentView::IsDrawingWorld() { return false; }
 const std::optional<RetroFuturaGUI::EnvironmentView::ViewPointer>& RetroFuturaGUI::EnvironmentView::getViewPointer() { return _viewPointer; }
-
-//The context menu's list of items. Never made, but a widget's destructor reaches it
-void RetroFuturaGUI::ExtendedComboBox::Draw() {}
-bool RetroFuturaGUI::ExtendedComboBox::IsPointInsideOpenDropDown(const Vector2&) const { return false; }
-void RetroFuturaGUI::ExtendedComboBox::SetDropDownPosition(const DropDownPosition) {}
-void RetroFuturaGUI::ExtendedComboBox::RemoveItem(const uSize) {}
-void RetroFuturaGUI::ExtendedComboBox::SetFontFamily(std::string_view, const f32, const FontSizeUnit, const PlatformBridge::Fonts::Slant, const PlatformBridge::Fonts::Weight) {}
-void RetroFuturaGUI::ExtendedComboBox::SetTextAlignment(const TextAlignment) {}
-void RetroFuturaGUI::ExtendedComboBox::SetTextPadding(const f32) {}
-void RetroFuturaGUI::ExtendedComboBox::applySize(const Vector3&) {}
-void RetroFuturaGUI::ExtendedComboBox::applyPosition(const Vector3&) {}
-void RetroFuturaGUI::ExtendedComboBox::applyColors(const ColorState) {}
-void RetroFuturaGUI::ExtendedComboBox::interact() {}
-void RetroFuturaGUI::ExtendedComboBox::update() {}
-void RetroFuturaGUI::ExtendedComboBox::selectItem(const uSize) {}
-void RetroFuturaGUI::ExtendedComboBox::drawDropDown() {}
 
 //Popups
 RetroFuturaGUI::Window* RetroFuturaGUI::IPopup::GetWindow() const { return nullptr; }

@@ -9,6 +9,7 @@
 #include <cmath>
 #include <iterator>
 #include <limits>
+#include <ranges>
 #include <utility>
 
 RetroFuturaGUI::IWidget* RetroFuturaGUI::Window::GetSelectedWidget() const
@@ -53,7 +54,7 @@ void RetroFuturaGUI::Window::followSelection()
 
     //Its widget heard of the release last frame
     if(_isConfirmRelease)
-        _confirmedWidget = nullptr;
+        _confirmedWidgets.clear();
 
     _isConfirmStart = false;
     _isConfirmRelease = false;
@@ -125,11 +126,19 @@ void RetroFuturaGUI::Window::followSelection()
         {
             _isConfirmStart = true;
             _isConfirmHeld = true;
-            _confirmedWidget = group->_selectedWidget;
         }
     }
 
-    _shownSelectedWidget = group && InputDevice::Mouse != _foregroundInputDevice ? group->_selectedWidget.Get() : nullptr;
+    _shownSelection.clear();
+
+    if(group && InputDevice::Mouse != _foregroundInputDevice)
+    {
+        const std::vector<IWidget*> chain { findSelectionChain(group->_selectedWidget.Get()) };
+        _shownSelection.assign(chain.begin(), chain.end());
+    }
+
+    if(_isConfirmStart)
+        _confirmedWidgets = _shownSelection;
 }
 
 RetroFuturaGUI::Window* RetroFuturaGUI::Window::findFrontWindow()
@@ -428,10 +437,9 @@ RetroFuturaGUI::SelectionDirection RetroFuturaGUI::Window::toDirection(const boo
 void RetroFuturaGUI::Window::followDirection(const SelectionDirection direction, const bool isFromWiiRemote)
 {
     //The selected widget may use the direction itself (a Slider stepping its value for instance)
-    IWidget* selected { findOfferedSelectedWidget() };
-
-    if(selected && selected->takeSelectionDirection(direction))
-        return;
+    for(IWidget* selected : findSelectionChain(findOfferedSelectedWidget()) | std::views::reverse)
+        if(selected->takeSelectionDirection(direction))
+            return;
 
     if(moveSelection(direction))
         return;
@@ -444,10 +452,9 @@ void RetroFuturaGUI::Window::followDirection(const SelectionDirection direction,
 
 void RetroFuturaGUI::Window::followBack(Window* front)
 {
-    IWidget* selected { findOfferedSelectedWidget() };
-
-    if(selected && selected->takeSelectionBack()) //selected widget first, then an open list or edit
-        return;
+    for(IWidget* selected : findSelectionChain(findOfferedSelectedWidget()) | std::views::reverse)
+        if(selected->takeSelectionBack()) //selected widget first, then an open list or edit
+            return;
 
     if(!front)
         return;
@@ -487,6 +494,16 @@ RetroFuturaGUI::IWidget* RetroFuturaGUI::Window::findOfferedSelectedWidget() con
         return nullptr;
 
     return selected->_Widget.Get();
+}
+
+std::vector<RetroFuturaGUI::IWidget*> RetroFuturaGUI::Window::findSelectionChain(IWidget* selected)
+{
+    std::vector<IWidget*> chain {};
+
+    for(IWidget* widget { selected }; widget; widget = widget->getInnerSelection())
+        chain.push_back(widget);
+
+    return chain;
 }
 
 bool RetroFuturaGUI::Window::moveSelection(const SelectionDirection direction)
@@ -915,12 +932,16 @@ void RetroFuturaGUI::Window::addSelectionCandidate(IWidget& widget, const Scene*
 
 bool RetroFuturaGUI::Window::isSelectionShownOn(const IWidget& widget)
 {
-    return &widget == _shownSelectedWidget;
+    return std::ranges::contains(_shownSelection, &widget, &WidgetReference<IWidget>::Get);
 }
 
 RetroFuturaGUI::SelectionPress RetroFuturaGUI::Window::readSelectionPress(const IWidget& widget)
 {
-    return SelectionPress { ._IsStart = _isConfirmStart && &widget == _shownSelectedWidget, ._IsRelease = _isConfirmRelease && &widget == _confirmedWidget.Get() };
+    return SelectionPress
+    {
+        ._IsStart = _isConfirmStart && isSelectionShownOn(widget),
+        ._IsRelease = _isConfirmRelease && std::ranges::contains(_confirmedWidgets, &widget, &WidgetReference<IWidget>::Get)
+    };
 }
 
 RetroFuturaGUI::Vector2 RetroFuturaGUI::Window::readSelectionMotion(const IWidget& widget)

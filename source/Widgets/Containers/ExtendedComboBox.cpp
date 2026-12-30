@@ -1,8 +1,6 @@
 #include "ExtendedComboBox.hpp"
 #include "Surface.hpp"
-#include "Image.hpp"
 #include <algorithm>
-
 
 RetroFuturaGUI::ExtendedComboBox::ExtendedComboBox(std::string_view name, Projection* projection, IHierarchyNode* parentWidget, const WidgetTypeID parentWidgetTypeID, Surface* parentWindow)
     : IDropDown(name, projection, parentWidget, parentWidgetTypeID, parentWindow)
@@ -71,62 +69,28 @@ void RetroFuturaGUI::ExtendedComboBox::placeItemWidget(IWidget* item, const Vect
     const f32
         parentWidth { available._X },
         parentHeight { available._Y };
+    item->SetSize(Vector3(available, 0.01f));
+    item->SetPosition(center);
 
     switch(item->GetWidgetTypeID())
     {
         case WidgetTypeID::Label:
         {
             Label* label = dynamic_cast<Label*>(item);
-            label->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
-            label->SetPosition(center);
             label->GetText().SetAlignment(_textAlignment);
             label->GetText().SetPadding(_textPadding);
         } break;
         case WidgetTypeID::Button:
         {
             Button* button = dynamic_cast<Button*>(item);
-            button->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
-            button->SetPosition(center);
             button->GetText().SetAlignment(_textAlignment);
             button->GetText().SetPadding(_textPadding);
         } break;
         case WidgetTypeID::TextBox:
         {
             TextBox* textBox = dynamic_cast<TextBox*>(item);
-            textBox->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
-            textBox->SetPosition(center);
             textBox->GetText().SetAlignment(_textAlignment);
             textBox->GetText().SetPadding(_textPadding);
-        } break;
-        case WidgetTypeID::Image:
-        {
-            Image* image = dynamic_cast<Image*>(item);
-            image->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
-            image->SetPosition(center);
-        } break;
-        case WidgetTypeID::SvgImage:
-        {
-            SvgImage* svgImage = dynamic_cast<SvgImage*>(item);
-            svgImage->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
-            svgImage->SetPosition(center);
-        } break;
-        case WidgetTypeID::CheckBox:
-        {
-            CheckBox* checkBox = dynamic_cast<CheckBox*>(item);
-            checkBox->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
-            checkBox->SetPosition(center);
-        } break;
-        case WidgetTypeID::Slider:
-        {
-            Slider* slider = dynamic_cast<Slider*>(item);
-            slider->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
-            slider->SetPosition(center);
-        } break;
-        case WidgetTypeID::ProgressBar:
-        {
-            ProgressBar* progressBar = dynamic_cast<ProgressBar*>(item);
-            progressBar->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
-            progressBar->SetPosition(center);
         } break;
         case WidgetTypeID::Prefab:
         {
@@ -135,8 +99,6 @@ void RetroFuturaGUI::ExtendedComboBox::placeItemWidget(IWidget* item, const Vect
             if(!prefab)
                 break;
 
-            prefab->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
-
             const f32
                 imageWidth { std::min(parentHeight, parentWidth * 0.4f) },
                 imageFraction { 0.0f < parentWidth ? imageWidth / parentWidth : 0.0f };
@@ -144,26 +106,20 @@ void RetroFuturaGUI::ExtendedComboBox::placeItemWidget(IWidget* item, const Vect
             //A ContextMenu row. Image, text and note. Another prefab keeps its own columns, since a different count would rebuild it
             if(3 == prefab->GetAxisDefinition()._ColumnDefinition.size() && 0.0f < imageFraction && 0.4f > imageFraction)
                 prefab->SetColumnDefinition({ imageFraction, 0.6f, 0.4f - imageFraction });
-            prefab->SetPosition(center);
         } break;
         case WidgetTypeID::ComboBox:
         {
             ComboBox* comboBox = dynamic_cast<ComboBox*>(item);
-            comboBox->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
-            comboBox->SetPosition(center);
             comboBox->SetTextAlignment(_textAlignment);
             comboBox->SetTextPadding(_textPadding);
         } break;
         case WidgetTypeID::ExtendedComboBox:
         {
             ExtendedComboBox* extendedComboBox = dynamic_cast<ExtendedComboBox*>(item);
-            extendedComboBox->SetSize(Vector3(parentWidth, parentHeight, 0.01f));
-            extendedComboBox->SetPosition(center);
             extendedComboBox->SetTextAlignment(_textAlignment);
             extendedComboBox->SetTextPadding(_textPadding);
         } break;
-        default:
-            [[unlikely]]
+        default: //the others only take the place
         break;
     }
 }
@@ -211,6 +167,60 @@ bool RetroFuturaGUI::ExtendedComboBox::isPointInsideItemDropDown(const Vector2& 
     return false;
 }
 
+bool RetroFuturaGUI::ExtendedComboBox::keepSelectionCandidate(IWidget& widget)
+{
+    _rowWidgets.push_back(RowWidget { ._Widget = &widget, ._ItemIndex = _interactedItemIndex });
+    return true;
+}
+
+RetroFuturaGUI::IWidget* RetroFuturaGUI::ExtendedComboBox::getInnerSelection() const
+{
+    const std::vector<IWidget*> widgets { getHighlightedRowWidgets() };
+
+    if(widgets.empty())
+        return nullptr;
+
+    return widgets[std::min(_rowWidgetIndex, widgets.size() - 1)];
+}
+
+std::vector<RetroFuturaGUI::IWidget*> RetroFuturaGUI::ExtendedComboBox::getHighlightedRowWidgets() const
+{
+    std::vector<IWidget*> widgets {};
+
+    if(!_showDropDown || !_dropDownItemHovered)
+        return widgets;
+
+    for(const RowWidget& rowWidget : _rowWidgets)
+        if(_nthItemHovered == rowWidget._ItemIndex && rowWidget._Widget)
+            widgets.push_back(rowWidget._Widget.Get());
+
+    return widgets;
+}
+
+bool RetroFuturaGUI::ExtendedComboBox::isHighlightedRowOpen() const
+{
+    const IDropDown* dropDownItem { dynamic_cast<const IDropDown*>(getInnerSelection()) };
+    return dropDownItem && dropDownItem->IsDropDownOpen();
+}
+
+bool RetroFuturaGUI::ExtendedComboBox::takeSelectionDirection(const SelectionDirection direction)
+{
+    const uSize widgetCount { getHighlightedRowWidgets().size() };
+
+    if(SelectionDirection::Left == direction && 0 < _rowWidgetIndex)
+        --_rowWidgetIndex;
+    else if(SelectionDirection::Right == direction && _rowWidgetIndex + 1 < widgetCount)
+        ++_rowWidgetIndex;
+
+    const uSize previousItem { _nthItemHovered };
+    const bool isTaken { IDropDown::takeSelectionDirection(direction) };
+
+    if(previousItem != _nthItemHovered)
+        _rowWidgetIndex = 0;
+
+    return isTaken;
+}
+
 void RetroFuturaGUI::ExtendedComboBox::updatePreviewTextGeometry()
 {
     //the same inset the rows get, so the closed box and the open list line their text up the same way
@@ -244,6 +254,7 @@ void RetroFuturaGUI::ExtendedComboBox::interact()
 {
     performPendingRemoval(); //no slot of the removed items must run between frames
     followPointer();
+    _rowWidgets.clear(); //the rows below offer theirs again
 
     if(!_showDropDown)
         return;
@@ -260,6 +271,8 @@ void RetroFuturaGUI::ExtendedComboBox::interact()
             ++itemIndex;
             continue;
         }
+
+        _interactedItemIndex = itemIndex;
 
         if(getItemRow(itemIndex++, row))
         {
@@ -370,6 +383,9 @@ void RetroFuturaGUI::ExtendedComboBox::followPointer()
     if(isInsideItemDropDown && !selectionPress._IsStart)
         return;
 
+    if(selectionPress._IsStart && isHighlightedRowOpen())
+        return;
+
     //click
     _onClickAsync.EmitAsync();
     _onClick.Emit();
@@ -379,13 +395,14 @@ void RetroFuturaGUI::ExtendedComboBox::followPointer()
     {
         selectItem(_nthItemHovered);
         //_showDropDown = false;
-        _dropDownItemHovered = false;
+        _dropDownItemHovered = hasSelection; //the pointer finds its row again, the keys and controllers keep theirs
         return;
     }
 
     if(selectionPress._IsStart && !_showDropDown)
     {
         openListForSelection();
+        _rowWidgetIndex = 0;
         return;
     }
 

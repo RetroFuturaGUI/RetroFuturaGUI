@@ -19,6 +19,7 @@
 #include "Slider.hpp"
 #include "ProgressBar.hpp"
 #include "Prefab.hpp"
+#include "WidgetReference.hpp"
 #include "ComboBox.hpp"
 
 namespace RetroFuturaGUI 
@@ -103,7 +104,23 @@ namespace RetroFuturaGUI
 
         void applyPosition(const Vector3& position) override;
 
+        /// @brief Keeps its rows' widgets. They are selected with the highlighted row (not on their own)
+        bool keepSelectionCandidate(IWidget& widget) override;
+
+        /// @brief The widget to use in the highlighted row of the open list. nullptr when the row has none
+        IWidget* getInnerSelection() const override;
+
+        /// @brief Left and Right step through the widgets of a row that has several (a prefab for instance). The rest as every drop-down
+        bool takeSelectionDirection(const SelectionDirection direction) override;
+
     private:
+        /// @brief A widget the keys or a controller can use while its row is highlighted
+        struct RowWidget
+        {
+            WidgetReference<IWidget> _Widget {};
+            uSize _ItemIndex { 0 };
+        };
+
         /// @brief Sweeps the removed items, follows the pointer for the box and its list, then passes the input on to the rows while the list is open
         void interact() override;
 
@@ -127,6 +144,12 @@ namespace RetroFuturaGUI
         /// @brief Returns whether a world space point falls on a drop down one of the visible rows has open
         bool isPointInsideItemDropDown(const Vector2& point) const;
 
+        /// @brief Returns the usable widgets of the highlighted row in the order the row holds them
+        std::vector<IWidget*> getHighlightedRowWidgets() const;
+
+        /// @brief Whether the highlighted row is a drop down itself with its list open
+        bool isHighlightedRowOpen() const;
+
         void placeItemWidget(IWidget* item, const Vector3& center) const;
 
     //Elements
@@ -139,8 +162,13 @@ namespace RetroFuturaGUI
         /// @brief Drops the rows of removed items, and the widgets with them
         void performPendingRemoval();
 
+    //Selection
+        std::vector<RowWidget> _rowWidgets {}; //of the rows shown last frame
+        uSize
+            _interactedItemIndex { 0 }, //the row offering its widgets right now
+            _rowWidgetIndex { 0 }; //which of the highlighted row's widgets is selected
+
     //Design
         WidgetText _preview { &_projection };
-
     };
 }
