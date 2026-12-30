@@ -55,6 +55,7 @@ bool RetroFuturaGUI::Tooltip::DrawShown(Surface*) { return false; }
 
 RetroFuturaGUI::Surface* RetroFuturaGUI::EnvironmentView::redirectWindow(Surface* window) { return window; }
 bool RetroFuturaGUI::EnvironmentView::IsDrawingWorld() { return false; }
+bool RetroFuturaGUI::EnvironmentView::interactWorld(const bool) { return false; }
 const std::optional<RetroFuturaGUI::EnvironmentView::ViewPointer>& RetroFuturaGUI::EnvironmentView::getViewPointer() { return _viewPointer; }
 
 //Popups
