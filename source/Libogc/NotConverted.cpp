@@ -38,9 +38,22 @@ std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::Re
 RetroFuturaGUI::ContextMenu::~ContextMenu() {}
 void RetroFuturaGUI::ContextMenu::Update() {}
 bool RetroFuturaGUI::ContextMenu::DrawShown(Surface*) { return false; }
+
+//It keeps what is set on it, but only a mouse resting on its widget would show it
+RetroFuturaGUI::Tooltip::Tooltip(Projection* projection, IWidget* widget) : _hostProjection(*projection), _widget(widget) {}
 RetroFuturaGUI::Tooltip::~Tooltip() {}
+RetroFuturaGUI::WidgetText& RetroFuturaGUI::Tooltip::GetText() { return _text; }
+const RetroFuturaGUI::WidgetText& RetroFuturaGUI::Tooltip::GetText() const { return _text; }
+RetroFuturaGUI::Background& RetroFuturaGUI::Tooltip::GetBackground() { return _background; }
+const RetroFuturaGUI::Background& RetroFuturaGUI::Tooltip::GetBackground() const { return _background; }
+RetroFuturaGUI::Border& RetroFuturaGUI::Tooltip::GetBorder() { return _border; }
+const RetroFuturaGUI::Border& RetroFuturaGUI::Tooltip::GetBorder() const { return _border; }
+void RetroFuturaGUI::Tooltip::SetFontFamily(std::string_view, const f32, const FontSizeUnit, const PlatformBridge::Fonts::Slant, const PlatformBridge::Fonts::Weight) {}
+void RetroFuturaGUI::Tooltip::SetDefaultFontFamily(std::string_view, const f32, const FontSizeUnit, const PlatformBridge::Fonts::Slant, const PlatformBridge::Fonts::Weight) {}
+void RetroFuturaGUI::Tooltip::setSize() {}
 void RetroFuturaGUI::Tooltip::Update() {}
 bool RetroFuturaGUI::Tooltip::DrawShown(Surface*) { return false; }
+
 RetroFuturaGUI::Surface* RetroFuturaGUI::EnvironmentView::redirectWindow(Surface* window) { return window; }
 bool RetroFuturaGUI::EnvironmentView::IsDrawingWorld() { return false; }
 const std::optional<RetroFuturaGUI::EnvironmentView::ViewPointer>& RetroFuturaGUI::EnvironmentView::getViewPointer() { return _viewPointer; }

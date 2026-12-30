@@ -88,6 +88,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/ITextBox.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/ITypedText.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Interfaces/IWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Knob.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Label/LabelShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/ControllerTyping.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/TextEditor.cpp"
@@ -108,6 +109,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/WidgetText.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/ProgressBar.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Slider.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/StringList.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/TextBox.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/ScreenManager.cpp"
