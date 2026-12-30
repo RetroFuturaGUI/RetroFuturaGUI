@@ -411,7 +411,11 @@ namespace RetroFuturaGUI
 
         /// @brief Called on a container when the keys or a controller selected the given child of its, or a widget inside
         ///        that child. A ScrollView scrolls the child's cell into view, a Carousel turns it to the front
-        virtual void bringChildIntoView([[maybe_unused]] const IWidget& child) {}
+        /// @param widget The selected widget, or what holds it in this container's layout. The child itself or inside it
+        virtual void bringChildIntoView([[maybe_unused]] const IWidget& child, [[maybe_unused]] const IWidget& widget) {}
+
+        /// @brief Whether another child of this container lies over the given one at a point of the window (bottom-up pixels)
+        virtual bool isChildCoveredAt([[maybe_unused]] const IWidget& child, [[maybe_unused]] const Vector2& windowPoint) const { return false; }
 
         /// @brief The part of the widget the selection reaches, in its own layout. x and y its lower left corner, z and w its
         ///        size. The whole widget by default. A Tab's strip of fields, so its pages' widgets lie outside it
@@ -492,6 +496,9 @@ namespace RetroFuturaGUI
 
         /// @brief Offers the widget to its docking group's selection with its rectangle as the window shows it, while it is selectable and enabled
         void offerForSelection();
+
+        /// @brief How the ScrollViews around the widget show it, whose rectangle in the window is the given one
+        SelectionView findSelectionView(const SelectionArea& area) const;
 
         /// @brief Returns the selection area as the window shows it, in its pixels with y running upward. Nothing while it reaches behind the eye
         std::optional<SelectionArea> getWindowArea() const;

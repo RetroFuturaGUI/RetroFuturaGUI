@@ -165,7 +165,7 @@ namespace RetroFuturaGUI
         void turnBy(const i32 places, const bool emitSignal);
 
         /// @brief Turns the child to the front, the shorter way round, and emits OnFrontChanged
-        void bringChildIntoView(const IWidget& child) override;
+        void bringChildIntoView(const IWidget& child, const IWidget& widget) override;
 
         /// @brief The placement a widget shows now. Its own with its motions on top
         static EnvironmentPlacement getShownPlacement(const EnvironmentEntry& entry);

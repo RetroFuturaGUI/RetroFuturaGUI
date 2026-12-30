@@ -101,7 +101,7 @@ RetroFuturaGUI::Carousel::Axis RetroFuturaGUI::Carousel::GetAxis() const
     return _axis;
 }
 
-void RetroFuturaGUI::Carousel::bringChildIntoView(const IWidget& child)
+void RetroFuturaGUI::Carousel::bringChildIntoView(const IWidget& child, [[maybe_unused]] const IWidget& widget)
 {
     const auto entry { std::ranges::find_if(_entries, [&child](const EnvironmentEntry& candidate) { return &child == candidate._Widget.get(); }) };
 

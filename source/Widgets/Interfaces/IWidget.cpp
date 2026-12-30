@@ -671,7 +671,46 @@ void RetroFuturaGUI::IWidget::offerForSelection()
     }
 
     const std::optional<SelectionArea> prefabArea { prefab ? prefab->getWindowArea() : std::nullopt };
-    Window::addSelectionCandidate(*this, findScene(), *area, prefabArea ? prefab : nullptr, prefabArea.value_or(*area));
+    const SelectionView view { findSelectionView(*area) };
+    Window::addSelectionCandidate(*this, findScene(), view.Clip(*area), prefabArea ? prefab : nullptr, view.Clip(prefabArea.value_or(*area)), view);
+}
+
+RetroFuturaGUI::SelectionView RetroFuturaGUI::IWidget::findSelectionView(const SelectionArea& area) const
+{
+    SelectionView view {};
+    const Vector2 center { (area._Min + area._Max) * 0.5f };
+    const IWidget* child { this };
+
+    for(const IHierarchyNode* ancestor { _parentWidget }; ancestor; ancestor = ancestor->GetParent())
+    {
+        const IWidget* container { dynamic_cast<const IWidget*>(ancestor) };
+
+        if(!container)
+            continue;
+
+        view._IsCovered = view._IsCovered || container->isChildCoveredAt(*child, center);
+        child = container;
+
+        if(WidgetTypeID::ScrollView != container->_widgetTypeID)
+            continue;
+
+        if(!view._Innermost)
+            view._Innermost = container;
+
+        const std::optional<SelectionArea> shown { container->getWindowArea() };
+
+        if(!shown)
+            continue;
+
+        const bool isShown { area._Min._X < shown->_Max._X && area._Max._X > shown->_Min._X && area._Min._Y < shown->_Max._Y && area._Max._Y > shown->_Min._Y };
+
+        if(!isShown)
+            view._HiddenBy = container;
+
+        view._Clip = SelectionArea { ._Min = Vector2::Maximum(view._Clip._Min, shown->_Min), ._Max = Vector2::Minimum(view._Clip._Max, shown->_Max) };
+    }
+
+    return view;
 }
 
 std::optional<RetroFuturaGUI::SelectionArea> RetroFuturaGUI::IWidget::getWindowArea() const
