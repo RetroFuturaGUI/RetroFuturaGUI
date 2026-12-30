@@ -42,6 +42,6 @@ namespace RetroFuturaGUI
             bool _isChecked { false };
             f32
                 _padding { 4.0f },
-                _innerPadding { 5.0f };
+                _innerPadding { 2.0f };
     };
 }

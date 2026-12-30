@@ -1564,6 +1564,7 @@ void RetroFuturaGUI::Table::interact()
     if(pointer._IsCaptured)
     {
         cancelPress(); //a container or a popup took the pointer, so a band or a drag can't go on
+        showFrameState(isSelected());
         return; //ScrollView above has taken the pointer
     }
 
@@ -1585,6 +1586,7 @@ void RetroFuturaGUI::Table::interact()
         wasReleasedThisFrame { (!isMousePressed && _wasClicked) || selectionPress._IsRelease },
         isHovering { _isEnabledFlag && (mouse._IsInside || isSelected()) };
     _wasClicked = isMousePressed;
+    showFrameState(isHovering);
 
     if(isHovering)
     {
@@ -1626,6 +1628,13 @@ void RetroFuturaGUI::Table::interact()
         _onReleaseAsync.EmitAsync();
         _onRelease.Emit();
     }
+}
+
+void RetroFuturaGUI::Table::showFrameState(const bool isHovering)
+{
+    const ColorState state { !_isEnabledFlag ? ColorState::Disabled : isHovering ? ColorState::Hover : ColorState::Enabled };
+    _background.SetColorState(state);
+    _border.SetColorState(state);
 }
 
 void RetroFuturaGUI::Table::followHoveredTrack(const MouseState& mouse)
@@ -1987,6 +1996,14 @@ void RetroFuturaGUI::Table::SetValue(const bool value, const TrackIndex& index, 
 
     _onCheckBoxChangeAsync.EmitAsync();
     _onCheckBoxChange.Emit();
+}
+
+void RetroFuturaGUI::Table::SetValue(const char* text, const TrackIndex& index, const bool emitSignal)
+{
+    if(!text)
+        return;
+
+    SetValue(std::string_view(text), index, emitSignal);
 }
 
 void RetroFuturaGUI::Table::SetValue(std::string_view text, const TrackIndex& index, const bool emitSignal)

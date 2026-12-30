@@ -192,6 +192,9 @@ namespace RetroFuturaGUI
         /// @brief Sets the cell's contents in UTF-8. Does not give the cell a value store.
         void SetValue(std::string_view text, const TrackIndex& index, const bool emitSignal);
 
+        /// @brief Sets the cell's contents in UTF-8. Without it, a text in quotes would become a CheckBox since C++ prefers turning a pointer into a bool
+        void SetValue(const char* text, const TrackIndex& index, const bool emitSignal);
+
         /// @brief Sets the cell's contents bool (checkbox)
         void SetValue(const bool value, const TrackIndex& index, const bool emitSignal);
 
@@ -725,6 +728,9 @@ namespace RetroFuturaGUI
         /// @brief Finds the selectable track under the pointer, which draws in the Hover colors, or in the Clicked ones while pressed
         void followHoveredTrack(const MouseState& mouse);
 
+        /// @brief Shows the background and the border in the Hover colors while the pointer is over the table or the keys selected it
+        void showFrameState(const bool isHovering);
+
         /// @brief The state a selectable track draws in: Disabled while the table is, Clicked or Hover under the pointer, then
         ///        Selected, else Enabled
         ColorState trackColorState(const uSize selectableTrack) const;
@@ -958,7 +964,7 @@ namespace RetroFuturaGUI
         f32
             _horizontalHeaderHeight { 30.0f },
             _verticalHeaderWidth { 60.0f },
-            _checkBoxInnerPadding { 5.0f }, // box border -> checkmark
+            _checkBoxInnerPadding { 2.0f }, // box border -> checkmark
             _checkBoxPadding  { 4.0f },   // cell edge -> box edge
             _imagePadding { 4.0f };         // cell edge -> picture edge
         static constexpr f32 _widgetZOffset { 0.05f };

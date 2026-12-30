@@ -118,6 +118,15 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/SeparatorLine.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Slider.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/StringList.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table/ITableTextProperties.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table/ITableWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table/Table.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table/TableCheckBox.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table/TableColor.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table/TableImage.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table/TableScrollBars.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table/TableStyles.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Table/TableText.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/TextBox.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/ScreenManager.cpp"
@@ -141,7 +150,7 @@ list(APPEND RetroFuturaGuiSources
 
 # The library's flavors and the prefabs made of the widgets above, which Roux generates. The prefabs left out use widgets
 # the GameCube doesn't have yet. A prefab's code written by hand is compiled with it
-set(RetroFuturaGuiPrefabs ColorSetup LabeledCheckBox SpinBox StepperSlider)
+set(RetroFuturaGuiPrefabs ColorSetup LabeledCheckBox ScrollTable SpinBox StepperSlider)
 
 if(DEFINED RETROFUTURAGUI_GENERATED_DIR)
     file(GLOB RetroFuturaGuiGeneratedSources CONFIGURE_DEPENDS "${RETROFUTURAGUI_GENERATED_DIR}/Styles/*.cpp")
