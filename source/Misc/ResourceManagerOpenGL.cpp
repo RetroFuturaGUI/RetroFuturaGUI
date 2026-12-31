@@ -1,4 +1,4 @@
-//SVGs and models, which only OpenGL draws
+//SVGs, which only OpenGL draws, and reading models from their source files
 #include "ResourceManager.hpp"
 #include "PlatformBridge.hpp"
 #include "SceneLoader.hpp"
@@ -42,17 +42,6 @@ std::optional<RetroFuturaGUI::SvgDrawing> RetroFuturaGUI::ResourceManager::ReadS
         std::println("SVG {}: {}", path, warning);
 
     return drawing;
-}
-
-std::vector<RetroFuturaGUI::Mesh>* RetroFuturaGUI::ResourceManager::GetModel(std::string_view path)
-{
-    LoadedModel* model { findOrLoadModel(path) };
-
-    if(!model)
-        return nullptr;
-
-    recordModel(path, *model);
-    return &model->_Meshes;
 }
 
 std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::CreateCheckmarkIcon(Projection* projection)
@@ -109,48 +98,6 @@ const std::string* RetroFuturaGUI::ResourceManager::findSvgSource(std::string_vi
 
     found = _svgSources.emplace(hash, std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>())).first;
     return &found->second;
-}
-
-RetroFuturaGUI::ResourceManager::LoadedModel* RetroFuturaGUI::ResourceManager::findOrLoadModel(std::string_view path)
-{
-    const uSize hash { hashPath(path) };
-    auto found { _models.find(hash) };
-
-    if(_models.end() != found)
-        return found->second.get();
-
-    SceneLoader::finishPreparing(path); //read on a loading thread already, perhaps
-    found = _models.find(hash);
-
-    if(_models.end() != found)
-        return found->second.get();
-
-    std::optional<PreparedModel> prepared { prepareModel(path, false) };
-
-    if(!prepared)
-        return nullptr;
-
-    return adoptModel(path, std::move(*prepared));
-}
-
-void RetroFuturaGUI::ResourceManager::recordModel(std::string_view path, const LoadedModel& model)
-{
-    SceneLoader::recordAsset(path);
-
-    //Its textures count for the scene asking too, or a scene closing would free them under this one
-    for(const std::string& texturePath : model._TexturePaths)
-        SceneLoader::recordAsset(texturePath);
-}
-
-RetroFuturaGUI::ResourceManager::LoadedModel* RetroFuturaGUI::ResourceManager::adoptModel(std::string_view path, PreparedModel&& prepared)
-{
-    const uSize hash { hashPath(path) };
-    const auto found { _models.find(hash) };
-
-    if(_models.end() != found)
-        return found->second.get();
-
-    return _models.emplace(hash, uploadModel(std::move(prepared))).first->second.get();
 }
 
 std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::ResourceManager::prepareModel(std::string_view path, const bool decodeTextures)
@@ -267,27 +214,7 @@ RetroFuturaGUI::ResourceManager::PreparedMesh RetroFuturaGUI::ResourceManager::p
     return mesh;
 }
 
-std::unique_ptr<RetroFuturaGUI::ResourceManager::LoadedModel> RetroFuturaGUI::ResourceManager::uploadModel(PreparedModel&& prepared)
+RetroFuturaGUI::Mesh RetroFuturaGUI::ResourceManager::makeMesh(PreparedMesh&& mesh, std::vector<MeshTexture> textures)
 {
-    for(auto& [texturePath, image] : prepared._Images)
-        adoptTexture(texturePath, std::move(image));
-
-    std::unique_ptr<LoadedModel> model { std::make_unique<LoadedModel>() };
-    model->_TexturePaths = std::move(prepared._TexturePaths);
-    model->_Meshes.reserve(prepared._Meshes.size());
-
-    for(PreparedMesh& mesh : prepared._Meshes)
-    {
-        std::vector<MeshTexture> textures;
-
-        for(std::string& texturePath : mesh._TexturePaths)
-        {
-            Texture* texture { findOrLoadTexture(texturePath) }; //loaded once, however many meshes and models use it
-            textures.push_back(MeshTexture { ._Texture = texture, ._Type = "texture_diffuse", ._Path = std::move(texturePath) });
-        }
-
-        model->_Meshes.emplace_back(mesh._Name, mesh._ObjectName, std::move(mesh._Vertices), std::move(mesh._Indices), std::move(textures), mesh._HasSplitPolygons, mesh._Color);
-    }
-
-    return model;
+    return Mesh(mesh._Name, mesh._ObjectName, std::move(mesh._Vertices), std::move(mesh._Indices), std::move(textures), mesh._HasSplitPolygons, mesh._Color);
 }

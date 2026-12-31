@@ -74,6 +74,9 @@ namespace RetroFuturaGUI
             void applyColors(const ColorState state) override;
 
         private:
+            /// @brief Draws a mesh without showing it, which hides its own surface from the lines behind it
+            void drawInvisibly(const uSize meshIndex);
+
             /// @brief Draws a wireframe's glow and lines on the meshes drawn before, which hide what lies behind them: owner's
             ///        meshes, or with nullptr the meshes showing no wireframe of their own
             void drawWireframe(Wireframe& wireframe, const ModelMesh* owner);

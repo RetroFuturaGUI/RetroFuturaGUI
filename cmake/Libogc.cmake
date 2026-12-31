@@ -20,6 +20,8 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix3Libogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4Libogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/Matrix4Shared.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/MeshLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/MeshShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/ResourceManagerLibogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/ResourceManagerShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/TextTypes.cpp"
@@ -100,6 +102,8 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/ControllerTyping.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/TextEditor.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Mechanisms/WidgetRegistry.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/ModelLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/ModelShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/MultilineTextBox.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Background.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Border.cpp"
@@ -113,9 +117,11 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Indicator.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/ItemTextStyle.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/IWidgetDecoration.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/ModelMesh.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Outline.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/SelectedArea.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/WidgetText.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Parts/Wireframe.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/ProgressBar.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/RadioButton.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/SeparatorLine.cpp"
@@ -175,6 +181,14 @@ endif()
 add_library("RetroFuturaGUI" STATIC ${RetroFuturaGuiSources})
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/PlatformBridge")
 target_link_libraries("RetroFuturaGUI" PUBLIC PlatformBridge)
+
+# Reads the models Roux converted. An app that converts models itself sets the mode to Full before it adds RetroFuturaGUI
+if(NOT DEFINED POLYGONOMICON_MODE)
+    set(POLYGONOMICON_MODE "ReadOnly" CACHE STRING "What a project gets: Full or ReadOnly")
+endif()
+
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/Polygonomicon")
+target_link_libraries("RetroFuturaGUI" PRIVATE Polygonomicon::Polygonomicon)
 target_include_directories("RetroFuturaGUI" PUBLIC ${RetroFuturaGuiIncludeDirectories} "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc")
 
 if(DEFINED RETROFUTURAGUI_GENERATED_DIR)

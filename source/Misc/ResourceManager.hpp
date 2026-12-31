@@ -91,6 +91,13 @@ namespace RetroFuturaGUI
             std::vector<std::string> _TexturePaths {}; //its diffuse textures
             bool _HasSplitPolygons { false }; //as Mesh takes it
             Vector4 _Color { 1.0f }; //its material's, for a mesh without a texture
+
+#if defined(RFG_RENDERER_LIBOGC)
+            GxGeometry _Geometry {}; //in place of the vertices and indices
+            Vector3
+                _BoundsMin { 0.0f },
+                _BoundsMax { 0.0f };
+#endif
         };
 
         /// @brief A model read from its file without GL, so any thread can read it: its meshes and, when asked for, its
@@ -129,7 +136,7 @@ namespace RetroFuturaGUI
         /// @brief Uploads a model read on another thread and keeps it, unless it is kept already. nullptr if it is empty.
         static LoadedModel* adoptModel(std::string_view path, PreparedModel&& prepared);
 
-        /// @brief Reads a model file without GL, so it may run on any thread. Nothing when Assimp can't read it.
+        /// @brief Reads a model file without GL, so it may run on any thread. Nothing when it can't be read
         /// @param decodeTextures Whether its textures are decoded too, for a loading thread.
         static std::optional<PreparedModel> prepareModel(std::string_view path, const bool decodeTextures);
 
@@ -138,6 +145,14 @@ namespace RetroFuturaGUI
 
         /// @brief One mesh, its vertices, indices and the paths of its diffuse textures.
         static PreparedMesh prepareMesh(const aiMesh* unprocessedMesh, const aiScene* scene, std::string_view directory, PreparedModel& model);
+
+        /// @brief The mesh as it's drawn, uploaded where the renderer needs that
+        static Mesh makeMesh(PreparedMesh&& mesh, std::vector<MeshTexture> textures);
+
+#if defined(RFG_RENDERER_LIBOGC)
+        /// @brief The name Roux builds a model's picture into the program under. The same one shown by an Image is another file
+        static std::string getPicturePath(std::string_view modelPath, std::string_view pictureName);
+#endif
 
         /// @brief Uploads the meshes, with their textures from the decoded images or, for those not decoded, from their files.
         static std::unique_ptr<LoadedModel> uploadModel(PreparedModel&& prepared);

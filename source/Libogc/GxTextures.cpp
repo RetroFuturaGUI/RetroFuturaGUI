@@ -77,15 +77,22 @@ u32 RetroFuturaGUI::GxTextures::CreateConverted(std::span<const u8> file)
         return 0;
 
     const u32
-        format { static_cast<u32>(readU16(file, _formatOffset)) << 16 | readU16(file, _formatOffset + 2) },
+        copyCount { file[_copyCountOffset] },
+        format { static_cast<u32>(file[_formatOffset]) << 16 | readU16(file, _formatOffset + 1) },
         width { readU16(file, _widthOffset) },
         height { readU16(file, _heightOffset) };
-    const uSize size { getByteCount(format, width, height) };
+    uSize size { getByteCount(format, width, height) };
+
+    if(_maxCopyCount < copyCount)
+        return 0;
+
+    for(u32 copy { 1 }; copy <= copyCount; ++copy)
+        size += getByteCount(format, std::max(width >> copy, 1u), std::max(height >> copy, 1u));
 
     if(0 == size || _MaxSide < width || _MaxSide < height || file.size() < _headerSize + size)
         return 0;
 
-    return add(Texture { ._Format = format, ._Width = width, ._Height = height, ._ShownSize = GetConvertedSize(file) }, file.data() + _headerSize);
+    return add(Texture { ._Format = format, ._Width = width, ._Height = height, ._CopyCount = copyCount, ._ShownSize = GetConvertedSize(file) }, file.data() + _headerSize);
 }
 
 bool RetroFuturaGUI::GxTextures::IsConverted(std::span<const u8> file)
@@ -243,6 +250,16 @@ bool RetroFuturaGUI::GxTextures::HasAlpha(const u32 texture)
     return GX_TF_I8 != target->_Format && GX_TF_I4 != target->_Format;
 }
 
+bool RetroFuturaGUI::GxTextures::IsOpaque(const u32 texture)
+{
+    const Texture* target { find(texture) };
+
+    if(!target)
+        return false;
+
+    return GX_TF_RGB5A3 != target->_Format && GX_TF_IA8 != target->_Format;
+}
+
 bool RetroFuturaGUI::GxTextures::IsRepeatable(const u32 texture)
 {
     const Texture* target { find(texture) };
@@ -306,9 +323,14 @@ u32 RetroFuturaGUI::GxTextures::add(Texture&& texture, const u8* texels)
     if(IntVector2(0) == texture._ShownSize)
         texture._ShownSize = IntVector2(static_cast<i32>(texture._Width), static_cast<i32>(texture._Height));
 
-    GX_InitTexObj(&texture._Object, const_cast<u8*>(texels), static_cast<u16>(texture._Width), static_cast<u16>(texture._Height), static_cast<u8>(texture._Format), GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GX_InitTexObj(&texture._Object, const_cast<u8*>(texels), static_cast<u16>(texture._Width), static_cast<u16>(texture._Height), static_cast<u8>(texture._Format), GX_CLAMP, GX_CLAMP, 0 < texture._CopyCount ? GX_TRUE : GX_FALSE);
     const u8 filter { static_cast<u8>(texture._IsSmoothed ? GX_LINEAR : GX_NEAR) };
-    GX_InitTexObjFilterMode(&texture._Object, filter, filter);
+
+    if(0 < texture._CopyCount)
+        GX_InitTexObjLOD(&texture._Object, GX_LIN_MIP_LIN, filter, 0.0f, static_cast<f32>(texture._CopyCount), 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    else
+        GX_InitTexObjFilterMode(&texture._Object, filter, filter);
+
     _areTexturesChanged = true;
 
     //A deleted one's number is given out again, as OpenGL does

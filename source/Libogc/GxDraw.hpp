@@ -5,6 +5,7 @@
 #include "GxFade.hpp"
 #include "GxFill.hpp"
 #include "GxGaps.hpp"
+#include "GxGeometry.hpp"
 #include "IncludeHelper.hpp"
 #include "IRectangle.hpp"
 #include "Matrix4.hpp"
@@ -80,6 +81,12 @@ namespace RetroFuturaGUI
         /// @param brightness From 0 for black to 1 for the colors as they are.
         static void DrawColorTriangles(const Matrix4& projection, const Matrix4& placement, std::span<const ColorVertex> vertices, const f32 brightness);
 
+        /// @brief Draws a model's mesh. The opacity of the OpacityScopes around it is applied here
+        /// @param placement From the model file's units into the projection's
+        /// @param texture Its picture's number in GxTextures, 0 for none
+        /// @param color What the picture is multiplied by, or the mesh is painted in without one
+        static void DrawGeometry(const Matrix4& projection, const Matrix4& placement, const GxGeometry& geometry, const u32 texture, const Vector4& color);
+
         /// @brief Has GX draw into the whole picture, with a layout pixel's middle where GX looks at a pixel
         /// @param layoutWidth How wide the layout is. Wider than the picture for a widescreen television, which stretches it
         static void SetViewport(const u32 width, const u32 height, const u32 layoutWidth);
@@ -112,6 +119,7 @@ namespace RetroFuturaGUI
 
         static constexpr uSize _verticesPerBatch { 65532 }; //GX_Begin counts in 16 bits. A multiple of 3
 
+        static constexpr u8 _geometryFormat { GX_VTXFMT2 }; //the vertex format Roux has Polygonomicon write into a mesh's draw commands
         static constexpr uSize _planesPerBox { 4 };
         static constexpr f32 _clipTolerance { 1e-3f }; //an edge at half a pixel mustn't round up for an error in its last digits
         static constexpr f32 _pixelMiddleShift { 1.0f / 12.0f }; //GX looks at a pixel 7/12 of its width in, instead of at its middle

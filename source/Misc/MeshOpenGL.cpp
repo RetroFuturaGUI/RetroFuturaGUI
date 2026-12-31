@@ -51,7 +51,6 @@ namespace RetroFuturaGUI
         glDeleteBuffers(1, &_vbo);
         glDeleteBuffers(1, &_ebo);
         glDeleteBuffers(1, &_wireframeVbo);
-
         _name = std::move(other._name);
         _objectName = std::move(other._objectName);
         _vertexLayout = other._vertexLayout;
@@ -70,12 +69,10 @@ namespace RetroFuturaGUI
         _color = other._color;
         _fill = std::move(other._fill);
         _stepClock = other._stepClock;
-
         other._vbo = 0;
         other._ebo = 0;
         other._wireframeVbo = 0;
         other._indexCount = 0;
-
         return *this;
     }
 
@@ -84,17 +81,6 @@ namespace RetroFuturaGUI
         glDeleteBuffers(1, &_vbo);
         glDeleteBuffers(1, &_ebo);
         glDeleteBuffers(1, &_wireframeVbo);
-    }
-
-    void Mesh::Draw(const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling)
-    {
-        if(!_vertexArray)
-            return;
-
-        if(MeshVertexLayout::Svg == _vertexLayout)
-            drawSvg(projection, position, rotation, scaling);
-        else
-            drawModel(projection, position, rotation, scaling, MeshPaint {});
     }
 
     void Mesh::Draw(const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling, const MeshPaint& paint)
@@ -108,41 +94,6 @@ namespace RetroFuturaGUI
             drawModel(projection, position, rotation, scaling, paint);
     }
 
-    const std::string& Mesh::GetName() const
-    {
-        return _name;
-    }
-
-    const std::string& Mesh::GetObjectName() const
-    {
-        return _objectName;
-    }
-
-    MeshVertexLayout Mesh::GetVertexLayout() const
-    {
-        return _vertexLayout;
-    }
-
-    const Vector3& Mesh::GetBoundsMin() const
-    {
-        return _boundsMin;
-    }
-
-    const Vector3& Mesh::GetBoundsMax() const
-    {
-        return _boundsMax;
-    }
-
-    void Mesh::SetFill(const SvgPathFill& fill)
-    {
-        _fill = fill;
-    }
-
-    void Mesh::ClearFill()
-    {
-        _fill.reset();
-    }
-
     void Mesh::drawModel(const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling, const MeshPaint& paint)
     {
         Shader& shader = ShaderManager::GetTextureFillShader();
@@ -153,18 +104,11 @@ namespace RetroFuturaGUI
         shader.SetUniformMat4("uRotation", rotation);
         shader.SetUniformMat4("uScaling", scaling);
 
-        bool boundTexture = false;
-        for (const MeshTexture& meshTexture : paint._UsesTexture ? std::span<const MeshTexture>(_textures) : std::span<const MeshTexture> {})
-        {
-            if (meshTexture._Type == "texture_diffuse" && meshTexture._Texture)
-            {
-                meshTexture._Texture->Bind(0);
-                boundTexture = true;
-                break;
-            }
-        }
+        ITexture* texture { findTexture(paint) };
 
-        if (!boundTexture)
+        if (texture)
+            texture->Bind(0);
+        else
         {
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, 0);
@@ -179,7 +123,7 @@ namespace RetroFuturaGUI
         glDrawElements(GL_TRIANGLES, static_cast<i32>(_indexCount), GL_UNSIGNED_INT, nullptr);
         VertexArray::Unbind();
 
-        if (!boundTexture)
+        if (!texture)
             shader.SetUniformInt("uIsPlain", 0); //the program draws SVGs and textured meshes too, which don't set it
 
         if (paint._Color)
@@ -204,7 +148,6 @@ namespace RetroFuturaGUI
             const f32 seconds { _stepClock.TakeSeconds() };
             _fill->_GradientOffset = StepClock::Wrap(_fill->_GradientOffset, _fill->_GradientAnimationSpeed * seconds, 1.0f);
             _fill->_GradientDegree = StepClock::Wrap(_fill->_GradientDegree, _fill->_GradientRotationSpeed * seconds, 360.0f);
-
             shader.SetUniformVec4("uColors", &_fill->_Colors[0][0], static_cast<u32>(_fill->_Colors.size()));
             shader.SetUniformInt("uNumColors", static_cast<i32>(_fill->_Colors.size()));
             shader.SetUniformFloat("uDegree", _fill->_GradientDegree);
@@ -251,8 +194,7 @@ namespace RetroFuturaGUI
 
     namespace
     {
-        /// @brief One corner of a triangle as Wireframe.vs takes it: the whole triangle and what lies beyond its edges, since
-        ///        without a geometry shader no vertex sees the others
+        /// @brief One corner of a triangle as Wireframe.vs takes it. The whole triangle and what lies beyond its edges, since without a geometry shader no vertex sees the others
         struct WireframeVertex
         {
             Vector3 _Triangle[6]; //the corners at 0, 2 and 4, each followed by what lies beyond its edge to the next
@@ -354,8 +296,7 @@ namespace RetroFuturaGUI
         if(!_hasSplitPolygons)
             return first + corner;
 
-        //The edge two triangles of a polygon share runs from their common first corner to the earlier one's last corner, which is
-        //the later one's middle corner
+        //The edge two triangles of a polygon share runs from their common first corner to the earlier one's last corner, which is the later one's middle corner
         const uSize
             next { first + 3 },
             previous { first - 3 }; //only read past the first triangle
@@ -371,7 +312,7 @@ namespace RetroFuturaGUI
 
     void Mesh::setupMesh(const void* vertices, const uSize vertexBytes, const std::vector<u32>& indices)
     {
-        _indexCount = indices.size(); //the vertices and indices live on the GPU only.
+        _indexCount = indices.size(); //the vertices and indices live on the GPU only
 
         glGenBuffers(1, &_vbo);
         glGenBuffers(1, &_ebo);

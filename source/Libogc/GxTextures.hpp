@@ -58,6 +58,9 @@ namespace RetroFuturaGUI
         /// @brief Whether its alpha means something. A gray picture's reads as its gray, though it's opaque
         static bool HasAlpha(const u32 texture);
 
+        /// @brief Whether no pixel of it is see-through
+        static bool IsOpaque(const u32 texture);
+
         /// @brief Whether GX can repeat it, for which both sides must be powers of two
         static bool IsRepeatable(const u32 texture);
 
@@ -84,6 +87,7 @@ namespace RetroFuturaGUI
                 _Format { GX_TF_I8 },
                 _Width { 0 }, //0: the number is free
                 _Height { 0 },
+                _CopyCount { 0 }, //smaller copies following it, each half as large as the one before. Shown farther away
                 _ChangeCount { 0 };
             IntVector2 _ShownSize { 0 };
             bool
@@ -107,6 +111,7 @@ namespace RetroFuturaGUI
             _rampWidth { 256 },
             _rampHeight { 4 }, //a row of GX's blocks
             _rampSize { _rampWidth * _rampHeight * 4 },
+            _maxCopyCount { 10 }, //from _MaxSide down to a single pixel
             _keptFrameCount { 60 };
 
         //The header of a picture Roux converted (Roux/packages/core/src/pictures/GxTexture.ts). tools/icon_masks writes it too.
@@ -114,7 +119,8 @@ namespace RetroFuturaGUI
             _headerSize { 32 },
             _widthOffset { 4 },
             _heightOffset { 6 },
-            _formatOffset { 8 },
+            _copyCountOffset { 8 },
+            _formatOffset { 9 }, //3 bytes
             _shownWidthOffset { 12 },
             _shownHeightOffset { 14 };
 

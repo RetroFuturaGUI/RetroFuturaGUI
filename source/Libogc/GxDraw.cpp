@@ -322,6 +322,73 @@ void RetroFuturaGUI::GxDraw::DrawColorTriangles(const Matrix4& projection, const
     }
 }
 
+void RetroFuturaGUI::GxDraw::DrawGeometry(const Matrix4& projection, const Matrix4& placement, const GxGeometry& geometry, const u32 texture, const Vector4& color)
+{
+    if(!geometry._Positions)
+        return;
+
+    if(!geometry._DrawData)
+        return;
+
+    if(_isAllCut)
+        return;
+
+    GXColor shownColor { toGxColor(color) };
+    shownColor.a = toByte(color._A * Shader::GetDrawOpacity());
+
+    if(0 == shownColor.a)
+        return;
+
+    const bool
+        hasPlaces { geometry._Places != nullptr },
+        showsTexture { hasPlaces && GxTextures::Use(texture, GX_TEXMAP0, GxTextures::IsRepeatable(texture), true) },
+        hasHoles { showsTexture && !GxTextures::IsOpaque(texture) };
+
+    place(projection, placement * Matrix4::Translation(geometry._Middle) * Matrix4::Scaling(geometry._Scale));
+    setBlending();
+
+    //See-through pixels leave the depth alone, so what is drawn later shows behind them. Without any, GX skips hidden pixels before it colors them
+    GX_SetAlphaCompare(hasHoles ? GX_GREATER : GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GX_SetZCompLoc(hasHoles ? GX_FALSE : GX_TRUE);
+
+    GX_SetNumChans(1);
+    GX_SetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, GX_LIGHTNULL, GX_DF_NONE, GX_AF_NONE);
+    GX_SetChanMatColor(GX_COLOR0A0, shownColor);
+    GX_SetNumTevStages(1);
+
+    if(showsTexture)
+    {
+        GX_SetNumTexGens(1);
+        GX_SetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+        GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+        GX_SetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+
+        if(!GxTextures::HasAlpha(texture))
+            GX_SetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_RASA);
+    }
+    else
+    {
+        GX_SetNumTexGens(0);
+        GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORDNULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+        GX_SetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    }
+
+    //The commands name a place for each corner where the mesh has them, shown or not
+    GX_ClearVtxDesc();
+    GX_SetVtxDesc(GX_VA_POS, GX_INDEX16);
+    GX_SetVtxAttrFmt(_geometryFormat, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
+    GX_SetArray(GX_VA_POS, const_cast<u8*>(geometry._Positions), 3 * sizeof(i16));
+
+    if(hasPlaces)
+    {
+        GX_SetVtxDesc(GX_VA_TEX0, GX_INDEX16);
+        GX_SetVtxAttrFmt(_geometryFormat, GX_VA_TEX0, GX_TEX_ST, GX_S16, geometry._PlaceFractionBits);
+        GX_SetArray(GX_VA_TEX0, const_cast<u8*>(geometry._Places), 2 * sizeof(i16));
+    }
+
+    GX_CallDispList(const_cast<u8*>(geometry._DrawData), geometry._DrawDataSize);
+}
+
 void RetroFuturaGUI::GxDraw::splitTriangles(std::span<const GlyphVertex> vertices)
 {
     _splitVertices.assign(vertices.begin(), vertices.end());

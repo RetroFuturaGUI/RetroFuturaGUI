@@ -1,13 +1,11 @@
 /* What the GameCube's classes reach of the ones that don't draw with GX yet. Each does nothing here, or answers as if there
-   were none of it. No popups, tabs, docked windows, tooltips or models. A class that gets its own Libogc.cpp file
+   were none of it. No popups, tabs, docked windows or tooltips. A class that gets its own Libogc.cpp file
    leaves this one
 */
 #include "ContextMenu.hpp"
 #include "ContextObjects.hpp"
 #include "EnvironmentView.hpp"
 #include "IPopup.hpp"
-#include "Mesh.hpp"
-#include "ResourceManager.hpp"
 #include "ShaderManager.hpp"
 #include "ShapeCut.hpp"
 #include "Tooltip.hpp"
@@ -26,12 +24,6 @@ void RetroFuturaGUI::ContextObject::DeletePending(Surface*) {}
 void RetroFuturaGUI::ContextObject::ForgetContext(Surface*) {}
 RetroFuturaGUI::Shader::~Shader() {}
 void RetroFuturaGUI::ShaderManager::Init() {}
-
-//Models
-RetroFuturaGUI::Mesh::~Mesh() {}
-
-RetroFuturaGUI::ResourceManager::LoadedModel* RetroFuturaGUI::ResourceManager::adoptModel(std::string_view, PreparedModel&&) { return nullptr; }
-std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::ResourceManager::prepareModel(std::string_view, const bool) { return std::nullopt; }
 
 //What a widget shows over the others
 RetroFuturaGUI::ContextMenu::~ContextMenu() {}

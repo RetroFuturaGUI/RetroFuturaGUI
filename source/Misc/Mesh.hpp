@@ -16,6 +16,10 @@
 #include <span>
 #include <string_view>
 
+#if defined(RFG_RENDERER_LIBOGC)
+#include "GxGeometry.hpp"
+#endif
+
 namespace RetroFuturaGUI
 {
     class Shader;
@@ -65,6 +69,13 @@ namespace RetroFuturaGUI
         ///        quad it spans 1 by 1, the drawing's size filling it, and it is painted in the color the SVG gives until a
         ///        fill is set
         Mesh(SvgMeshData data, const Vector2& drawingSize);
+
+#if defined(RFG_RENDERER_LIBOGC)
+        /// @brief Constructs a model's Mesh from geometry converted for GX, which draws it from where it lies. Its bytes must
+        ///        outlive the mesh. The names and the color are as above, the bounds the corners of the box around it
+        Mesh(std::string_view name, std::string_view objectName, const GxGeometry& geometry, const Vector3& boundsMin, const Vector3& boundsMax, std::vector<MeshTexture> textures, const Vector4& color);
+#endif
+
         Mesh(const Mesh&) = delete;
         Mesh& operator=(const Mesh&) = delete;
         Mesh(Mesh&& other) noexcept;
@@ -122,6 +133,9 @@ namespace RetroFuturaGUI
         ///        next, or the edge's own start where the edge is the polygon's
         uSize findCornerBeyond(std::span<const u32> indices, const uSize triangle, const uSize corner) const;
 
+        /// @brief The diffuse texture the paint shows, or nullptr where it shows a color instead
+        ITexture* findTexture(const MeshPaint& paint) const;
+
         void drawModel(const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling, const MeshPaint& paint);
 
         void drawSvg(const Matrix4& projection, const Matrix4& position, const Matrix4& rotation, const Matrix4& scaling);
@@ -139,6 +153,11 @@ namespace RetroFuturaGUI
         uSize _wireframeVertexCount { 0 }; //three per triangle, each with its whole triangle (Wireframe.vs)
         uSize _indexCount { 0 };
         bool _hasSplitPolygons { false };
+
+#if defined(RFG_RENDERER_LIBOGC)
+        GxGeometry _geometry {}; //in place of the buffers above
+#endif
+
         std::vector<MeshTexture> _textures;
         Vector2 _drawingSize { 1.0f }; //an SVG mesh's drawing, in the pixels its vertices are given in
         Vector3
