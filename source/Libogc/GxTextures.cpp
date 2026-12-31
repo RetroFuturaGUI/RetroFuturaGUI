@@ -81,15 +81,23 @@ u32 RetroFuturaGUI::GxTextures::CreateConverted(std::span<const u8> file)
         format { static_cast<u32>(file[_formatOffset]) << 16 | readU16(file, _formatOffset + 1) },
         width { readU16(file, _widthOffset) },
         height { readU16(file, _heightOffset) };
+
+    if(0 == width || 0 == height || _MaxSide < width || _MaxSide < height)
+        return 0;
+
+    //GX halves the sides itself to find the copies, down to a single pixel
+    if(0 < copyCount && (!std::has_single_bit(width) || !std::has_single_bit(height) || std::bit_width(std::max(width, height)) <= copyCount))
+        return 0;
+
     uSize size { getByteCount(format, width, height) };
 
-    if(_maxCopyCount < copyCount)
+    if(0 == size)
         return 0;
 
     for(u32 copy { 1 }; copy <= copyCount; ++copy)
         size += getByteCount(format, std::max(width >> copy, 1u), std::max(height >> copy, 1u));
 
-    if(0 == size || _MaxSide < width || _MaxSide < height || file.size() < _headerSize + size)
+    if(file.size() < _headerSize + size)
         return 0;
 
     return add(Texture { ._Format = format, ._Width = width, ._Height = height, ._CopyCount = copyCount, ._ShownSize = GetConvertedSize(file) }, file.data() + _headerSize);

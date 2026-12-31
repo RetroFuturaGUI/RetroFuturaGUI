@@ -1,5 +1,6 @@
 #include "ResourceManager.hpp"
 #include "EmbeddedFiles.hpp"
+#include "GxDraw.hpp"
 #include "Polygonomicon/Format.hpp"
 #include <algorithm>
 #include <filesystem>
@@ -71,6 +72,13 @@ std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::Re
     for(u32 index { 0 }; index < view.GetMeshCount(); ++index)
     {
         const Polygonomicon::MeshView mesh { view.GetMesh(index) };
+
+        if(GxDraw::_GeometryFormat != mesh._VertexFormat)
+        {
+            std::println("Error loading model: {} was converted for another program", path);
+            return std::nullopt;
+        }
+
         PreparedMesh& prepared
         {
             model._Meshes.emplace_back(PreparedMesh
@@ -83,8 +91,8 @@ std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::Re
                     ._Positions = mesh._Positions,
                     ._Places = mesh._Places,
                     ._DrawData = mesh._DrawData,
-                    ._DrawDataSize = mesh._DrawDataSize,
                     ._PlaceFractionBits = static_cast<u8>(mesh._PlaceFractionBits),
+                    ._DrawDataSize = mesh._DrawDataSize,
                     ._Middle = toVector(view.GetMiddle()),
                     ._Scale = toVector(view.GetScale())
                 },
@@ -112,8 +120,15 @@ std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::Re
 
 std::string RetroFuturaGUI::ResourceManager::getPicturePath(std::string_view modelPath, std::string_view pictureName)
 {
-    const std::filesystem::path path { std::filesystem::path(modelPath).parent_path() / pictureName };
-    return path.lexically_normal().generic_string() + ".model";
+    const std::filesystem::path
+        model { std::filesystem::path(modelPath).lexically_normal() },
+        picture { (model.parent_path() / pictureName).lexically_normal() };
+
+    //The name comes out of a file, so it mustn't lead out of the asset folder the model lies in
+    if(model.empty() || picture.empty() || *model.begin() != *picture.begin())
+        return {};
+
+    return picture.generic_string() + ".model";
 }
 
 RetroFuturaGUI::Mesh RetroFuturaGUI::ResourceManager::makeMesh(PreparedMesh&& mesh, std::vector<MeshTexture> textures)

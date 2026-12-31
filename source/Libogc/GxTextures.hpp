@@ -111,7 +111,6 @@ namespace RetroFuturaGUI
             _rampWidth { 256 },
             _rampHeight { 4 }, //a row of GX's blocks
             _rampSize { _rampWidth * _rampHeight * 4 },
-            _maxCopyCount { 10 }, //from _MaxSide down to a single pixel
             _keptFrameCount { 60 };
 
         //The header of a picture Roux converted (Roux/packages/core/src/pictures/GxTexture.ts). tools/icon_masks writes it too.

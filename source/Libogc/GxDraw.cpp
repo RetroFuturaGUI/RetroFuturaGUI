@@ -376,13 +376,13 @@ void RetroFuturaGUI::GxDraw::DrawGeometry(const Matrix4& projection, const Matri
     //The commands name a place for each corner where the mesh has them, shown or not
     GX_ClearVtxDesc();
     GX_SetVtxDesc(GX_VA_POS, GX_INDEX16);
-    GX_SetVtxAttrFmt(_geometryFormat, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
+    GX_SetVtxAttrFmt(_GeometryFormat, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
     GX_SetArray(GX_VA_POS, const_cast<u8*>(geometry._Positions), 3 * sizeof(i16));
 
     if(hasPlaces)
     {
         GX_SetVtxDesc(GX_VA_TEX0, GX_INDEX16);
-        GX_SetVtxAttrFmt(_geometryFormat, GX_VA_TEX0, GX_TEX_ST, GX_S16, geometry._PlaceFractionBits);
+        GX_SetVtxAttrFmt(_GeometryFormat, GX_VA_TEX0, GX_TEX_ST, GX_S16, geometry._PlaceFractionBits);
         GX_SetArray(GX_VA_TEX0, const_cast<u8*>(geometry._Places), 2 * sizeof(i16));
     }
 

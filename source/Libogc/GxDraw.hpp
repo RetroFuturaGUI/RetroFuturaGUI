@@ -22,6 +22,8 @@ namespace RetroFuturaGUI
     class GxDraw final
     {
     public:
+        static constexpr u8 _GeometryFormat { GX_VTXFMT2 }; //the vertex format Roux has Polygonomicon write into a mesh's draw commands
+
         /// @brief A corner of a glyph's triangles, in the text's own space
         struct GlyphVertex
         {
@@ -119,7 +121,6 @@ namespace RetroFuturaGUI
 
         static constexpr uSize _verticesPerBatch { 65532 }; //GX_Begin counts in 16 bits. A multiple of 3
 
-        static constexpr u8 _geometryFormat { GX_VTXFMT2 }; //the vertex format Roux has Polygonomicon write into a mesh's draw commands
         static constexpr uSize _planesPerBox { 4 };
         static constexpr f32 _clipTolerance { 1e-3f }; //an edge at half a pixel mustn't round up for an error in its last digits
         static constexpr f32 _pixelMiddleShift { 1.0f / 12.0f }; //GX looks at a pixel 7/12 of its width in, instead of at its middle

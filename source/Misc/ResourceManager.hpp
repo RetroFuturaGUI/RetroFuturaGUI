@@ -150,7 +150,8 @@ namespace RetroFuturaGUI
         static Mesh makeMesh(PreparedMesh&& mesh, std::vector<MeshTexture> textures);
 
 #if defined(RFG_RENDERER_LIBOGC)
-        /// @brief The name Roux builds a model's picture into the program under. The same one shown by an Image is another file
+        /// @brief The name Roux builds a model's picture into the program under. The same one shown by an Image is another file.
+        ///        Empty for one that leads out of the asset folder
         static std::string getPicturePath(std::string_view modelPath, std::string_view pictureName);
 #endif
 
