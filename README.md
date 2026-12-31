@@ -205,6 +205,7 @@ RetroFuturaGUI aims to break these barriers!
 - BackgroundWork: a worker thread whose results are handed back on the GUI thread
 - PlatformBridge (cross-platform system layer, Windows and Linux)
   - Keyboard, mouse, wheel and pinch input; clipboard; recycle bin; dragging files out; system fonts; monitors; child processes; window owners and taskbar buttons
+- Polygonomicon (standalone, reading is header-only): converts OBJ models to .plgn files, which a GPU draws from where they lie in memory. For GameCube and Wii. In a plain form for any other system
 - Cross Language Capabilities
   - dll/so/dylib compilation, widgets addressed by their full path ("MainWindow/MainScene/RootLasagna/TestButton", found through WidgetRegistry, so a freed widget is never reached and an unknown path warns), position, size and rotation in 3D, enabling, the main background's, border's and text's colors, fill types and gradients for every widget that has them, text with emitSignal, signals of Buttons, Labels and TextBoxes through C callbacks, the FileExplorer
   - C#, Python and Rust bindings

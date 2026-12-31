@@ -1,3 +1,6 @@
 [submodule "PlatformBridge"]
 	path = PlatformBridge
 	url = https://github.com/RetroFuturaGUI/PlatformBridge.git
+[submodule "Polygonomicon"]
+	path = Polygonomicon
+	url = https://github.com/RetroFuturaGUI/Polygonomicon.git
