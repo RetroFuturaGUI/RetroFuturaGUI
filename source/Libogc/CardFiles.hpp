@@ -10,6 +10,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace RetroFuturaGUI
 {
@@ -19,7 +20,7 @@ namespace RetroFuturaGUI
         static constexpr uSize _MaxPathLength { 128 }; //bytes, without the app's folder
 
         /// @brief Looks for the app's folder on every card. May be called again when it failed, such as after a card was put in
-        /// @return What was found. A folder of the same version is taken before one of another on the same card
+        /// @return What was found. The program's own folder is taken before any other, and then one of the same version
         static AssetOwner::Match Open(const AssetOwner& owner);
 
         /// @brief Returns a file's size in bytes. Nothing when there is no such file, or before Open found the app
@@ -33,21 +34,22 @@ namespace RetroFuturaGUI
         static int OpenFile(std::string_view path);
 
     private:
-        static constexpr const char* _deviceName { "appcard" }; //libfat appends a number for a second partition
+        static constexpr const char* _deviceName { "appcard" }; //a letter for the reader follows, and libfat's number for a second partition
         static constexpr uSize
             _maxLoaderPathLength { 256 },
             _maxAppFolderCount { 256 }; //how many folders in apps/ are looked into
         static constexpr u32
             _maxPartitionCount { 4 },
             _cachePageCount { 32 }, //many small pages, as looking through folders jumps around
-            _cachePageSectorCount { 4 }; //of 512 bytes
-        static const std::array<DISC_INTERFACE, 1> _readers;
+            _cachePageSectorCount { 4 }, //of 512 bytes
+            _settleMilliseconds { 500 }; //the console says for 300 that a slot is empty after something was put in
+        static const std::array<DISC_INTERFACE, 3> _readers;
 
         static inline std::string _folder {}; //with the device in front and a slash at its end. Empty until the app was found
 
-        /// @brief Looks for the app in all places of one partition
-        /// @param root Such as appcard:/
-        static AssetOwner::Match findFolder(const AssetOwner& owner, const std::string& root);
+        /// @brief Looks for the app in every place on one partition where it may lie
+        /// @param root Such as appcarda:/
+        static void searchPartition(const AssetOwner& owner, const std::string& root, AssetOwner::Match& best);
 
         /// @brief Looks for the app in one folder and keeps the folder when it's the best so far
         /// @param folder With a slash at its end
@@ -56,8 +58,16 @@ namespace RetroFuturaGUI
         /// @brief The folder the program was started from, when the loader passed its path. With a slash at its end, without a device
         static std::string loaderFolder();
 
-        static void unmount();
-        static std::string partitionDevice(const u32 partition);
+        /// @brief Starts the cards in all readers
+        /// @return The root of every partition libfat can read
+        static std::vector<std::string> mount();
+        static void unmount(const uSize reader);
+
+        /// @brief Waits until the console knows what is in the memory card slots
+        static void waitForSlots();
+
+        static std::string readerDevice(const uSize reader);
+        static std::string partitionDevice(const uSize reader, const u32 partition);
 
         //A reader's driver from libogc, made to write nothing. libfat takes functions without any parameter for the reader
         template<const DISC_INTERFACE& driver>

@@ -3,7 +3,9 @@
 #include <dirent.h>
 #include <dvm.h>
 #include <fcntl.h>
-#include <gctypes.h>
+#include <gccore.h>
+#include <ogc/exi.h>
+#include <ogc/lwp_watchdog.h>
 #include <sdcard/gcsd.h>
 #include <sys/iosupport.h>
 #include <sys/stat.h>
@@ -25,38 +27,40 @@ constexpr DISC_INTERFACE RetroFuturaGUI::CardFiles::makeReader()
     };
 }
 
-const std::array<DISC_INTERFACE, 1> RetroFuturaGUI::CardFiles::_readers
+const std::array<DISC_INTERFACE, 3> RetroFuturaGUI::CardFiles::_readers
 {
-    makeReader<__io_gcsd2>() //SD2SP2 in Serial Port 2
+    makeReader<__io_gcsd2>(), //SD2SP2 in Serial Port 2
+    makeReader<__io_gcsda>(), //SD Gecko in memory card slot A
+    makeReader<__io_gcsdb>() //and in slot B
 };
 
 RetroFuturaGUI::AssetOwner::Match RetroFuturaGUI::CardFiles::Open(const AssetOwner& owner)
 {
     _folder.clear();
+    const std::vector<std::string> roots { mount() };
+    const std::string ownFolder { loaderFolder() };
+    AssetOwner::Match best { AssetOwner::Match::None };
 
-    for(const DISC_INTERFACE& reader : _readers)
+    if(!ownFolder.empty())
     {
-        unmount();
-
-        if(0 == dvmProbeMountDiscIface(_deviceName, &reader, _cachePageCount, _cachePageSectorCount))
-            continue;
-
-        for(u32 partition { 0 }; _maxPartitionCount > partition; ++partition)
-        {
-            const std::string device { partitionDevice(partition) };
-
-            if(0 > FindDevice(device.c_str()))
-                continue;
-
-            const AssetOwner::Match match { findFolder(owner, device + "/") };
-
-            if(AssetOwner::Match::None != match)
-                return match;
-        }
+        for(const std::string& root : roots)
+            tryFolder(owner, root + ownFolder, best);
     }
 
-    unmount();
-    return AssetOwner::Match::None;
+    //The files beside the program are its own, whatever version they are
+    if(AssetOwner::Match::None == best)
+    {
+        for(const std::string& root : roots)
+            searchPartition(owner, root, best);
+    }
+
+    for(uSize reader { 0 }; _readers.size() > reader; ++reader)
+    {
+        if(!_folder.starts_with(readerDevice(reader)))
+            unmount(reader);
+    }
+
+    return best;
 }
 
 std::optional<uSize> RetroFuturaGUI::CardFiles::FindSize(std::string_view path)
@@ -106,18 +110,8 @@ int RetroFuturaGUI::CardFiles::OpenFile(std::string_view path)
     return ::open((_folder + std::string(path)).c_str(), O_RDONLY);
 }
 
-RetroFuturaGUI::AssetOwner::Match RetroFuturaGUI::CardFiles::findFolder(const AssetOwner& owner, const std::string& root)
+void RetroFuturaGUI::CardFiles::searchPartition(const AssetOwner& owner, const std::string& root, AssetOwner::Match& best)
 {
-    AssetOwner::Match best { AssetOwner::Match::None };
-    const std::string ownFolder { loaderFolder() };
-
-    if(!ownFolder.empty())
-        tryFolder(owner, root + ownFolder, best);
-
-    //The files beside the program are its own, whatever version they are
-    if(AssetOwner::Match::None != best)
-        return best;
-
     tryFolder(owner, root, best);
 
     if(owner._Name)
@@ -127,7 +121,7 @@ RetroFuturaGUI::AssetOwner::Match RetroFuturaGUI::CardFiles::findFolder(const As
     DIR* folder { AssetOwner::Match::SameVersion == best ? nullptr : ::opendir(apps.c_str()) };
 
     if(!folder)
-        return best;
+        return;
 
     for(uSize count { 0 }; _maxAppFolderCount > count && AssetOwner::Match::SameVersion != best; ++count)
     {
@@ -141,7 +135,6 @@ RetroFuturaGUI::AssetOwner::Match RetroFuturaGUI::CardFiles::findFolder(const As
     }
 
     ::closedir(folder);
-    return best;
 }
 
 void RetroFuturaGUI::CardFiles::tryFolder(const AssetOwner& owner, const std::string& folder, AssetOwner::Match& best)
@@ -199,15 +192,52 @@ std::string RetroFuturaGUI::CardFiles::loaderFolder()
     return std::string::npos == nameStart ? std::string {} : std::string(path.substr(0, nameStart + 1));
 }
 
-void RetroFuturaGUI::CardFiles::unmount()
+std::vector<std::string> RetroFuturaGUI::CardFiles::mount()
 {
-    for(u32 partition { 0 }; _maxPartitionCount > partition; ++partition)
-        dvmUnmountVolume(partitionDevice(partition).c_str());
+    std::vector<std::string> roots {};
+    waitForSlots();
+
+    for(uSize reader { 0 }; _readers.size() > reader; ++reader)
+    {
+        unmount(reader);
+
+        if(0 == dvmProbeMountDiscIface(readerDevice(reader).c_str(), &_readers[reader], _cachePageCount, _cachePageSectorCount))
+            continue;
+
+        for(u32 partition { 0 }; _maxPartitionCount > partition; ++partition)
+        {
+            const std::string device { partitionDevice(reader, partition) };
+
+            if(0 <= FindDevice(device.c_str()))
+                roots.push_back(device + "/");
+        }
+    }
+
+    return roots;
 }
 
-std::string RetroFuturaGUI::CardFiles::partitionDevice(const u32 partition)
+void RetroFuturaGUI::CardFiles::unmount(const uSize reader)
 {
-    return std::string(_deviceName) + (0 == partition ? "" : std::to_string(partition + 1)) + ":";
+    for(u32 partition { 0 }; _maxPartitionCount > partition; ++partition)
+        dvmUnmountVolume(partitionDevice(reader, partition).c_str());
+}
+
+void RetroFuturaGUI::CardFiles::waitForSlots()
+{
+    const u64 start { gettime() };
+
+    while(_settleMilliseconds > ticks_to_millisecs(gettime() - start) && (0 == EXI_ProbeEx(EXI_CHANNEL_0) || 0 == EXI_ProbeEx(EXI_CHANNEL_1)))
+        VIDEO_WaitVSync();
+}
+
+std::string RetroFuturaGUI::CardFiles::readerDevice(const uSize reader)
+{
+    return _deviceName + std::string(1, static_cast<char>('a' + reader));
+}
+
+std::string RetroFuturaGUI::CardFiles::partitionDevice(const uSize reader, const u32 partition)
+{
+    return readerDevice(reader) + (0 == partition ? "" : std::to_string(partition + 1)) + ":";
 }
 
 template<const DISC_INTERFACE& driver>
