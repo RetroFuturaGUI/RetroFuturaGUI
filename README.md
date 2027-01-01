@@ -292,7 +292,7 @@ RetroFuturaGUI aims to break these barriers!
   <li>Opacity on a group, or on a shape painting both fill and stroke, is multiplied into each paint, so where they overlap inside it they show through each other: needs the group drawn on its own first</li>
   <li>A stroke under a non-uniform transform keeps one width</li>
   <li>Drawn as meshes, a group's id recolors nothing, only a shape's own id does; the raster mask covers the whole group</li>
-  <li>earcut (ISC) needs its notice in an app's third-party notices, once there is such a list</li>
+  <li>earcut (ISC), and on the GameCube libfat (ZPL 2.1, with FatFs in it), need their notices in an app's third-party notices, once there is such a list</li>
   <li>Open: whether the other SvgTexture users (Icon, Background's SVG image) draw from paths too, or keep the lunasvg raster for what the meshes can't draw</li>
   <li>SvgImage's glow: a rasterized SvgImage shows none; no flavor reaches it (it has no StylePart); it surrounds the whole drawing, hidden paths (a fill without colors) included</li>
   </ul>
@@ -350,7 +350,7 @@ RetroFuturaGUI aims to break these barriers!
 <li>Bitmap fonts (FontManager::AddFontFile, BitmapGlyphSource): encoded text on GameCube and Wii with an error for a font in another encoding, pages handed to GX as they are instead of unpacked (the test font takes 1.8 MB unpacked, beside the 1.1 MB in the program), and one set of glyphs for every size a bitmap font is shown at (each size uploads its own copy now)</li>
 <li>Bitmap fonts with their own colors, outlines or textures baked in, shown with the text effects off, which saves the GameCube the work (its pages hold coverage only so far)</li>
 <li>Pictures on the GameCube (built 2026-12-27, checked in Dolphin; Roux converts them). Left: trying them on a real console, and smaller copies of a picture for showing it small (mipmaps)</li>
-<li>Files beside the app on the GameCube (source/Libogc/AssetFiles, reading them from a disc built 2026-12-31 and checked in Dolphin). Roux puts them on the disc (2027-01-01). Left: SD cards (SD2SP2 and SD Gecko) for homebrew, Dolphin Depot, a message while the console's lid is open (loading waits until it's closed), and trying it on a real console</li>
+<li>Files beside the app on the GameCube (source/Libogc/AssetFiles, reading them from a disc built 2026-12-31 and checked in Dolphin). Roux puts them on the disc (2027-01-01). Homebrew reads them from an SD card in an SD2SP2 (CardFiles, built 2027-01-01, checked with a card in memory). Left: SD Gecko, Dolphin Depot, exFAT cards, a message while the console's lid is open (loading waits until it's closed), and trying all of it on a real console</li>
 <li>Files over Ethernet on the GameCube opened like a drive or by link with the official Broadband Adapter and ETH2GC. The official one works with the installed libogc and Dolphin can imitate it. ETH2GC's driver is in libogc2 whose license still has to be checked per file. It uses Serial Port 2, so it can't be plugged in together with an SD2SP2</li>
 <li>Streaming audio from storage hosters such as Infomaniak. It needs Ethernet, encrypted connections and audio playback on the GameCube first</li>
 <li>CheckBox on the GameCube (built 2026-12-28, checked in Dolphin). Its checkmark is a 4-bit picture made from the SVG by tools/icon_masks and colored while drawing. Left: trying it on a real console</li>

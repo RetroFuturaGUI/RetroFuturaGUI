@@ -5,6 +5,11 @@
 #include <print>
 #include <unistd.h>
 
+bool RetroFuturaGUI::DiscFiles::HasStartedProgram()
+{
+    return _discMark == *reinterpret_cast<const u32*>(_discIdAddress + _markOffset);
+}
+
 bool RetroFuturaGUI::DiscFiles::Open()
 {
     const std::lock_guard lock { _mutex };

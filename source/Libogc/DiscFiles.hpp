@@ -15,6 +15,9 @@ namespace RetroFuturaGUI
     class DiscFiles final
     {
     public:
+        /// @brief Whether the console started the program from a disc. It says so without touching the drive
+        static bool HasStartedProgram();
+
         /// @brief Reads the disc's list of files. May be called again when it failed, such as after a disc was put in
         /// @return false when there is no disc, no GameCube disc or a damaged one
         static bool Open();
@@ -41,7 +44,7 @@ namespace RetroFuturaGUI
             _discMark { 0xC2339F3D },
             _waitMilliseconds { 10'000 }, //until the drive counts as empty
             _resetMicroseconds { 1'150'000 }, //what the drive needs to start over, as long as libogc's mount waits
-            _discIdAddress { 0x80000000 }; //where the console keeps which disc is in it. libogc compares with it
+            _discIdAddress { 0x80000000 }; //where the console keeps the first bytes of the disc in it. libogc compares with it
 
         static inline std::mutex _mutex {}; //the loading thread reads too
         static inline dvdcmdblk

@@ -104,8 +104,9 @@ namespace
         const char* name { RetroFuturaGUI::AssetFiles::GetOwner()._Name };
         console_init(pictures[0], textMargin, textMargin, videoMode->fbWidth - 2 * textMargin, videoMode->xfbHeight - 2 * textMargin, videoMode->fbWidth * VI_DISPLAY_PIX_SZ);
         std::println("{} can't find its files.\n", name ? name : "The app");
-        std::println("Put its disc into the console and close the lid.");
-        std::println("The disc needs the folder Assets with App.txt in it.\n");
+        std::println("Put in its SD card (SD2SP2) or its disc.");
+        std::println("The folder Assets with App.txt in it belongs on the disc,");
+        std::println("or beside the program on the card.\n");
         std::println("Press A to look again.");
         std::fflush(stdout);
         PAD_Init();

@@ -1,8 +1,9 @@
 /* The app's files on a console by the same names as on the desktop. They are built into the program (EmbeddedFiles) or lie
-   beside it on the disc (DiscFiles). fopen, std::ifstream and std::filesystem find both. They can only be read
+   beside it on an SD card (CardFiles) or the disc (DiscFiles). fopen, std::ifstream and std::filesystem find them all. They can only be read
 */
 #pragma once
 #include "AlignedMemory.hpp"
+#include "AssetOwner.hpp"
 #include "DiscFileTable.hpp"
 #include "IncludeHelper.hpp"
 #include <span>
@@ -12,15 +13,6 @@
 
 namespace RetroFuturaGUI
 {
-    /// @brief The app whose files lie beside it, so another disc isn't taken for its own
-    struct AssetOwner
-    {
-        const char
-            * _Name { nullptr },
-            * _Identifier { nullptr }, //such as com.example.myapp
-            * _Version { nullptr };
-    };
-
     /// @brief A file's bytes, on a multiple of 32 in memory. Its memory is empty for a file built into the program
     struct LoadedFile
     {
@@ -41,7 +33,7 @@ namespace RetroFuturaGUI
         static void Mount();
 
         /// @brief Looks for the files beside the app, unless they were found already or the app has none
-        /// @return false when they are missing. It may be called again then, such as after a disc was put in
+        /// @return false when they are missing. It may be called again then, such as after a disc or card was put in
         static bool FindBesideApp();
 
         /// @brief The app from ExpectBesideApp
@@ -56,11 +48,19 @@ namespace RetroFuturaGUI
         static bool Exists(std::string_view name, std::string_view ending = {});
 
     private:
+        enum class Place : u32
+        {
+            None,
+            Card,
+            Disc
+        };
+
         /// @brief What newlib keeps per open file
         struct OpenFile
         {
-            const u8* _Bytes { nullptr }; //nullptr for a file on the disc
+            const u8* _Bytes { nullptr }; //nullptr for a file beside the app
             DiscFileTable::File _DiscFile {};
+            int _CardFile { -1 }; //from CardFiles::OpenFile. -1 for any other
             uSize
                 _Size { 0 },
                 _Position { 0 };
@@ -69,19 +69,23 @@ namespace RetroFuturaGUI
         static constexpr uSize _keptMemory { 512 * 1024 }; //stays free after a file is read for everything else
 
         static inline AssetOwner _owner {};
-        static inline bool _areBesideApp { false };
+        static inline Place _besideApp { Place::None };
 
-        /// @brief The name without device, slashes and ./ in front. Empty when it's too long, leads out of its folder or has control characters
+        /// @brief The name without device, slashes and ./ in front. Empty when it's too long, leads out of its folder or has characters no file name has
         static std::string_view tidyName(std::string_view name);
 
-        /// @brief The file beside the app
-        static std::optional<DiscFileTable::File> findBeside(std::string_view tidiedName, std::string_view ending);
+        /// @brief Finds a file beside the app without opening it. false when there is none
+        /// @param path With the ending Roux added
+        static bool findBeside(const std::string& path, OpenFile& file);
 
-        /// @brief Finds a file wherever it is. false when there is none
+        /// @brief Finds a file wherever it is without opening it. false when there is none
         static bool find(std::string_view name, OpenFile& file);
 
-        /// @brief Whether Assets/App.txt on the disc names this app
-        static bool isOwnDisc();
+        /// @brief Looks for the files in one place and keeps the place when they are there
+        static bool isBesideApp(const Place place);
+
+        /// @brief What Assets/App.txt on the disc says about this app
+        static AssetOwner::Match compareDisc();
 
         //newlib's calls for a device, as <sys/iosupport.h> declares them. A failed one sets reent's error and returns -1
         static int open(_reent* reent, void* openFile, const char* path, int flags, int mode);

@@ -150,6 +150,8 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowShared.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/AssetFiles.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/AssetOwner.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/CardFiles.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/DiscFiles.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/DiscFileTable.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/EmbeddedFiles.cpp"
@@ -191,7 +193,7 @@ if(NOT DEFINED POLYGONOMICON_MODE)
 endif()
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/Polygonomicon")
-target_link_libraries("RetroFuturaGUI" PRIVATE Polygonomicon::Polygonomicon)
+target_link_libraries("RetroFuturaGUI" PRIVATE Polygonomicon::Polygonomicon fat) # libfat reads SD cards
 target_include_directories("RetroFuturaGUI" PUBLIC ${RetroFuturaGuiIncludeDirectories} "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc")
 
 if(DEFINED RETROFUTURAGUI_GENERATED_DIR)

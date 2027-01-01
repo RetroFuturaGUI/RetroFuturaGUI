@@ -1,4 +1,5 @@
 #include "AssetFiles.hpp"
+#include "CardFiles.hpp"
 #include "DiscFiles.hpp"
 #include "EmbeddedFiles.hpp"
 #include <algorithm>
@@ -8,6 +9,7 @@
 #include <fcntl.h>
 #include <print>
 #include <sys/stat.h>
+#include <unistd.h>
 
 const devoptab_t RetroFuturaGUI::AssetFiles::_device
 {
@@ -43,11 +45,14 @@ void RetroFuturaGUI::AssetFiles::Mount()
 
 bool RetroFuturaGUI::AssetFiles::FindBesideApp()
 {
-    if(!_owner._Identifier || _areBesideApp)
+    if(!_owner._Identifier || Place::None != _besideApp)
         return true;
 
-    _areBesideApp = DiscFiles::Open() && isOwnDisc();
-    return _areBesideApp;
+    //A drive without a disc takes long to say so. An app that came from a card is found there first
+    if(DiscFiles::HasStartedProgram())
+        return isBesideApp(Place::Disc) || isBesideApp(Place::Card);
+
+    return isBesideApp(Place::Card) || isBesideApp(Place::Disc);
 }
 
 const RetroFuturaGUI::AssetOwner& RetroFuturaGUI::AssetFiles::GetOwner()
@@ -63,35 +68,38 @@ RetroFuturaGUI::LoadedFile RetroFuturaGUI::AssetFiles::Load(std::string_view nam
     if(embedded)
         return LoadedFile { ._Bytes = *embedded };
 
-    const std::optional<DiscFileTable::File> file { findBeside(tidied, ending) };
+    const std::string path { std::string(tidied).append(ending) };
+    OpenFile file {};
 
-    if(!file || 0 == file->_Size)
+    if(!findBeside(path, file) || 0 == file._Size)
         return {};
 
-    AlignedMemory memory { AllocateAligned(file->_Size) };
+    AlignedMemory memory { AllocateAligned(file._Size) };
 
     //The rest of the program needs some memory too
     if(!memory || !AllocateAligned(_keptMemory))
     {
-        std::println("ERROR::ASSETFILES: no memory left for {} ({} bytes)", name, file->_Size);
+        std::println("ERROR::ASSETFILES: no memory left for {} ({} bytes)", name, file._Size);
         return {};
     }
 
-    if(!DiscFiles::ReadWhole(*file, memory.get()))
+    const std::span<u8> bytes { memory.get(), file._Size };
+
+    if(Place::Card == _besideApp ? !CardFiles::ReadWhole(path, bytes) : !DiscFiles::ReadWhole(file._DiscFile, memory.get()))
     {
-        std::println("ERROR::ASSETFILES: the drive can't read {}", name);
+        std::println("ERROR::ASSETFILES: the {} can't read {}", Place::Card == _besideApp ? "card" : "drive", name);
         return {};
     }
 
-    DCFlushRange(memory.get(), file->_Size); //GX reads the memory itself past the processor's cache
-    const std::span<const u8> bytes { memory.get(), file->_Size };
+    DCFlushRange(bytes.data(), bytes.size()); //GX reads the memory itself past the processor's cache
     return LoadedFile { ._Bytes = bytes, ._Memory = std::move(memory) };
 }
 
 bool RetroFuturaGUI::AssetFiles::Exists(std::string_view name, std::string_view ending)
 {
     const std::string_view tidied { tidyName(name) };
-    return EmbeddedFiles::Find(tidied).has_value() || findBeside(tidied, ending).has_value();
+    OpenFile file {};
+    return EmbeddedFiles::Find(tidied).has_value() || findBeside(std::string(tidied).append(ending), file);
 }
 
 std::string_view RetroFuturaGUI::AssetFiles::tidyName(std::string_view name)
@@ -107,7 +115,7 @@ std::string_view RetroFuturaGUI::AssetFiles::tidyName(std::string_view name)
     if(_MaxPathLength < name.size())
         return {};
 
-    if(std::ranges::any_of(name, [](const char character) { return 0x20 > static_cast<u8>(character); }))
+    if(std::ranges::any_of(name, [](const char character) { return 0x20 > static_cast<u8>(character) || '\\' == character; }))
         return {};
 
     if(".." == name || name.starts_with("../") || name.ends_with("/..") || std::string_view::npos != name.find("/../"))
@@ -116,12 +124,33 @@ std::string_view RetroFuturaGUI::AssetFiles::tidyName(std::string_view name)
     return name;
 }
 
-std::optional<RetroFuturaGUI::DiscFileTable::File> RetroFuturaGUI::AssetFiles::findBeside(std::string_view tidiedName, std::string_view ending)
+bool RetroFuturaGUI::AssetFiles::findBeside(const std::string& path, OpenFile& file)
 {
-    if(!_areBesideApp || tidiedName.empty())
-        return std::nullopt;
+    switch(_besideApp)
+    {
+        case Place::Card:
+        {
+            const std::optional<uSize> size { CardFiles::FindSize(path) };
 
-    return DiscFiles::Find(std::string(tidiedName).append(ending));
+            if(!size)
+                return false;
+
+            file = OpenFile { ._Size = *size };
+            return true;
+        }
+        case Place::Disc:
+        {
+            const std::optional<DiscFileTable::File> found { DiscFiles::Find(path) };
+
+            if(!found)
+                return false;
+
+            file = OpenFile { ._DiscFile = *found, ._Size = found->_Size };
+            return true;
+        }
+        default:
+            return false;
+    }
 }
 
 bool RetroFuturaGUI::AssetFiles::find(std::string_view name, OpenFile& file)
@@ -135,41 +164,40 @@ bool RetroFuturaGUI::AssetFiles::find(std::string_view name, OpenFile& file)
         return true;
     }
 
-    const std::optional<DiscFileTable::File> beside { findBeside(tidied, {}) };
+    return findBeside(std::string(tidied), file);
+}
 
-    if(!beside)
+bool RetroFuturaGUI::AssetFiles::isBesideApp(const Place place)
+{
+    const AssetOwner::Match match { Place::Card == place ? CardFiles::Open(_owner) : compareDisc() };
+
+    if(AssetOwner::Match::None == match)
         return false;
 
-    file = OpenFile { ._DiscFile = *beside, ._Size = beside->_Size };
+    if(AssetOwner::Match::OtherVersion == match)
+        std::println("The files beside the app are from another version. This is version {}", _owner._Version);
+
+    _besideApp = place;
     return true;
 }
 
-bool RetroFuturaGUI::AssetFiles::isOwnDisc()
+RetroFuturaGUI::AssetOwner::Match RetroFuturaGUI::AssetFiles::compareDisc()
 {
+    if(!DiscFiles::Open())
+        return AssetOwner::Match::None;
+
     const std::optional<DiscFileTable::File> file { DiscFiles::Find("Assets/App.txt") };
 
     if(!file)
-        return false;
+        return AssetOwner::Match::None;
 
-    std::array<u8, 512> bytes {};
+    std::array<u8, AssetOwner::_MaxFileSize> bytes {};
     const ssize_t count { DiscFiles::Read(*file, 0, bytes) };
 
     if(0 >= count)
-        return false;
+        return AssetOwner::Match::None;
 
-    //The identifier in the first line, the version in the second
-    std::string_view text { reinterpret_cast<const char*>(bytes.data()), static_cast<uSize>(count) };
-    const uSize lineEnd { text.find('\n') };
-
-    if(_owner._Identifier != text.substr(0, lineEnd))
-        return false;
-
-    text.remove_prefix(std::string_view::npos == lineEnd ? text.size() : lineEnd + 1);
-
-    if(_owner._Version && _owner._Version != text.substr(0, text.find('\n')))
-        std::println("The files beside the app are from another version. This is version {}", _owner._Version);
-
-    return true;
+    return _owner.Compare({ reinterpret_cast<const char*>(bytes.data()), static_cast<uSize>(count) });
 }
 
 int RetroFuturaGUI::AssetFiles::open(_reent* reent, void* openFile, const char* path, int flags, int)
@@ -197,13 +225,29 @@ int RetroFuturaGUI::AssetFiles::open(_reent* reent, void* openFile, const char* 
         return -1;
     }
 
+    if(!file._Bytes && Place::Card == _besideApp)
+    {
+        file._CardFile = CardFiles::OpenFile(tidyName(path));
+
+        if(0 > file._CardFile)
+        {
+            reent->_errno = EIO;
+            return -1;
+        }
+    }
+
     *static_cast<OpenFile*>(openFile) = file;
     return 0;
 }
 
-int RetroFuturaGUI::AssetFiles::close(_reent*, void*)
+int RetroFuturaGUI::AssetFiles::close(_reent*, void* openFile)
 {
-    return 0;
+    const OpenFile* opened { static_cast<const OpenFile*>(openFile) };
+
+    if(!opened)
+        return -1;
+
+    return 0 > opened->_CardFile ? 0 : ::close(opened->_CardFile);
 }
 
 ssize_t RetroFuturaGUI::AssetFiles::read(_reent* reent, void* openFile, char* bytes, size_t length)
@@ -221,7 +265,7 @@ ssize_t RetroFuturaGUI::AssetFiles::read(_reent* reent, void* openFile, char* by
 
     if(!opened->_Bytes)
     {
-        const ssize_t count { DiscFiles::Read(opened->_DiscFile, opened->_Position, { reinterpret_cast<u8*>(bytes), length }) };
+        const ssize_t count { 0 > opened->_CardFile ? DiscFiles::Read(opened->_DiscFile, opened->_Position, { reinterpret_cast<u8*>(bytes), length }) : ::read(opened->_CardFile, bytes, length) };
 
         if(0 > count)
         {
@@ -257,6 +301,12 @@ off_t RetroFuturaGUI::AssetFiles::seek(_reent* reent, void* openFile, off_t offs
     if(0 > position || size < position)
     {
         reent->_errno = EINVAL;
+        return -1;
+    }
+
+    if(0 <= opened->_CardFile && 0 > ::lseek(opened->_CardFile, position, SEEK_SET))
+    {
+        reent->_errno = EIO;
         return -1;
     }
 
