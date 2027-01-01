@@ -1,6 +1,7 @@
 #include "ResourceManager.hpp"
-#include "EmbeddedFiles.hpp"
+#include "AssetFiles.hpp"
 #include "GxDraw.hpp"
+#include "GxTextures.hpp"
 #include "Polygonomicon/Format.hpp"
 #include <algorithm>
 #include <filesystem>
@@ -53,13 +54,23 @@ std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::Cre
     return nullptr;
 }
 
-//Roux converts the models named in .bechaml and builds them into the program under their source files' names. GX draws them from there
-std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::ResourceManager::prepareModel(std::string_view path, const bool)
+bool RetroFuturaGUI::ResourceManager::hasFile(std::string_view path)
 {
-    const std::span<const u8> file { EmbeddedFiles::GetBytes(path) };
+    return AssetFiles::Exists(path) || AssetFiles::Exists(path, ".gx") || AssetFiles::Exists(path, ".plgn");
+}
+
+RetroFuturaGUI::ResourceManager::LoadedModel::~LoadedModel()
+{
+    GxTextures::DeleteAfterFrame(std::move(_Memory));
+}
+
+//Roux converts the models the app names. They keep their source files' names. GX draws them from where they lie in memory
+std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::ResourceManager::prepareModel(std::string_view path, const bool decodeTextures)
+{
+    LoadedFile file { AssetFiles::Load(path, ".plgn") };
     Polygonomicon::ModelView view {};
 
-    if(!view.Open(file.data(), file.size()) || Polygonomicon::Target::Gx != view.GetTarget())
+    if(!view.Open(file._Bytes.data(), file._Bytes.size()) || Polygonomicon::Target::Gx != view.GetTarget())
     {
         std::println("Error loading model: {}", path);
         return std::nullopt;
@@ -106,13 +117,26 @@ std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::Re
 
         std::string picturePath { getPicturePath(path, mesh._PictureName) };
 
-        if(EmbeddedFiles::GetBytes(picturePath).empty())
+        if(!AssetFiles::Exists(picturePath, ".gx"))
             continue; //Roux warned that it's missing. The mesh shows its material's color
 
         if(model._TexturePaths.end() == std::ranges::find(model._TexturePaths, picturePath))
             model._TexturePaths.push_back(picturePath);
 
         prepared._TexturePaths.push_back(std::move(picturePath));
+    }
+
+    model._Memory = std::move(file._Memory);
+
+    if(!decodeTextures)
+        return model;
+
+    for(const std::string& texturePath : model._TexturePaths)
+    {
+        std::optional<DecodedImage> image { Texture::DecodeFile(texturePath, true) };
+
+        if(image)
+            model._Images.emplace(texturePath, std::move(*image));
     }
 
     return model;

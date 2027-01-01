@@ -1,5 +1,10 @@
 #pragma once
 #include "ITexture.hpp"
+
+#if defined(RFG_RENDERER_LIBOGC)
+#include "AssetFiles.hpp"
+#endif
+
 #include <cstdint>
 #include <filesystem>
 #include <optional>
@@ -30,7 +35,7 @@ namespace RetroFuturaGUI
         bool _IsFlipped { false }; //the bottom row comes first, the way OpenGL samples a texture
 
 #if defined(RFG_RENDERER_LIBOGC)
-        std::span<const u8> _Converted {}; //the file of a picture Roux converted for GX built into the program. _Pixels stays empty then
+        LoadedFile _Converted {}; //the file of a picture Roux converted for GX. _Pixels stays empty then
 #endif
     };
 
@@ -89,7 +94,7 @@ namespace RetroFuturaGUI
         void uploadToGPU();
 
 #if defined(RFG_RENDERER_LIBOGC)
-        /// @brief The picture built into the program under the path, when Roux converted it for GX. Shown from where it lies
+        /// @brief The app's picture with the path, when Roux converted it for GX
         static std::optional<DecodedImage> findConverted(const std::filesystem::path& path);
 #endif
 
@@ -108,15 +113,21 @@ namespace RetroFuturaGUI
         /// @brief Returns whether a picture this size may be decoded: both sides above 0, and no more pixels than the limit.
         static bool isDecodableSize(const i64 width, const i64 height);
 
+#if defined(RFG_RENDERER_LIBOGC)
+        //a GameCube has 24 MB of memory for everything
+        static constexpr i64 _maxDecodedPixels { 1024 * 1024 };
+        static constexpr std::uintmax_t _maxFileBytes { 4 * 1024 * 1024 };
+#else
         static constexpr i64 _maxDecodedPixels { 8192 * 8192 }; //256 MB as RGBA, more than a 50 megapixel photo
         static constexpr std::uintmax_t _maxFileBytes { 256 * 1024 * 1024 };
+#endif
 
         ImageFormat _format { ImageFormat::Unknown };
         i32 _colorChannelCount { 0 };
         std::vector<u8> _texture {};
 
 #if defined(RFG_RENDERER_LIBOGC)
-        std::span<const u8> _converted {}; //as DecodedImage's
+        LoadedFile _converted {}; //as DecodedImage's. Empty once uploaded
 #endif
 
         std::string

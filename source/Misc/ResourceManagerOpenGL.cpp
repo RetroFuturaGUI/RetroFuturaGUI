@@ -12,6 +12,7 @@
 #include <functional>
 #include <iterator>
 #include <print>
+#include <system_error>
 
 std::unique_ptr<RetroFuturaGUI::SvgTexture> RetroFuturaGUI::ResourceManager::CreateSvgTexture(std::string_view path, Projection* projection, const IntVector2 initialResolution)
 {
@@ -98,6 +99,12 @@ const std::string* RetroFuturaGUI::ResourceManager::findSvgSource(std::string_vi
 
     found = _svgSources.emplace(hash, std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>())).first;
     return &found->second;
+}
+
+bool RetroFuturaGUI::ResourceManager::hasFile(std::string_view path)
+{
+    std::error_code error {};
+    return std::filesystem::exists(std::filesystem::path(std::u8string(path.begin(), path.end())), error);
 }
 
 std::optional<RetroFuturaGUI::ResourceManager::PreparedModel> RetroFuturaGUI::ResourceManager::prepareModel(std::string_view path, const bool decodeTextures)

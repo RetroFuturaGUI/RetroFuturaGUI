@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iterator>
 #include <limits>
+#include <new>
 #include <system_error>
 #include <print>
 
@@ -81,12 +82,19 @@ std::optional<RetroFuturaGUI::DecodedImage> RetroFuturaGUI::Texture::DecodeFile(
     if(!file)
         return std::nullopt;
 
-    const std::vector<u8> bytes { std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>() };
+    try
+    {
+        const std::vector<u8> bytes { std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>() };
 
-    if(".svg" == lowerExtension(path))
-        return decodeSvg(bytes, flipVertically, maxSide);
+        if(".svg" == lowerExtension(path))
+            return decodeSvg(bytes, flipVertically, maxSide);
 
-    return decodeRaster(bytes, flipVertically, maxSide);
+        return decodeRaster(bytes, flipVertically, maxSide);
+    }
+    catch(const std::bad_alloc&)
+    {
+        return std::nullopt; //more memory than there is, which happens fast on a console
+    }
 }
 
 std::optional<RetroFuturaGUI::DecodedImage> RetroFuturaGUI::Texture::DecodeMemory(std::span<const u8> bytes, const bool flipVertically, const i32 maxSide)
@@ -240,7 +248,7 @@ void RetroFuturaGUI::Texture::takeImage(DecodedImage&& image)
     _texture = std::move(image._Pixels);
 
 #if defined(RFG_RENDERER_LIBOGC)
-    _converted = image._Converted;
+    _converted = std::move(image._Converted);
 #endif
 }
 

@@ -2,12 +2,13 @@
  GX draws into the console's own picture memory. EndFrame copies the finished picture to one of two in main memory, and the television shows the one that isn't being written
 */
 #include "Surface.hpp"
-#include "EmbeddedFiles.hpp"
+#include "AssetFiles.hpp"
 #include "GxDraw.hpp"
 #include "Input.hpp"
 #include "Monitors.hpp"
 #include "TelevisionOutput.hpp"
 #include <array>
+#include <cstdio>
 #include <cstring>
 #include <gccore.h>
 #include <malloc.h>
@@ -25,6 +26,7 @@ namespace
 {
     constexpr u32 commandBufferSize { 256 * 1024 }; //GX's own default
     constexpr f32 contentScale { 1.0f };
+    constexpr i32 textMargin { 48 }; //televisions cut off some of the edges
 
     GXRModeObj* videoMode { nullptr };
     std::array<void*, 2> pictures { nullptr, nullptr };
@@ -92,6 +94,45 @@ namespace
         setPictureCopy();
     }
 
+    /// @brief Shows what is missing until the files beside the app are there. libogc's own text needs no font of the app.
+    ///        A console that is reset meanwhile goes on without them, and the app closes
+    void waitForFiles()
+    {
+        if(RetroFuturaGUI::AssetFiles::FindBesideApp())
+            return;
+
+        const char* name { RetroFuturaGUI::AssetFiles::GetOwner()._Name };
+        console_init(pictures[0], textMargin, textMargin, videoMode->fbWidth - 2 * textMargin, videoMode->xfbHeight - 2 * textMargin, videoMode->fbWidth * VI_DISPLAY_PIX_SZ);
+        std::println("{} can't find its files.\n", name ? name : "The app");
+        std::println("Put its disc into the console and close the lid.");
+        std::println("The disc needs the folder Assets with App.txt in it.\n");
+        std::println("Press A to look again.");
+        std::fflush(stdout);
+        PAD_Init();
+
+        while(isRunning)
+        {
+            VIDEO_WaitVSync();
+            PAD_ScanPads();
+            isRunning = SYS_MainLoop();
+
+            if(0 == (PAD_ButtonsDown(0) & PAD_BUTTON_A))
+                continue;
+
+            std::println("\nLooking...");
+            std::fflush(stdout);
+
+            if(RetroFuturaGUI::AssetFiles::FindBesideApp())
+                break;
+
+            std::println("They still aren't there. Press A to look again.");
+            std::fflush(stdout);
+        }
+
+        SYS_STDIO_Report(true);
+        blackenPictures();
+    }
+
     /// @brief Starts GX with the video mode's sizes, filters and a black, farthest clear
     bool startGx()
     {
@@ -128,7 +169,7 @@ namespace RetroFuturaGUI
 bool RetroFuturaGUI::Surface::InitPlatform()
 {
     SYS_STDIO_Report(true); //what the library prints goes to the console's report port which Dolphin shows in its log
-    EmbeddedFiles::Mount();
+    AssetFiles::Mount();
 
     VIDEO_Init();
     videoMode = TelevisionOutput::start();
@@ -147,6 +188,7 @@ bool RetroFuturaGUI::Surface::InitPlatform()
     }
 
     showVideoMode();
+    waitForFiles();
 
     if(!startGx())
     {

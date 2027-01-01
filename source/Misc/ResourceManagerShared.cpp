@@ -138,6 +138,10 @@ std::unique_ptr<RetroFuturaGUI::ResourceManager::LoadedModel> RetroFuturaGUI::Re
     model->_TexturePaths = std::move(prepared._TexturePaths);
     model->_Meshes.reserve(prepared._Meshes.size());
 
+#if defined(RFG_RENDERER_LIBOGC)
+    model->_Memory = std::move(prepared._Memory);
+#endif
+
     for(PreparedMesh& mesh : prepared._Meshes)
     {
         std::vector<MeshTexture> textures;

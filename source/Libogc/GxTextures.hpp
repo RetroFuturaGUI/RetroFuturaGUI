@@ -3,6 +3,7 @@
 */
 #pragma once
 #include "AlignedMemory.hpp"
+#include "AssetFiles.hpp"
 #include "IncludeHelper.hpp"
 #include "IntVector2.hpp"
 #include <gccore.h>
@@ -34,6 +35,9 @@ namespace RetroFuturaGUI
         /// @return Its number, 0 when it isn't one
         static u32 CreateConverted(std::span<const u8> file);
 
+        /// @brief Shows a converted picture and keeps its memory as long as the texture
+        static u32 CreateConverted(LoadedFile&& file);
+
         /// @brief Whether the bytes are a picture Roux converted
         static bool IsConverted(std::span<const u8> file);
 
@@ -51,6 +55,9 @@ namespace RetroFuturaGUI
     //Every texture
         /// @brief Forgets a texture. GX may still draw from it, so its memory is freed at EndFrame. 0 is ignored
         static void Delete(const u32 texture);
+
+        /// @brief Frees memory GX may still draw from at EndFrame, such as a model's. Only the thread that draws may call it
+        static void DeleteAfterFrame(AlignedMemory&& memory);
 
         /// @brief Returns the size, for a picture its own before it was scaled down. 0 x 0 for a number without a texture
         static IntVector2 GetSize(const u32 texture);

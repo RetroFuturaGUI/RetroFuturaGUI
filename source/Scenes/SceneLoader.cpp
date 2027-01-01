@@ -238,7 +238,7 @@ uSize RetroFuturaGUI::SceneLoader::GetSceneCount()
 
 bool RetroFuturaGUI::SceneLoader::AddAsset(const u32 id, std::string_view path, const AssetKind kind)
 {
-    if(!std::filesystem::exists(std::filesystem::path(std::u8string(path.begin(), path.end()))))
+    if(!ResourceManager::hasFile(path))
     {
         std::println("ERROR::SCENELOADER::ASSET_NOT_FOUND::{}", path);
         return false;

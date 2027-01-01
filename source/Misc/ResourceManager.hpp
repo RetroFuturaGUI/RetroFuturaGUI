@@ -78,6 +78,15 @@ namespace RetroFuturaGUI
         {
             std::vector<Mesh> _Meshes {};
             std::vector<std::string> _TexturePaths {};
+
+#if defined(RFG_RENDERER_LIBOGC)
+            AlignedMemory _Memory { nullptr }; //what the meshes are drawn from. Empty for a model built into the program
+
+            LoadedModel() = default;
+            ~LoadedModel();
+            LoadedModel(const LoadedModel&) = delete;
+            LoadedModel& operator=(const LoadedModel&) = delete;
+#endif
         };
 
         /// @brief One mesh read from a model file, not uploaded yet.
@@ -107,10 +116,17 @@ namespace RetroFuturaGUI
             std::vector<PreparedMesh> _Meshes {};
             std::vector<std::string> _TexturePaths {}; //every texture once
             std::unordered_map<std::string, DecodedImage> _Images {}; //decoded ahead, by path
+
+#if defined(RFG_RENDERER_LIBOGC)
+            AlignedMemory _Memory { nullptr }; //as LoadedModel's
+#endif
         };
 
         /// @brief The key a texture, an SVG text or a model is kept under.
         static uSize hashPath(std::string_view path);
+
+        /// @brief Whether there is such a file. On a console, one Roux converted counts by its source file's path
+        static bool hasFile(std::string_view path);
 
         /// @brief The UTF-8 path of an icon in the Resources/Images folder next to the executable.
         static std::string getIconPath(std::string_view fileName);

@@ -149,6 +149,9 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowSelection.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowShared.cpp"
 
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/AssetFiles.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/DiscFiles.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/DiscFileTable.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/EmbeddedFiles.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/GxDraw.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/GxLayers.cpp"

@@ -3,7 +3,6 @@
 #include <bit>
 #include <cmath>
 #include <cstring>
-#include <malloc.h>
 #include <print>
 
 u32 RetroFuturaGUI::GxTextures::CreateCoverage(const u32 width, const u32 height, const bool isSmoothed)
@@ -101,6 +100,18 @@ u32 RetroFuturaGUI::GxTextures::CreateConverted(std::span<const u8> file)
         return 0;
 
     return add(Texture { ._Format = format, ._Width = width, ._Height = height, ._CopyCount = copyCount, ._ShownSize = GetConvertedSize(file) }, file.data() + _headerSize);
+}
+
+u32 RetroFuturaGUI::GxTextures::CreateConverted(LoadedFile&& file)
+{
+    const u32 texture { CreateConverted(file._Bytes) };
+    Texture* created { find(texture) };
+
+    if(!created)
+        return 0;
+
+    created->_Texels = std::move(file._Memory);
+    return texture;
 }
 
 bool RetroFuturaGUI::GxTextures::IsConverted(std::span<const u8> file)
@@ -232,10 +243,16 @@ void RetroFuturaGUI::GxTextures::Delete(const u32 texture)
     if(!target)
         return;
 
-    if(target->_Texels)
-        _deleted.push_back(std::move(target->_Texels));
-
+    DeleteAfterFrame(std::move(target->_Texels));
     *target = Texture {};
+}
+
+void RetroFuturaGUI::GxTextures::DeleteAfterFrame(AlignedMemory&& memory)
+{
+    if(!memory)
+        return;
+
+    _deleted.push_back(std::move(memory));
 }
 
 RetroFuturaGUI::IntVector2 RetroFuturaGUI::GxTextures::GetSize(const u32 texture)
@@ -386,7 +403,7 @@ uSize RetroFuturaGUI::GxTextures::getByteCount(const u32 format, const u32 width
 
 RetroFuturaGUI::AlignedMemory RetroFuturaGUI::GxTextures::allocate(const uSize byteCount)
 {
-    AlignedMemory memory { static_cast<u8*>(memalign(_blockSize, byteCount)) };
+    AlignedMemory memory { AllocateAligned(byteCount) };
 
     if(!memory)
         std::println("ERROR::GX: no memory left for a texture of {} bytes", byteCount);
