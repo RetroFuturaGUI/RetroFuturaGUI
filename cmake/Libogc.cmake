@@ -149,6 +149,8 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowSelection.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowShared.cpp"
 
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/Mp3Reader.cpp"
+
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/AssetFiles.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/AssetOwner.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/CardFiles.cpp"
@@ -216,30 +218,37 @@ target_compile_definitions("RetroFuturaGUI" PUBLIC
     RETROFUTURAGUI_ROYALTY_FREE_CODECS_ONLY=1
 )
 
-# stb is one header, so the console takes it from this computer's vcpkg. Copied into a folder of its own:
+# stb and miniaudio are one header each, so the console takes them from this computer's vcpkg. Copied into a folder of its own:
 # vcpkg's holds the headers of this computer's libraries too, which would hide the console's
 set(RetroFuturaGuiHeaderLibraries "${CMAKE_CURRENT_BINARY_DIR}/HeaderLibraries")
 
-if(NOT EXISTS "${RetroFuturaGuiHeaderLibraries}/stb_image.h")
+foreach(library IN ITEMS "stb/stb_image.h" "miniaudio/miniaudio.h")
+    get_filename_component(port "${library}" DIRECTORY)
+    get_filename_component(header "${library}" NAME)
+
+    if(EXISTS "${RetroFuturaGuiHeaderLibraries}/${header}")
+        continue()
+    endif()
+
     if(NOT DEFINED ENV{VCPKG_ROOT})
-        message(FATAL_ERROR "The GameCube build takes stb's header from this computer's vcpkg, but VCPKG_ROOT isn't set")
+        message(FATAL_ERROR "The GameCube build takes ${port}'s header from this computer's vcpkg, but VCPKG_ROOT isn't set")
     endif()
 
     file(TO_CMAKE_PATH "$ENV{VCPKG_ROOT}" RetroFuturaGuiVcpkgRoot)
     file(GLOB RetroFuturaGuiVcpkgHeaders "${RetroFuturaGuiVcpkgRoot}/installed/*/include")
 
     foreach(headers IN LISTS RetroFuturaGuiVcpkgHeaders)
-        if(EXISTS "${headers}/stb_image.h")
-            file(COPY "${headers}/stb_image.h" DESTINATION "${RetroFuturaGuiHeaderLibraries}")
-            message(STATUS "stb copied from: ${headers}")
+        if(EXISTS "${headers}/${header}")
+            file(COPY "${headers}/${header}" DESTINATION "${RetroFuturaGuiHeaderLibraries}")
+            message(STATUS "${port} copied from: ${headers}")
             break()
         endif()
     endforeach()
 
-    if(NOT EXISTS "${RetroFuturaGuiHeaderLibraries}/stb_image.h")
-        message(FATAL_ERROR "stb isn't installed in ${RetroFuturaGuiVcpkgRoot}. Install it for this computer: vcpkg install stb")
+    if(NOT EXISTS "${RetroFuturaGuiHeaderLibraries}/${header}")
+        message(FATAL_ERROR "${port} isn't installed in ${RetroFuturaGuiVcpkgRoot}. Install it for this computer: vcpkg install ${port}")
     endif()
-endif()
+endforeach()
 
 target_include_directories("RetroFuturaGUI" SYSTEM PUBLIC "${RetroFuturaGuiHeaderLibraries}")
 

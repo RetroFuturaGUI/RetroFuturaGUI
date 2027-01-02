@@ -8,6 +8,7 @@ changing a parser.
 | FuzzAudioMetadata | `AudioMetadataReader::Read` on any file: FFmpeg's demuxers and every hand-written reader behind them (WAV smpl, MP3 Xing/LAME, ADX, HCA, Vorbis, Opus, AIFF, Matroska, cover art), and libopenmpt |
 | FuzzHeaders | `ReadHcaHeader` and `ReadMatroskaHeader` on bytes |
 | FuzzMediaPreview | everything the decoder helper does to a file: images (stb_image, lunasvg), songs and their cover art, videos and their frames |
+| FuzzMp3Reader | `Mp3Reader` on a file's bytes: tags, the Xing, Info, LAME and VBRI headers, finding frames, decoding, seeking and loops, with the bytes arriving in parts as from a disc. Its first two bytes pick what it does, so a real file goes into its corpus with two bytes in front |
 | FuzzPreviewProtocol | the decoder helper's replies as the program reads them, and its requests |
 | FuzzSvgReader | `SvgReader::Read` on text: its own XML reader, path data, transforms, styles and colors; then `SvgMeshBuilder::Build` on what it read: curves split into lines, stroke pieces, Clipper2's unions and earcut. Fast, since nothing touches a file; SVG files go into its corpus as they are |
 

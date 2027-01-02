@@ -110,6 +110,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/MediaPreviewProtocol.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/MiniaudioImpl.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/ModuleSource.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/Mp3Reader.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/Packet.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/PacketQueue.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/Resampler.cpp"
