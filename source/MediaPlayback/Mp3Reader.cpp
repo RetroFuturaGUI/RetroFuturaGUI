@@ -153,8 +153,7 @@ bool RetroFuturaGUI::Mp3Reader::Seek(const u64 sample)
     _wantedSample = _position + _startDelay;
     _hasEnded = false;
     _hasLoopedWithoutSamples = false;
-    const u64 frame { _wantedSample / _format._SampleCount };
-    _firstDecodedFrame = _leadFrameCount < frame ? frame - _leadFrameCount : 0;
+    _firstDecodedFrame = getLeadFrame(_position);
     return jumpToFrame(_firstDecodedFrame);
 }
 
@@ -172,6 +171,7 @@ bool RetroFuturaGUI::Mp3Reader::SetLoop(const bool isLooping, const u64 startSam
     _isLooping = isLooping;
     _loopStart = startSample;
     _loopEnd = endSample;
+    announceLoop();
     return true;
 }
 
@@ -555,7 +555,12 @@ RetroFuturaGUI::Mp3Reader::Progress RetroFuturaGUI::Mp3Reader::decodeFrame()
     }
 
     if(_isFrameIndexExact && _maxPlaceCount > _places.size() && _places.size() * _framesPerPlace == _frameIndex)
+    {
         _places.push_back(static_cast<u32>(_bufferPlace));
+
+        if(_isLooping)
+            announceLoop();
+    }
 
     const u64
         frame { _frameIndex++ },
@@ -624,29 +629,70 @@ bool RetroFuturaGUI::Mp3Reader::jump(const uSize place)
     return _source->Seek(place);
 }
 
+u64 RetroFuturaGUI::Mp3Reader::getLeadFrame(const u64 sample) const
+{
+    const u64 frame { (sample + _startDelay) / _format._SampleCount };
+    return _leadFrameCount < frame ? frame - _leadFrameCount : 0;
+}
+
+bool RetroFuturaGUI::Mp3Reader::isPlaceKnown(const u64 frame) const
+{
+    return !_places.empty() && (_places.size() + 1) * _framesPerPlace > frame;
+}
+
+uSize RetroFuturaGUI::Mp3Reader::getPlace(const u64 frame) const
+{
+    if(!isPlaceKnown(frame))
+        return estimatePlace(frame);
+
+    return _places[static_cast<uSize>(std::min<u64>(frame / _framesPerPlace, _places.size() - 1))];
+}
+
+void RetroFuturaGUI::Mp3Reader::announceLoop()
+{
+    if(!_source)
+        return;
+
+    if(!_isLooping)
+    {
+        _source->ExpectJump(0, 0);
+        return;
+    }
+
+    const u64
+        endFrame { (std::min(_loopEnd, _sampleCount) + _startDelay) / _format._SampleCount + 1 },
+        endPlace { endFrame / _framesPerPlace + 1 }; //the first one noted behind the end
+    uSize end { _audioEnd };
+
+    //Too late costs a little memory, but too early a gap. The buffer runs ahead of what plays, and an estimate can be off by a second
+    if(0 != _loopEnd && _places.size() > endPlace)
+        end = _places[static_cast<uSize>(endPlace)] + _bufferSize;
+    else if(0 != _loopEnd)
+        end = estimatePlace(endFrame) + _bufferSize + (_isConstantBitRate ? 0 : GetBytesPerSecond());
+
+    _source->ExpectJump(std::min(end, _audioEnd), getPlace(getLeadFrame(_loopStart)));
+}
+
 bool RetroFuturaGUI::Mp3Reader::jumpToFrame(const u64 frame)
 {
     if(_places.empty())
         return false;
 
-    const u64 lastPlace { _places.size() - 1 };
-
     //Passing over a few frames from a known place is exact and reads little
-    if((lastPlace + 2) * _framesPerPlace > frame)
+    if(isPlaceKnown(frame))
     {
-        const u64 place { std::min(frame / _framesPerPlace, lastPlace) };
-        _frameIndex = place * _framesPerPlace;
+        _frameIndex = std::min<u64>(frame / _framesPerPlace, _places.size() - 1) * _framesPerPlace;
         _isFrameIndexExact = true;
         _isFrameIndexFromPlace = false;
         _isAtFrame = true;
-        return jump(_places[static_cast<uSize>(place)]);
+        return jump(getPlace(frame));
     }
 
     _frameIndex = frame;
     _isFrameIndexExact = false;
     _isAtFrame = false;
     _isFrameIndexFromPlace = !_seekTable || _isConstantBitRate;
-    return jump(estimatePlace(frame));
+    return jump(getPlace(frame));
 }
 
 uSize RetroFuturaGUI::Mp3Reader::estimatePlace(const u64 frame) const

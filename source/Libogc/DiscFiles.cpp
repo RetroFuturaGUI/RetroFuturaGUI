@@ -65,25 +65,32 @@ bool RetroFuturaGUI::DiscFiles::ReadWhole(const DiscFileTable::File& file, u8* m
     if(0 == file._Size)
         return true;
 
-    const std::lock_guard lock { _mutex };
-    return read(memory, file._Size, file._Place);
+    for(uSize done { 0 }; file._Size > done; done += _wholePartSize)
+    {
+        const uSize size { std::min<uSize>(file._Size - done, _wholePartSize) };
+
+        if(!ReadPart(TakeTurn(), file, done, { memory + done, size }))
+            return false;
+    }
+
+    return true;
 }
 
 ssize_t RetroFuturaGUI::DiscFiles::Read(const DiscFileTable::File& file, const uSize position, std::span<u8> bytes)
 {
-    const std::lock_guard lock { _mutex };
-
-    if(!_block)
-        _block = AllocateAligned(_blockSize);
-
-    if(!_block)
-        return -1;
-
     const uSize count { file._Size <= position ? 0 : std::min<uSize>(file._Size - position, bytes.size()) };
     uSize done { 0 };
 
     while(count > done)
     {
+        const Turn turn { TakeTurn() }; //for each block, so music can be read in between.
+
+        if(!_block)
+            _block = AllocateAligned(_blockSize);
+
+        if(!_block)
+            return -1;
+
         const u32 place { static_cast<u32>(file._Place + position + done) };
 
         if(0 == _blockLength || _blockPlace > place || _blockPlace + _blockLength <= place)
@@ -106,6 +113,25 @@ ssize_t RetroFuturaGUI::DiscFiles::Read(const DiscFileTable::File& file, const u
     }
 
     return static_cast<ssize_t>(done);
+}
+
+RetroFuturaGUI::DiscFiles::Turn RetroFuturaGUI::DiscFiles::TakeTurn()
+{
+    return Turn { _mutex };
+}
+
+bool RetroFuturaGUI::DiscFiles::ReadPart(const Turn& turn, const DiscFileTable::File& file, const uSize position, std::span<u8> memory)
+{
+    if(!turn.owns_lock())
+        return false;
+
+    if(!memory.data())
+        return false;
+
+    if(0 != position % 4 || file._Size < position || file._Size - position < memory.size())
+        return false;
+
+    return memory.empty() || read(memory.data(), memory.size(), file._Place + static_cast<u32>(position));
 }
 
 bool RetroFuturaGUI::DiscFiles::mount()

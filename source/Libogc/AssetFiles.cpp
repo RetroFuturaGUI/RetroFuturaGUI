@@ -102,6 +102,19 @@ bool RetroFuturaGUI::AssetFiles::Exists(std::string_view name, std::string_view 
     return EmbeddedFiles::Find(tidied).has_value() || findBeside(std::string(tidied).append(ending), file);
 }
 
+std::optional<RetroFuturaGUI::AssetFiles::FoundFile> RetroFuturaGUI::AssetFiles::Find(std::string_view name)
+{
+    OpenFile file {};
+
+    if(!find(name, file))
+        return std::nullopt;
+
+    if(file._Bytes)
+        return FoundFile { ._Place = Place::Program, ._Bytes = { file._Bytes, file._Size }, ._Size = file._Size };
+
+    return FoundFile { ._Place = _besideApp, ._DiscFile = file._DiscFile, ._CardPath = std::string(tidyName(name)), ._Size = file._Size };
+}
+
 std::string_view RetroFuturaGUI::AssetFiles::tidyName(std::string_view name)
 {
     const uSize colon { name.find(':') };
@@ -265,7 +278,7 @@ ssize_t RetroFuturaGUI::AssetFiles::read(_reent* reent, void* openFile, char* by
 
     if(!opened->_Bytes)
     {
-        const ssize_t count { 0 > opened->_CardFile ? DiscFiles::Read(opened->_DiscFile, opened->_Position, { reinterpret_cast<u8*>(bytes), length }) : ::read(opened->_CardFile, bytes, length) };
+        const ssize_t count { 0 > opened->_CardFile ? DiscFiles::Read(opened->_DiscFile, opened->_Position, { reinterpret_cast<u8*>(bytes), length }) : ::read(opened->_CardFile, bytes, std::min<uSize>(length, CardFiles::_MaxPartSize)) };
 
         if(0 > count)
         {

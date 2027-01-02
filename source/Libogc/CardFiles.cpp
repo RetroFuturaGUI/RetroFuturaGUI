@@ -1,4 +1,5 @@
 #include "CardFiles.hpp"
+#include <algorithm>
 #include <cstring>
 #include <dirent.h>
 #include <dvm.h>
@@ -90,7 +91,7 @@ bool RetroFuturaGUI::CardFiles::ReadWhole(std::string_view path, std::span<u8> m
 
     while(memory.size() > done)
     {
-        const ssize_t count { ::read(file, memory.data() + done, memory.size() - done) };
+        const ssize_t count { ::read(file, memory.data() + done, std::min(memory.size() - done, _MaxPartSize)) };
 
         if(0 >= count)
             break;

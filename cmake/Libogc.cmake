@@ -153,6 +153,7 @@ list(APPEND RetroFuturaGuiSources
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/AssetFiles.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/AssetOwner.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/AssetStream.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/CardFiles.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/DiscFiles.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/DiscFileTable.cpp"
@@ -162,6 +163,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/GxTextures.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/NotConverted.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/ShapeMesh.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/StreamBuffer.cpp"
 )
 
 # The library's flavors and the prefabs made of the widgets above, which Roux generates. The prefabs left out use widgets

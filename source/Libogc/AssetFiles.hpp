@@ -6,6 +6,7 @@
 #include "AssetOwner.hpp"
 #include "DiscFileTable.hpp"
 #include "IncludeHelper.hpp"
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -23,6 +24,24 @@ namespace RetroFuturaGUI
     class AssetFiles final
     {
     public:
+        enum class Place : u32
+        {
+            None,
+            Program,
+            Card,
+            Disc
+        };
+
+        /// @brief Where a file lies for reading it in parts
+        struct FoundFile
+        {
+            Place _Place { Place::None };
+            std::span<const u8> _Bytes {}; //of one in the program
+            DiscFileTable::File _DiscFile {};
+            std::string _CardPath {}; //for CardFiles::OpenFile
+            uSize _Size { 0 };
+        };
+
         static constexpr uSize _MaxPathLength { DiscFileTable::_MaxPathLength }; //bytes. Longer names aren't looked for
 
         /// @brief Says that the app has files beside it. The code Roux has CMake write calls it before main. Its strings must outlive the program
@@ -47,14 +66,10 @@ namespace RetroFuturaGUI
         /// @brief Whether there is such a file, without reading it
         static bool Exists(std::string_view name, std::string_view ending = {});
 
-    private:
-        enum class Place : u32
-        {
-            None,
-            Card,
-            Disc
-        };
+        /// @brief Finds a file to read it in parts as AssetStream does
+        static std::optional<FoundFile> Find(std::string_view name);
 
+    private:
         /// @brief What newlib keeps per open file
         struct OpenFile
         {

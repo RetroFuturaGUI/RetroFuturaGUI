@@ -34,6 +34,12 @@ namespace
             return true;
         }
 
+        void ExpectJump(const uSize from, const uSize to) override
+        {
+            if(_bytes.size() < from || _bytes.size() < to)
+                std::abort(); //neither of them may lie behind the file
+        }
+
         uSize GetSize() const override { return _bytes.size(); }
 
         bool _IsSlow { false };

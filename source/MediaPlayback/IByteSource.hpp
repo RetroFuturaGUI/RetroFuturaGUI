@@ -19,6 +19,10 @@ namespace RetroFuturaGUI
         /// @param position In bytes from the file's start, at most its size
         virtual bool Seek(const uSize position) = 0;
 
+        /// @brief Says that reading goes on at another place once it got to this one, as a loop does. A source that reads ahead can have those
+        ///        bytes ready by then. 0 for both when it doesn't
+        virtual void ExpectJump(const uSize, const uSize) {}
+
         /// @brief The whole file's size in bytes
         virtual uSize GetSize() const = 0;
     };

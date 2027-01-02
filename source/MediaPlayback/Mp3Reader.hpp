@@ -178,6 +178,18 @@ namespace RetroFuturaGUI
         /// @brief Goes to a place in the file and forgets what was decoded
         bool jump(const uSize place);
 
+        /// @brief The frame to start decoding at, so that a sample comes out as it should
+        u64 getLeadFrame(const u64 sample) const;
+
+        /// @brief Whether a frame was played already or lies shortly behind those that were
+        bool isPlaceKnown(const u64 frame) const;
+
+        /// @brief Where a frame lies, or about where it may when it wasn't played yet
+        uSize getPlace(const u64 frame) const;
+
+        /// @brief Tells the source where the loop jumps, as well as that is known by now
+        void announceLoop();
+
         /// @brief Goes to a frame, or close to it. The frame found there sets _frameIndex
         bool jumpToFrame(const u64 frame);
 

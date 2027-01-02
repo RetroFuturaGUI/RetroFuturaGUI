@@ -17,7 +17,9 @@ namespace RetroFuturaGUI
     class CardFiles final
     {
     public:
-        static constexpr uSize _MaxPathLength { 128 }; //bytes, without the app's folder
+        static constexpr uSize
+            _MaxPathLength { 128 }, //bytes, without the app's folder
+            _MaxPartSize { 32 * 1024 }; //bytes read at once. libfat lets nobody else read until they are there
 
         /// @brief Looks for the app's folder on every card. May be called again when it failed, such as after a card was put in
         /// @return What was found. The program's own folder is taken before any other, and then one of the same version
@@ -26,7 +28,7 @@ namespace RetroFuturaGUI
         /// @brief Returns a file's size in bytes. Nothing when there is no such file, or before Open found the app
         static std::optional<uSize> FindSize(std::string_view path);
 
-        /// @brief Reads a whole file into memory as large as FindSize said
+        /// @brief Reads a whole file into memory as large as FindSize said. It reads in parts, so music can be read in between
         static bool ReadWhole(std::string_view path, std::span<u8> memory);
 
         /// @brief Opens a file to read it in parts

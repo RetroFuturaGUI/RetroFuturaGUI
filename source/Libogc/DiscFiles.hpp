@@ -15,6 +15,9 @@ namespace RetroFuturaGUI
     class DiscFiles final
     {
     public:
+        /// @brief The right to read. Everyone else waits while it's held, so what is read in a row stays in a row for the laser.
+        using Turn = std::unique_lock<std::mutex>;
+
         /// @brief Whether the console started the program from a disc. It says so without touching the drive
         static bool HasStartedProgram();
 
@@ -25,7 +28,7 @@ namespace RetroFuturaGUI
         /// @brief Finds a file by its path. Nothing before Open succeeded
         static std::optional<DiscFileTable::File> Find(std::string_view path);
 
-        /// @brief Reads a whole file. It waits while the drive is open
+        /// @brief Reads a whole file. It waits while the drive is open. It reads in parts, so music can be read in between.
         /// @param memory Lies on a multiple of 32 and has room for the file's size rounded up to one
         static bool ReadWhole(const DiscFileTable::File& file, u8* memory);
 
@@ -33,13 +36,22 @@ namespace RetroFuturaGUI
         /// @return How many bytes it read, fewer at the file's end. -1 when the drive couldn't read
         static ssize_t Read(const DiscFileTable::File& file, const uSize position, std::span<u8> bytes);
 
+        /// @brief Waits for the others to finish the part they read
+        static Turn TakeTurn();
+
+        /// @brief Reads a part of a file straight into memory. It waits while the drive is open
+        /// @param position A multiple of 4
+        /// @param memory Lies on a multiple of 32 and has room for the size rounded up to one
+        static bool ReadPart(const Turn& turn, const DiscFileTable::File& file, const uSize position, std::span<u8> memory);
+
     private:
         static constexpr uSize
             _headerSize { 0x440 },
             _markOffset { 0x1C }, //what makes it a GameCube disc
             _tablePlaceOffset { 0x424 },
             _tableSizeOffset { 0x428 },
-            _blockSize { 0x4000 }; //what Read reads at once
+            _blockSize { 0x4000 }, //what Read reads at once
+            _wholePartSize { 0x10000 }; //what ReadWhole reads at once
         static constexpr u32
             _discMark { 0xC2339F3D },
             _waitMilliseconds { 10'000 }, //until the drive counts as empty
