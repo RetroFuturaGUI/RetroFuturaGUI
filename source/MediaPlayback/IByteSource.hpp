@@ -23,6 +23,9 @@ namespace RetroFuturaGUI
         ///        bytes ready by then. 0 for both when it doesn't
         virtual void ExpectJump(const uSize, const uSize) {}
 
+        /// @brief Whether enough has arrived to start playing. Always for a source that waits for its bytes
+        virtual bool IsReady() const { return true; }
+
         /// @brief The whole file's size in bytes
         virtual uSize GetSize() const = 0;
     };

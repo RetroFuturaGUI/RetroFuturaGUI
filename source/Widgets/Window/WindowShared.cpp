@@ -8,7 +8,7 @@
 #include "Math.hpp"
 #include "FontManager.hpp"
 #include <print>
-#if RETROFUTURAGUI_MEDIA
+#if RETROFUTURAGUI_AUDIO
     #include "AudioPlayback.hpp"
 #endif
 
@@ -182,7 +182,7 @@ void RetroFuturaGUI::Window::Update()
     if(!getAllWindows().empty() && this == getAllWindows().front())
     {
         Math::startFrame();
-#if RETROFUTURAGUI_MEDIA
+#if RETROFUTURAGUI_AUDIO
         AudioPlayback::UpdateAll();
 #endif
         FormulaGrid::updateAll();

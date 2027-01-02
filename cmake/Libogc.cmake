@@ -149,11 +149,14 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowSelection.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Widgets/Window/WindowShared.cpp"
 
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/AudioPlaybackLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/AudioPlaybackShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/Mp3Reader.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/AssetFiles.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/AssetOwner.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/AssetStream.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/AudioMixer.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/CardFiles.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/DiscFiles.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/DiscFileTable.cpp"
@@ -161,7 +164,9 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/GxDraw.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/GxLayers.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/GxTextures.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/MixedSound.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/NotConverted.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/SampleConverter.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/ShapeMesh.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Libogc/StreamBuffer.cpp"
 )
@@ -208,13 +213,14 @@ if(DEFINED RETROFUTURAGUI_GENERATED_DIR)
     )
 endif()
 
-# What the GameCube goes without so far: scalable fonts, SVGs, Fishtank VR, and playing audio and video
+# What the GameCube goes without so far: scalable fonts, SVGs, Fishtank VR, and playing video with FFmpeg. Audio plays without it
 target_compile_definitions("RetroFuturaGUI" PUBLIC
     RFG_SINGLE_SCREEN
     RFG_RENDERER_LIBOGC
     RETROFUTURAGUI_FREETYPE=0
     RETROFUTURAGUI_SVG=0
     RETROFUTURAGUI_MEDIA=0
+    RETROFUTURAGUI_AUDIO=1
     RETROFUTURAGUI_FISHTANK_VR=0
     RETROFUTURAGUI_TRACKER_MODULES=0
     RETROFUTURAGUI_ROYALTY_FREE_CODECS_ONLY=1

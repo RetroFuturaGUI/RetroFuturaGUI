@@ -21,7 +21,7 @@ void RetroFuturaGUI::AudioPlayback::writeSpectrumSamples(RetroFuturaGUI::AudioMe
         ma_uint32 acquiredFrameCount { frameCount - writtenFrameCount };
         void* buffer { nullptr };
 
-        // Hands out the free part up to the ring's end at most - two pieces when the write wraps around - and nothing when full
+        // Hands out the free part up to the ring's end at most. Two pieces when the write wraps around and nothing when full
         if(ma_pcm_rb_acquire_write(&meter._Samples, &acquiredFrameCount, &buffer) != MA_SUCCESS)
             return;
 
@@ -116,7 +116,7 @@ bool RetroFuturaGUI::AudioPlayback::initMeter()
     if(!_initialized)
         return false;
 
-    // Declared here so it can reach the private callback.
+    // Declared here so it can reach the private callback
     static constexpr ma_node_vtable metervtable
     {
         .onProcess = meterProcess,
@@ -139,8 +139,8 @@ bool RetroFuturaGUI::AudioPlayback::initMeter()
     for(uSize ch { 0 }; ch < MaxMeterChannels; ++ch)
         _meter._Levels[ch].store(0.0f, std::memory_order_relaxed);
 
-    // Optional as well: without it the spectrum stays empty and the levels still work. Made before the node
-    // joins the graph, so the audio thread never sees it half-built.
+    // Optional as well. W/o it the spectrum stays empty and the levels still work. Made before the node
+    // joins the graph, so the audio thread never sees it half-built
     _meter._HasSamples = ma_pcm_rb_init(ma_format_f32, 1, _spectrumBufferFrameCount, nullptr, nullptr, &_meter._Samples) == MA_SUCCESS;
 
     ma_node_config config = ma_node_config_init();
@@ -177,29 +177,6 @@ void RetroFuturaGUI::AudioPlayback::uninitMeter()
     _meterReady = false;
 }
 
-RetroFuturaGUI::AudioPlayback::AudioPlayback()
-{
-    _playbacks.push_back(this);
-}
-
-RetroFuturaGUI::AudioPlayback::~AudioPlayback()
-{
-    std::erase(_playbacks, this);
-    UninitDevice();
-}
-
-void RetroFuturaGUI::AudioPlayback::UpdateAll()
-{
-    for(AudioPlayback* playback : _playbacks)
-    {
-        if(!playback)
-            continue;
-
-        playback->UpdateFrequencyBands();
-        playback->followPlayback();
-    }
-}
-
 bool RetroFuturaGUI::AudioPlayback::InitDevice()
 {
     if(_initialized)
@@ -214,7 +191,7 @@ bool RetroFuturaGUI::AudioPlayback::InitDevice()
 
     _initialized = true;
 
-    // optional. playback still works if the node cannot be created, the levels just stay at zero.
+    // optional. playback still works if the node cannot be created. the levels just stay at zero
     initMeter();
 
     _spectrum.Init(ma_engine_get_sample_rate(&_engine));
@@ -226,7 +203,7 @@ void RetroFuturaGUI::AudioPlayback::UninitDevice()
     if(!_initialized)
         return;
 
-    // Teardown runs against the signal flow: sound feeds the meter, meter feeds the endpoint, so each must go before the thing it was attached to.
+    // Teardown runs against the signal flow. Sound feeds the meter and meter feeds the endpoint, so each must go before the thing it was attached to
     unloadSound();
     uninitMeter();
     _spectrum.Uninit();
@@ -248,21 +225,6 @@ bool RetroFuturaGUI::AudioPlayback::StopDevice()
         return false;
 
     return ma_engine_stop(&_engine) == MA_SUCCESS;
-}
-
-void RetroFuturaGUI::AudioPlayback::SetPlaybackChannels(const u32 channels)
-{
-    _channels = channels;
-}
-
-void RetroFuturaGUI::AudioPlayback::SetSampleRate(const u32 sampleRate)
-{
-    _sampleRate = sampleRate;
-}
-
-bool RetroFuturaGUI::AudioPlayback::OpenAudioFile(std::string_view filePath)
-{
-    return OpenAudioFile(filePath, HcaKey {});
 }
 
 bool RetroFuturaGUI::AudioPlayback::OpenAudioFile(std::string_view file, const HcaKey& key)
@@ -371,19 +333,8 @@ void RetroFuturaGUI::AudioPlayback::applyLoop()
         return;
     }
 
-    const AudioLoop loop { _loop.value_or(AudioLoop {}) }; //none: from 0 to the end of the file
+    const AudioLoop loop { _loop.value_or(AudioLoop {}) }; //none from 0 to the end of the file
     _audioStream.SetLoop(_isLooping, loop._StartSample, loop._EndSample);
-}
-
-void RetroFuturaGUI::AudioPlayback::SetLooping(const bool isLooping)
-{
-    _isLooping = isLooping;
-    applyLoop();
-}
-
-bool RetroFuturaGUI::AudioPlayback::IsLooping() const
-{
-    return _isLooping;
 }
 
 bool RetroFuturaGUI::AudioPlayback::SetLoopPoints(const u64 startSample, const u64 endSample)
@@ -399,7 +350,7 @@ bool RetroFuturaGUI::AudioPlayback::SetLoopPoints(const u64 startSample, const u
 
     _loop = AudioLoop { ._StartSample = startSample, ._EndSample = endSample, ._Source = "SetLoopPoints" };
 
-    // Reopened through FFmpeg where it left off, at the same speed
+    // Reopened through FFmpeg where it left off at the same speed
     if(!_streamed)
     {
         const u32 position { GetPosition() };
@@ -420,11 +371,6 @@ bool RetroFuturaGUI::AudioPlayback::SetLoopPoints(const u64 startSample, const u
 
     applyLoop();
     return true;
-}
-
-std::optional<RetroFuturaGUI::AudioLoop> RetroFuturaGUI::AudioPlayback::GetLoopPoints() const
-{
-    return _loop;
 }
 
 uSize RetroFuturaGUI::AudioPlayback::GetSubsongCount() const
@@ -462,65 +408,20 @@ void RetroFuturaGUI::AudioPlayback::StopPlaying()
     ma_sound_seek_to_pcm_frame(&_sound, 0);
 }
 
-void RetroFuturaGUI::AudioPlayback::PausePlaying()
+bool RetroFuturaGUI::AudioPlayback::startSound()
 {
-    if(!_soundLoaded)
-        return;
-
-    ma_sound_stop(&_sound);
-}
-
-bool RetroFuturaGUI::AudioPlayback::StartPlaying()
-{
-    if(!_soundLoaded && !_closedFilePath.empty())
-    {
-        const std::string file { _closedFilePath };
-        const HcaKey key { _fileKey };
-        OpenAudioFile(file, key);
-    }
-
-    if(!_soundLoaded)
-        return false;
-
     if(_streamed && ma_sound_at_end(&_sound) && _audioStream.HasEnded())
         _audioStream.Seek(0);
 
     return ma_sound_start(&_sound) == MA_SUCCESS;
 }
 
-void RetroFuturaGUI::AudioPlayback::PlayOrPause()
-{
-    if(IsPlaying())
-    {
-        PausePlaying();
-        return;
-    }
-
-    StartPlaying();
-}
-
-void RetroFuturaGUI::AudioPlayback::CloseAudioFile()
+void RetroFuturaGUI::AudioPlayback::PausePlaying()
 {
     if(!_soundLoaded)
         return;
 
-    const std::string file { _filePath };
     ma_sound_stop(&_sound);
-    unloadSound();
-    _closedFilePath = file;
-}
-
-bool RetroFuturaGUI::AudioPlayback::IsPaused() const
-{
-    if(!_soundLoaded || IsPlaying() || isAtEnd())
-        return false;
-
-    return 0 < GetPosition();
-}
-
-bool RetroFuturaGUI::AudioPlayback::IsStopped() const
-{
-    return !IsPlaying() && !IsPaused();
 }
 
 bool RetroFuturaGUI::AudioPlayback::isAtEnd() const
@@ -677,147 +578,6 @@ void RetroFuturaGUI::AudioPlayback::UpdateFrequencyBands()
     advanceHistory();
 }
 
-void RetroFuturaGUI::AudioPlayback::advanceHistory()
-{
-    const std::span<const f32> bands { _spectrum.GetBands() };
-
-    if(bands.empty() || _history.size() < bands.size())
-        return;
-
-    const std::chrono::steady_clock::time_point now { std::chrono::steady_clock::now() };
-
-    if(now - _lastHistoryRow < _historyStep)
-        return;
-
-    _lastHistoryRow = now;
-    std::copy_backward(_history.begin(), _history.end() - static_cast<std::ptrdiff_t>(bands.size()), _history.end());
-    std::copy(bands.begin(), bands.end(), _history.begin());
-}
-
-std::span<const f32> RetroFuturaGUI::AudioPlayback::GetLevel() const
-{
-    return std::span<const f32>(&_level, 1);
-}
-
-void RetroFuturaGUI::AudioPlayback::followPlayback()
-{
-    //The loudest channel on the decibel scale, from the meter, which falls by itself
-    f32 rms { 0.0f };
-
-    for(uSize channel { 0 }; channel < GetChannelCount(); ++channel)
-        rms = (std::max)(rms, GetChannelVolume(channel));
-
-    _level = 0.0f < rms ? std::clamp(1.0f - 20.0f * std::log10(rms) / _levelFloorDecibels, 0.0f, 1.0f) : 0.0f;
-
-    const bool isPlaying { IsPlaying() };
-
-    if(isPlaying != _wasPlaying)
-    {
-        _wasPlaying = isPlaying;
-
-        //It ended by itself when it stopped at its end, not paused, stopped or closed by a call
-        if(!isPlaying && isAtEnd())
-        {
-            _onPlaybackFinishedAsync.EmitAsync();
-            _onPlaybackFinished.Emit();
-        }
-
-        _onPlayingChangedAsync.EmitAsync(isPlaying);
-        _onPlayingChanged.Emit(isPlaying);
-    }
-
-    if(!isPlaying)
-        return;
-
-    const u32 position { GetPosition() };
-
-    if(position == _lastPosition)
-        return;
-
-    _lastPosition = position;
-    _onPositionChangedAsync.EmitAsync(position);
-    _onPositionChanged.Emit(position);
-}
-
-std::span<const f32> RetroFuturaGUI::AudioPlayback::GetFrequencyBands() const
-{
-    return _spectrum.GetBands();
-}
-
-void RetroFuturaGUI::AudioPlayback::SetFrequencyBandCount(const uSize bandCount)
-{
-    _spectrum.SetBandCount(bandCount);
-    _history.assign(_historyLength * _spectrum.GetBands().size(), 0.0f);
-}
-
-void RetroFuturaGUI::AudioPlayback::SetFrequencyHistoryLength(const uSize rowCount)
-{
-    _historyLength = rowCount;
-    _history.assign(_historyLength * _spectrum.GetBands().size(), 0.0f);
-}
-
-uSize RetroFuturaGUI::AudioPlayback::GetFrequencyHistoryLength() const
-{
-    return _historyLength;
-}
-
-void RetroFuturaGUI::AudioPlayback::SetFrequencyHistoryStep(const f32 seconds)
-{
-    _historyStep = std::chrono::duration<f32>((std::max)(seconds, 0.0f));
-}
-
-f32 RetroFuturaGUI::AudioPlayback::GetFrequencyHistoryStep() const
-{
-    return _historyStep.count();
-}
-
-RetroFuturaGUI::ValueGrid RetroFuturaGUI::AudioPlayback::GetFrequencyHistory() const
-{
-    return ValueGrid { ._Values = _history, ._ColumnCount = _spectrum.GetBands().size() };
-}
-
-void RetroFuturaGUI::AudioPlayback::Connect_OnPlayingChanged(const typename Signal<bool>::Slot& slot, const bool async)
-{
-    if(async)
-        _onPlayingChangedAsync.Connect(slot);
-    else
-        _onPlayingChanged.Connect(slot);
-}
-
-void RetroFuturaGUI::AudioPlayback::Disconnect_OnPlayingChanged(const typename Signal<bool>::Slot& slot)
-{
-    _onPlayingChanged.Disconnect(slot);
-    _onPlayingChangedAsync.Disconnect(slot);
-}
-
-void RetroFuturaGUI::AudioPlayback::Connect_OnPlaybackFinished(const typename Signal<>::Slot& slot, const bool async)
-{
-    if(async)
-        _onPlaybackFinishedAsync.Connect(slot);
-    else
-        _onPlaybackFinished.Connect(slot);
-}
-
-void RetroFuturaGUI::AudioPlayback::Disconnect_OnPlaybackFinished(const typename Signal<>::Slot& slot)
-{
-    _onPlaybackFinished.Disconnect(slot);
-    _onPlaybackFinishedAsync.Disconnect(slot);
-}
-
-void RetroFuturaGUI::AudioPlayback::Connect_OnPositionChanged(const typename Signal<u32>::Slot& slot, const bool async)
-{
-    if(async)
-        _onPositionChangedAsync.Connect(slot);
-    else
-        _onPositionChanged.Connect(slot);
-}
-
-void RetroFuturaGUI::AudioPlayback::Disconnect_OnPositionChanged(const typename Signal<u32>::Slot& slot)
-{
-    _onPositionChanged.Disconnect(slot);
-    _onPositionChangedAsync.Disconnect(slot);
-}
-
 bool RetroFuturaGUI::AudioPlayback::isNativeFormat(std::string_view file)
 {
     RetroFuturaGUI::MediaSource source;
@@ -857,7 +617,7 @@ bool RetroFuturaGUI::AudioPlayback::isNativeFormat(std::string_view file)
             || codec == AV_CODEC_ID_PCM_F32BE || codec == AV_CODEC_ID_PCM_F64BE || codec == AV_CODEC_ID_PCM_ALAW || codec == AV_CODEC_ID_PCM_MULAW;
 
     if(container == "mp3")
-        return codec == AV_CODEC_ID_MP3; // FFmpeg's mp3 demuxer also reads MP1/MP2 files - those go through the policy
+        return codec == AV_CODEC_ID_MP3; // FFmpeg's mp3 demuxer also reads MP1/MP2 files, which go through the policy
 
     return false;
 }

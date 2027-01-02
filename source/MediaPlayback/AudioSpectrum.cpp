@@ -4,7 +4,7 @@
 #include <numbers>
 
 RetroFuturaGUI::AudioSpectrum::AudioSpectrum()
-    : _window(WindowSize), _history(WindowSize, 0.0f), _windowedSamples(WindowSize), _bands(_defaultBandCount, 0.0f), _bins(WindowSize / 2 + 1)
+    : _bins(WindowSize / 2 + 1), _window(WindowSize), _history(WindowSize, 0.0f), _windowedSamples(WindowSize), _bands(_defaultBandCount, 0.0f)
 {
     f32 windowSum { 0.0f };
 

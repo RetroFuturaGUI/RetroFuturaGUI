@@ -1,8 +1,7 @@
 #pragma once
 #include "AudioMetadata.hpp"
 #include "AudioSpectrum.hpp"
-#include "AudioStream.hpp"
-#include "ModuleSource.hpp"
+#include "HcaCipher.hpp"
 #include "Signal.hpp"
 #include "ValueGrid.hpp"
 #include "config.hpp"
@@ -13,10 +12,18 @@
 #include <string>
 #include <string_view>
 #include <vector>
-#include <miniaudio.h>
+#if RETROFUTURAGUI_MEDIA
+    #include "AudioStream.hpp"
+    #include "ModuleSource.hpp"
+    #include <miniaudio.h>
+#else
+    #include "AssetStream.hpp"
+    #include "MixedSound.hpp"
+#endif
 
 namespace RetroFuturaGUI
 {
+#if RETROFUTURAGUI_MEDIA
     /// @brief Highest channel count the level meter tracks
     inline constexpr u32 MaxMeterChannels = 8;
 
@@ -38,10 +45,13 @@ namespace RetroFuturaGUI
         /// @brief Whether _Samples is initialized. Set before the node joins the graph and never changed while it is in it.
         bool _HasSamples { false };
     };
+#endif
 
     /// @brief Plays audio files through miniaudio's high-level engine, which owns the
     /// output device, decoder, resampler and mixer. miniaudio decodes WAV, AIFF, FLAC and MP3
     /// itself, libopenmpt renders tracker modules (ModuleSource), and every other format is decoded by FFmpeg through AudioStream.
+    /// On the GameCube it plays MP3 files only, read a little at a time from the disc, a card or the program (AudioMixer). Opening
+    /// any other format fails there
     /// @note ma_engine must keep a stable address and must never be copied, so this class
     /// is neither copyable nor movable.
     /// @bechaml source Audio
@@ -141,7 +151,7 @@ namespace RetroFuturaGUI
         /// @brief Seeks to a position given in milliseconds.
         void Seek(const u32 position);
 
-        /// @brief Plays faster or slower by the factor (1 by default)
+        /// @brief Plays faster or slower by the factor (1 by default). On the GameCube 8 is the fastest
         /// @bechaml name Speed
         void SetPlaybackSpeed(const f32 factor);
 
@@ -236,6 +246,7 @@ namespace RetroFuturaGUI
         void Connect_OnPositionChanged(const typename Signal<u32>::Slot& slot, const bool async);
         void Disconnect_OnPositionChanged(const typename Signal<u32>::Slot& slot);
 
+#if RETROFUTURAGUI_MEDIA
         /// @brief The engine, for sounds that play alongside this one's - a video's, for instance.
         /// Null until InitDevice.
         ma_engine* GetEngine();
@@ -243,8 +254,10 @@ namespace RetroFuturaGUI
         /// @brief Where such sounds attach to be heard: the meter if there is one, so it measures them
         /// too, the engine's endpoint otherwise. Null until InitDevice.
         ma_node* GetOutputNode();
+#endif
 
     private:
+#if RETROFUTURAGUI_MEDIA
         /// @brief What decodes the loaded sound.
         enum class SoundDecoder
         {
@@ -257,9 +270,13 @@ namespace RetroFuturaGUI
         /// mono mix into its ring buffer for the spectrum, then passes the audio through untouched - a
         /// meter must never colour what is heard.
         static void meterProcess(ma_node* node, const float** framesin, ma_uint32* framecountin, float** framesout, ma_uint32* framecountout);
+#endif
 
         /// @brief Releases the loaded sound, if any. Idempotent.
         void unloadSound();
+
+        /// @brief Plays the loaded sound from where it is, or from its start when it was at its end
+        bool startSound();
 
         /// @brief Whether the sound played to its end.
         bool isAtEnd() const;
@@ -270,11 +287,12 @@ namespace RetroFuturaGUI
         /// @brief Tells the slots when the playback started or stopped being audible, ended, or moved on
         void followPlayback();
 
+        /// @brief Hands the loop setting and points to whichever plays the sound
+        void applyLoop();
+
+#if RETROFUTURAGUI_MEDIA
         /// @brief Loads the file as the sound, decoded by decoder.
         bool loadSound(std::string_view file, const HcaKey& key, const SoundDecoder decoder);
-
-        /// @brief Hands the loop setting and points to whichever plays the sound.
-        void applyLoop();
 
         /// @brief Builds the meter node and wires it to the engine endpoint. Idempotent.
         bool initMeter();
@@ -290,9 +308,19 @@ namespace RetroFuturaGUI
         ma_engine _engine {};
         ma_sound _sound {};
         AudioMeterNode _meter {};
-        AudioSpectrum _spectrum {};
         AudioStream _audioStream {};
         ModuleSource _moduleSource {};
+        bool
+            _meterReady { false },
+            _streamed { false },
+            _isModule { false };
+        static inline constexpr f32 _meterDecay { 0.85f }; //how smoothly the meter falls when the signal is falling
+        static inline constexpr ma_uint32 _spectrumBufferFrameCount { 16384 };
+#else
+        AssetStream _stream {};
+        MixedSound _sound {};
+#endif
+        AudioSpectrum _spectrum {};
         std::string _filePath {}; //the loaded file, for reopening it through FFmpeg
         std::string _closedFilePath {}; //the file CloseAudioFile unloaded, which StartPlaying opens again
         HcaKey _fileKey {}; //the loaded file's key, or the closed one's
@@ -319,13 +347,8 @@ namespace RetroFuturaGUI
         bool
             _initialized { false },
             _soundLoaded { false },
-            _meterReady { false },
-            _streamed { false },
-            _isModule { false },
             _isLooping { false },
             _wasPlaying { false };
-        static inline constexpr f32 _meterDecay { 0.85f }; //how smoothly the meter falls when the signal is falling
-        static inline constexpr ma_uint32 _spectrumBufferFrameCount { 16384 };
         static inline std::vector<AudioPlayback*> _playbacks {}; //every playback alive, for UpdateAll
     };
 }

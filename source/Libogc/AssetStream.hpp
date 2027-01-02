@@ -38,7 +38,7 @@ namespace RetroFuturaGUI
         bool StartBuffering(const uSize bytesPerSecond);
 
         /// @brief Whether enough is there to start playing. It takes a moment after StartBuffering and after a Seek
-        bool IsReady() const;
+        bool IsReady() const override;
 
         /// @brief Whether the last try to read failed, as without the card. It tries again by itself
         bool HasFailed() const;

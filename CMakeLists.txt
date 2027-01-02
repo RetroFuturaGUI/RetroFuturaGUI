@@ -97,7 +97,8 @@ list(APPEND RetroFuturaGuiSources
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/AudioDecodeThread.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/AudioMetadataReader.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/AudioPlayback.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/AudioPlaybackMiniaudio.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/AudioPlaybackShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/AudioSpectrum.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/AudioStream.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/AudioTrack.cpp"
@@ -523,8 +524,8 @@ target_link_libraries("RetroFuturaGUI" PUBLIC
 )
 
 # Fonts of any size through FreeType, shaped by HarfBuzz and SheenBidi, SVGs through lunasvg, and audio and video through
-# FFmpeg and miniaudio. The GameCube has none of them (cmake/Libogc.cmake), so bitmap fonts are all there is
-target_compile_definitions("RetroFuturaGUI" PUBLIC RETROFUTURAGUI_FREETYPE=1 RETROFUTURAGUI_SVG=1 RETROFUTURAGUI_MEDIA=1)
+# FFmpeg and miniaudio. The GameCube has none of them (cmake/Libogc.cmake). It shows bitmap fonts and plays MP3s only
+target_compile_definitions("RetroFuturaGUI" PUBLIC RETROFUTURAGUI_FREETYPE=1 RETROFUTURAGUI_SVG=1 RETROFUTURAGUI_MEDIA=1 RETROFUTURAGUI_AUDIO=1)
 
 # FFmpeg's x86 assembly reaches its own tables by PC-relative addresses, which a shared library allows only when its
 # references to its own symbols bind inside it: -Bsymbolic, as FFmpeg links its own shared libraries. Without it, a
