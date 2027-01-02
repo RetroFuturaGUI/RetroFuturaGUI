@@ -136,6 +136,7 @@ bool RetroFuturaGUI::MixedSound::Mix(std::span<f32> mix)
         return false;
     }
 
+    keepMono(samples);
     const f32 volumeStep { (_volume - _mixedVolume) / static_cast<f32>(sampleCount) };
 
     for(uSize index { 0 }; index < sampleCount; ++index)
@@ -203,6 +204,28 @@ void RetroFuturaGUI::MixedSound::measure(std::span<const f32> samples)
 
     for(uSize channel { 0 }; channel < _ChannelCount; ++channel)
         _levels[channel] = std::max(std::sqrt(sums[channel] * _ChannelCount / static_cast<f32>(samples.size())), _levels[channel] * _levelDecay);
+}
+
+void RetroFuturaGUI::MixedSound::keepMono(std::span<const f32> samples)
+{
+    for(uSize index { 0 }; index < samples.size(); index += _ChannelCount)
+    {
+        _mono[_monoIndex] = (samples[index] + samples[index + 1]) * 0.5f;
+        _monoIndex = (_monoIndex + 1) % _MaxMonoCount;
+    }
+
+    _monoCount = std::min(_monoCount + samples.size() / _ChannelCount, _MaxMonoCount);
+}
+
+uSize RetroFuturaGUI::MixedSound::TakeMono(std::span<f32> samples)
+{
+    const uSize count { std::min(_monoCount, samples.size()) };
+
+    for(uSize index { 0 }; index < count; ++index)
+        samples[index] = _mono[(_monoIndex + _MaxMonoCount - count + index) % _MaxMonoCount];
+
+    _monoCount = 0;
+    return count;
 }
 
 bool RetroFuturaGUI::MixedSound::isSilent() const

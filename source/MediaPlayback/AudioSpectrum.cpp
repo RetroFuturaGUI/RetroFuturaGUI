@@ -29,9 +29,7 @@ bool RetroFuturaGUI::AudioSpectrum::Init(const u32 sampleRate)
 
     Uninit();
 
-    const f32 scale { 1.0f };
-
-    if(0 > av_tx_init(&_context, &_transform, AV_TX_FLOAT_RDFT, 0, static_cast<i32>(WindowSize), &scale, AV_TX_UNALIGNED))
+    if(!_transform.Init(WindowSize))
         return false;
 
     _sampleRate = sampleRate;
@@ -41,8 +39,7 @@ bool RetroFuturaGUI::AudioSpectrum::Init(const u32 sampleRate)
 
 void RetroFuturaGUI::AudioSpectrum::Uninit()
 {
-    av_tx_uninit(&_context);
-    _transform = nullptr;
+    _transform.Uninit();
     _sampleRate = 0;
     _bandBins.clear();
     std::fill(_history.begin(), _history.end(), 0.0f);
@@ -74,10 +71,7 @@ void RetroFuturaGUI::AudioSpectrum::AddSamples(std::span<const f32> samples)
 
 void RetroFuturaGUI::AudioSpectrum::Update()
 {
-    if(!_context)
-        return;
-
-    if(!_transform)
+    if(!_transform.IsReady())
         return;
 
     const std::chrono::steady_clock::time_point now { std::chrono::steady_clock::now() };
@@ -99,7 +93,7 @@ void RetroFuturaGUI::AudioSpectrum::Update()
     for(uSize sampleIndex { 0 }; sampleIndex < WindowSize; ++sampleIndex)
         _windowedSamples[sampleIndex] = _history[(_historyIndex + sampleIndex) % WindowSize] * _window[sampleIndex];
 
-    _transform(_context, _bins.data(), _windowedSamples.data(), sizeof(f32));
+    _transform.Transform(_windowedSamples, _bins);
 
     for(uSize bandIndex { 0 }; bandIndex < _bands.size(); ++bandIndex)
     {
@@ -108,8 +102,8 @@ void RetroFuturaGUI::AudioSpectrum::Update()
 
         for(uSize binIndex { bandBins._FirstBin }; binIndex <= bandBins._LastBin; ++binIndex)
         {
-            const AVComplexFloat& bin { _bins[binIndex] };
-            const f32 magnitudeSquared { bin.re * bin.re + bin.im * bin.im };
+            const std::complex<f32>& bin { _bins[binIndex] };
+            const f32 magnitudeSquared { bin.real() * bin.real() + bin.imag() * bin.imag() };
 
             if(magnitudeSquared > peakSquared)
                 peakSquared = magnitudeSquared;

@@ -2,7 +2,6 @@
    were none of it. No popups, tabs, docked windows or tooltips. A class that gets its own Libogc.cpp file
    leaves this one
 */
-#include "AudioSpectrum.hpp"
 #include "ContextMenu.hpp"
 #include "ContextObjects.hpp"
 #include "EnvironmentView.hpp"
@@ -13,12 +12,6 @@
 #include "Window.hpp"
 #include "WindowTab.hpp"
 #include <cmath>
-
-//The spectrum, whose transform is FFmpeg's. Its bands stay 0
-RetroFuturaGUI::AudioSpectrum::AudioSpectrum() : _bands(_defaultBandCount, 0.0f) {}
-RetroFuturaGUI::AudioSpectrum::~AudioSpectrum() {}
-void RetroFuturaGUI::AudioSpectrum::SetBandCount(const uSize bandCount) { _bands.assign(bandCount, 0.0f); }
-std::span<const f32> RetroFuturaGUI::AudioSpectrum::GetBands() const { return _bands; }
 
 //Rectangles
 RetroFuturaGUI::ShapeCut::ShapeCut(Projection* projection) : IRectangle(projection) {}

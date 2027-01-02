@@ -1,13 +1,18 @@
 #include "AudioPlayback.hpp"
 #include "AudioMixer.hpp"
+#include <array>
 
 bool RetroFuturaGUI::AudioPlayback::InitDevice()
 {
     if(_initialized)
         return true;
 
-    _initialized = AudioMixer::Add(_sound);
-    return _initialized;
+    if(!AudioMixer::Add(_sound))
+        return false;
+
+    _spectrum.Init(MixedSound::_SampleRate);
+    _initialized = true;
+    return true;
 }
 
 void RetroFuturaGUI::AudioPlayback::UninitDevice()
@@ -17,6 +22,7 @@ void RetroFuturaGUI::AudioPlayback::UninitDevice()
 
     unloadSound();
     AudioMixer::Remove(_sound);
+    _spectrum.Uninit();
     _initialized = false;
 }
 
@@ -216,5 +222,19 @@ u32 RetroFuturaGUI::AudioPlayback::GetChannelCount() const
 
 void RetroFuturaGUI::AudioPlayback::UpdateFrequencyBands()
 {
-    //The bands stay 0. The spectrum's transform is FFmpeg's, which the console doesn't have
+    if(!_initialized)
+        return;
+
+    std::array<f32, MixedSound::_MaxMonoCount> samples {};
+    uSize sampleCount { 0 };
+
+    //The spectrum is worked out without the lock, as the mixer would have to wait for it
+    {
+        const auto lock { AudioMixer::Lock() };
+        sampleCount = _sound.TakeMono(samples);
+    }
+
+    _spectrum.AddSamples(std::span<const f32>(samples).first(sampleCount));
+    _spectrum.Update();
+    advanceHistory();
 }

@@ -1,15 +1,10 @@
 #pragma once
+#include "FourierTransform.hpp"
 #include "config.hpp"
 #include <chrono>
+#include <complex>
 #include <span>
 #include <vector>
-
-#if RETROFUTURAGUI_MEDIA
-extern "C"
-{
-    #include <libavutil/tx.h>
-}
-#endif
 
 namespace RetroFuturaGUI
 {
@@ -60,11 +55,8 @@ namespace RetroFuturaGUI
         /// @brief Works out which bins belong to which band. Needs the sample rate, so it does nothing before Init.
         void computeBandBins();
 
-#if RETROFUTURAGUI_MEDIA
-        AVTXContext* _context { nullptr };
-        av_tx_fn _transform { nullptr };
-        std::vector<AVComplexFloat> _bins; // the transform's output: WindowSize / 2 + 1 bins from 0 Hz to half the sample rate
-#endif
+        FourierTransform _transform {};
+        std::vector<std::complex<f32>> _bins; // the transform's output: WindowSize / 2 + 1 bins from 0 Hz to half the sample rate
         u32 _sampleRate { 0 };
         f32 _amplitudeScale { 0.0f }; // 2 / the window's sum: turns a bin's magnitude into the amplitude of a sine at that frequency
 

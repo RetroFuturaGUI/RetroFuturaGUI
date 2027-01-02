@@ -21,6 +21,7 @@ https://github.com/user-attachments/assets/0a458df8-0ce0-441d-a0c7-6457e8449a6b
 ## Why?
 There are many C++ GUI frameworks available, but most come with one or more drawbacks: restrictive licensing, enforced use of proprietary containers, inflexible window layouts, limited design capabilities, or poor cross-platform support, often confined to C++ only.
 RetroFuturaGUI aims to break these barriers!
+In addition to this, support for old and new video game consoles aims to give them another chance to shine. Especially since in current times hardware prices skyrocket, so we can spend more time with our old trusted systems.
 
 
 
@@ -219,6 +220,7 @@ RetroFuturaGUI aims to break these barriers!
 <details><summary>CLICK TO EXPAND</summary>
 <li>Aesthetics (.bechaml plan 7.1): Synthwave, Y2KFuturism and ColorfulPop to come, their demo scenes switched to them; Prefab: entries in an Aesthetic; Dictionaries (named values borrowed live), after which the Aesthetics' shared colors move into the library's Dictionary; the project's font Dictionary, kept by Roux's Assets tab, and loading the project's font files (Resources/Fonts) at start so their families resolve like installed ones (.bechaml plan 5.1)</li>
 <li>.bechaml conditions (.bechaml plan 2.10), what's left after the platform ones: Orientation, which needs a signal when a window turns between landscape and portrait (taller than wide, on desktop too) and a way to move a widget to another Lasagna cell and span once it's placed, so Roux can apply a branch's values again when it turns; conditions in Project.bechaml (HostPlatform) and App Settings, written by Roux's tabs in place of the platform blocks</li>
+<li>An attribute like CSS's !important in .bechaml (.bechaml plan 2.5), so that a value in a flavor or an Aesthetic wins over the ones above it in the cascade, a widget's own included. Open: how it's written, and which value wins when several are important</li>
 <li>Interoperability and bindings (roadmap 8 and 11)</li>
   <ul>
   <li>Flavors: C exports and bindings (the C++ side is complete)</li>
@@ -332,7 +334,7 @@ RetroFuturaGUI aims to break these barriers!
   <li>The texts outside WidgetText: tab titles, a ComboBox's items (ItemTextStyle) and the 3D graphs' labels</li>
   <li>Borrowing a GlyphJitter from the Dictionary, once Roux generates Dictionary references</li>
   </ul>
-<li>A page in DemoApp's Text Scene where an audio file changes the glyph effects while it plays: glow, outline, jitter and the others follow its loudness or a band of its spectrum, with controls for the file, the effect and the strength. Not on the GameCube until it plays audio</li>
+<li>A page in DemoApp's Text Scene where an audio file changes the glyph effects while it plays: glow, outline, jitter and the others follow its loudness or a band of its spectrum, with controls for the file, the effect and the strength.</li>
 <li>A caption background following the text's lines: a rounded box per line, merged into one stepped shape with rounded outer corners and curved inner joins where lines of different lengths meet; it stays still while the letters move</li>
 <li>Naming that may confuse: across code, comments and docs</li>
   <ul>
@@ -352,7 +354,9 @@ RetroFuturaGUI aims to break these barriers!
 <li>Pictures on the GameCube (built 2026-12-27, checked in Dolphin; Roux converts them). Left: trying them on a real console, and smaller copies of a picture for showing it small (mipmaps)</li>
 <li>Files beside the app on the GameCube (source/Libogc/AssetFiles, reading them from a disc built 2026-12-31 and checked in Dolphin). Roux puts them on the disc (2027-01-01). Homebrew reads them from an SD card in an SD2SP2 or SD Gecko (CardFiles, built 2027-01-01, checked with cards in memory), and Dolphin Depot packages bring them in a .zip (2027-01-02). Left: the cards of other devices (GC Loader, FlippyDrive, CubeODE, MemCard PRO), where an installed app doesn't find its files, exFAT cards, a message while the console's lid is open (loading waits until it's closed), and trying all of it on a real console</li>
 <li>Files over Ethernet on the GameCube opened like a drive or by link with the official Broadband Adapter and ETH2GC. The official one works with the installed libogc and Dolphin can imitate it. ETH2GC's driver is in libogc2 whose license still has to be checked per file. It uses Serial Port 2, so it can't be plugged in together with an SD2SP2</li>
-<li>Audio on the GameCube: playing MP3 files from a disc, a card or the program, about 10 seconds of them in memory. The decoder (source/MediaPlayback/Mp3Reader), reading the files in parts (source/Libogc/AssetStream) and AudioPlayback with its mixer (source/Libogc/AudioMixer, 5.5% of the processor for one file and 11% for two in a release build) are there, built 2027-01-02 and checked on Windows and in Dolphin. Left: Roux copying them, the order of the files on the disc, the spectrum, a demo scene, and trying all of it on a real console</li>
+<li>Audio on the GameCube: playing MP3 files from a disc, a card or the program, about 10 seconds of them in memory. The decoder (source/MediaPlayback/Mp3Reader), reading the files in parts (source/Libogc/AssetStream) and AudioPlayback with its mixer (source/Libogc/AudioMixer, 5.5% of the processor for one file and 11% for two in a release build) are there, built 2027-01-02 and checked on Windows and in Dolphin. Roux copies the files, and DemoApp's Test scene has a page that plays one. Roux also places the files on the disc, at the inner or the faster outer edge (3.1 instead of 2.05 MB/s in Dolphin). The spectrum works too (MediaPlayback/FourierTransform, FFmpeg's on the desktop and one of our own there, about 0.4 ms of a frame in Dolphin), shown by a Histogram on the same page. Left: trying all of it on a real console</li>
+<li>Histogram on the GameCube (built 2027-01-02, checked in Dolphin). Left: trying its axes there and a real console. LineDiagram isn't there yet</li>
+<li>Checking the new audio playback for vulnerabilities, since audio files are untrusted: Mp3Reader (fuzzed by FuzzMp3Reader), reading in parts (AssetStream, StreamBuffer), the GameCube's playback (AudioPlaybackLibogc, MixedSound, SampleConverter, AudioMixer), and Roux's reading of audio files and their tags (packages/core/src/audio)</li>
 <li>Audio on the GameCube in other formats: WAV, AIFF, FLAC, Vorbis, Opus, HCA and tracker modules</li>
 <li>Exact seeking in MP3s with a variable bit rate on the GameCube. A place that wasn't played yet is up to about a second off now (measured with two files)</li>
 <li>Loop points from an MP3's own tags (LOOPSTART) on the GameCube, as the desktop reads them</li>

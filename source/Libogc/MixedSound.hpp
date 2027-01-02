@@ -17,7 +17,9 @@ namespace RetroFuturaGUI
         static constexpr u32
             _SampleRate { 48'000 }, //what the console plays
             _ChannelCount { SampleConverter::_ChannelCount };
-        static constexpr uSize _MaxMixedCount { 512 }; //samples of one Mix
+        static constexpr uSize
+            _MaxMixedCount { 512 }, //samples of one Mix
+            _MaxMonoCount { 2048 }; //kept for TakeMono, as many as the spectrum looks at
 
         MixedSound() = default;
         MixedSound(const MixedSound&) = delete;
@@ -52,6 +54,11 @@ namespace RetroFuturaGUI
         /// @brief How loud a channel is, from 0 to about 1, whatever the volume. It falls slowly
         f32 GetLevel(const uSize channel) const;
 
+        /// @brief Hands over what it played since the last call as one channel for the spectrum
+        /// @param samples Takes at most _MaxMonoCount. The newest ones when it is smaller than that
+        /// @return How many there were
+        uSize TakeMono(std::span<f32> samples);
+
         /// @brief Adds its next samples to those of the other sounds. Silence while it has none
         /// @param mix Left, right, left, right. At most _MaxMixedCount of both
         /// @return false when it was silent and mix stayed as it is
@@ -77,6 +84,10 @@ namespace RetroFuturaGUI
             _levels {},
             _lastSamples {},
             _jumps {}; //what is added to the samples, so they go on where the last one was. Falls to 0
+        std::array<f32, _MaxMonoCount> _mono {}; //the newest samples as one channel in a ring
+        uSize
+            _monoIndex { 0 }, //where the next one goes
+            _monoCount { 0 }; //not taken yet
         bool
             _isPlaying { false },
             _isWaiting { false }, //until enough of the file is there
@@ -87,6 +98,7 @@ namespace RetroFuturaGUI
         /// @return How many there were
         uSize take(std::span<f32> samples);
         void measure(std::span<const f32> samples);
+        void keepMono(std::span<const f32> samples);
         bool isSilent() const;
         u64 getMilliseconds(const u64 sample) const;
     };
