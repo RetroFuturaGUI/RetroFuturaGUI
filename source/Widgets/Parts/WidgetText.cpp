@@ -669,6 +669,16 @@ const std::optional<RetroFuturaGUI::GlyphJitter>& RetroFuturaGUI::WidgetText::Ge
     return _glyphJitters[static_cast<uSize>(state)];
 }
 
+RetroFuturaGUI::GlyphPulse& RetroFuturaGUI::WidgetText::GetGlyphPulse()
+{
+    return _text.GetGlyphPulse();
+}
+
+const RetroFuturaGUI::GlyphPulse& RetroFuturaGUI::WidgetText::GetGlyphPulse() const
+{
+    return _text.GetGlyphPulse();
+}
+
 RetroFuturaGUI::ColorState RetroFuturaGUI::WidgetText::jitterStateOf(const ColorState state)
 {
     switch(state)

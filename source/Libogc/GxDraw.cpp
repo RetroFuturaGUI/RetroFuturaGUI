@@ -184,6 +184,7 @@ void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4
 
     const bool
         isDepthPass { GlyphPass::Depth == pass },
+        isPulsing { !isDepthPass && fill._Pulse.IsShown() },
         isAroundMiddle { !isDepthPass && 1 < fill._Colors.size() && (FillType::RadialShift == fill._Type || FillType::ConicShift == fill._Type) };
 
     if(!isDepthPass && FillType::Solid == fill._Type && 0 == toByte(fill._Colors.front()._A) && !fill.HasLayers())
@@ -194,7 +195,7 @@ void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4
     GxLayers layers { area._Size };
     layers.AddPage(texture, area._AreGlyphsMoved || !isShownUnscaled(projection, placement));
     layers.AddFill(isDepthPass ? GxFill { ._Colors = { &white, 1 } } : fill, GX_TG_TEX2, area._HasMaskPlaces ? GX_TG_TEX1 : GX_TG_POS);
-    layers.AddCoverage(255 != opacity);
+    layers.AddCoverage(255 != opacity || isPulsing);
 
     if(!layers.Apply())
         return;
@@ -205,7 +206,7 @@ void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4
     setDepth(GX_LEQUAL, GlyphPass::Color != pass);
     GX_SetColorUpdate(isDepthPass ? GX_FALSE : GX_TRUE);
     GX_SetNumChans(1);
-    GX_SetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, GX_LIGHTNULL, GX_DF_NONE, GX_AF_NONE);
+    GX_SetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, isPulsing ? GX_SRC_VTX : GX_SRC_REG, GX_LIGHTNULL, GX_DF_NONE, GX_AF_NONE);
     GX_SetChanMatColor(GX_COLOR0A0, GXColor { .r = 255, .g = 255, .b = 255, .a = opacity });
 
     //Pixels without coverage leave the depth alone too, so what is drawn later shows between the glyphs
@@ -214,6 +215,10 @@ void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4
 
     GX_ClearVtxDesc();
     GX_SetVtxDesc(GX_VA_POS, GX_DIRECT);
+
+    if(isPulsing)
+        GX_SetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+
     GX_SetVtxDesc(GX_VA_TEX0, GX_DIRECT);
 
     //GX takes the second place only after the first
@@ -226,6 +231,7 @@ void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4
         GX_SetVtxDesc(GX_VA_TEX2, GX_DIRECT);
 
     GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
     GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
     GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
     GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX2, GX_TEX_ST, GX_F32, 0);
@@ -250,6 +256,13 @@ void RetroFuturaGUI::GxDraw::DrawGlyphs(const Matrix4& projection, const Matrix4
             {
                 const GlyphVertex& vertex { batch[triangle + corner] };
                 GX_Position3f32(vertex._Position._X, vertex._Position._Y, 0.0f);
+
+                if(isPulsing)
+                {
+                    const u8 blend { toByte(vertex._Blend) };
+                    GX_Color4u8(blend, blend, blend, toByte(vertex._Brightness * Shader::GetDrawOpacity()));
+                }
+
                 GX_TexCoord2f32(vertex._PagePlace._X, vertex._PagePlace._Y);
 
                 if(hasMaskPlaces)
@@ -425,7 +438,9 @@ void RetroFuturaGUI::GxDraw::splitTriangles(std::span<const GlyphVertex> vertice
         {
             ._Position = (first._Position + second._Position) * 0.5f,
             ._PagePlace = (first._PagePlace + second._PagePlace) * 0.5f,
-            ._MaskPosition = (first._MaskPosition + second._MaskPosition) * 0.5f
+            ._MaskPosition = (first._MaskPosition + second._MaskPosition) * 0.5f,
+            ._Blend = first._Blend, //a glyph's corners share both
+            ._Brightness = first._Brightness
         };
         _splitVertices[triangle] = first;
         _splitVertices[triangle + 1] = middle;

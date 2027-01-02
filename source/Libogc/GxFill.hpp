@@ -62,6 +62,20 @@ namespace RetroFuturaGUI
             _Length { 0.0f }; //from peak to peak
     };
 
+    /// @brief How far a text's glyphs blend toward a color and dim, each by the amounts in its vertices. Without an alpha and
+    ///        a glow amount neither happens
+    struct GxPulse
+    {
+        Vector4 _PeakColor { 0.0f }; //its alpha is how far a value of 1 blends
+        f32 _GlowAmount { 0.0f }; //how much of the light depends on the value
+
+        /// @brief Whether the vertices need amounts of their own
+        bool IsShown() const
+        {
+            return 0.0f < _PeakColor._A || 0.0f < _GlowAmount;
+        }
+    };
+
     struct GxFill
     {
         FillType _Type { FillType::Solid };
@@ -70,6 +84,7 @@ namespace RetroFuturaGUI
             _Offset { 0.0f },
             _Degree { 0.0f };
         GxImage _Image {};
+        GxPulse _Pulse {};
         GxMask _Mask {};
         GxRaster _Raster {};
         GxFog _Fog {};

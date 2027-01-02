@@ -1,4 +1,5 @@
 #include "Text.hpp"
+#include "Math.hpp"
 #include "ShaderManager.hpp"
 #include <algorithm>
 
@@ -67,6 +68,7 @@ void RetroFuturaGUI::Text::drawGlyphs()
         uploadFog(shader);
 
     uploadImage(shader, Vector2::Maximum(_textSpan, Vector2(1.0f)));
+    shader.SetUniformVec4("uPulsePeakColor", _glyphPulse.GetPeakColor());
     drawMesh(shader, &_mesh);
 }
 
@@ -145,6 +147,7 @@ void RetroFuturaGUI::Text::drawGlow()
     uploadPlacement(shader, _translationMatrix * Matrix4::Translation(Vector3(0.0f, 0.0f, -_glowDepthOffset)));
     _glow.uploadFill(shader, 0);
     _glow.uploadImage(shader, Vector2::Maximum(_textSpan, Vector2(1.0f)));
+    shader.SetUniformFloat("uPulseGlow", _glyphPulse.GetGlowAmount());
     drawFading(shader, &_glowMesh, &_glowFade, _glow.getGlyphProgress());
 }
 
@@ -161,6 +164,7 @@ void RetroFuturaGUI::Text::drawInnerGlow()
     uploadPlacement(shader, _translationMatrix * Matrix4::Translation(Vector3(0.0f, 0.0f, _innerGlowDepthOffset)));
     _innerGlow.uploadFill(shader, 0);
     _innerGlow.uploadImage(shader, Vector2::Maximum(_textSpan, Vector2(1.0f)));
+    shader.SetUniformFloat("uPulseGlow", _glyphPulse.GetGlowAmount());
     drawFading(shader, &_innerGlowMesh, &_innerGlowFade, _innerGlow.getGlyphProgress());
 }
 
@@ -217,6 +221,22 @@ void RetroFuturaGUI::Text::uploadPlacement(Shader& shader, const Matrix4& transl
     shader.SetUniformInt("uIsVertical", isVertical ? 1 : 0);
     shader.SetUniformFloat("uLineExtent", std::max(isVertical ? _lineHeight : _ascender + _descender, 1.0f));
     uploadGlyphJitter(shader);
+    uploadGlyphPulse(shader);
+}
+
+void RetroFuturaGUI::Text::uploadGlyphPulse(Shader& shader) const
+{
+    shader.SetUniformInt("uPulseCount", static_cast<i32>(_pulseValueCount));
+
+    if(0 == _pulseValueCount)
+        return;
+
+    shader.SetUniformFloat("uPulseValues", _pulseValues.data(), static_cast<u32>(_pulseValueCount));
+    shader.SetUniformFloat("uPulseLastCluster", _pulseLastCluster);
+    shader.SetUniformFloat("uPulseScale", _glyphPulse.GetScaleAmount());
+    shader.SetUniformFloat("uPulseTurn", Math::DegreesToRadians(_glyphPulse.GetRotateAmount()));
+    shader.SetUniformVec4("uPulsePeakColor", Vector4(0.0f));
+    shader.SetUniformFloat("uPulseGlow", 0.0f);
 }
 
 void RetroFuturaGUI::Text::uploadGlyphJitter(Shader& shader) const

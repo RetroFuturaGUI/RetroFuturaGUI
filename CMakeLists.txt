@@ -93,6 +93,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FreeTypeGlyphSource.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/ColorGlyphPainter.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/BitmapGlyphSource.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/GlyphPulse.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/TextShared.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/MediaPlayback/AudioDecodeThread.cpp"

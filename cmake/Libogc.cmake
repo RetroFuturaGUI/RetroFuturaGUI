@@ -10,6 +10,7 @@ list(APPEND RetroFuturaGuiSources
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FontManagerLibogc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/FontManagerShared.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/TextLibogc.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/GlyphPulse.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Fonts/TextShared.cpp"
 
     "${CMAKE_CURRENT_SOURCE_DIR}/source/Misc/BackgroundWork.cpp"

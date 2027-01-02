@@ -37,6 +37,7 @@ void RetroFuturaGUI::Text::Draw()
     advanceScroll();
     advanceGlyphJitter();
     layOut();
+    readGlyphPulse();
 
     //A repeating scroll draws the text again a period further along its flow, for every repeat reaching into the box
     const Vector2 laidOutPosition { _positionAligned };
@@ -809,6 +810,27 @@ void RetroFuturaGUI::Text::advanceGlyphJitter()
     const GlyphJitter& glide { isJittering(_jitterTo) ? _jitterTo : _jitterFrom };
     const f32 linear { std::clamp(std::chrono::duration<f32>(now - _jitterPoseStart).count() / std::chrono::duration<f32>(intervalOf()).count(), 0.0f, 1.0f) };
     _jitterProgress = glide._IsSmooth ? Transitions::Ease(linear, glide._Easing) : 1.0f;
+}
+
+RetroFuturaGUI::GlyphPulse& RetroFuturaGUI::Text::GetGlyphPulse()
+{
+    return _glyphPulse;
+}
+
+const RetroFuturaGUI::GlyphPulse& RetroFuturaGUI::Text::GetGlyphPulse() const
+{
+    return _glyphPulse;
+}
+
+void RetroFuturaGUI::Text::readGlyphPulse()
+{
+    _pulseValueCount = _glyphPulse.readValues(&_pulseValues);
+
+    if(_lineRanges.empty())
+        return;
+
+    const LineRange& last { _lineRanges.back() };
+    _pulseLastCluster = std::max(static_cast<f32>(last._Start + last._Length) - 1.0f, 1.0f);
 }
 
 bool RetroFuturaGUI::Text::isJittering(const GlyphJitter& jitter)

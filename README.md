@@ -202,6 +202,7 @@ In addition to this, support for old and new video game consoles aims to give th
   - Every fill and effect inside the glyphs, outlines, images and masks (metal text); images and masks stretched, filled, fitted or repeated (ImageFit::Repeat, for seamless textures)
   - Drop shadows, glows and inner glows: their glyphs are blurred on the CPU into the glyph pages, once per blur, width and offset
   - Glyph jitter ("boiling" letters, as in hand-drawn captions; GetText().SetGlyphJitter per color state): each glyph moves, scales and turns around its middle by itself, snapping or gliding from pose to pose, worked out in the vertex shader so its outline, shadow and glows move with it. Off by default
+  - Glyph pulse (GetText().GetGlyphPulse().SetData(values)): each glyph grows, turns, blends toward a color and lights its glows by a bound value, such as an audio's frequency bands or any other numbers, spread over the text
 - Signals: thread-safe Connect/Disconnect, synchronous (Emit) and threaded (EmitAsync) dispatch
 - BackgroundWork: a worker thread whose results are handed back on the GUI thread
 - PlatformBridge (cross-platform system layer, Windows and Linux)
@@ -334,7 +335,7 @@ In addition to this, support for old and new video game consoles aims to give th
   <li>The texts outside WidgetText: tab titles, a ComboBox's items (ItemTextStyle) and the 3D graphs' labels</li>
   <li>Borrowing a GlyphJitter from the Dictionary, once Roux generates Dictionary references</li>
   </ul>
-<li>A page in DemoApp's Text Scene where an audio file changes the glyph effects while it plays: glow, outline, jitter and the others follow its loudness or a band of its spectrum, with controls for the file, the effect and the strength.</li>
+<li>Glyph pulse (GlyphPulse, .bechaml/Plan.md 2.17), what's left: the outline and the jitter's ranges following the values too, values starting over on each line, the texts outside WidgetText, and a choice of the audio file on the Audio page of DemoApp's Text Scene</li>
 <li>A caption background following the text's lines: a rounded box per line, merged into one stepped shape with rounded outer corners and curved inner joins where lines of different lengths meet; it stays still while the letters move</li>
 <li>Naming that may confuse: across code, comments and docs</li>
   <ul>

@@ -24,6 +24,7 @@ void RetroFuturaGUI::GxLayers::AddFill(const GxFill& fill, const u32 gradientSou
     //In the order of Plane.fs and Text.fs
     addColors(fill, gradientSource);
     addImage(fill._Image);
+    addPulse(fill._Pulse);
     addRaster(fill._Raster);
     addFog(fill._Fog);
     addMask(fill._Mask, maskSource);
@@ -103,6 +104,7 @@ bool RetroFuturaGUI::GxLayers::Apply() const
     for(uSize index { 0 }; index < _constantCount; ++index)
         GX_SetTevKColor(static_cast<u8>(GX_KCOLOR0 + index), _usage._Constants[index]);
 
+    GX_SetTevColor(GX_TEVREG0, _usage._PeakColor); //the layers write only its alpha
     GX_SetTevColor(GX_TEVREG2, _usage._FogColor);
     GX_SetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_RED, GX_CH_RED, GX_CH_RED, GX_CH_RED);
     GX_SetNumTevStages(static_cast<u8>(_usage._StageCount));
@@ -237,6 +239,20 @@ void RetroFuturaGUI::GxLayers::addImage(const GxImage& image)
     stage._Map = map;
     stage._Color = { GX_CC_CPREV, GX_CC_TEXC, GX_CC_A0, GX_CC_ZERO };
     stage._Alpha = { GX_CA_ZERO, imageAlpha, GX_CA_A0, GX_CA_APREV };
+    dropIfFull(before);
+}
+
+void RetroFuturaGUI::GxLayers::addPulse(const GxPulse& pulse)
+{
+    if(0.0f >= pulse._PeakColor._A)
+        return;
+
+    //The vertices' color holds how far each glyph blends
+    const Usage before { _usage };
+    _usage._PeakColor = toGxColor(pulse._PeakColor);
+    Stage& stage { addStage() };
+    stage._Channel = GX_COLOR0A0;
+    stage._Color = { GX_CC_CPREV, GX_CC_C0, GX_CC_RASC, GX_CC_ZERO };
     dropIfFull(before);
 }
 

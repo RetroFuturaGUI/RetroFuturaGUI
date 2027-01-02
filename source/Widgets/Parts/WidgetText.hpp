@@ -371,6 +371,12 @@ namespace RetroFuturaGUI
         /// @brief Returns the glyph jitter set on the text itself for a color state, none when unset
         const std::optional<GlyphJitter>& GetGlyphJitter(const ColorState state) const;
 
+    //Glyph pulse
+        /// @brief Returns the text's glyph pulse, which changes each glyph's size, turn, color and glow by a bound value.
+        ///        GetGlyphPulse().SetData(values). The same in every color state
+        GlyphPulse& GetGlyphPulse();
+        const GlyphPulse& GetGlyphPulse() const;
+
     //Called by the owning widget
         /// @brief Draws the text
         void Draw();

@@ -6,6 +6,7 @@
 #include "FogStyle.hpp"
 #include "TextOutline.hpp"
 #include "GlyphJitter.hpp"
+#include "GlyphPulse.hpp"
 #include "DropShadow.hpp"
 #include "Glow.hpp"
 #include "InnerGlow.hpp"
@@ -16,6 +17,7 @@
 #include "Vector4.hpp"
 #include "Matrix4.hpp"
 #include "ContextObjects.hpp"
+#include <array>
 #include <memory>
 #include <string>
 #include <vector>
@@ -308,6 +310,10 @@ namespace RetroFuturaGUI
         /// @brief Returns how the glyphs jitter, as last set
         const GlyphJitter& GetGlyphJitter() const;
 
+        /// @brief Returns the glyph pulse, which changes each glyph by a bound value: GetGlyphPulse().SetData(values)
+        GlyphPulse& GetGlyphPulse();
+        const GlyphPulse& GetGlyphPulse() const;
+
     private:
         /// @brief Quads of glyphs on their pages, batched by page, with the buffer and the vertex arrays drawing them
         struct GlyphMesh
@@ -441,6 +447,13 @@ namespace RetroFuturaGUI
         ///        glyphs were at rest. Called once per draw
         void advanceGlyphJitter();
 
+        /// @brief Reads the glyph pulse's values for this draw and finds the character that takes the last one
+        void readGlyphPulse();
+
+        /// @brief Uploads the glyph pulse's values and how far they move a glyph. The colors stay as they are until a layer
+        ///        uploads the peak color or the glow amount itself
+        void uploadGlyphPulse(Shader& shader) const;
+
         /// @brief Uploads the poses the jitter glides from and shows, and how far the glide has come
         void uploadGlyphJitter(Shader& shader) const;
 
@@ -517,6 +530,11 @@ namespace RetroFuturaGUI
 
         /// @brief GlyphJitter.glsl in C++: the pose a cluster shows now on its way from one to the next
         JitterPose getJitterPose(const u32 cluster) const;
+
+        /// @brief GlyphPulse.glsl in C++. The value a cluster takes, and its pose at that value
+        f32 getPulseValue(const u32 cluster) const;
+        JitterPose pulsePose(const JitterPose& pose, const f32 value) const;
+
         JitterPose getJitterPose(const u32 cluster, const u32 number, const GlyphJitter& jitter) const;
         static u32 hashJitter(u32 value);
         static f32 getJitterRandom(const u32 key, const u32 channel);
@@ -654,5 +672,11 @@ namespace RetroFuturaGUI
         std::chrono::steady_clock::time_point _jitterPoseStart {};
         static inline u32 _nextJitterSeed { 0 };
         static constexpr f32 _maxJitterScaleRange { 0.95f }; //so a glyph never shrinks to nothing or turns inside out
+
+    // glyph pulse
+        GlyphPulse _glyphPulse {};
+        std::array<f32, GlyphPulse::_MaxValueCount> _pulseValues {}; //as read for this draw
+        uSize _pulseValueCount { 0 }; //0 while the glyphs rest
+        f32 _pulseLastCluster { 1.0f }; //the index of the last character, which takes the last value
     };
 }

@@ -31,6 +31,9 @@ namespace RetroFuturaGUI
                 _Position { 0.0f },
                 _PagePlace { 0.0f }, //from 0 to 1
                 _MaskPosition { 0.0f }; //where the mask is laid by, when GlyphArea says so
+            f32
+                _Blend { 0.0f }, //how far it blends toward the pulse's peak color
+                _Brightness { 1.0f }; //what the pulse leaves of its alpha
         };
 
         /// @brief A corner of a triangle whose color runs from corner to corner

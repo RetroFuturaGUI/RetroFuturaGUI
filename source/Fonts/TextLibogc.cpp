@@ -1,5 +1,6 @@
 #include "Text.hpp"
 #include "GxDraw.hpp"
+#include "Math.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -55,7 +56,9 @@ void RetroFuturaGUI::Text::drawGlow()
         return;
 
     _glow.SetTransitionSettings(_transitionSettings);
-    drawFading(_glow.makeFill(getFillSize()), _glowMesh, &_glowFade, _glow.getGlyphProgress(), _translationMatrix * Matrix4::Translation(Vector3(0.0f, 0.0f, -_glowDepthOffset)));
+    GxFill fill { _glow.makeFill(getFillSize()) };
+    fill._Pulse._GlowAmount = 0 == _pulseValueCount ? 0.0f : _glyphPulse.GetGlowAmount();
+    drawFading(fill, _glowMesh, &_glowFade, _glow.getGlyphProgress(), _translationMatrix * Matrix4::Translation(Vector3(0.0f, 0.0f, -_glowDepthOffset)));
 }
 
 void RetroFuturaGUI::Text::drawOutline()
@@ -74,6 +77,10 @@ void RetroFuturaGUI::Text::drawGlyphs()
 
     GxFill fill { makeFill(getFillSize()) };
     fill._Fog = makeFog();
+
+    if(0 != _pulseValueCount)
+        fill._Pulse._PeakColor = _glyphPulse.GetPeakColor();
+
     drawMesh(fill, _mesh, _translationMatrix, !hasEffects());
 }
 
@@ -86,7 +93,9 @@ void RetroFuturaGUI::Text::drawInnerGlow()
         return;
 
     _innerGlow.SetTransitionSettings(_transitionSettings);
-    drawFading(_innerGlow.makeFill(getFillSize()), _innerGlowMesh, &_innerGlowFade, _innerGlow.getGlyphProgress(), _translationMatrix * Matrix4::Translation(Vector3(0.0f, 0.0f, _innerGlowDepthOffset)));
+    GxFill fill { _innerGlow.makeFill(getFillSize()) };
+    fill._Pulse._GlowAmount = 0 == _pulseValueCount ? 0.0f : _glyphPulse.GetGlowAmount();
+    drawFading(fill, _innerGlowMesh, &_innerGlowFade, _innerGlow.getGlyphProgress(), _translationMatrix * Matrix4::Translation(Vector3(0.0f, 0.0f, _innerGlowDepthOffset)));
 }
 
 void RetroFuturaGUI::Text::writeDepth()
@@ -143,7 +152,8 @@ void RetroFuturaGUI::Text::drawPages(const GxFill& fill, const GlyphMesh& mesh, 
         highest { clipBox.GetZW() - _positionAligned };
     const bool
         isVertical { TextFlow::Horizontal != _textFlow },
-        isJittered { isJittering(_jitterFrom) || isJittering(_jitterTo) };
+        isJittered { isJittering(_jitterFrom) || isJittering(_jitterTo) },
+        isPulsing { 0 != _pulseValueCount };
 
     //The span's top is the font's ascender above the first baseline, or for columns the placed position itself
     const GxDraw::GlyphArea area
@@ -151,13 +161,17 @@ void RetroFuturaGUI::Text::drawPages(const GxFill& fill, const GlyphMesh& mesh, 
         ._Size = getFillSize(),
         ._Middle = Vector2(_textSpan._X * 0.5f, (isVertical ? 0.0f : _ascender) - _textSpan._Y * 0.5f),
         ._HasMaskPlaces = 0 != fill._Mask._Texture && MaskSpan::EachLine == _maskSpan,
-        ._AreGlyphsMoved = isJittered
+        ._AreGlyphsMoved = isJittered || isPulsing
     };
     const f32 lineExtent { std::max(isVertical ? _lineHeight : _ascender + _descender, 1.0f) };
 
+    f32
+        blend { 0.0f }, //of the glyph in hand, from its pulse value
+        brightness { 1.0f };
+
     const auto makeVertex = [&](const Vector2& position, const Vector2& pagePlace, const f32 lineCenter)
     {
-        GxDraw::GlyphVertex vertex { ._Position = position, ._PagePlace = pagePlace, ._MaskPosition = position - area._Middle };
+        GxDraw::GlyphVertex vertex { ._Position = position, ._PagePlace = pagePlace, ._MaskPosition = position - area._Middle, ._Blend = blend, ._Brightness = brightness };
 
         if(!area._HasMaskPlaces)
             return vertex;
@@ -185,6 +199,12 @@ void RetroFuturaGUI::Text::drawPages(const GxFill& fill, const GlyphMesh& mesh, 
                 * leftBottom { &mesh._Vertices[static_cast<uSize>(vertex) * GlyphMesh::_FloatsPerVertex] },
                 * rightTop { leftBottom + 2 * GlyphMesh::_FloatsPerVertex };
             const f32 lineCenter { leftBottom[4] };
+            const u32 cluster { static_cast<u32>(leftBottom[7] + 0.5f) };
+            const f32
+                pulse { getPulseValue(cluster) },
+                amount { std::clamp(pulse, 0.0f, 1.0f) };
+            blend = amount * fill._Pulse._PeakColor._A;
+            brightness = std::lerp(1.0f, amount, fill._Pulse._GlowAmount);
 
             //Around the glyph, then again after a cut, which adds a corner at each edge at most
             std::array<GxDraw::GlyphVertex, 8>
@@ -198,9 +218,9 @@ void RetroFuturaGUI::Text::drawPages(const GxFill& fill, const GlyphMesh& mesh, 
                 cut {};
             uSize cornerCount { 4 };
 
-            if(isJittered)
+            if(isJittered || isPulsing)
             {
-                const JitterPose pose { getJitterPose(static_cast<u32>(leftBottom[7] + 0.5f)) };
+                const JitterPose pose { pulsePose(isJittered ? getJitterPose(cluster) : JitterPose {}, pulse) };
                 const Vector2 middle { leftBottom[5], leftBottom[6] };
                 const f32
                     cosine { std::cos(pose._Angle) },
@@ -302,6 +322,35 @@ RetroFuturaGUI::Text::JitterPose RetroFuturaGUI::Text::getJitterPose(const u32 c
         ._Offset = Vector2(getJitterRandom(key, 0), getJitterRandom(key, 1)) * ranges.GetXY(),
         ._Scale = Vector2(1.0f) + Vector2(scaleX, scaleY) * ranges.GetZW(),
         ._Angle = getJitterRandom(key, 4) * turn._X
+    };
+}
+
+f32 RetroFuturaGUI::Text::getPulseValue(const u32 cluster) const
+{
+    if(0 == _pulseValueCount)
+        return 0.0f;
+
+    const f32 place { std::clamp(static_cast<f32>(cluster) / _pulseLastCluster, 0.0f, 1.0f) * static_cast<f32>(_pulseValueCount - 1) };
+    const uSize
+        first { static_cast<uSize>(place) },
+        second { std::min(first + 1, _pulseValueCount - 1) };
+    return std::lerp(_pulseValues[first], _pulseValues[second], place - static_cast<f32>(first));
+}
+
+RetroFuturaGUI::Text::JitterPose RetroFuturaGUI::Text::pulsePose(const JitterPose& pose, const f32 value) const
+{
+    //Laid over the jitter's pose around the same middle, so what the jitter moved it by grows and turns along
+    const f32
+        scale { std::max(1.0f + value * _glyphPulse.GetScaleAmount(), 0.05f) },
+        angle { value * Math::DegreesToRadians(_glyphPulse.GetRotateAmount()) },
+        cosine { std::cos(angle) },
+        sine { std::sin(angle) };
+    const Vector2 offset { pose._Offset * scale };
+    return JitterPose
+    {
+        ._Offset = Vector2(cosine * offset._X - sine * offset._Y, sine * offset._X + cosine * offset._Y),
+        ._Scale = pose._Scale * scale,
+        ._Angle = pose._Angle + angle
     };
 }
 

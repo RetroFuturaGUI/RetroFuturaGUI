@@ -35,12 +35,22 @@ vec4 overBackground(vec4 color)
 #endif
 
 in vec2 vGlyphUV;
+in vec2 vPulse; //how far the fill blends toward the glyph pulse's peak color, and how bright the layer is
 in vec4 vTextClipEdges; //how far inside the parent's edges the pixel is
 out vec4 fragColor;
 
 uniform sampler2D uGlyphs;
 uniform int uColorGlyphs = 0; //1 while drawing from a color page: a color emoji keeps its own colors instead of the fill
 uniform float uColorGlyphTint = 0.0; //how far a color glyph takes on the fill's color, 0 to 1
+uniform vec4 uPulsePeakColor = vec4(0.0); //its alpha is how far a pulse value of 1 blends toward it
+
+// The fill, as far toward the peak color as the glyph's pulse says
+vec4 pulsedFill()
+{
+    vec4 fill = fillColor();
+    fill.rgb = mix(fill.rgb, uPulsePeakColor.rgb, vPulse.x * uPulsePeakColor.a);
+    return fill;
+}
 
 // A color glyph's own color: tinted toward the fill as far as uColorGlyphTint says, and over the glass as see-through as the
 // fill is, so it matches the text around it. The text's image stays out, as it would hide the glyph's colors like the fill
@@ -49,7 +59,7 @@ vec4 colorGlyphColor(vec4 glyph)
     vec4 color = vec4(glyph.rgb / glyph.a, 1.0); //kept premultiplied, so filtering blends no black into the edges
 
     gIsPlainFill = true;
-    vec4 fill = fillColor();
+    vec4 fill = pulsedFill();
     gIsPlainFill = false;
 
     color.rgb = mix(color.rgb, fill.rgb, uColorGlyphTint * fill.a);
@@ -73,7 +83,7 @@ void main()
     if (coverage <= 0.0)
         discard;
 
-    vec4 finalColor = 0 != uColorGlyphs ? colorGlyphColor(glyph) : fillColor();
+    vec4 finalColor = 0 != uColorGlyphs ? colorGlyphColor(glyph) : pulsedFill();
 
     if((uDIP & RASTER) != 0)
         finalColor = applyRaster(finalColor, vLocalPos);
@@ -84,6 +94,6 @@ void main()
     if((uDIP & MASK) != 0)
         finalColor = applyMask(finalColor);
 
-    fragColor = vec4(finalColor.rgb, finalColor.a * coverage);
+    fragColor = vec4(finalColor.rgb, finalColor.a * coverage * vPulse.y);
     fragColor.a *= uOpacity; //faded with the widget and whatever fades around it
 }

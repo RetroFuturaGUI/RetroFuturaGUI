@@ -103,7 +103,9 @@ namespace RetroFuturaGUI
             std::array<Place, _maxPlaceCount> _Places {};
             std::array<Map, _maxMapCount> _Maps {};
             std::array<GXColor, _constantCount> _Constants {}; //0: the color, 1 and 2: the raster's, 3: the raster's width and gain
-            GXColor _FogColor {}; //its alpha is the fog's
+            GXColor
+                _FogColor {}, //its alpha is the fog's
+                _PeakColor {}; //the glyph pulse's
             uSize
                 _StageCount { 0 },
                 _PlaceCount { 0 },
@@ -179,6 +181,7 @@ namespace RetroFuturaGUI
 
         void addColors(const GxFill& fill, const u32 gradientSource);
         void addImage(const GxImage& image);
+        void addPulse(const GxPulse& pulse);
         void addMask(const GxMask& mask, const u32 source);
         void addRaster(const GxRaster& raster);
         void addFog(const GxFog& fog);
